@@ -1,6 +1,6 @@
 ---
 name: start
-description: Erklärt neuen Nutzerinnen und Nutzern, was die Lernwerkstatt kann, und richtet sie einmal ein. Verwenden bei „Was kann das?“, „Wie fange ich an?“, „Hilfe“, „Einrichtung“, beim ersten Gebrauch oder wenn die Einstellungen (Kürzel, Startseite, Impressum, Feedback-Adresse) noch fehlen.
+description: Erklärt neuen Nutzerinnen und Nutzern, was die Lernwerkstatt kann, richtet sie ein und ändert später Einstellungen oder hinterlegte Unterlagen. Verwenden bei „Was kann das?“, „Wie fange ich an?“, „Hilfe“, „Einrichtung“, „Einstellungen ändern“, „Lehrplan/Curriculum hinterlegen“, „Unterlagen hinzufügen“, beim ersten Gebrauch oder wenn meine_einstellungen.md fehlt.
 ---
 
 # Start: „Du startest jetzt – das kann die Lernwerkstatt“
@@ -32,9 +32,9 @@ veröffentlicht nichts. Wie sie die Seiten nutzt, entscheidet sie selbst, z. B.:
 - an die Lerngruppe weitergeben (Lernplattform, Messenger der Schule)
 - auf einem eigenen Webspace oder einer eigenen Website
 
-## 2. Einmal einrichten
+## 2. Einrichten (zwei kurze Runden)
 
-Frage in **einer** Nachricht (mit Beispielen, alles freiwillig, Standard in Klammern):
+### Runde 1 – Einstellungen (eine Nachricht, alles freiwillig, Standard in Klammern)
 
 1. **Figur in der Ecke:** keine (kleines Abzeichen 🧩) · eigenes Emoji · eigenes Bild
    (hochladen, wird klein eingebettet) · ganz aus
@@ -43,12 +43,45 @@ Frage in **einer** Nachricht (mit Beispielen, alles freiwillig, Standard in Klam
 4. **Hinweis „Erstellt mit der Lernwerkstatt“:** an (Standard) · aus
 5. **Startseite (URL)** für den 🏠-Knopf (keine → Seiten ohne Navigationsleiste)
 6. **Impressum (URL)** und **Feedback-Adresse**
-7. **Fach, Schulform, Bundesland**
-8. **Kernkompetenzen:** Gibt es eine Liste eurer Fachschaft? Wenn nein: Konzept aus
-   `../unterricht/kollegen/kernkompetenzen_konzept.md` kurz erklären und die Vorlage anbieten.
+7. **Fächer, Schulform, Bundesland**
 
 Wie die Antworten in die Seiten kommen, steht in `../unterricht/kollegen/baustein_figur.html`
 und im Skill `unterricht`.
 
-Schlage vor, die Antworten als kurze Notiz `meine_einstellungen.md` in ihr Claude-Projekt
-zu legen (Projektwissen), damit nicht jedes Mal neu gefragt wird.
+### Runde 2 – Unterlagen hinterlegen (eine Nachricht)
+
+Erkläre in zwei Sätzen, warum das hilft: Mit den eigenen Unterlagen passen Themen, Begriffe
+und Anforderungen zur Schule, und Claude prüft jede Seite gegen den Lehrplan. Frage dann,
+welche davon sie hat (alles freiwillig, jederzeit nachholbar):
+
+- **Kernlehrplan** bzw. Bildungsplan des Fachs (PDF des Landes)
+- **Schulinternes Curriculum** / Stoffverteilungsplan (Reihenfolge, Lehrwerk, Zeitumfang)
+- **Kernkompetenzen** der Fachschaft – gibt es keine Liste: Konzept aus
+  `../unterricht/kollegen/kernkompetenzen_konzept.md` kurz erklären und die Vorlage anbieten
+- **Besonderheiten:** Geräte (iPad, PC), Lernplattform, Lehrwerk, Methoden der Schule,
+  Vorgaben zu Anrede, Operatoren oder Layout, Sprachförderbedarf
+
+### Wo alles liegt – ein Projekt „Lernwerkstatt“
+
+Empfiehl ein eigenes **Claude-Projekt „Lernwerkstatt“** (je Fach eines, wenn sie mehrere Fächer
+mit eigenen Unterlagen hat). Dann gilt alles automatisch in jedem Chat dieses Projekts:
+
+1. Erstelle aus Runde 1 die Datei **`meine_einstellungen.md`** nach der Vorlage
+   `../unterricht/kollegen/meine_einstellungen_vorlage.md` und gib sie zum Herunterladen.
+2. Sie lädt diese Datei und ihre Unterlagen ins **Projektwissen** hoch (im Projekt rechts
+   „Projektwissen“ → „+“). Claude kann das nicht selbst ablegen – sag das ehrlich.
+
+## 3. Später ändern oder ergänzen (immer am Ende der Einrichtung sagen)
+
+Gib zum Schluss diesen Hinweis in eigenen Worten:
+
+- **Einstellungen ändern:** einfach schreiben „Einstellungen ändern“ (z. B. neue Figur, andere
+  Startseite). Claude fragt nur das Nötige nach und gibt eine neue `meine_einstellungen.md`;
+  die alte im Projektwissen durch die neue ersetzen.
+- **Unterlagen ergänzen:** jederzeit im Projekt unter „Projektwissen“ → „+“ hochladen
+  (z. B. ein neues Curriculum). Ab dem nächsten Chat gilt es.
+- **Alles noch einmal sehen:** „Was kann die Lernwerkstatt?“
+
+Bei „Einstellungen ändern“: die vorhandene `meine_einstellungen.md` lesen, nur die genannten
+Punkte nachfragen, die vollständige neue Datei ausgeben. Bei „Unterlagen hinzufügen“: Runde 2
+zeigen und erklären, wie man hochlädt.

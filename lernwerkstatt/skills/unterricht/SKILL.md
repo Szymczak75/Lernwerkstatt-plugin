@@ -11,8 +11,13 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 
 ## Immer zuerst
 
-1. Fehlen Kürzel, Startseite, Impressum oder Feedback-Adresse, zuerst den Skill `start`
-   (Teil 2) ausführen.
+1. Im Projektwissen nach `meine_einstellungen.md` und hinterlegten Unterlagen suchen
+   (Kernlehrplan, Curriculum/Stoffverteilungsplan, `kernkompetenzen.md`, Besonderheiten).
+   Fehlt `meine_einstellungen.md`, zuerst den Skill `start` (Teil 2) ausführen – oder, wenn die
+   Lehrkraft gleich loslegen will, mit den Standards arbeiten und am Ende einmal darauf hinweisen.
+   Vorhandene Unterlagen gehen den allgemeinen Annahmen vor: Lehrplan-Check, Reihenfolge,
+   Begriffe und Besonderheiten danach richten. Fehlen Lehrplan oder Curriculum, nach der
+   ersten fertigen Seite einmal kurz anbieten, sie zu hinterlegen („Unterlagen hinzufügen“).
 2. Lies vollständig: `references/allgemein/anweisung_lernseiten.txt` (mindestens TEIL 0 und
    die Abschnitte zur Seitenart) und `references/allgemein/wiederkehrende_fehler_checkliste.md`.
 3. Je nach Aufgabe zusätzlich:
@@ -40,7 +45,8 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 - **Kernkompetenzen:** Es gibt keine mitgelieferte Liste. Liegt im Projekt eine
   `kernkompetenzen.md` der Lehrkraft, gelten die Regeln dazu (TEIL 2.9) mit ihr; sonst
   bleiben sie aus. Konzept und Vorlage: `kollegen/kernkompetenzen_konzept.md`.
-- **Lehrplan:** nach Bundesland und Schulform fragen, nicht von NRW ausgehen.
+- **Lehrplan:** die hinterlegten Unterlagen nutzen; ohne Unterlagen nach Bundesland und
+  Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen.
 
 ## Prüfen vor der Ausgabe
 
