@@ -10,4 +10,4 @@ Claude stellt dir alles vor und richtet dich in zwei Minuten ein.
 **Updates:** Neue Fassungen erscheinen in diesem Repo. Neu synchronisieren bzw. neu
 installieren genügt.
 
-Beispielseiten aus dem Unterricht: BEISPIEL_URL
+Fragen, Fehler, Wünsche: bitte als „Issue“ in diesem Repo melden.

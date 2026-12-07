@@ -52,8 +52,3 @@ und im Skill `unterricht`.
 
 Schlage vor, die Antworten als kurze Notiz `meine_einstellungen.md` in ihr Claude-Projekt
 zu legen (Projektwissen), damit nicht jedes Mal neu gefragt wird.
-
-## 3. Beispielseiten
-
-Wer sehen möchte, wie fertige Seiten im Unterricht aussehen: BEISPIEL_URL.
-Ein Link darauf ist willkommen, aber freiwillig.
