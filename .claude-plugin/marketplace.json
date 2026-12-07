@@ -1,0 +1,14 @@
+{
+  "name": "lernwerkstatt",
+  "owner": {
+    "name": "Lernwerkstatt"
+  },
+  "plugins": [
+    {
+      "name": "lernwerkstatt",
+      "source": "./lernwerkstatt",
+      "description": "Interaktive Lernseiten, Übungen, Storys und GeoGebra-Seiten für den Unterricht bauen – mit erprobten Bausteinen, Prüfskript und Checkliste.",
+      "version": "0.1.0"
+    }
+  ]
+}

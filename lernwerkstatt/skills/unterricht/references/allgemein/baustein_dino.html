@@ -1,0 +1,34 @@
+<!-- ============ BAUSTEIN Dino – Markenzeichen (Lernseiten-Anweisung 8.3) ============
+     Feiernder T-Rex mit Kreide, 72 × 72 px, schaut nach links zum Inhalt.
+     Bild als data-URI eingebettet (WebP, ~6 KB) – Seite bleibt eine einzige Datei.
+     Unverändert übernehmen; nur die Farbe der Sprechblase darf sich nach der Seite richten.
+     Quelle des Bildes: _wartung/allgemein/dino_ikon.webp
+     Alte Seiten mit 🦖-Emoji: python3 _wartung/allgemein/nachruesten_dino.py <Datei>
+
+     1) CSS – in den <style>-Block im <head>: -->
+<style>
+  .trex{position:fixed;right:.7rem;bottom:.7rem;cursor:pointer;z-index:50;user-select:none;}
+  .trex .dino-ikon{display:block;width:72px;height:72px;-webkit-user-drag:none;}
+  .trex .bubble{
+    position:absolute;right:calc(100% + 6px);bottom:26px;white-space:nowrap;
+    background:var(--ink,#1f2937);color:#fff;padding:.3rem .6rem;border-radius:.5rem;
+    font-size:1rem;opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .trex:hover .bubble,.trex.zeig .bubble{opacity:1;}
+</style>
+
+<!-- 2) HTML – direkt vor </body> (nach der Navigationsleiste): -->
+<div class="trex" id="trex">FIGUR_HTML<span class="bubble">FIGUR_TEXT</span></div>
+
+<!-- 3) JS – ins Seitenskript: -->
+<script>
+(function(){
+  var trex = document.getElementById('trex');
+  if (!trex) return;
+  trex.addEventListener('click', function(){
+    trex.classList.add('zeig');
+    setTimeout(function(){ trex.classList.remove('zeig'); }, 1800);
+  });
+})();
+</script>
+<!-- ============ ENDE BAUSTEIN Dino ============ -->

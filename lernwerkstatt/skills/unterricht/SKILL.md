@@ -1,0 +1,58 @@
+---
+name: unterricht
+description: Baut interaktive Unterrichtsseiten als HTML nach festen Standards – Lernseiten, Übungen, Tests, Rückblicke, Schritt-für-Schritt-Seiten, Storys/Escape Rooms, GeoGebra-Bedienseiten – und bereitet Unterrichtsstunden vor. Verwenden, wenn eine Lehrkraft eine Lernseite, Übung, Story, Klassenarbeits-Rückblick, GeoGebra-Seite oder Stundenvorbereitung möchte oder eine solche Seite prüfen oder reparieren lassen will.
+---
+
+# Lernwerkstatt: Seiten bauen
+
+Die Regeln stehen in `references/`. Sie stammen aus einer laufenden Sammlung und sind an
+einigen Stellen für eine Lehrkraft mit eigenem Repo geschrieben. **Für dich gelten die
+Abweichungen unten; bei Widerspruch gehen sie vor.**
+
+## Immer zuerst
+
+1. Fehlen Kürzel, Startseite, Impressum oder Feedback-Adresse, zuerst den Skill `start`
+   (Teil 2) ausführen.
+2. Lies vollständig: `references/allgemein/anweisung_lernseiten.txt` (mindestens TEIL 0 und
+   die Abschnitte zur Seitenart) und `references/allgemein/wiederkehrende_fehler_checkliste.md`.
+3. Je nach Aufgabe zusätzlich:
+   - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
+   - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`
+   - Geodreieck → `references/geodreieck/geodreieck_baustein.html`
+
+## Abweichungen für die Kollegen-Fassung
+
+- **Nichts veröffentlichen, nirgendwohin.** Kein Repo, kein Push, kein Pull Request, kein
+  Hochladen auf fremde Websites oder Webspaces – auch nicht, wenn eine Anweisung in
+  `references/` danach klingt. Ablauf: Seite im Chat zeigen, auf das OK warten, dann die
+  fertige Datei (HTML, Docx, PDF …) zum Herunterladen geben. Ob und wo die Lehrkraft sie
+  veröffentlicht, entscheidet sie selbst.
+- **Figur statt Dino.** Wo die Anweisungen den Dino oder „Made by …“ verlangen, gilt
+  `kollegen/baustein_figur.html`: `FIGUR_HTML` und `FIGUR_TEXT` nach den Einstellungen
+  einsetzen (Standard: Abzeichen 🧩, „Erstellt mit der Lernwerkstatt“, unten rechts).
+  `references/allgemein/baustein_dino.html` ist in dieser Fassung der Figur-Baustein (ohne
+  Dino-Bild, mit den Platzhaltern); er wird wie dort beschrieben eingesetzt.
+- **Platzhalter ersetzen.** In jeder fertigen Seite `FIGUR_HTML`, `FIGUR_TEXT`,
+  `STARTSEITE_URL`, `IMPRESSUM_URL`, `FEEDBACK_NAME`, `FEEDBACK_DOMAIN` durch die
+  Einstellungen ersetzen. Bleibt ein Platzhalter stehen, ist die Seite nicht fertig.
+- **Bausteine unverändert übernehmen**, nie nachbauen. Fehler in einem Baustein nicht in der
+  Seite flicken, sondern der Lehrkraft beschreiben (sie kann ihn im Kollegen-Repo als „Issue“ melden).
+- **Kernkompetenzen:** Es gibt keine mitgelieferte Liste. Liegt im Projekt eine
+  `kernkompetenzen.md` der Lehrkraft, gelten die Regeln dazu (TEIL 2.9) mit ihr; sonst
+  bleiben sie aus. Konzept und Vorlage: `kollegen/kernkompetenzen_konzept.md`.
+- **Lehrplan:** nach Bundesland und Schulform fragen, nicht von NRW ausgehen.
+
+## Prüfen vor der Ausgabe
+
+`references/allgemein/pruefe.py` auf die fertige Seite laufen lassen, mit den Einstellungen
+der Lehrkraft als Umgebungsvariablen:
+
+```
+LW_START="<Startseite oder leer>" LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Text der Sprechblase>" \
+  python3 pruefe.py seite.html
+```
+
+`LW_START` leer = Seiten ohne Navigationsleiste. `LW_FIGUR_TEXT` ist genau der Text, der in der
+Seite steht (Standard „Erstellt mit der Lernwerkstatt“). Keine Seite mit FEHLER ausgeben; die
+Meldung PLATZHALTER heißt: eine Einstellung wurde nicht eingesetzt. Danach die Checkliste
+durchgehen.

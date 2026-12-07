@@ -1,0 +1,39 @@
+<!-- ============ BAUSTEIN Figur – Ecke unten (Kollegen-Fassung, ersetzt den Dino) ============
+     Die Bausteine enthalten an der Stelle des Dinos die Platzhalter FIGUR_HTML (Bild) und
+     FIGUR_TEXT (Sprechblase). Die CSS-Klassen (.trex, .dino-ecke …) bleiben, damit die
+     Engines unverändert laufen. Claude setzt beim Bauen die Einstellungen aus der
+     Ersteinrichtung ein (Skill „start“):
+
+     | Einstellung        | Standard                              | Einsetzen                          |
+     |--------------------|---------------------------------------|------------------------------------|
+     | Generator-Hinweis  | AN                                    | FIGUR_TEXT = „Erstellt mit der Lernwerkstatt“ |
+     | eigenes Handle     | leer                                  | FIGUR_TEXT = „Made by <Handle>“ (Hinweis an: „Made by <Handle> · Lernwerkstatt“) |
+     | Figur              | keine → kleines Abzeichen 🧩           | FIGUR_HTML, siehe 1)                |
+     | Position           | unten rechts                          | CSS aus 2)                          |
+     | ganz aus           | –                                     | CSS aus 3), FIGUR_TEXT leer         |
+-->
+
+<!-- 1) FIGUR_HTML – genau eine der Varianten einsetzen:
+     a) Abzeichen (Standard):
+        <span class="dino-ikon figur-emoji" role="img" aria-label="Lernwerkstatt">🧩</span>
+     b) eigenes Emoji:
+        <span class="dino-ikon figur-emoji" role="img" aria-label="Figur">🦉</span>
+     c) eigenes Bild (als data-URI einbetten, damit die Seite eine Datei bleibt; max. ~10 KB):
+        <img class="dino-ikon" src="data:image/webp;base64,…" alt="Figur" width="72" height="72" draggable="false">
+-->
+<style>
+  .figur-emoji{display:flex!important;align-items:center;justify-content:center;font-size:44px;line-height:1;}
+</style>
+
+<!-- 2) Position (nur wenn nicht unten rechts) – zusätzlich in den <style>-Block:
+     unten links:
+       .trex,.dino-fahnen{right:auto!important;left:.7rem!important}
+       .trex .bubble,.trex-text,.dino-ecke>:not(.dino-huelle):not(.dino-ikon){right:auto!important;left:calc(100% + 6px)!important}
+     Die Figur schaut dann vom Rand weg; bei einem eigenen Bild ggf. spiegeln:
+       .trex .dino-ikon{transform:scaleX(-1)}
+-->
+
+<!-- 3) Ganz aus:
+       .trex,.trex-text,.dino-fahnen{display:none!important}
+-->
+<!-- ============ ENDE BAUSTEIN Figur ============ -->
