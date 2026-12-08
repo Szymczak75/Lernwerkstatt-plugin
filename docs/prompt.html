@@ -176,6 +176,42 @@
       <label class="feld" for="idee">Deine Story-Idee</label>
       <textarea id="idee" placeholder="z. B. Die Klasse muss die verschwundene Schulhexe finden; jedes Rätsel öffnet eine Tür im alten Turm. Leer lassen: Claude macht Vorschläge."></textarea>
     </div>
+    <div class="feldgruppe" data-fuer="story">
+      <label class="feld" for="karten">Wie viele Karten (Rätsel/Türchen) ungefähr?</label>
+      <input type="text" id="karten" inputmode="numeric" placeholder="z. B. 24 beim Adventskalender, 6–8 beim Escape Room" style="max-width:420px">
+      <p class="hilfe" style="margin-top:4px">Nur ein Richtwert – die Zahl lässt sich im Chat jederzeit ändern.</p>
+    </div>
+    <div class="feldgruppe" data-fuer="story">
+      <span class="feld" id="l-sperre">Zeitlich gesperrt?</span>
+      <div class="chips" role="radiogroup" aria-labelledby="l-sperre">
+        <label><input type="radio" name="sperre" value="nein" checked>nein, sofort ganz spielbar</label>
+        <label><input type="radio" name="sperre" value="ja">ja, Karten öffnen sich nach Datum</label>
+      </div>
+      <details style="margin-top:8px">
+        <summary>Was heißt „zeitlich gesperrt“?</summary>
+        <div><p>Die Karten öffnen sich erst an bestimmten Tagen. Beispiel Adventskalender: Am
+          1. Dezember ist nur Türchen 1 offen, am 2. Dezember kommt Türchen 2 dazu – vorher bleibt es zu,
+          auch wenn jemand schon alle Rätsel kennt. Ohne Sperre ist die Story sofort komplett spielbar,
+          nur der Reihe nach.</p>
+          <p>Du selbst kannst mit einem Lehrercode jederzeit alle Karten öffnen, zum Testen. Auf Wunsch
+          gibt es zusätzlich einen Testcode für eine Testgruppe vor dem Start.</p></div>
+      </details>
+      <div id="sperre-details" hidden style="margin-top:10px">
+        <div class="zeile">
+          <div class="feldgruppe"><label class="feld" for="von">von</label><input type="text" id="von" placeholder="z. B. 1.12."></div>
+          <div class="feldgruppe"><label class="feld" for="bis">bis</label><input type="text" id="bis" placeholder="z. B. 24.12."></div>
+        </div>
+        <div class="chips" role="radiogroup" aria-label="Wie öffnen sich die Karten?">
+          <label><input type="radio" name="takt" value="je Tag eine neue Karte" checked>je Tag eine neue Karte</label>
+          <label><input type="radio" name="takt" value="alle Karten ab dem Startdatum">alle ab dem Startdatum</label>
+        </div>
+        <div class="chips" style="margin-top:8px">
+          <label><input type="checkbox" id="schultage">nur an Schultagen</label>
+          <label><input type="checkbox" id="endesperre">nach dem Ende wieder sperren</label>
+          <label><input type="checkbox" id="testcode">Testcode für eine Testgruppe</label>
+        </div>
+      </div>
+    </div>
     <div class="feldgruppe" data-fuer="rbka">
       <label class="feld" for="schwerpunkte">Wo lagen die Probleme?</label>
       <textarea id="schwerpunkte" placeholder="z. B. Aufgabe 3b (Textaufgabe) und Einheiten umrechnen. Leer lassen: Claude schaut selbst."></textarea>
@@ -374,6 +410,7 @@
     }
     if (!werte('sozial').length) $('sozial-chat').checked = true;
     if ($('bilder').value === 'eigene') $('mat-bilder').checked = true;
+    $('sperre-details').hidden = !(document.querySelector('input[name=sperre]:checked') || {}).value || document.querySelector('input[name=sperre]:checked').value !== 'ja';
     const mat = werte('mat');
     $('materialhinweis').classList.toggle('an', mat.length > 0);
     $('erinnerung').classList.toggle('an', mat.length > 0);
@@ -397,6 +434,21 @@
     if (art[0] === 'story') {
       const idee = $('idee').value.trim();
       z.push(idee ? 'Meine Story-Idee: ' + idee : 'Mach mir zuerst zwei, drei kurze Vorschläge für die Rahmengeschichte.');
+    }
+    if (art[0] === 'story') {
+      const k = $('karten').value.trim();
+      const sp = document.querySelector('input[name=sperre]:checked').value === 'ja';
+      let t;
+      if (!sp) t = 'Keine zeitliche Sperre: sofort ganz spielbar (der Reihe nach).';
+      else {
+        const vb = [$('von').value.trim() && 'vom ' + $('von').value.trim(), $('bis').value.trim() && 'bis ' + $('bis').value.trim()].filter(Boolean).join(' ');
+        const x = [document.querySelector('input[name=takt]:checked').value];
+        if ($('schultage').checked) x.push('nur an Schultagen');
+        x.push($('endesperre').checked ? 'nach dem Ende wieder gesperrt' : 'nach dem Ende offen');
+        if ($('testcode').checked) x.push('mit Testcode für eine Testgruppe');
+        t = 'Zeitliche Sperre' + (vb ? ' ' + vb : ' (Zeitraum frag bitte nach)') + ': ' + x.join(', ') + '.';
+      }
+      z.push((k ? 'Anzahl Karten: etwa ' + k + ' (anpassbar). ' : '') + t);
     }
     if (art[0] === 'rbka') {
       z.push('Die Klassenarbeit hänge ich an (ohne Namen der Lernenden).');
