@@ -80,6 +80,19 @@
   .erinnerung.an{display:block}
   .erinnerung strong{color:var(--rot)}
 
+  [hidden]{display:none!important}
+  .artbox{margin:14px 0 0;border-radius:6px;padding:12px 14px;display:none}
+  .artbox.an{display:block}
+  .artbox.pflichtbox{border:3px solid var(--rot);background:#fff}
+  .artbox.pflichtbox strong{color:var(--rot)}
+  .artbox.tippbox{border-left:4px solid var(--marker);background:#fffbe0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:flex;align-items:center;gap:8px;border:2px solid var(--rand);border-radius:20px;padding:5px 12px;cursor:pointer;background:#fff;font-size:.95rem}
+  .chips input{accent-color:var(--tinte);width:18px;height:18px;margin:0}
+  .chips label:has(input:checked){border-color:var(--tinte);background:var(--tinte-hell)}
+  .chips label.chat{border-style:dashed;color:var(--grau)}
+  .chips label.chat:has(input:checked){color:var(--tinte)}
+  .haken label.gesperrt{opacity:.8;cursor:not-allowed}
   footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--grau);font-size:.92rem}
 
   @media (max-width:860px){
@@ -107,15 +120,13 @@
 
   <fieldset>
     <legend>Was soll entstehen?</legend>
-    <p class="hilfe">Unsicher? „Übung“ passt fast immer.</p>
+    <p class="hilfe">Unsicher? „Übung“ passt fast immer. Die Seite blendet danach nur ein, was dazu passt.</p>
     <div class="arten" id="arten"></div>
-    <div class="feldgruppe" id="storyart" hidden style="margin-top:12px">
-      <label class="feld" for="storytyp">Welche Art Story?</label>
-      <select id="storytyp">
-        <option>Escape Room</option><option>Adventskalender</option>
-        <option>Detektivgeschichte</option><option>Abenteuer</option>
-      </select>
-    </div>
+    <div class="artbox tippbox" id="hinweis-kavb"><b>Tipp:</b> Wenn du eine frühere Klassenarbeit
+      oder den Themenzettel hast, häng ihn an. Dann trainiert die Vorbereitung genau das, was drankommt.</div>
+    <div class="artbox pflichtbox" id="hinweis-rbka"><strong>Die Klassenarbeit muss in den Chat.</strong>
+      Ein Rückblick baut zu jeder Teilaufgabe ähnliche Aufgaben – dafür braucht Claude die Arbeit
+      (Fotos oder PDF, ohne Namen der Lernenden). Unten ist sie schon angehakt.</div>
   </fieldset>
 
   <fieldset>
@@ -147,12 +158,27 @@
       <div class="feldgruppe">
         <label class="feld" for="zeit">Zeitumfang</label>
         <select id="zeit">
-          <option value="">egal</option>
+          <option value="">im Chat klären</option>
           <option>10 Minuten</option><option>20 Minuten</option><option>30 Minuten</option>
           <option>45 Minuten</option><option>60 Minuten</option><option>90 Minuten (Doppelstunde)</option>
           <option>über mehrere Stunden</option>
         </select>
       </div>
+    </div>
+    <div class="feldgruppe" data-fuer="story">
+      <label class="feld" for="storytyp">Welche Art Story?</label>
+      <select id="storytyp">
+        <option>Escape Room</option><option>Adventskalender</option>
+        <option>Detektivgeschichte</option><option>Abenteuer</option>
+      </select>
+    </div>
+    <div class="feldgruppe" data-fuer="story">
+      <label class="feld" for="idee">Deine Story-Idee</label>
+      <textarea id="idee" placeholder="z. B. Die Klasse muss die verschwundene Schulhexe finden; jedes Rätsel öffnet eine Tür im alten Turm. Leer lassen: Claude macht Vorschläge."></textarea>
+    </div>
+    <div class="feldgruppe" data-fuer="rbka">
+      <label class="feld" for="schwerpunkte">Wo lagen die Probleme?</label>
+      <textarea id="schwerpunkte" placeholder="z. B. Aufgabe 3b (Textaufgabe) und Einheiten umrechnen. Leer lassen: Claude schaut selbst."></textarea>
     </div>
     <div class="feldgruppe">
       <label class="feld" for="voraus">Was können die Lernenden schon?</label>
@@ -160,25 +186,29 @@
     </div>
   </fieldset>
 
-  <fieldset>
+  <fieldset data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus test">
     <legend>Wie soll gearbeitet werden?</legend>
-    <div class="feldgruppe">
+    <div class="feldgruppe" data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus">
       <span class="feld" id="l-diff">Differenzierung</span>
-      <div class="haken" role="group" aria-labelledby="l-diff">
+      <div class="chips" role="group" aria-labelledby="l-diff">
         <label><input type="checkbox" name="diff" value="zwei Niveaustufen">zwei Niveaustufen</label>
         <label><input type="checkbox" name="diff" value="gestufte Tipps">gestufte Tipps</label>
         <label><input type="checkbox" name="diff" value="Sternchenaufgaben für Schnelle">Sternchenaufgaben</label>
         <label><input type="checkbox" name="diff" value="Sprachhilfen (Wortspeicher, Satzanfänge)">Sprachhilfen</label>
       </div>
     </div>
-    <div class="zeile">
-      <div class="feldgruppe">
-        <label class="feld" for="sozial">Sozialform</label>
-        <select id="sozial">
-          <option value="">egal</option><option>Einzelarbeit</option><option>Partnerarbeit</option>
-          <option>Gruppenarbeit</option><option>gemischt (z. B. EA, dann PA)</option>
-        </select>
+    <div class="feldgruppe" data-fuer="ls ue rb kavb stunde geogebra">
+      <span class="feld" id="l-sozial">Sozialform</span>
+      <p class="hilfe" data-fuer="ls stunde">Bei einer Lernseite gern je Phase: z. B. erst allein, dann zu zweit, dann im Plenum.</p>
+      <div class="chips" role="group" aria-labelledby="l-sozial">
+        <label><input type="checkbox" name="sozial" value="Einzelarbeit">Einzelarbeit</label>
+        <label><input type="checkbox" name="sozial" value="Partnerarbeit">Partnerarbeit</label>
+        <label><input type="checkbox" name="sozial" value="Gruppenarbeit">Gruppenarbeit</label>
+        <label><input type="checkbox" name="sozial" value="Plenum">Plenum</label>
+        <label class="chat"><input type="checkbox" name="sozial" value="chat" id="sozial-chat" checked>entscheide ich im Chat</label>
       </div>
+    </div>
+    <div class="zeile">
       <div class="feldgruppe">
         <label class="feld" for="geraet">Gerät der Lernenden</label>
         <select id="geraet">
@@ -186,6 +216,21 @@
           <option>Smartphone</option><option>gemischt</option><option>Gerät plus Heft</option>
         </select>
       </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Bilder</legend>
+    <div class="feldgruppe">
+      <label class="feld" for="bilder">Sollen Bilder in die Seite?</label>
+      <select id="bilder">
+        <option value="chat">kann im Chat geklärt werden</option>
+        <option value="keine">nein, keine Bilder</option>
+        <option value="svg">ja, einfache Grafiken direkt in der Seite (Claude zeichnet sie)</option>
+        <option value="prompts">ja, gib mir Bild-Prompts für eine Bild-KI</option>
+        <option value="eigene">ja, ich hänge eigene Bilder an</option>
+      </select>
+      <p class="hilfe" style="margin-top:6px" id="bilder-tipp">Bild-Prompts sind Beschreibungen, mit denen du die Bilder in einem Bildprogramm mit KI erzeugst und dann einfügen lässt.</p>
     </div>
   </fieldset>
 
@@ -209,8 +254,8 @@
       <div class="haken" role="group" aria-labelledby="l-mat">
         <label><input type="checkbox" name="mat" value="Fotos von Buchseiten">Fotos von Buchseiten</label>
         <label><input type="checkbox" name="mat" value="ein Arbeitsblatt">Arbeitsblatt</label>
-        <label><input type="checkbox" name="mat" value="Bilder oder Grafiken">Bilder / Grafiken</label>
-        <label><input type="checkbox" name="mat" value="eine Klassenarbeit">Klassenarbeit</label>
+        <label><input type="checkbox" name="mat" value="eigene Bilder oder Grafiken" id="mat-bilder">eigene Bilder / Grafiken</label>
+        <label id="mat-ka-l"><input type="checkbox" name="mat" value="die Klassenarbeit" id="mat-ka">Klassenarbeit</label>
       </div>
       <div class="material" id="materialhinweis" role="note">
         <strong>Wichtig: Diese Seite kann keine Dateien mitschicken.</strong>
@@ -251,9 +296,14 @@
     ins Netz; der Auftrag entsteht nur in deinem Browser.</p>
 </footer>
 
+<footer>
+  <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert nichts und schickt nichts
+    ins Netz; der Auftrag entsteht nur in deinem Browser.</p>
+</footer>
+
 <script>
-(function(){
-  var ARTEN = [
+{
+  const ARTEN = [
     ['ls','📘','Lernseite','Neues erarbeiten, mit Heftaufschrieb','eine Lernseite zur Erarbeitung'],
     ['ue','✏️','Übung','Üben mit sofortiger Rückmeldung','eine Übung'],
     ['sfs','🪜','Schritt für Schritt','im Heft rechnen, dann selbst prüfen','eine Schritt-für-Schritt-Seite'],
@@ -266,77 +316,111 @@
     ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
     ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
   ];
-  var FORMATE = {
+  const FORMATE = {
     html: 'die interaktive Seite als HTML-Datei',
     docx: 'ein Word-Dokument (.docx) zum Weiterbearbeiten',
     pdf: 'ein Arbeitsblatt als PDF zum Ausdrucken',
     loesung: 'ein Lösungsblatt als PDF',
     pptx: 'Folien als PowerPoint-Datei (.pptx) für die Tafel'
   };
-  var TIPPS = {
+  const BILDER = {
+    keine: 'Bitte keine Bilder.',
+    svg: 'Füge passende einfache Grafiken direkt in die Seite ein (selbst gezeichnet, z. B. SVG).',
+    prompts: 'Gib mir zu jeder Stelle, an der ein Bild hilft, einen kurzen Bild-Prompt für eine Bild-KI aus (Stil einheitlich, kindgerecht, ohne Text im Bild). Ich erzeuge die Bilder und schicke sie dir zum Einbauen.',
+    eigene: 'Ich hänge eigene Bilder an; baue sie passend ein.'
+  };
+  const TIPPS = {
     stunde: 'Für die Stundenvorbereitung ist Word für den Ablaufplan voreingestellt – die Lehrer- und Schülerseite kommen als HTML.',
     test: 'Für Tests lohnt sich oft zusätzlich ein Lösungsblatt.',
     rbka: 'Ein Lösungsblatt hilft beim Besprechen der Klassenarbeit.'
   };
-  var letzteArt = '';
-  var box = document.getElementById('arten');
-  ARTEN.forEach(function(a, i){
-    var d = document.createElement('div'); d.className = 'art';
-    d.innerHTML = '<input type="radio" name="art" id="art-' + a[0] + '" value="' + a[0] + '">' +
-      '<label for="art-' + a[0] + '"><b><span class="ikon" aria-hidden="true">' + a[1] + '</span>' + a[2] + '</b><small>' + a[3] + '</small></label>';
-    box.appendChild(d);
-  });
+  const $ = id => document.getElementById(id);
+  const form = $('formular'), out = $('auftrag'), kop = $('kopieren'), oef = $('oeffnen');
+  $('arten').innerHTML = ARTEN.map(a => '<div class="art"><input type="radio" name="art" id="art-' + a[0] + '" value="' + a[0] + '">' +
+    '<label for="art-' + a[0] + '"><b><span class="ikon" aria-hidden="true">' + a[1] + '</span>' + a[2] + '</b><small>' + a[3] + '</small></label></div>').join('');
 
-  var $ = function(id){ return document.getElementById(id); };
-  var form = $('formular'), out = $('auftrag'), kop = $('kopieren'), oef = $('oeffnen');
+  const werte = name => [...document.querySelectorAll('input[name=' + name + ']:checked')].map(x => x.value);
+  const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
+  const sichtbar = el => !el.closest('[hidden]');
+  let letzteArt = '';
 
-  function werte(name){
-    return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function(x){ return x.value; });
+  function aufArtAnpassen(art){
+    document.querySelectorAll('[data-fuer]').forEach(el => {
+      el.hidden = !art || !el.dataset.fuer.split(' ').includes(art);
+    });
+    ['kavb','rbka'].forEach(k => $('hinweis-' + k).classList.toggle('an', art === k));
+    const ka = $('mat-ka');
+    ka.disabled = art === 'rbka'; $('mat-ka-l').classList.toggle('gesperrt', art === 'rbka');
+    if (art === letzteArt) return;
+    if (letzteArt === 'rbka') ka.checked = false;
+    if (art === 'rbka') ka.checked = true;
+    if (art === 'kavb') ka.checked = false;
+    if (art === 'story') $('bilder').value = 'prompts';
+    else if (letzteArt === 'story' && $('bilder').value === 'prompts') $('bilder').value = 'chat';
+    if (art === 'stunde') { document.querySelector('input[name=fmt][value=docx]').checked = true;
+      document.querySelector('input[name=fmt][value=html]').checked = true; }
+    $('fmt-tipp').textContent = TIPPS[art] || '';
+    letzteArt = art;
   }
-  function liste(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
 
-  function bauen(){
-    var artEl = document.querySelector('input[name=art]:checked');
-    var art = artEl ? ARTEN.filter(function(a){ return a[0] === artEl.value; })[0] : null;
-    $('storyart').hidden = !(art && art[0] === 'story');
-    if (art && art[0] !== letzteArt) {            // passende Formate vorschlagen, wenn die Art wechselt
-      letzteArt = art[0];
-      if (art[0] === 'stunde') { document.querySelector('input[name=fmt][value=docx]').checked = true;
-        document.querySelector('input[name=fmt][value=html]').checked = true; }
-      $('fmt-tipp').textContent = TIPPS[art[0]] || '';
+  function bauen(e){
+    const artEl = document.querySelector('input[name=art]:checked');
+    const art = artEl ? ARTEN.find(a => a[0] === artEl.value) : null;
+    aufArtAnpassen(art ? art[0] : '');
+    // "entscheide ich im Chat" schließt die anderen Sozialformen aus und umgekehrt
+    if (e && e.target && e.target.name === 'sozial') {
+      if (e.target.value === 'chat' && e.target.checked) document.querySelectorAll('input[name=sozial]').forEach(x => { if (x.value !== 'chat') x.checked = false; });
+      else if (e.target.checked) $('sozial-chat').checked = false;
     }
-    var thema = $('thema').value.trim();
-    var mat = werte('mat');
+    if (!werte('sozial').length) $('sozial-chat').checked = true;
+    if ($('bilder').value === 'eigene') $('mat-bilder').checked = true;
+    const mat = werte('mat');
     $('materialhinweis').classList.toggle('an', mat.length > 0);
     $('erinnerung').classList.toggle('an', mat.length > 0);
 
+    const thema = $('thema').value.trim();
     if (!art || !thema) {
       out.textContent = !art && !thema ? 'Wähle links aus, was entstehen soll, und trag ein Thema ein.'
         : !art ? 'Wähle noch aus, was entstehen soll.' : 'Trag noch ein Thema ein.';
       out.classList.add('leer'); kop.setAttribute('aria-disabled', 'true'); oef.setAttribute('aria-disabled', 'true');
       return '';
     }
-    var was = art[4];
+    const offen = [], z = [];
+    let was = art[4];
     if (art[0] === 'story') was = 'eine Story (' + $('storytyp').value + ')';
-    var fach = $('fach').value.trim(), jg = $('jahrgang').value, zeit = $('zeit').value;
-    var z = [];
-    var kopf = 'Lernwerkstatt: Bitte baue mir ' + was;
+    const fach = $('fach').value.trim(), jg = $('jahrgang').value, zeit = $('zeit').value;
+    let kopf = 'Lernwerkstatt: Bitte baue mir ' + was;
     if (fach) kopf += ' für ' + fach;
     if (jg) kopf += (fach ? ', ' : ' für ') + (/^\d+$/.test(jg) ? 'Klasse ' + jg : jg);
-    kopf += ' zum Thema „' + thema + '“.';
-    z.push(kopf);
-    if (zeit) z.push('Zeitumfang: ' + zeit + '.');
-    var v = $('voraus').value.trim(); if (v) z.push('Das können die Lernenden schon: ' + v);
-    var diff = werte('diff'); if (diff.length) z.push('Differenzierung: ' + liste(diff) + '.');
-    if ($('sozial').value) z.push('Sozialform: ' + $('sozial').value + '.');
-    if ($('geraet').value) z.push('Die Lernenden arbeiten mit: ' + $('geraet').value + '.');
-    if (mat.length) z.push('Ich hänge ' + liste(mat) + ' an. Nutze das Material als Grundlage und sag mir, falls etwas fehlt oder nicht lesbar ist.');
-    var w = $('wunsch').value.trim(); if (w) z.push('Außerdem wichtig: ' + w);
-    var fm = werte('fmt').map(function(f){ return FORMATE[f]; });
-    if (!fm.length) fm = [FORMATE.html];
+    z.push(kopf + ' zum Thema „' + thema + '“.');
+    if (zeit) z.push('Zeitumfang: ' + zeit + '.'); else offen.push('Zeitumfang');
+    if (art[0] === 'story') {
+      const idee = $('idee').value.trim();
+      z.push(idee ? 'Meine Story-Idee: ' + idee : 'Mach mir zuerst zwei, drei kurze Vorschläge für die Rahmengeschichte.');
+    }
+    if (art[0] === 'rbka') {
+      z.push('Die Klassenarbeit hänge ich an (ohne Namen der Lernenden).');
+      const sp = $('schwerpunkte').value.trim(); if (sp) z.push('Die Probleme lagen vor allem bei: ' + sp);
+    }
+    const v = $('voraus').value.trim(); if (v) z.push('Das können die Lernenden schon: ' + v);
+    const diff = werte('diff').filter((x, i, a) => sichtbar(document.querySelector('input[name=diff][value="' + x + '"]')));
+    if (diff.length) z.push('Differenzierung: ' + liste(diff) + '.');
+    if (sichtbar($('sozial-chat'))) {
+      const so = werte('sozial').filter(x => x !== 'chat');
+      if (so.length) z.push('Sozialform' + (so.length > 1 ? 'en (in dieser Reihenfolge)' : '') + ': ' + so.join(', dann ') + '.');
+      else offen.push('Sozialform');
+    }
+    if (sichtbar($('geraet')) && $('geraet').value) z.push('Die Lernenden arbeiten mit: ' + $('geraet').value + '.');
+    const bi = $('bilder').value;
+    if (BILDER[bi]) z.push(BILDER[bi]); else offen.push('Bilder');
+    const andereMat = mat.filter(m => !(art[0] === 'rbka' && m === 'die Klassenarbeit'));
+    if (andereMat.length) z.push('Ich hänge ' + liste(andereMat) + ' an. Nutze das Material als Grundlage und sag mir, falls etwas fehlt oder nicht lesbar ist.');
+    const w = $('wunsch').value.trim(); if (w) z.push('Außerdem wichtig: ' + w);
+    let fm = werte('fmt').map(f => FORMATE[f]); if (!fm.length) fm = [FORMATE.html];
     z.push('Bitte gib mir am Ende: ' + liste(fm) + '.');
-    z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Wenn etwas Wichtiges fehlt, frag kurz nach. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
-    var text = z.join('\n\n');
+    if (offen.length) z.push('Noch offen – frag mich kurz danach: ' + liste(offen) + '.');
+    z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
+    const text = z.join('\n\n');
     out.textContent = text; out.classList.remove('leer');
     kop.removeAttribute('aria-disabled'); oef.removeAttribute('aria-disabled');
     oef.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
@@ -345,23 +429,19 @@
 
   form.addEventListener('input', bauen);
   form.addEventListener('change', bauen);
-  form.addEventListener('submit', function(e){ e.preventDefault(); });
-
-  kop.addEventListener('click', function(){
-    var text = bauen(); if (!text) return;
-    function fertig(){ kop.textContent = 'Kopiert'; kop.classList.add('ok');
-      setTimeout(function(){ kop.textContent = 'Kopieren'; kop.classList.remove('ok'); }, 1800); }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(fertig, function(){ ersatz(text); fertig(); });
-    } else { ersatz(text); fertig(); }
+  form.addEventListener('submit', e => e.preventDefault());
+  kop.addEventListener('click', () => {
+    const text = bauen(); if (!text) return;
+    const fertig = () => { kop.textContent = 'Kopiert'; kop.classList.add('ok');
+      setTimeout(() => { kop.textContent = 'Kopieren'; kop.classList.remove('ok'); }, 1800); };
+    const ersatz = () => { const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+      t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (err) {} document.body.removeChild(t); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(fertig, () => { ersatz(); fertig(); });
+    else { ersatz(); fertig(); }
   });
-  function ersatz(text){
-    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
-    t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t);
-  }
   bauen();
-})();
+}
 </script>
 </body>
 </html>
