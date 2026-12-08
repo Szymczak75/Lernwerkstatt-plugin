@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auftrag für die Lernwerkstatt zusammenstellen</title>
+<meta name="description" content="Wähle aus, was du brauchst – die Seite formuliert daraus den passenden Auftrag für Claude und die Lernwerkstatt.">
+<style>
+  :root{
+    --papier:#ffffff;--karo:#dfe8f3;--tinte:#1d3a8a;--tinte-hell:#e9eefb;--text:#1f2430;
+    --grau:#5d6475;--marker:#ffe45c;--gruen:#1f7a4d;--rot:#b3261e;--rand:#c9d3e3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;color:var(--text);
+    font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background-color:var(--papier);
+    background-image:linear-gradient(var(--karo) 1px,transparent 1px),linear-gradient(90deg,var(--karo) 1px,transparent 1px);
+    background-size:24px 24px}
+  a{color:var(--tinte)}
+  :focus-visible{outline:3px solid var(--tinte);outline-offset:2px;border-radius:4px}
+  header{max-width:1080px;margin:0 auto;padding:40px 20px 8px}
+  .zurueck{font-size:.95rem}
+  h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;margin:10px 0 10px;color:var(--tinte);letter-spacing:-.01em}
+  h1 span{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%)}
+  .einleitung{max-width:62ch;margin:0 0 8px}
+
+  .raster{max-width:1080px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:start}
+  form{min-width:0}
+  fieldset{border:2px solid var(--tinte);border-radius:6px;background:#fff;margin:0 0 22px;padding:18px 18px 14px}
+  legend{background:var(--tinte);color:#fff;font-weight:700;padding:3px 12px;border-radius:5px;font-size:.98rem}
+  .hilfe{color:var(--grau);font-size:.92rem;margin:2px 0 10px}
+
+  /* Seitenarten als Auswahlkacheln */
+  .arten{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+  .art{position:relative}
+  .art input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+  .art label{display:block;height:100%;border:2px solid var(--rand);border-radius:6px;padding:10px 12px;cursor:pointer;background:#fff}
+  .art b{display:block;font-size:1rem}
+  .art small{display:block;color:var(--grau);font-size:.84rem;line-height:1.35;margin-top:2px}
+  .art .ikon{font-size:1.2rem;margin-right:4px}
+  .art input:checked + label{border-color:var(--tinte);background:var(--tinte-hell);box-shadow:inset 0 0 0 1px var(--tinte)}
+  .art input:focus-visible + label{outline:3px solid var(--tinte);outline-offset:2px}
+
+  .zeile{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+  label.feld{display:block;font-weight:700;font-size:.95rem;margin:0 0 4px}
+  input[type=text],select,textarea{width:100%;font:inherit;color:var(--text);background:#fff;border:2px solid var(--rand);border-radius:5px;padding:8px 10px}
+  input[type=text]:focus,select:focus,textarea:focus{border-color:var(--tinte);outline:none;box-shadow:0 0 0 3px var(--tinte-hell)}
+  textarea{min-height:76px;resize:vertical}
+  .pflicht{color:var(--rot);font-weight:700}
+  .feldgruppe{margin:0 0 14px}
+
+  .haken{display:flex;flex-wrap:wrap;gap:8px}
+  .haken label{display:flex;align-items:center;gap:8px;border:2px solid var(--rand);border-radius:20px;padding:5px 12px;cursor:pointer;background:#fff;font-size:.95rem}
+  .haken input{accent-color:var(--tinte);width:18px;height:18px;margin:0}
+  .haken label:has(input:checked){border-color:var(--tinte);background:var(--tinte-hell)}
+
+  .material{border:3px solid var(--rot);border-radius:6px;padding:12px 14px;margin:12px 0 0;background:#fff;display:none}
+  .material.an{display:block}
+  .material strong{color:var(--rot)}
+  .material ol{margin:6px 0 0;padding-left:1.3em}
+
+  /* Ausgabe: der fertige Auftrag als Zettel */
+  .ausgabe{position:sticky;top:16px}
+  .zettel{background:#fffef6;border:2px solid var(--tinte);border-radius:6px;padding:16px 16px 12px;
+    box-shadow:6px 6px 0 var(--tinte-hell)}
+  .zettel h2{margin:0 0 8px;font-size:1.2rem;color:var(--tinte)}
+  #auftrag{white-space:pre-wrap;font-size:.95rem;line-height:1.5;margin:0 0 12px;max-height:52vh;overflow:auto;
+    border-top:1px dashed var(--rand);padding-top:10px}
+  #auftrag.leer{color:var(--grau);font-style:italic}
+  .knoepfe{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .knoepfe button,.knoepfe a{font:inherit;font-weight:700;text-align:center;text-decoration:none;border-radius:5px;padding:10px 8px;cursor:pointer}
+  .primaer{background:var(--tinte);color:#fff;border:2px solid var(--tinte)}
+  .sekundaer{background:#fff;color:var(--tinte);border:2px solid var(--tinte)}
+  .primaer.ok{background:var(--gruen);border-color:var(--gruen)}
+  [aria-disabled=true]{opacity:.45;pointer-events:none}
+  .tipp{font-size:.88rem;color:var(--grau);margin:10px 0 0}
+  .tipp b{color:var(--text)}
+  .erinnerung{display:none;margin:12px 0 0;border:3px solid var(--rot);border-radius:6px;padding:10px 12px;background:#fff;font-size:.95rem}
+  .erinnerung.an{display:block}
+  .erinnerung strong{color:var(--rot)}
+
+  footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--grau);font-size:.92rem}
+
+  @media (max-width:860px){
+    .raster{grid-template-columns:1fr}
+    .ausgabe{position:static}
+  }
+  @media (max-width:560px){
+    body{font-size:16px}
+    fieldset{padding:16px 12px 12px}
+    .arten{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="zurueck" href="./">Zur Einrichtung der Lernwerkstatt</a>
+  <h1>Auftrag für die <span>Lernwerkstatt</span> zusammenstellen</h1>
+  <p class="einleitung">Wähle aus, was du brauchst. Rechts entsteht dabei der fertige Auftrag
+    für Claude. Den kopierst du in einen neuen Chat in deinem Projekt „Lernwerkstatt“.</p>
+</header>
+
+<div class="raster">
+<form id="formular" autocomplete="off">
+
+  <fieldset>
+    <legend>Was soll entstehen?</legend>
+    <p class="hilfe">Unsicher? „Übung“ passt fast immer.</p>
+    <div class="arten" id="arten"></div>
+    <div class="feldgruppe" id="storyart" hidden style="margin-top:12px">
+      <label class="feld" for="storytyp">Welche Art Story?</label>
+      <select id="storytyp">
+        <option>Escape Room</option><option>Adventskalender</option>
+        <option>Detektivgeschichte</option><option>Abenteuer</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Worum geht es?</legend>
+    <div class="feldgruppe">
+      <label class="feld" for="thema">Thema <span class="pflicht" aria-hidden="true">*</span></label>
+      <input type="text" id="thema" required placeholder="z. B. Brüche kürzen und erweitern">
+    </div>
+    <div class="zeile">
+      <div class="feldgruppe">
+        <label class="feld" for="fach">Fach</label>
+        <input type="text" id="fach" list="faecher" placeholder="z. B. Mathematik">
+        <datalist id="faecher">
+          <option>Mathematik</option><option>Deutsch</option><option>Englisch</option>
+          <option>Biologie</option><option>Chemie</option><option>Physik</option>
+          <option>Geschichte</option><option>Erdkunde</option><option>Politik</option>
+          <option>Religion</option><option>Informatik</option><option>Sachunterricht</option>
+        </datalist>
+      </div>
+      <div class="feldgruppe">
+        <label class="feld" for="jahrgang">Jahrgang</label>
+        <select id="jahrgang">
+          <option value="">bitte wählen</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>EF / 11</option><option>Q1 / 12</option><option>Q2 / 13</option>
+        </select>
+      </div>
+      <div class="feldgruppe">
+        <label class="feld" for="zeit">Zeitumfang</label>
+        <select id="zeit">
+          <option value="">egal</option>
+          <option>10 Minuten</option><option>20 Minuten</option><option>30 Minuten</option>
+          <option>45 Minuten</option><option>60 Minuten</option><option>90 Minuten (Doppelstunde)</option>
+          <option>über mehrere Stunden</option>
+        </select>
+      </div>
+    </div>
+    <div class="feldgruppe">
+      <label class="feld" for="voraus">Was können die Lernenden schon?</label>
+      <textarea id="voraus" placeholder="z. B. Brüche darstellen, kleines Einmaleins sicher; Kürzen ist neu"></textarea>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Wie soll gearbeitet werden?</legend>
+    <div class="feldgruppe">
+      <span class="feld" id="l-diff">Differenzierung</span>
+      <div class="haken" role="group" aria-labelledby="l-diff">
+        <label><input type="checkbox" name="diff" value="zwei Niveaustufen">zwei Niveaustufen</label>
+        <label><input type="checkbox" name="diff" value="gestufte Tipps">gestufte Tipps</label>
+        <label><input type="checkbox" name="diff" value="Sternchenaufgaben für Schnelle">Sternchenaufgaben</label>
+        <label><input type="checkbox" name="diff" value="Sprachhilfen (Wortspeicher, Satzanfänge)">Sprachhilfen</label>
+      </div>
+    </div>
+    <div class="zeile">
+      <div class="feldgruppe">
+        <label class="feld" for="sozial">Sozialform</label>
+        <select id="sozial">
+          <option value="">egal</option><option>Einzelarbeit</option><option>Partnerarbeit</option>
+          <option>Gruppenarbeit</option><option>gemischt (z. B. EA, dann PA)</option>
+        </select>
+      </div>
+      <div class="feldgruppe">
+        <label class="feld" for="geraet">Gerät der Lernenden</label>
+        <select id="geraet">
+          <option value="">wie in meinen Einstellungen</option><option>iPad</option><option>PC / Laptop</option>
+          <option>Smartphone</option><option>gemischt</option><option>Gerät plus Heft</option>
+        </select>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Material und Wünsche</legend>
+    <div class="feldgruppe">
+      <span class="feld" id="l-mat">Ich gebe Claude Material mit</span>
+      <div class="haken" role="group" aria-labelledby="l-mat">
+        <label><input type="checkbox" name="mat" value="Fotos von Buchseiten">Fotos von Buchseiten</label>
+        <label><input type="checkbox" name="mat" value="ein Arbeitsblatt">Arbeitsblatt</label>
+        <label><input type="checkbox" name="mat" value="Bilder oder Grafiken">Bilder / Grafiken</label>
+        <label><input type="checkbox" name="mat" value="eine Klassenarbeit">Klassenarbeit</label>
+      </div>
+      <div class="material" id="materialhinweis" role="note">
+        <strong>Wichtig: Diese Seite kann keine Dateien mitschicken.</strong>
+        Lege dein Material selbst in den Claude-Chat:
+        <ol>
+          <li>Neuen Chat im Projekt öffnen und den Auftrag einfügen.</li>
+          <li>Auf <b>„+“</b> bzw. die <b>Büroklammer</b> tippen und die Fotos oder Dateien anhängen.</li>
+          <li>Erst dann absenden.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="feldgruppe">
+      <label class="feld" for="wunsch">Was ist dir sonst noch wichtig?</label>
+      <textarea id="wunsch" placeholder="z. B. Alltagsbezug Pizza, am Ende ein kurzes Quiz, keine Textaufgaben"></textarea>
+    </div>
+  </fieldset>
+</form>
+
+<aside class="ausgabe" aria-labelledby="t-auftrag">
+  <div class="zettel">
+    <h2 id="t-auftrag">Dein Auftrag</h2>
+    <p id="auftrag" class="leer" aria-live="polite">Wähle links aus, was entstehen soll, und trag ein Thema ein.</p>
+    <div class="knoepfe">
+      <button type="button" class="primaer" id="kopieren" aria-disabled="true">Kopieren</button>
+      <a class="sekundaer" id="oeffnen" href="#" target="_blank" rel="noopener" aria-disabled="true">In Claude öffnen</a>
+    </div>
+    <div class="erinnerung" id="erinnerung"><strong>Material nicht vergessen:</strong> Hänge es im
+      Chat über „+“ an, bevor du absendest.</div>
+    <p class="tipp"><b>Am besten:</b> kopieren und in einen neuen Chat <b>in deinem Projekt</b>
+      „Lernwerkstatt“ einfügen. Dann kennt Claude deine Einstellungen und Unterlagen.
+      „In Claude öffnen“ startet einen Chat außerhalb des Projekts.</p>
+  </div>
+</aside>
+</div>
+
+<footer>
+  <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert nichts und schickt nichts
+    ins Netz; der Auftrag entsteht nur in deinem Browser.</p>
+</footer>
+
+<script>
+(function(){
+  var ARTEN = [
+    ['ls','📘','Lernseite','Neues erarbeiten, mit Heftaufschrieb','eine Lernseite zur Erarbeitung'],
+    ['ue','✏️','Übung','Üben mit sofortiger Rückmeldung','eine Übung'],
+    ['sfs','🪜','Schritt für Schritt','im Heft rechnen, dann selbst prüfen','eine Schritt-für-Schritt-Seite'],
+    ['test','🔍','Test','Wissen kurz überprüfen','einen Test'],
+    ['rb','🔁','Rückblick','ein Thema wiederholen','einen Rückblick zur Themenwiederholung'],
+    ['kavb','🎯','KA-Vorbereitung','Training vor einer Klassenarbeit','eine KA-Vorbereitung'],
+    ['rbka','📋','Rückblick KA','Nacharbeit nach der Rückgabe','einen Rückblick auf eine Klassenarbeit (je Teilaufgabe ähnliche Aufgaben zum Nachüben)'],
+    ['story','🗝️','Story','Escape Room, Adventskalender …','eine Story'],
+    ['geogebra','📐','GeoGebra-Seite','Bedienung Schritt für Schritt','eine GeoGebra-Bedienseite'],
+    ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
+    ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
+  ];
+  var box = document.getElementById('arten');
+  ARTEN.forEach(function(a, i){
+    var d = document.createElement('div'); d.className = 'art';
+    d.innerHTML = '<input type="radio" name="art" id="art-' + a[0] + '" value="' + a[0] + '">' +
+      '<label for="art-' + a[0] + '"><b><span class="ikon" aria-hidden="true">' + a[1] + '</span>' + a[2] + '</b><small>' + a[3] + '</small></label>';
+    box.appendChild(d);
+  });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var form = $('formular'), out = $('auftrag'), kop = $('kopieren'), oef = $('oeffnen');
+
+  function werte(name){
+    return Array.prototype.map.call(document.querySelectorAll('input[name=' + name + ']:checked'), function(x){ return x.value; });
+  }
+  function liste(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+
+  function bauen(){
+    var artEl = document.querySelector('input[name=art]:checked');
+    var art = artEl ? ARTEN.filter(function(a){ return a[0] === artEl.value; })[0] : null;
+    $('storyart').hidden = !(art && art[0] === 'story');
+    var thema = $('thema').value.trim();
+    var mat = werte('mat');
+    $('materialhinweis').classList.toggle('an', mat.length > 0);
+    $('erinnerung').classList.toggle('an', mat.length > 0);
+
+    if (!art || !thema) {
+      out.textContent = !art && !thema ? 'Wähle links aus, was entstehen soll, und trag ein Thema ein.'
+        : !art ? 'Wähle noch aus, was entstehen soll.' : 'Trag noch ein Thema ein.';
+      out.classList.add('leer'); kop.setAttribute('aria-disabled', 'true'); oef.setAttribute('aria-disabled', 'true');
+      return '';
+    }
+    var was = art[4];
+    if (art[0] === 'story') was = 'eine Story (' + $('storytyp').value + ')';
+    var fach = $('fach').value.trim(), jg = $('jahrgang').value, zeit = $('zeit').value;
+    var z = [];
+    var kopf = 'Lernwerkstatt: Bitte baue mir ' + was;
+    if (fach) kopf += ' für ' + fach;
+    if (jg) kopf += (fach ? ', ' : ' für ') + (/^\d+$/.test(jg) ? 'Klasse ' + jg : jg);
+    kopf += ' zum Thema „' + thema + '“.';
+    z.push(kopf);
+    if (zeit) z.push('Zeitumfang: ' + zeit + '.');
+    var v = $('voraus').value.trim(); if (v) z.push('Das können die Lernenden schon: ' + v);
+    var diff = werte('diff'); if (diff.length) z.push('Differenzierung: ' + liste(diff) + '.');
+    if ($('sozial').value) z.push('Sozialform: ' + $('sozial').value + '.');
+    if ($('geraet').value) z.push('Die Lernenden arbeiten mit: ' + $('geraet').value + '.');
+    if (mat.length) z.push('Ich hänge ' + liste(mat) + ' an. Nutze das Material als Grundlage und sag mir, falls etwas fehlt oder nicht lesbar ist.');
+    var w = $('wunsch').value.trim(); if (w) z.push('Außerdem wichtig: ' + w);
+    z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Wenn etwas Wichtiges fehlt, frag kurz nach. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
+    var text = z.join('\n\n');
+    out.textContent = text; out.classList.remove('leer');
+    kop.removeAttribute('aria-disabled'); oef.removeAttribute('aria-disabled');
+    oef.href = 'https://claude.ai/new?q=' + encodeURIComponent(text);
+    return text;
+  }
+
+  form.addEventListener('input', bauen);
+  form.addEventListener('change', bauen);
+  form.addEventListener('submit', function(e){ e.preventDefault(); });
+
+  kop.addEventListener('click', function(){
+    var text = bauen(); if (!text) return;
+    function fertig(){ kop.textContent = 'Kopiert'; kop.classList.add('ok');
+      setTimeout(function(){ kop.textContent = 'Kopieren'; kop.classList.remove('ok'); }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(fertig, function(){ ersatz(text); fertig(); });
+    } else { ersatz(text); fertig(); }
+  });
+  function ersatz(text){
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t);
+  }
+  bauen();
+})();
+</script>
+</body>
+</html>
