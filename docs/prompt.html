@@ -190,6 +190,19 @@
   </fieldset>
 
   <fieldset>
+    <legend>Was bekommst du am Ende?</legend>
+    <p class="hilfe">Mehrere möglich. Ohne Auswahl gibt es die interaktive Seite.</p>
+    <div class="haken" role="group" aria-label="Ausgabeformate" id="formate">
+      <label><input type="checkbox" name="fmt" value="html" checked>Interaktive Seite (HTML)</label>
+      <label><input type="checkbox" name="fmt" value="docx">Word-Dokument zum Weiterbearbeiten</label>
+      <label><input type="checkbox" name="fmt" value="pdf">Arbeitsblatt als PDF zum Drucken</label>
+      <label><input type="checkbox" name="fmt" value="loesung">Lösungsblatt (PDF)</label>
+      <label><input type="checkbox" name="fmt" value="pptx">Folien (PowerPoint) für die Tafel</label>
+    </div>
+    <p class="hilfe" id="fmt-tipp" style="margin-top:10px"></p>
+  </fieldset>
+
+  <fieldset>
     <legend>Material und Wünsche</legend>
     <div class="feldgruppe">
       <span class="feld" id="l-mat">Ich gebe Claude Material mit</span>
@@ -253,6 +266,19 @@
     ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
     ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
   ];
+  var FORMATE = {
+    html: 'die interaktive Seite als HTML-Datei',
+    docx: 'ein Word-Dokument (.docx) zum Weiterbearbeiten',
+    pdf: 'ein Arbeitsblatt als PDF zum Ausdrucken',
+    loesung: 'ein Lösungsblatt als PDF',
+    pptx: 'Folien als PowerPoint-Datei (.pptx) für die Tafel'
+  };
+  var TIPPS = {
+    stunde: 'Für die Stundenvorbereitung ist Word für den Ablaufplan voreingestellt – die Lehrer- und Schülerseite kommen als HTML.',
+    test: 'Für Tests lohnt sich oft zusätzlich ein Lösungsblatt.',
+    rbka: 'Ein Lösungsblatt hilft beim Besprechen der Klassenarbeit.'
+  };
+  var letzteArt = '';
   var box = document.getElementById('arten');
   ARTEN.forEach(function(a, i){
     var d = document.createElement('div'); d.className = 'art';
@@ -273,6 +299,12 @@
     var artEl = document.querySelector('input[name=art]:checked');
     var art = artEl ? ARTEN.filter(function(a){ return a[0] === artEl.value; })[0] : null;
     $('storyart').hidden = !(art && art[0] === 'story');
+    if (art && art[0] !== letzteArt) {            // passende Formate vorschlagen, wenn die Art wechselt
+      letzteArt = art[0];
+      if (art[0] === 'stunde') { document.querySelector('input[name=fmt][value=docx]').checked = true;
+        document.querySelector('input[name=fmt][value=html]').checked = true; }
+      $('fmt-tipp').textContent = TIPPS[art[0]] || '';
+    }
     var thema = $('thema').value.trim();
     var mat = werte('mat');
     $('materialhinweis').classList.toggle('an', mat.length > 0);
@@ -300,6 +332,9 @@
     if ($('geraet').value) z.push('Die Lernenden arbeiten mit: ' + $('geraet').value + '.');
     if (mat.length) z.push('Ich hänge ' + liste(mat) + ' an. Nutze das Material als Grundlage und sag mir, falls etwas fehlt oder nicht lesbar ist.');
     var w = $('wunsch').value.trim(); if (w) z.push('Außerdem wichtig: ' + w);
+    var fm = werte('fmt').map(function(f){ return FORMATE[f]; });
+    if (!fm.length) fm = [FORMATE.html];
+    z.push('Bitte gib mir am Ende: ' + liste(fm) + '.');
     z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Wenn etwas Wichtiges fehlt, frag kurz nach. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
     var text = z.join('\n\n');
     out.textContent = text; out.classList.remove('leer');

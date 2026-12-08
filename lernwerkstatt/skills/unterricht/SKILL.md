@@ -48,6 +48,14 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 - **Lehrplan:** die hinterlegten Unterlagen nutzen; ohne Unterlagen nach Bundesland und
   Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen.
 
+## Weitere Formate
+
+Wünscht die Lehrkraft zusätzlich ein Word-Dokument, ein PDF-Arbeitsblatt, ein Lösungsblatt oder
+PowerPoint-Folien, entstehen sie **aus demselben Inhalt** wie die Seite (gleiche Aufgaben,
+gleiche Lösungen), mit den passenden Fähigkeiten für das jeweilige Format. Die HTML-Seite bleibt
+das Hauptergebnis, außer sie wollte ausdrücklich nur ein anderes Format. Bei der
+Stundenvorbereitung ist der Ablaufplan ein Word-Dokument.
+
 ## Prüfen vor der Ausgabe
 
 `references/allgemein/pruefe.py` auf die fertige Seite laufen lassen, mit den Einstellungen
