@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernwerkstatt einrichten</title>
+<meta name="description" content="Schritt für Schritt zur eigenen Lernwerkstatt in Claude: Plug-in installieren, Projekt anlegen, Unterlagen hinterlegen, erste Seite bauen.">
+<style>
+  :root{
+    --papier:#ffffff;
+    --karo:#dfe8f3;
+    --tinte:#1d3a8a;
+    --tinte-hell:#e9eefb;
+    --text:#1f2430;
+    --grau:#5d6475;
+    --marker:#ffe45c;
+    --gruen:#1f7a4d;
+    --rot:#b3261e;
+    --rand:#c9d3e3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;color:var(--text);
+    font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background-color:var(--papier);
+    background-image:
+      linear-gradient(var(--karo) 1px,transparent 1px),
+      linear-gradient(90deg,var(--karo) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  a{color:var(--tinte)}
+  :focus-visible{outline:3px solid var(--tinte);outline-offset:2px;border-radius:4px}
+
+  /* Kopf */
+  header{max-width:760px;margin:0 auto;padding:48px 20px 8px}
+  h1{
+    font-size:clamp(2rem,6vw,3rem);line-height:1.1;margin:0 0 12px;color:var(--tinte);
+    letter-spacing:-.01em;
+  }
+  h1 span{background:linear-gradient(transparent 58%,var(--marker) 58%,var(--marker) 92%,transparent 92%)}
+  .einleitung{font-size:1.1rem;max-width:60ch;margin:0 0 24px;color:var(--text)}
+
+  /* Fortschritt: Leiste wie ein Lineal */
+  .fortschritt{
+    position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);
+    border-bottom:2px solid var(--tinte);backdrop-filter:blur(3px)
+  }
+  .fortschritt-innen{max-width:760px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+  .lineal{flex:1;height:14px;border:2px solid var(--tinte);border-radius:3px;position:relative;overflow:hidden;
+    background:repeating-linear-gradient(90deg,transparent 0 9px,var(--rand) 9px 10px)}
+  .lineal i{position:absolute;inset:0 auto 0 0;width:0;background:var(--marker);transition:width .35s ease}
+  .fortschritt b{font-variant-numeric:tabular-nums;color:var(--tinte);white-space:nowrap}
+  .fortschritt button{font:inherit;font-size:.85rem;background:none;border:none;color:var(--grau);text-decoration:underline;cursor:pointer;padding:4px}
+
+  main{max-width:760px;margin:0 auto;padding:8px 20px 40px}
+
+  /* Schritte: Karteikarten mit Reiter */
+  .schritt{
+    position:relative;background:var(--papier);border:2px solid var(--tinte);border-radius:6px;
+    margin:44px 0 0;padding:26px 24px 20px;
+  }
+  .reiter{
+    position:absolute;top:-19px;left:18px;background:var(--tinte);color:#fff;font-weight:700;
+    padding:4px 14px;border-radius:6px 6px 0 0;font-size:.95rem
+  }
+  .schritt.fertig{border-color:var(--gruen)}
+  .schritt.fertig .reiter{background:var(--gruen)}
+  .schritt.fertig .reiter::after{content:" ✓"}
+  h2{margin:0 0 6px;font-size:1.45rem;line-height:1.25;color:var(--tinte)}
+  .zeit{color:var(--grau);font-size:.95rem;margin:0 0 14px}
+  p{margin:0 0 12px}
+
+  /* Abhakliste */
+  .liste{list-style:none;margin:14px 0 4px;padding:0}
+  .liste li{margin:0 0 8px}
+  .liste label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:6px 8px;border-radius:4px}
+  .liste label:hover{background:var(--tinte-hell)}
+  .liste input{appearance:none;-webkit-appearance:none;flex:0 0 24px;width:24px;height:24px;margin:2px 0 0;
+    border:2px solid var(--tinte);border-radius:4px;background:#fff;display:grid;place-items:center;cursor:pointer}
+  .liste input:checked{background:var(--gruen);border-color:var(--gruen)}
+  .liste input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+  .liste input:checked + span{color:var(--grau);text-decoration:line-through;text-decoration-color:var(--gruen)}
+
+  /* Kopierfelder */
+  .kopie{display:flex;align-items:stretch;margin:10px 0 14px;border:2px dashed var(--tinte);border-radius:6px;background:var(--tinte-hell)}
+  .kopie code{flex:1;padding:10px 12px;font:600 1rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--tinte);word-break:break-word;white-space:pre-wrap}
+  .kopie button{font:inherit;font-weight:700;border:none;border-left:2px dashed var(--tinte);background:#fff;color:var(--tinte);padding:0 16px;cursor:pointer;border-radius:0 4px 4px 0;min-width:96px}
+  .kopie button.ok{background:var(--gruen);color:#fff}
+
+  /* Warum? */
+  details{border-left:4px solid var(--marker);background:#fffbe0;margin:12px 0;border-radius:0 4px 4px 0}
+  summary{cursor:pointer;padding:9px 12px;font-weight:700;color:#5a4a00;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"＋ ";font-weight:700}
+  details[open] summary::before{content:"− "}
+  details > div{padding:0 14px 12px}
+
+  /* Unterlagen-Karten */
+  .karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0 6px}
+  .karte{border:2px solid var(--rand);border-radius:6px;padding:14px 14px 10px;background:#fff}
+  .karte h3{margin:0 0 4px;font-size:1.08rem;color:var(--text)}
+  .karte .wert{display:inline-block;font-size:.82rem;font-weight:700;padding:1px 8px;border-radius:10px;margin-bottom:8px}
+  .wichtig{background:var(--tinte);color:#fff}
+  .gut{background:var(--tinte-hell);color:var(--tinte)}
+  .karte p{font-size:.95rem;margin:0 0 8px}
+  .karte details{margin:6px 0 4px}
+  .karte .liste{margin:6px 0 0}
+
+  .hinweis{border:2px solid var(--rot);border-radius:6px;padding:10px 14px;margin:14px 0;color:var(--text)}
+  .hinweis strong{color:var(--rot)}
+  ol.wege{padding-left:1.3em;margin:8px 0 12px}
+  ol.wege li{margin:0 0 6px}
+
+  /* FAQ */
+  .faq{margin-top:56px}
+  .faq h2{margin-bottom:12px}
+  .faq details{border-left-color:var(--tinte);background:#fff;border:2px solid var(--rand);border-left:4px solid var(--tinte)}
+  .faq summary{color:var(--tinte)}
+
+  footer{max-width:760px;margin:0 auto;padding:28px 20px 48px;color:var(--grau);font-size:.92rem}
+
+  @media (max-width:560px){
+    body{font-size:16px}
+    header{padding-top:32px}
+    .schritt{padding:24px 16px 16px}
+    .kopie{flex-direction:column}
+    .kopie button{border-left:none;border-top:2px dashed var(--tinte);padding:10px;border-radius:0 0 4px 4px}
+  }
+  @media (prefers-reduced-motion:reduce){.lineal i{transition:none}}
+  @media print{
+    .fortschritt,.kopie button,#zuruecksetzen{display:none}
+    body{background:none}
+    details{display:block}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Deine <span>Lernwerkstatt</span> einrichten</h1>
+  <p class="einleitung">Mit der Lernwerkstatt baut Claude dir interaktive Lernseiten, Übungen,
+    Storys und Stundenvorbereitungen nach erprobten Standards. Hier richtest du sie Schritt für
+    Schritt ein. Du musst nicht alles an einem Tag machen: Die Seite merkt sich auf diesem Gerät,
+    was du schon abgehakt hast.</p>
+</header>
+
+<div class="fortschritt" role="region" aria-label="Fortschritt">
+  <div class="fortschritt-innen">
+    <div class="lineal" aria-hidden="true"><i id="balken"></i></div>
+    <b id="zaehler" aria-live="polite">0 von 0 erledigt</b>
+    <button type="button" id="zuruecksetzen">Neu beginnen</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- Schritt 1 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 1</span>
+    <h2>Claude-Konto bereitlegen</h2>
+    <p class="zeit">ca. 5 Minuten</p>
+    <p>Du brauchst ein eigenes Konto bei Claude (claude.ai). Für die Lernwerkstatt empfiehlt sich
+      das <strong>Pro-Abo</strong>, denn das Bauen ganzer Lernseiten braucht mehr Nutzung, als im
+      kostenlosen Zugang enthalten ist.</p>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="konto"><span>Ich bin bei Claude angemeldet (am PC im Browser oder in der Desktop-App).</span></label></li>
+      <li><label><input type="checkbox" data-id="abo"><span>Ich habe geklärt, ob ich Pro nutze oder es erst kostenlos ausprobiere.</span></label></li>
+    </ul>
+    <details>
+      <summary>Warum ein eigenes Konto?</summary>
+      <div><p>Deine Einstellungen, Unterlagen und Chats gehören dir. Ein geteiltes Konto mischt
+        Projekte und Nutzungslimits und ist laut den Nutzungsbedingungen nicht vorgesehen.</p></div>
+    </details>
+  </section>
+
+  <!-- Schritt 2 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 2</span>
+    <h2>Plug-in installieren</h2>
+    <p class="zeit">ca. 3 Minuten, am einfachsten am PC</p>
+    <ol class="wege">
+      <li>Links im Menü auf <strong>Plugins</strong> gehen (in manchen Versionen unter „Customize“).</li>
+      <li>Auf <strong>„+“</strong> und dann <strong>„Add marketplace“</strong> tippen.</li>
+      <li>Diese Adresse einfügen:</li>
+    </ol>
+    <div class="kopie"><code id="repo">Szymczak75/Lernwerkstatt-plugin</code><button type="button" data-kopie="repo">Kopieren</button></div>
+    <ol class="wege" start="4">
+      <li>Bei <strong>Lernwerkstatt</strong> auf <strong>Install</strong> tippen.</li>
+    </ol>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="quelle"><span>Die Plug-in-Quelle ist hinzugefügt.</span></label></li>
+      <li><label><input type="checkbox" data-id="installiert"><span>„Lernwerkstatt“ ist installiert und eingeschaltet.</span></label></li>
+    </ul>
+    <details>
+      <summary>Was macht das Plug-in eigentlich?</summary>
+      <div><p>Es bringt Claude die Regeln, Bausteine und Prüfwerkzeuge der Lernwerkstatt bei. Es
+        ist danach in jedem Chat verfügbar und wird automatisch genutzt, wenn du nach einer
+        Lernseite, Übung oder Stundenvorbereitung fragst. Bei anderen Themen bleibt es still.</p></div>
+    </details>
+  </section>
+
+  <!-- Schritt 3 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 3</span>
+    <h2>Projekt „Lernwerkstatt“ anlegen</h2>
+    <p class="zeit">ca. 2 Minuten</p>
+    <p>Ein Projekt ist dein fester Arbeitsplatz: Alles, was du dort hinterlegst, kennt Claude in
+      jedem Chat dieses Projekts automatisch.</p>
+    <ol class="wege">
+      <li>Links auf <strong>Projekte</strong> und dann auf <strong>Neues Projekt</strong>.</li>
+      <li>Als Namen eintragen:</li>
+    </ol>
+    <div class="kopie"><code id="projektname">Lernwerkstatt</code><button type="button" data-kopie="projektname">Kopieren</button></div>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="projekt"><span>Das Projekt ist angelegt.</span></label></li>
+    </ul>
+    <details>
+      <summary>Ein Projekt oder eines pro Fach?</summary>
+      <div><p>Unterrichtest du mehrere Fächer mit eigenen Lehrplänen, lohnt sich je ein Projekt,
+        z. B. „Lernwerkstatt Bio“ und „Lernwerkstatt Mathe“. So bekommt jedes Fach genau seine
+        Unterlagen, und Claude verwechselt nichts.</p></div>
+    </details>
+  </section>
+
+  <!-- Schritt 4 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 4</span>
+    <h2>Mit Claude einrichten</h2>
+    <p class="zeit">ca. 10 Minuten</p>
+    <p>Starte <strong>im Projekt</strong> einen neuen Chat und schreib:</p>
+    <div class="kopie"><code id="start">Was kann die Lernwerkstatt?</code><button type="button" data-kopie="start">Kopieren</button></div>
+    <p>Claude stellt dir die Lernwerkstatt vor und fragt dann in zwei kurzen Runden nach deinen
+      Wünschen: zuerst nach den Einstellungen für deine Seiten, danach nach deinen Unterlagen.</p>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="vorstellung"><span>Ich habe mir die Vorstellung angesehen.</span></label></li>
+      <li><label><input type="checkbox" data-id="einstellungen"><span>Runde 1 beantwortet: Figur, Position, Handle, Startseite, Impressum, Feedback, Fächer.</span></label></li>
+      <li><label><input type="checkbox" data-id="datei"><span>Die Datei <strong>meine_einstellungen.md</strong> heruntergeladen und im Projekt unter <strong>Projektwissen</strong> → „+“ hochgeladen.</span></label></li>
+    </ul>
+    <details>
+      <summary>Was wird bei den Einstellungen gefragt?</summary>
+      <div>
+        <p><strong>Figur in der Ecke:</strong> ein kleines Abzeichen, ein eigenes Emoji, ein eigenes Bild oder gar nichts. Dazu die Position und dein Handle für „Made by …“.</p>
+        <p><strong>Startseite und Impressum:</strong> nur nötig, wenn du deine Seiten auf einer eigenen Website veröffentlichst. Ohne Startseite bekommen die Seiten keine Navigationsleiste. Für OneDrive oder die Lernplattform ist das genau richtig.</p>
+        <p><strong>Feedback-Adresse:</strong> an sie schicken Lernende Rückmeldungen über den Knopf in der Seite.</p>
+        <p>Alles ist freiwillig. Was du offen lässt, bekommt einen sinnvollen Standard.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Warum muss ich die Datei selbst hochladen?</summary>
+      <div><p>Claude kann im Projektwissen nichts selbst ablegen. Die Datei ist dein Gedächtnis
+        für alle späteren Chats: Liegt sie im Projekt, musst du nie wieder dieselben Fragen
+        beantworten.</p></div>
+    </details>
+  </section>
+
+  <!-- Schritt 5 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 5</span>
+    <h2>Unterlagen hinterlegen</h2>
+    <p class="zeit">nach und nach, jederzeit nachholbar</p>
+    <p>Je mehr Claude über deinen Unterricht weiß, desto besser passen die Seiten. Lade, was du
+      hast, im Projekt unter <strong>Projektwissen</strong> → „+“ hoch. Die Karten zeigen, was
+      sich lohnt und warum.</p>
+
+    <div class="karten">
+      <article class="karte">
+        <h3>Kernlehrplan</h3>
+        <span class="wert wichtig">sehr hilfreich</span>
+        <p>Der Lehrplan deines Landes für das Fach, meist als PDF.</p>
+        <details><summary>Warum?</summary><div><p>Claude prüft dann bei jeder Seite, ob Thema und Anforderungen zur Jahrgangsstufe passen, und verwendet die Begriffe und Kompetenzen aus dem Lehrplan.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="klp"><span>hochgeladen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Schulinternes Curriculum</h3>
+        <span class="wert wichtig">sehr hilfreich</span>
+        <p>Oder der Stoffverteilungsplan der Fachschaft: Reihenfolge, Lehrwerk, Zeitumfang.</p>
+        <details><summary>Warum?</summary><div><p>Damit weiß Claude, was die Klasse schon hatte und was noch kommt. Aufgaben setzen nichts voraus, was erst später dran ist.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="curriculum"><span>hochgeladen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Kernkompetenzen</h3>
+        <span class="wert gut">gut zu haben</span>
+        <p>Was am Ende eines Jahrgangs sicher sitzen muss, z. B. „Klasse 6 setzt aus Klasse 5 voraus …“.</p>
+        <details><summary>Warum?</summary><div><p>Übungen wiederholen diese Grundlagen dann laufend nebenbei. Gibt es an deiner Schule keine Liste, erklärt dir Claude das Konzept und gibt dir eine Vorlage.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="kern"><span>hochgeladen oder bewusst ausgelassen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Besonderheiten</h3>
+        <span class="wert gut">gut zu haben</span>
+        <p>Geräte (iPad, PC), Lernplattform, Lehrwerk, Methoden, Vorgaben zu Anrede oder Operatoren.</p>
+        <details><summary>Warum?</summary><div><p>Ein paar Stichpunkte reichen. Claude baut die Seiten dann so, dass sie auf euren Geräten laufen und zu euren Gewohnheiten passen.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="besonders"><span>notiert und hochgeladen</span></label></li></ul>
+      </article>
+    </div>
+    <div class="hinweis"><strong>Keine Schülerdaten hochladen.</strong> Namen, Noten oder
+      Listen von Lernenden gehören nicht ins Projekt. Die Lernwerkstatt braucht sie nicht.</div>
+  </section>
+
+  <!-- Schritt 6 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 6</span>
+    <h2>Die erste Seite bauen</h2>
+    <p class="zeit">ca. 15 Minuten</p>
+    <p>Starte im Projekt einen neuen Chat und beschreibe, was du brauchst. Zum Beispiel:</p>
+    <div class="kopie"><code id="b1">Bau mir eine Übung für Klasse 6 zum Kürzen von Brüchen, zwei Niveaustufen.</code><button type="button" data-kopie="b1">Kopieren</button></div>
+    <div class="kopie"><code id="b2">Erstelle eine Lernseite zur Erarbeitung der Fotosynthese für Klasse 7, 45 Minuten, mit Partnerarbeit.</code><button type="button" data-kopie="b2">Kopieren</button></div>
+    <div class="kopie"><code id="b3">Mach aus dem Thema Satzglieder einen kleinen Escape Room für Klasse 5.</code><button type="button" data-kopie="b3">Kopieren</button></div>
+    <p>Claude zeigt dir die Seite zuerst, du schaust sie dir an und sagst, was sich ändern soll.
+      Erst nach deinem OK bekommst du die fertige Datei zum Herunterladen.</p>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="ersteseite"><span>Meine erste Seite ist fertig und heruntergeladen.</span></label></li>
+      <li><label><input type="checkbox" data-id="ipad"><span>Ich habe sie auf dem Gerät geöffnet, auf dem die Klasse arbeitet.</span></label></li>
+    </ul>
+    <details>
+      <summary>Wie kommen die Seiten zu den Lernenden?</summary>
+      <div>
+        <p>Claude veröffentlicht nichts. Du entscheidest selbst, zum Beispiel:</p>
+        <ol class="wege">
+          <li><strong>OneDrive oder eine andere Cloud:</strong> Datei ablegen und am iPad öffnen, ganz ohne Website.</li>
+          <li><strong>Lernplattform</strong> oder der Messenger eurer Schule.</li>
+          <li><strong>Eigener Webspace</strong> oder eigene Website.</li>
+        </ol>
+        <p>Die Seiten speichern den Stand nur auf dem jeweiligen Gerät und schicken nichts ins Netz.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- Schritt 7 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 7</span>
+    <h2>Später ändern und auf dem Laufenden bleiben</h2>
+    <p class="zeit">zum Merken</p>
+    <p>Neue Figur, andere Startseite, ein Fach dazu? Schreib in einem Chat im Projekt:</p>
+    <div class="kopie"><code id="aendern">Einstellungen ändern</code><button type="button" data-kopie="aendern">Kopieren</button></div>
+    <p>Claude fragt nur das Nötige nach und gibt dir eine neue <strong>meine_einstellungen.md</strong>.
+      Ersetze damit die alte im Projektwissen. Neue Unterlagen lädst du einfach dazu.</p>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="merken"><span>Ich weiß, wie ich Einstellungen und Unterlagen später ändere.</span></label></li>
+      <li><label><input type="checkbox" data-id="update"><span>Ich weiß, wo ich Updates hole: unter <strong>Plugins</strong> bei der Lernwerkstatt.</span></label></li>
+    </ul>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-titel">
+    <h2 id="faq-titel">Wenn es hakt</h2>
+    <details><summary>Ich finde das Plug-in nicht mehr.</summary><div><p>Das Plug-in ist kein eigener Ort, sondern in jedem Chat eingeschaltet. Starte einfach einen neuen Chat in deinem Projekt und schreib „Was kann die Lernwerkstatt?“. Verwalten (aktualisieren, ausschalten) kannst du es links unter <strong>Plugins</strong>. Im Chat zeigen „/“ oder „+“ die Fähigkeiten der Lernwerkstatt.</p></div></details>
+    <details><summary>Mein Chat ist weg.</summary><div><p>Chats aus einem Projekt findest du nur im Projekt selbst, nicht in der allgemeinen Liste. Links über <strong>Projekte</strong> → „Lernwerkstatt“ öffnen, oder oben die <strong>Suche</strong> nutzen.</p></div></details>
+    <details><summary>Claude fragt jedes Mal nach meinen Einstellungen.</summary><div><p>Dann liegt <strong>meine_einstellungen.md</strong> noch nicht im Projektwissen, oder der Chat wurde außerhalb des Projekts gestartet. Datei hochladen (Schritt 4) und neue Chats immer im Projekt beginnen.</p></div></details>
+    <details><summary>Wie bekomme ich eine neue Version?</summary><div><p>Unter <strong>Plugins</strong> bei der Lernwerkstatt nach einem Update schauen. Erscheint keins, das Plug-in entfernen und mit derselben Adresse aus Schritt 2 neu installieren. Deine Projekte und Unterlagen bleiben dabei erhalten.</p></div></details>
+    <details><summary>Die Seite sieht auf dem iPad anders aus.</summary><div><p>Öffne die Datei direkt aus OneDrive bzw. „Dateien“ in Safari und nicht in einer Vorschau. Bleibt ein Fehler, beschreib ihn im Chat mit einem Bildschirmfoto: Claude repariert die Seite.</p></div></details>
+    <details><summary>Klappt das mit dem kostenlosen Konto?</summary><div><p>Zum Ausprobieren ja. Für regelmäßiges Arbeiten reicht die Nutzung im kostenlosen Zugang meist nicht, weil ganze Lernseiten umfangreich sind.</p></div></details>
+    <details><summary>Wem gebe ich Rückmeldung?</summary><div><p>Der Person, die dir die Lernwerkstatt empfohlen hat. Fehler, Wünsche und gute Ideen fließen in die nächste Version ein, die du dann über das Update bekommst.</p></div></details>
+  </section>
+</main>
+
+<footer>
+  <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert deinen Fortschritt nur in
+    deinem Browser und setzt keine Cookies.</p>
+</footer>
+
+<script>
+(function(){
+  var SCHLUESSEL = 'lw-einrichtung-v1';
+  var kaesten = Array.prototype.slice.call(document.querySelectorAll('input[type=checkbox][data-id]'));
+  var stand = {};
+  try { stand = JSON.parse(localStorage.getItem(SCHLUESSEL) || '{}') || {}; } catch (e) { stand = {}; }
+
+  function speichern(){ try { localStorage.setItem(SCHLUESSEL, JSON.stringify(stand)); } catch (e) {} }
+
+  function aktualisieren(){
+    var erledigt = kaesten.filter(function(k){ return k.checked; }).length;
+    document.getElementById('zaehler').textContent = erledigt + ' von ' + kaesten.length + ' erledigt';
+    document.getElementById('balken').style.width = (kaesten.length ? 100 * erledigt / kaesten.length : 0) + '%';
+    document.querySelectorAll('[data-schritt]').forEach(function(s){
+      var k = s.querySelectorAll('input[type=checkbox][data-id]');
+      var alle = k.length > 0 && Array.prototype.every.call(k, function(x){ return x.checked; });
+      s.classList.toggle('fertig', alle);
+    });
+  }
+
+  kaesten.forEach(function(k){
+    k.checked = !!stand[k.dataset.id];
+    k.addEventListener('change', function(){ stand[k.dataset.id] = k.checked; speichern(); aktualisieren(); });
+  });
+
+  document.getElementById('zuruecksetzen').addEventListener('click', function(){
+    if (!kaesten.some(function(k){ return k.checked; })) return;
+    kaesten.forEach(function(k){ k.checked = false; });
+    stand = {}; speichern(); aktualisieren();
+  });
+
+  document.querySelectorAll('[data-kopie]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var text = document.getElementById(b.dataset.kopie).textContent;
+      function fertig(){
+        b.textContent = 'Kopiert'; b.classList.add('ok');
+        setTimeout(function(){ b.textContent = 'Kopieren'; b.classList.remove('ok'); }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(fertig, function(){ ersatz(text); fertig(); });
+      } else { ersatz(text); fertig(); }
+    });
+  });
+  function ersatz(text){
+    var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', '');
+    t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(t);
+  }
+
+  aktualisieren();
+})();
+</script>
+</body>
+</html>
