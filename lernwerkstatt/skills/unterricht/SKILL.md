@@ -13,8 +13,9 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 
 1. Im Projektwissen nach `meine_einstellungen.md` und hinterlegten Unterlagen suchen
    (Kernlehrplan, Curriculum/Stoffverteilungsplan, `kernkompetenzen.md`, Besonderheiten).
-   Fehlt `meine_einstellungen.md`, zuerst den Skill `start` (Teil 2) ausführen – oder, wenn die
-   Lehrkraft gleich loslegen will, mit den Standards arbeiten und am Ende einmal darauf hinweisen.
+   Fehlt `meine_einstellungen.md`, **nicht vorher einrichten**, sondern sofort mit den Standards
+   bauen (Abzeichen 🧩, „Erstellt mit der Lernwerkstatt“, unten rechts, keine Navigationsleiste)
+   und nach der fertigen Seite die Einrichtung aus dem Skill `start` (Teil 2) anbieten.
    Vorhandene Unterlagen gehen den allgemeinen Annahmen vor: Lehrplan-Check, Reihenfolge,
    Begriffe und Besonderheiten danach richten. Fehlen Lehrplan oder Curriculum, nach der
    ersten fertigen Seite einmal kurz anbieten, sie zu hinterlegen („Unterlagen hinzufügen“).

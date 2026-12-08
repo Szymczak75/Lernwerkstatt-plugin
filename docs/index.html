@@ -133,6 +133,23 @@
     body{background:none}
     details{display:block}
   }
+
+  section{scroll-margin-top:72px}
+  /* Zwei Wege */
+  .wege2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 10px}
+  .weg{display:block;text-decoration:none;color:var(--text);background:#fff;border:2px solid var(--tinte);border-radius:6px;padding:16px 16px 14px}
+  .weg b{display:block;font-size:1.15rem;color:var(--tinte);margin-bottom:4px}
+  .weg span{font-size:.95rem;color:var(--grau)}
+  .weg:hover{background:var(--tinte-hell)}
+  /* Was drinsteckt */
+  .mitbringt{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .mitbringt li{background:#fff;border:2px solid var(--rand);border-radius:6px;padding:10px 12px;font-size:.95rem}
+  .mitbringt b{display:block;color:var(--tinte)}
+  .einweisung dl{margin:8px 0 0}
+  .einweisung dt{font-weight:700;color:var(--tinte);margin-top:12px}
+  .einweisung dd{margin:2px 0 0}
+  .merke{background:var(--marker);padding:10px 14px;border-radius:4px;font-weight:600;margin:14px 0}
+  @media (max-width:560px){.wege2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -140,9 +157,12 @@
 <header>
   <h1>Deine <span>Lernwerkstatt</span> einrichten</h1>
   <p class="einleitung">Mit der Lernwerkstatt baut Claude dir interaktive Lernseiten, Übungen,
-    Storys und Stundenvorbereitungen nach erprobten Standards. Hier richtest du sie Schritt für
-    Schritt ein. Du musst nicht alles an einem Tag machen: Die Seite merkt sich auf diesem Gerät,
-    was du schon abgehakt hast.</p>
+    Storys und Stundenvorbereitungen nach erprobten Standards. In einer Viertelstunde hast du
+    deine erste fertige Seite. Die Seite hier merkt sich auf diesem Gerät, was du schon abgehakt hast.</p>
+  <div class="wege2">
+    <a class="weg" href="#einweisung"><b>Ich bin neu bei Claude</b><span>Erst fünf Minuten Rundgang: Chat, Projekt, „+“-Knopf. Dann Schritt für Schritt.</span></a>
+    <a class="weg" href="#schritt-plugin"><b>Ich kenne Claude schon</b><span>Direkt zum Plug-in. Projekt anlegen, Auftrag einfügen, fertig.</span></a>
+  </div>
 </header>
 
 <div class="fortschritt" role="region" aria-label="Fortschritt">
@@ -155,161 +175,121 @@
 
 <main>
 
-  <!-- Schritt 1 -->
+  <section class="schritt" aria-labelledby="t-mitbringt">
+    <span class="reiter">Was drinsteckt</span>
+    <h2 id="t-mitbringt">Was die Lernwerkstatt mitbringt</h2>
+    <p>Claude kann auch ohne Plug-in Unterrichtsseiten bauen. Mit der Lernwerkstatt bekommt es
+      Werkzeuge und Regeln dazu, die im echten Unterricht erprobt sind:</p>
+    <ul class="mitbringt">
+      <li><b>Geodreieck</b>Ein drehbares Geodreieck direkt in der Seite – Messen und Zeichnen am iPad.</li>
+      <li><b>Formeltool</b>Brüche, Potenzen und Wurzeln eingeben, ohne sich zu vertippen.</li>
+      <li><b>Gestufte Tipps</b>Erst ein Hinweis, dann der nächste, erst zum Schluss der Lösungsweg.</li>
+      <li><b>Bleibt gespeichert</b>Der Arbeitsstand bleibt 7 Tage auf dem iPad, auch nach einem Neustart.</li>
+      <li><b>Storys und Escape Rooms</b>Rätsel mit Rahmengeschichte, auf Wunsch zweisprachig und mit Bild-Ideen.</li>
+      <li><b>Geprüft vor der Ausgabe</b>Ein Prüfprogramm und eine Fehler-Checkliste fangen typische Fehler ab, bevor die Seite in die Klasse geht.</li>
+      <li><b>Immer gleich bedienbar</b>Jede Seite funktioniert wie die letzte. Die Lernenden finden sich sofort zurecht.</li>
+      <li><b>Mehr als HTML</b>Auf Wunsch auch Word, Arbeitsblatt und Lösungsblatt als PDF oder Folien.</li>
+    </ul>
+  </section>
+
+  <section class="schritt einweisung" id="einweisung" aria-labelledby="t-einweisung">
+    <span class="reiter">Für Einsteiger</span>
+    <h2 id="t-einweisung">Claude in fünf Minuten</h2>
+    <p class="zeit">nur lesen – überspringen, wenn du Claude schon kennst</p>
+    <dl>
+      <dt>Chat</dt>
+      <dd>Ein Gespräch mit Claude. Du schreibst unten ins Feld, Claude antwortet und kann dabei
+        Dateien für dich erstellen, zum Beispiel eine Lernseite. Jeder neue Auftrag bekommt am
+        besten einen neuen Chat.</dd>
+      <dt>Projekt</dt>
+      <dd>Ein Ordner für Chats, die zusammengehören. Was du im Projekt hinterlegst
+        (Einstellungen, Lehrplan), kennt Claude in jedem Chat darin automatisch. Für die
+        Lernwerkstatt legst du dir ein eigenes Projekt an.</dd>
+      <dt>Der „+“-Knopf</dt>
+      <dd>Sitzt an mehreren Stellen und bedeutet immer „hinzufügen“: im Chat zum Anhängen von
+        Fotos und Dateien, bei den Plug-ins zum Hinzufügen einer neuen Quelle, im Projekt zum
+        Hochladen von Unterlagen.</dd>
+      <dt>Plug-in</dt>
+      <dd>Eine Erweiterung, die Claude zusätzliche Fähigkeiten gibt. Die Lernwerkstatt ist so ein
+        Plug-in. Einmal installiert, ist sie in deinen Chats verfügbar.</dd>
+      <dt>Wo sind meine Chats?</dt>
+      <dd>Chats aus einem Projekt findest du im Projekt selbst. Links über <strong>Projekte</strong>
+        öffnen – oder oben die <strong>Suche</strong> nutzen.</dd>
+    </dl>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="einweisung"><span>Gelesen – weiter geht’s.</span></label></li>
+    </ul>
+  </section>
+
   <section class="schritt" data-schritt>
     <span class="reiter">Schritt 1</span>
     <h2>Claude-Konto bereitlegen</h2>
     <p class="zeit">ca. 5 Minuten</p>
     <p>Du brauchst ein eigenes Konto bei Claude (claude.ai). Für die Lernwerkstatt empfiehlt sich
       das <strong>Pro-Abo</strong>, denn das Bauen ganzer Lernseiten braucht mehr Nutzung, als im
-      kostenlosen Zugang enthalten ist.</p>
+      kostenlosen Zugang enthalten ist. Die Einrichtung klappt am einfachsten am PC im Browser.</p>
     <ul class="liste">
-      <li><label><input type="checkbox" data-id="konto"><span>Ich bin bei Claude angemeldet (am PC im Browser oder in der Desktop-App).</span></label></li>
+      <li><label><input type="checkbox" data-id="konto"><span>Ich bin bei Claude angemeldet.</span></label></li>
       <li><label><input type="checkbox" data-id="abo"><span>Ich habe geklärt, ob ich Pro nutze oder es erst kostenlos ausprobiere.</span></label></li>
     </ul>
-    <details>
-      <summary>Warum ein eigenes Konto?</summary>
-      <div><p>Deine Einstellungen, Unterlagen und Chats gehören dir. Ein geteiltes Konto mischt
-        Projekte und Nutzungslimits und ist laut den Nutzungsbedingungen nicht vorgesehen.</p></div>
-    </details>
   </section>
 
-  <!-- Schritt 2 -->
-  <section class="schritt" data-schritt>
+  <section class="schritt" data-schritt id="schritt-plugin">
     <span class="reiter">Schritt 2</span>
     <h2>Plug-in installieren</h2>
-    <p class="zeit">ca. 3 Minuten, am einfachsten am PC</p>
+    <p class="zeit">ca. 3 Minuten</p>
     <ol class="wege">
       <li>Links im Menü auf <strong>Plugins</strong> gehen (in manchen Versionen unter „Customize“).</li>
-      <li>Auf <strong>„+“</strong> und dann <strong>„Add marketplace“</strong> tippen.</li>
+      <li>Auf <strong>„+“</strong> tippen und <strong>„Add marketplace“</strong> wählen.</li>
       <li>Diese Adresse einfügen:</li>
     </ol>
     <div class="kopie"><code id="repo">Szymczak75/Lernwerkstatt-plugin</code><button type="button" data-kopie="repo">Kopieren</button></div>
     <ol class="wege" start="4">
-      <li>Bei <strong>Lernwerkstatt</strong> auf <strong>Install</strong> tippen.</li>
+      <li>Bei <strong>Lernwerkstatt</strong> auf <strong>Install</strong> tippen und prüfen, dass sie eingeschaltet ist.</li>
     </ol>
     <ul class="liste">
       <li><label><input type="checkbox" data-id="quelle"><span>Die Plug-in-Quelle ist hinzugefügt.</span></label></li>
       <li><label><input type="checkbox" data-id="installiert"><span>„Lernwerkstatt“ ist installiert und eingeschaltet.</span></label></li>
     </ul>
-    <details>
-      <summary>Was macht das Plug-in eigentlich?</summary>
-      <div><p>Es bringt Claude die Regeln, Bausteine und Prüfwerkzeuge der Lernwerkstatt bei. Es
-        ist danach in jedem Chat verfügbar und wird automatisch genutzt, wenn du nach einer
-        Lernseite, Übung oder Stundenvorbereitung fragst. Bei anderen Themen bleibt es still.</p></div>
-    </details>
   </section>
 
-  <!-- Schritt 3 -->
   <section class="schritt" data-schritt>
     <span class="reiter">Schritt 3</span>
-    <h2>Projekt „Lernwerkstatt“ anlegen</h2>
+    <h2>Projekt „Lernwerkstatt“ anlegen und öffnen</h2>
     <p class="zeit">ca. 2 Minuten</p>
-    <p>Ein Projekt ist dein fester Arbeitsplatz: Alles, was du dort hinterlegst, kennt Claude in
-      jedem Chat dieses Projekts automatisch.</p>
     <ol class="wege">
       <li>Links auf <strong>Projekte</strong> und dann auf <strong>Neues Projekt</strong>.</li>
       <li>Als Namen eintragen:</li>
     </ol>
     <div class="kopie"><code id="projektname">Lernwerkstatt</code><button type="button" data-kopie="projektname">Kopieren</button></div>
+    <ol class="wege" start="3">
+      <li>Das Projekt öffnen. Im Projekt startest du ab jetzt jeden Auftrag mit einem neuen Chat.</li>
+    </ol>
+    <p class="merke">Merke: Erst das Projekt öffnen, dann darin einen neuen Chat beginnen. Ein Chat
+      von der Startseite aus kennt deine Einstellungen nicht.</p>
     <ul class="liste">
-      <li><label><input type="checkbox" data-id="projekt"><span>Das Projekt ist angelegt.</span></label></li>
+      <li><label><input type="checkbox" data-id="projekt"><span>Das Projekt ist angelegt und geöffnet.</span></label></li>
     </ul>
     <details>
       <summary>Ein Projekt oder eines pro Fach?</summary>
       <div><p>Unterrichtest du mehrere Fächer mit eigenen Lehrplänen, lohnt sich je ein Projekt,
         z. B. „Lernwerkstatt Bio“ und „Lernwerkstatt Mathe“. So bekommt jedes Fach genau seine
-        Unterlagen, und Claude verwechselt nichts.</p></div>
+        Unterlagen.</p></div>
     </details>
   </section>
 
-  <!-- Schritt 4 -->
   <section class="schritt" data-schritt>
     <span class="reiter">Schritt 4</span>
-    <h2>Mit Claude einrichten</h2>
-    <p class="zeit">ca. 10 Minuten</p>
-    <p>Starte <strong>im Projekt</strong> einen neuen Chat und schreib:</p>
-    <div class="kopie"><code id="start">Was kann die Lernwerkstatt?</code><button type="button" data-kopie="start">Kopieren</button></div>
-    <p>Claude stellt dir die Lernwerkstatt vor und fragt dann in zwei kurzen Runden nach deinen
-      Wünschen: zuerst nach den Einstellungen für deine Seiten, danach nach deinen Unterlagen.</p>
-    <ul class="liste">
-      <li><label><input type="checkbox" data-id="vorstellung"><span>Ich habe mir die Vorstellung angesehen.</span></label></li>
-      <li><label><input type="checkbox" data-id="einstellungen"><span>Runde 1 beantwortet: Figur, Position, Handle, Startseite, Impressum, Feedback, Fächer.</span></label></li>
-      <li><label><input type="checkbox" data-id="datei"><span>Die Datei <strong>meine_einstellungen.md</strong> heruntergeladen und im Projekt unter <strong>Projektwissen</strong> → „+“ hochgeladen.</span></label></li>
-    </ul>
-    <details>
-      <summary>Was wird bei den Einstellungen gefragt?</summary>
-      <div>
-        <p><strong>Figur in der Ecke:</strong> ein kleines Abzeichen, ein eigenes Emoji, ein eigenes Bild oder gar nichts. Dazu die Position und dein Handle für „Made by …“.</p>
-        <p><strong>Startseite und Impressum:</strong> nur nötig, wenn du deine Seiten auf einer eigenen Website veröffentlichst. Ohne Startseite bekommen die Seiten keine Navigationsleiste. Für OneDrive oder die Lernplattform ist das genau richtig.</p>
-        <p><strong>Feedback-Adresse:</strong> an sie schicken Lernende Rückmeldungen über den Knopf in der Seite.</p>
-        <p>Alles ist freiwillig. Was du offen lässt, bekommt einen sinnvollen Standard.</p>
-      </div>
-    </details>
-    <details>
-      <summary>Warum muss ich die Datei selbst hochladen?</summary>
-      <div><p>Claude kann im Projektwissen nichts selbst ablegen. Die Datei ist dein Gedächtnis
-        für alle späteren Chats: Liegt sie im Projekt, musst du nie wieder dieselben Fragen
-        beantworten.</p></div>
-    </details>
-  </section>
-
-  <!-- Schritt 5 -->
-  <section class="schritt" data-schritt>
-    <span class="reiter">Schritt 5</span>
-    <h2>Unterlagen hinterlegen</h2>
-    <p class="zeit">nach und nach, jederzeit nachholbar</p>
-    <p>Je mehr Claude über deinen Unterricht weiß, desto besser passen die Seiten. Lade, was du
-      hast, im Projekt unter <strong>Projektwissen</strong> → „+“ hoch. Die Karten zeigen, was
-      sich lohnt und warum.</p>
-
-    <div class="karten">
-      <article class="karte">
-        <h3>Kernlehrplan</h3>
-        <span class="wert wichtig">sehr hilfreich</span>
-        <p>Der Lehrplan deines Landes für das Fach, meist als PDF.</p>
-        <details><summary>Warum?</summary><div><p>Claude prüft dann bei jeder Seite, ob Thema und Anforderungen zur Jahrgangsstufe passen, und verwendet die Begriffe und Kompetenzen aus dem Lehrplan.</p></div></details>
-        <ul class="liste"><li><label><input type="checkbox" data-id="klp"><span>hochgeladen</span></label></li></ul>
-      </article>
-      <article class="karte">
-        <h3>Schulinternes Curriculum</h3>
-        <span class="wert wichtig">sehr hilfreich</span>
-        <p>Oder der Stoffverteilungsplan der Fachschaft: Reihenfolge, Lehrwerk, Zeitumfang.</p>
-        <details><summary>Warum?</summary><div><p>Damit weiß Claude, was die Klasse schon hatte und was noch kommt. Aufgaben setzen nichts voraus, was erst später dran ist.</p></div></details>
-        <ul class="liste"><li><label><input type="checkbox" data-id="curriculum"><span>hochgeladen</span></label></li></ul>
-      </article>
-      <article class="karte">
-        <h3>Kernkompetenzen</h3>
-        <span class="wert gut">gut zu haben</span>
-        <p>Was am Ende eines Jahrgangs sicher sitzen muss, z. B. „Klasse 6 setzt aus Klasse 5 voraus …“.</p>
-        <details><summary>Warum?</summary><div><p>Übungen wiederholen diese Grundlagen dann laufend nebenbei. Gibt es an deiner Schule keine Liste, erklärt dir Claude das Konzept und gibt dir eine Vorlage.</p></div></details>
-        <ul class="liste"><li><label><input type="checkbox" data-id="kern"><span>hochgeladen oder bewusst ausgelassen</span></label></li></ul>
-      </article>
-      <article class="karte">
-        <h3>Besonderheiten</h3>
-        <span class="wert gut">gut zu haben</span>
-        <p>Geräte (iPad, PC), Lernplattform, Lehrwerk, Methoden, Vorgaben zu Anrede oder Operatoren.</p>
-        <details><summary>Warum?</summary><div><p>Ein paar Stichpunkte reichen. Claude baut die Seiten dann so, dass sie auf euren Geräten laufen und zu euren Gewohnheiten passen.</p></div></details>
-        <ul class="liste"><li><label><input type="checkbox" data-id="besonders"><span>notiert und hochgeladen</span></label></li></ul>
-      </article>
-    </div>
-    <div class="hinweis"><strong>Keine Schülerdaten hochladen.</strong> Namen, Noten oder
-      Listen von Lernenden gehören nicht ins Projekt. Die Lernwerkstatt braucht sie nicht.</div>
-  </section>
-
-  <!-- Schritt 6 -->
-  <section class="schritt" data-schritt>
-    <span class="reiter">Schritt 6</span>
-    <h2>Die erste Seite bauen</h2>
+    <h2>Gleich die erste Seite bauen</h2>
     <p class="zeit">ca. 15 Minuten</p>
-    <p>Starte im Projekt einen neuen Chat und beschreibe, was du brauchst. Am bequemsten geht das
-      mit dem <a href="prompt.html"><strong>Auftrags-Baukasten</strong></a>: auswählen, kopieren,
-      einfügen. Oder du schreibst selbst, zum Beispiel:</p>
+    <p>Kein Einrichten vorab – du siehst sofort, was die Lernwerkstatt kann. Am bequemsten mit dem
+      <a href="prompt.html"><strong>Auftrags-Baukasten</strong></a>: auswählen, kopieren, im
+      Projekt in einen neuen Chat einfügen. Oder du schreibst selbst, zum Beispiel:</p>
     <div class="kopie"><code id="b1">Bau mir eine Übung für Klasse 6 zum Kürzen von Brüchen, zwei Niveaustufen.</code><button type="button" data-kopie="b1">Kopieren</button></div>
     <div class="kopie"><code id="b2">Erstelle eine Lernseite zur Erarbeitung der Fotosynthese für Klasse 7, 45 Minuten, mit Partnerarbeit.</code><button type="button" data-kopie="b2">Kopieren</button></div>
     <div class="kopie"><code id="b3">Mach aus dem Thema Satzglieder einen kleinen Escape Room für Klasse 5.</code><button type="button" data-kopie="b3">Kopieren</button></div>
-    <p>Claude zeigt dir die Seite zuerst, du schaust sie dir an und sagst, was sich ändern soll.
-      Erst nach deinem OK bekommst du die fertige Datei zum Herunterladen.</p>
+    <p>Claude zeigt dir die Seite zuerst. Du schaust sie dir an und sagst, was sich ändern soll.
+      Nach deinem OK bekommst du die fertige Datei zum Herunterladen.</p>
     <ul class="liste">
       <li><label><input type="checkbox" data-id="ersteseite"><span>Meine erste Seite ist fertig und heruntergeladen.</span></label></li>
       <li><label><input type="checkbox" data-id="ipad"><span>Ich habe sie auf dem Gerät geöffnet, auf dem die Klasse arbeitet.</span></label></li>
@@ -328,7 +308,66 @@
     </details>
   </section>
 
-  <!-- Schritt 7 -->
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 5</span>
+    <h2>Deine Seiten persönlich machen</h2>
+    <p class="zeit">ca. 5 Minuten – nach der ersten Seite</p>
+    <p>Nach der ersten fertigen Seite bietet dir Claude an, die Lernwerkstatt einzurichten: eigene
+      Figur in der Ecke (oder keine), dein Name, Startseite, Fächer. Du kannst es auch jederzeit selbst
+      anstoßen:</p>
+    <div class="kopie"><code id="einrichten">Einrichtung starten</code><button type="button" data-kopie="einrichten">Kopieren</button></div>
+    <ul class="liste">
+      <li><label><input type="checkbox" data-id="einstellungen"><span>Einstellungen beantwortet.</span></label></li>
+      <li><label><input type="checkbox" data-id="datei"><span>Die Datei <strong>meine_einstellungen.md</strong> heruntergeladen und im Projekt unter <strong>Projektwissen</strong> → „+“ hochgeladen.</span></label></li>
+    </ul>
+    <details>
+      <summary>Warum muss ich die Datei selbst hochladen?</summary>
+      <div><p>Claude kann im Projektwissen nichts selbst ablegen. Die Datei ist dein Gedächtnis
+        für alle späteren Chats: Liegt sie im Projekt, musst du nie wieder dieselben Fragen
+        beantworten.</p></div>
+    </details>
+  </section>
+
+  <section class="schritt" data-schritt>
+    <span class="reiter">Schritt 6</span>
+    <h2>Unterlagen hinterlegen</h2>
+    <p class="zeit">nach und nach, jederzeit nachholbar</p>
+    <p>Je mehr Claude über deinen Unterricht weiß, desto besser passen die Seiten. Lade, was du
+      hast, im Projekt unter <strong>Projektwissen</strong> → „+“ hoch.</p>
+    <div class="karten">
+      <article class="karte">
+        <h3>Kernlehrplan</h3>
+        <span class="wert wichtig">sehr hilfreich</span>
+        <p>Der Lehrplan deines Landes für das Fach, meist als PDF.</p>
+        <details><summary>Warum?</summary><div><p>Claude prüft dann bei jeder Seite, ob Thema und Anforderungen zur Jahrgangsstufe passen, und verwendet die Begriffe aus dem Lehrplan.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="klp"><span>hochgeladen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Schulinternes Curriculum</h3>
+        <span class="wert wichtig">sehr hilfreich</span>
+        <p>Oder der Stoffverteilungsplan der Fachschaft: Reihenfolge, Lehrwerk, Zeitumfang.</p>
+        <details><summary>Warum?</summary><div><p>Damit weiß Claude, was die Klasse schon hatte und was noch kommt. Aufgaben setzen nichts voraus, was erst später dran ist.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="curriculum"><span>hochgeladen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Kernkompetenzen</h3>
+        <span class="wert gut">gut zu haben</span>
+        <p>Was am Ende eines Jahrgangs sicher sitzen muss, z. B. „Klasse 6 setzt aus Klasse 5 voraus …“.</p>
+        <details><summary>Warum?</summary><div><p>Übungen wiederholen diese Grundlagen dann laufend nebenbei. Gibt es keine Liste, erklärt dir Claude das Konzept und gibt dir eine Vorlage.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="kern"><span>hochgeladen oder bewusst ausgelassen</span></label></li></ul>
+      </article>
+      <article class="karte">
+        <h3>Besonderheiten</h3>
+        <span class="wert gut">gut zu haben</span>
+        <p>Geräte, Lernplattform, Lehrwerk, Methoden, Vorgaben zu Anrede oder Operatoren.</p>
+        <details><summary>Warum?</summary><div><p>Ein paar Stichpunkte reichen. Claude baut die Seiten dann passend zu euren Geräten und Gewohnheiten.</p></div></details>
+        <ul class="liste"><li><label><input type="checkbox" data-id="besonders"><span>notiert und hochgeladen</span></label></li></ul>
+      </article>
+    </div>
+    <div class="hinweis"><strong>Keine Schülerdaten hochladen.</strong> Namen, Noten oder
+      Listen von Lernenden gehören nicht ins Projekt. Die Lernwerkstatt braucht sie nicht.</div>
+  </section>
+
   <section class="schritt" data-schritt>
     <span class="reiter">Schritt 7</span>
     <h2>Später ändern und auf dem Laufenden bleiben</h2>
@@ -345,13 +384,14 @@
 
   <section class="faq" aria-labelledby="faq-titel">
     <h2 id="faq-titel">Wenn es hakt</h2>
-    <details><summary>Ich finde das Plug-in nicht mehr.</summary><div><p>Das Plug-in ist kein eigener Ort, sondern in jedem Chat eingeschaltet. Starte einfach einen neuen Chat in deinem Projekt und schreib „Was kann die Lernwerkstatt?“. Verwalten (aktualisieren, ausschalten) kannst du es links unter <strong>Plugins</strong>. Im Chat zeigen „/“ oder „+“ die Fähigkeiten der Lernwerkstatt.</p></div></details>
+    <details><summary>Claude benutzt die Lernwerkstatt nicht.</summary><div><p>Prüfe unter <strong>Plugins</strong>, ob die Lernwerkstatt installiert und eingeschaltet ist. Starte dann einen neuen Chat <strong>im Projekt</strong> und schreib „Was kann die Lernwerkstatt?“. Im Chat zeigen „/“ oder „+“ die Fähigkeiten der Lernwerkstatt.</p></div></details>
+    <details><summary>Ich finde das Plug-in nicht mehr.</summary><div><p>Das Plug-in ist kein eigener Ort, an dem man Chats startet. Es wirkt in deinen Chats. Verwalten (aktualisieren, ausschalten) kannst du es links unter <strong>Plugins</strong>.</p></div></details>
     <details><summary>Mein Chat ist weg.</summary><div><p>Chats aus einem Projekt findest du nur im Projekt selbst, nicht in der allgemeinen Liste. Links über <strong>Projekte</strong> → „Lernwerkstatt“ öffnen, oder oben die <strong>Suche</strong> nutzen.</p></div></details>
-    <details><summary>Claude fragt jedes Mal nach meinen Einstellungen.</summary><div><p>Dann liegt <strong>meine_einstellungen.md</strong> noch nicht im Projektwissen, oder der Chat wurde außerhalb des Projekts gestartet. Datei hochladen (Schritt 4) und neue Chats immer im Projekt beginnen.</p></div></details>
+    <details><summary>Claude fragt jedes Mal nach meinen Einstellungen.</summary><div><p>Dann liegt <strong>meine_einstellungen.md</strong> noch nicht im Projektwissen, oder der Chat wurde außerhalb des Projekts gestartet. Datei hochladen (Schritt 5) und neue Chats immer im Projekt beginnen.</p></div></details>
     <details><summary>Wie bekomme ich eine neue Version?</summary><div><p>Unter <strong>Plugins</strong> bei der Lernwerkstatt nach einem Update schauen. Erscheint keins, das Plug-in entfernen und mit derselben Adresse aus Schritt 2 neu installieren. Deine Projekte und Unterlagen bleiben dabei erhalten.</p></div></details>
     <details><summary>Die Seite sieht auf dem iPad anders aus.</summary><div><p>Öffne die Datei direkt aus OneDrive bzw. „Dateien“ in Safari und nicht in einer Vorschau. Bleibt ein Fehler, beschreib ihn im Chat mit einem Bildschirmfoto: Claude repariert die Seite.</p></div></details>
     <details><summary>Klappt das mit dem kostenlosen Konto?</summary><div><p>Zum Ausprobieren ja. Für regelmäßiges Arbeiten reicht die Nutzung im kostenlosen Zugang meist nicht, weil ganze Lernseiten umfangreich sind.</p></div></details>
-    <details><summary>Wem gebe ich Rückmeldung?</summary><div><p>Der Person, die dir die Lernwerkstatt empfohlen hat. Fehler, Wünsche und gute Ideen fließen in die nächste Version ein, die du dann über das Update bekommst.</p></div></details>
+    <details><summary>Wem gebe ich Rückmeldung?</summary><div><p>Der Person, die dir die Lernwerkstatt empfohlen hat. Fehler, Wünsche und gute Ideen fließen in die nächste Version ein.</p></div></details>
   </section>
 </main>
 

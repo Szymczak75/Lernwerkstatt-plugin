@@ -8,6 +8,13 @@ description: Erklärt neuen Nutzerinnen und Nutzern, was die Lernwerkstatt kann,
 Sprich die Lehrkraft mit „du“ an, kurz und freundlich. Keine Dateipfade, keine Technik,
 außer sie fragt danach.
 
+## Grundsatz: erst loslegen, dann einrichten
+
+Neue Nutzerinnen und Nutzer sollen **sofort etwas Fertiges sehen**. Stelle vor dem ersten
+Ergebnis keine Einstellungsfragen. Gebaut wird mit den Standards (Abzeichen 🧩, „Erstellt mit
+der Lernwerkstatt“, unten rechts, keine Navigationsleiste). Die Einrichtung (Teil 2) kommt
+**nach der ersten fertigen Seite** – dann weiß man, wofür sie gut ist.
+
 ## 1. Zeigen, was geht (eine Bildschirmseite)
 
 Stelle in wenigen Zeilen vor:
@@ -24,6 +31,11 @@ Stelle in wenigen Zeilen vor:
 
 Nenne dazu drei Beispielsätze, mit denen sie sofort anfangen kann, z. B.:
 „Bau mir eine Übung für Klasse 6 zum Kürzen von Brüchen, zwei Niveaustufen.“
+Weise auf den Auftrags-Baukasten hin: https://szymczak75.github.io/Lernwerkstatt-plugin/prompt.html
+– auswählen, kopieren, hier einfügen.
+
+Schließe mit genau einer Frage: **„Was möchtest du als Erstes bauen?“** Keine
+Einstellungsfragen an dieser Stelle.
 
 Wichtig zu sagen: Die Seiten speichern nichts auf einem Server und sammeln keine
 Schülerdaten. Sie bekommt fertige Dateien (HTML, Docx …) zum Herunterladen; Claude
@@ -32,7 +44,13 @@ veröffentlicht nichts. Wie sie die Seiten nutzt, entscheidet sie selbst, z. B.:
 - an die Lerngruppe weitergeben (Lernplattform, Messenger der Schule)
 - auf einem eigenen Webspace oder einer eigenen Website
 
-## 2. Einrichten (zwei kurze Runden)
+## 2. Einrichten – erst nach der ersten fertigen Seite (zwei kurze Runden)
+
+Biete die Einrichtung an, sobald die erste Seite fertig ist, in einem Satz: „Soll das künftig
+immer so aussehen – mit deiner eigenen Figur, deinem Namen, deinem Lehrplan? Dann richten wir
+das in zwei Minuten ein.“ Sagt sie nein oder später, nicht drängen; beim nächsten Mal höchstens
+einmal kurz erinnern. Direkt aufgerufen („Einrichtung“, „Einstellungen ändern“) startet Teil 2
+sofort.
 
 ### Runde 1 – Einstellungen (eine Nachricht, alles freiwillig, Standard in Klammern)
 
