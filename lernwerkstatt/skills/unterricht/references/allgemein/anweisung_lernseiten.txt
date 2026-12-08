@@ -161,6 +161,11 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Sozialform, Vergleich mit dem Partner, Sicherung) nur im Planungs-Docx bzw. auf der
     Lehrer-Website; die Schüler-Website dazu ist eine reine `_ue`. Bestehende `_ue` mit
     Ablauf oder Methode werden nur auf Wunsch umgebaut. `pruefe.py` meldet `UEBUNG`.
+41. **Wo konstruiert wird, zeichnen die SuS selbst (seit 08.12.2026, ANHANG A.2).** Geodreieck-Seiten,
+    Optik/Bildkonstruktion, Konstruktionen Klasse 5–8: Zeichenfeld aus `baustein_zeichenfeld.html`
+    (Stift oder Finger, Geodreieck mit harter Kante, Zirkel), nie selbst nachgebaut; in Storys das
+    Rätselgerät `konstruktion` (2.11). Auswertung über Soll-Elemente mit Toleranz, sonst
+    Selbstkontrolle mit Musterkonstruktion (erst nach dem Prüfen sichtbar, Nr. 9). `pruefe.py`: `ZF`.
 
 ---
 
@@ -930,6 +935,19 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   aber keine Sterne; die Punkte stehen in der Frage. Nach dem Prüfen erscheinen die Sterne (getroffene
   leuchten grün, verfehlte sind rot umrandet). `verdeckt: false` nur bewusst, wenn das Rätsel gerade das
   Ausprobieren üben soll. `pruefe.py` meldet `regler` ohne Angabe als Hinweis `STORY`.
+- **Konstruktion (Engine v27, 08.12.2026):** `konstruktion` – die Kinder konstruieren selbst im Zeichenfeld
+  (Baustein `baustein_zeichenfeld.html`, steckt unverändert im Story-Baustein; ANHANG A.2): ✏️ Stift (am Geodreieck rastet
+  der Strich auf die Kante ein), ✕ Punkt (rastet auf Schnitt- und Endpunkte ein), 🧽 Radierer, ↶ Rückgängig, ✋ Geodreieck
+  bewegen, 🧭 Zirkel. Mit dem Apple Pencil zeichnet nur noch der Stift (Hand darf aufliegen). Daten: `hintergrund` (eigenes
+  SVG in Feldkoordinaten: Spiegel, Gerade g, Gegenstand – Farben 2.2), `punkte: [{ x, y, name }]`, `werkzeuge:
+  ['geodreieck', 'zirkel']`, `soll: [{ typ, … }]` mit den Typen `punkt`, `strecke`, `gerade`, `lot`, `parallele`, `kreis`,
+  `bogen` (Felder im Kommentar des Datenblocks; Maßstab 20 Einheiten = 1 cm, Feld 600 × 400). Richtig, wenn **alle**
+  Soll-Elemente da sind (Toleranz 3 mm bzw. 2°); Hilfslinien stören nicht. Fehlt jeder gesetzte Punkt, kommt ein Hinweis
+  ohne Versuch. Die Frage nennt das Werkzeug und was markiert werden soll („Markiere G′ mit ✕“); kein Soll-Element steht
+  schon im Hintergrund (TEIL 0 Nr. 19). **Umwege** sind dieselbe Konstruktion mit anderer Lage (anderer Gegenstand,
+  anderer Abstand). Einsatz: Bildkonstruktion am ebenen Spiegel, Lot und Parallele, Abtragen mit dem Zirkel, Dreiecke,
+  Mittelsenkrechte. `pruefe.py` meldet unbekannte Soll-Typen und fehlende Werkzeuge (Kreis ohne Zirkel, Linie ohne
+  Geodreieck) als `STORY`, fehlenden Baustein als `ZF`.
 - **Szenenbilder (v4):** Bilder zur Geschichte (z. B. selbst generiert) kommen als WebP-data-URI
   (ca. 960 px breit, je ≤ 80 KB) in ein Objekt `BILD` im Datenblock und werden mit
   `szene(BILD.r1, 'Alt-Text')` in `geschichte`, `erwischt` oder `ende` gesetzt – nie als Datei
@@ -1496,6 +1514,7 @@ Sortieraufgaben laufen über das Antippen-Prinzip.
 |---|---|
 | **Hotspots / Beschriften** | Punkte auf einer Grafik antippen (z. B. Zellorganellen in Bio, Punkte/Winkel in Geometrie) – Trefferflächen großzügig (≥ 44×44px). |
 | **Punkte im Koordinatensystem setzen** | Tap setzt einen Punkt; Wert ablesen oder eintragen. Umsetzung per SVG/Canvas, Tap-Koordinaten über Pointer-Events. |
+| **Konstruktion im Zeichenfeld** | Selbst konstruieren mit Stift oder Finger, Geodreieck (harte Kante) und Zirkel – immer aus `baustein_zeichenfeld.html` (ANHANG A.2). Auswertung über Soll-Elemente, sonst Selbstkontrolle mit Musterkonstruktion. |
 | **Interaktiver Funktionsgraph** | Parameter verändern (z. B. \(f(x)=a·x+b\)), Graph reagiert live; per SVG/Canvas **ohne externe Bibliothek** (TEIL 8.1). Bewegliche Elemente (Punkt, Steigungsdreieck …) bevorzugt **direkt ziehen**; wird ein Slider verwendet, sitzt er **unmittelbar am Graphen**. **Nicht** auf Seiten, deren Auftrag „mit GeoGebra" lautet – dort ersetzt das Widget die Arbeit in der App (ANHANG B). |
 
 ### Schieberegler & bewegliche Objekte (an Bild/Grafik gebunden)
@@ -1844,7 +1863,9 @@ geht der `sessionStorage` verloren – auch auf Seiten mit Stufe 2. Deshalb gilt
   Seitenaufruf gelöscht. Weiterarbeiten verlängert die Frist. Der Leeren-Button löscht auch
   die Kopie. Nichts verlässt das Gerät.
 - **Nie in EXAM-Seiten** (`_exam`, `intern/EXAM/`): Dort gilt `anweisung_exam.md`.
-- **Geodreieck** bleibt beim reinen JS-Speicher (ANHANG A).
+- **Geodreieck** bleibt beim reinen JS-Speicher (ANHANG A). Im **Zeichenfeld** (ANHANG A.2) werden Zeichnung,
+  Zirkel und Prüfstand über `speicher` im `sessionStorage` gesichert (also mit Dauer-Speicher); nur die Lage des
+  Geodreiecks bleibt im JS-Speicher.
 - `pruefe.py`: `DAUER` (Baustein fehlt, steht nicht am Anfang des `<head>`, ist verändert
   oder mehrfach, oder steht auf einer EXAM-Seite).
 
@@ -2325,6 +2346,42 @@ Pflichtregeln für die Bedienung:
 - CSS-Regeln des Bausteins bleiben klassenbasiert (`.geo-stage`, `.geo-controls`, `.geoTri` …)
   und werden nie auf das nackte Element `svg` verallgemeinert – sonst werden MathJax-Formeln
   auf derselben Seite mit-skaliert (TEIL 7.7).
+
+------------------------------------------------------------------------------
+
+## A.2 Zeichenfeld: selbst konstruieren mit Geodreieck und Zirkel (seit 08.12.2026)
+
+Wo wirklich konstruiert wird (Geodreieck-Seiten, Optik/Bildkonstruktion, Konstruktionen Klasse 5–8), zeichnen
+die SuS selbst – mit Finger oder Apple Pencil. Referenz ist `baustein_zeichenfeld.html` (Ordner `geodreieck`,
+mit Demo: Lot fällen, Bild am ebenen Spiegel, Kreis und Strecke abtragen). Der Block von `BAUSTEIN: Zeichenfeld`
+bis `ENDE BAUSTEIN Zeichenfeld` kommt **unverändert** in den `<head>`; nichts davon nachbauen. Aufruf:
+`ZF.feld(container, optionen)` (gleich: `mountZeichenfeld`). Optionen, Soll-Typen und Rückgabe stehen im
+Kopfkommentar des Bausteins.
+
+Pflichtregeln:
+- **Werkzeuge:** Stift (Freihand), Punkt, Radierer (ganze Striche), Rückgängig, Leeren; dazu je Aufgabe
+  Geodreieck und/oder Zirkel (`werkzeuge`). Linienfarben nur aus dem Farbschema (2.2).
+- **Harte Kante:** Liegt das Geodreieck an und beginnt ein Strich nahe der langen Kante oder einer Kathete
+  (12 px), wird er exakt auf die Kante gelegt. Das Lot entsteht wie im Heft: Mittellinie auf g, Kante durch P.
+- **Geodreieck:** Kernregeln aus ANHANG A unverändert (innerhalb der Gradskala ziehen = verschieben, außerhalb =
+  um den Nullpunkt drehen, Presets, kein Slider, `setPointerCapture`, `requestAnimationFrame`). Umschalter
+  „✋ Geodreieck bewegen“ / Zeichenwerkzeuge – so springt am iPad nichts.
+- **Zirkel:** Nadel setzen bzw. ziehen, Bleistiftspitze ziehen = Radius (Anzeige in cm, 1-mm-Schritte, ± Knöpfe,
+  rastet auf Punkte ein). Gezeichnet wird **nur am blauen Griff** oben, wo die Schenkel zusammenstoßen
+  (im Kreis ziehen = Kreis oder Kreisbogen); Berührungen daneben bewirken nichts – so entstehen keine
+  versehentlichen Bögen oder Radiusänderungen. Der Radius bleibt eingestellt (Strecken abtragen).
+- **iPad:** kein Seiten-Scrollen auf dem Feld (`touch-action:none`, `touchmove` nicht-passiv abgefangen);
+  wird ein Stift erkannt (`pointerType 'pen'`), zeichnet nur noch der Stift (Handballen), umschaltbar.
+- **Auswertung:** `soll` mit Toleranz (Vorgabe 3 mm bzw. 2°) → sattes Grün/Rot (5.1), bei Rot die Liste der
+  noch fehlenden Teile (ihre `name`n), keine Lösung. Ohne `soll` Selbstkontrolle. Die Musterkonstruktion (Amber,
+  gestrichelt) bleibt `display:none`, bis geprüft wurde (TEIL 0 Nr. 9). Leeren ist das Zurücksetzen (5.4).
+- **Zustand:** `speicher` mit eigenem Schlüssel je Aufgabe (`lw:seite:v1:a1`) → `sessionStorage` + Dauer-Speicher
+  (TEIL 6); Lage des Geodreiecks nur im JS-Speicher; kein `localStorage`.
+- **Keine Lösung im Hintergrund:** Vorgegeben sind Gegenstand, Spiegel, Gerade, Punkte – nie ein Soll-Element
+  (TEIL 0 Nr. 19). Die Aufgabe nennt das Werkzeug und was zu markieren ist.
+- **Story:** Rätselgerät `konstruktion` (2.11) – derselbe Baustein, die Engine prüft.
+- Änderungen nur im Wartungs-Projekt: Versionsnummer im Kopfkommentar und `ZF_VERSION` in `pruefe.py`
+  gemeinsam erhöhen und den Block in `baustein_story.html` mitziehen.
 
 ------------------------------------------------------------------------------
 

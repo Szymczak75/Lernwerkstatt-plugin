@@ -23,7 +23,9 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 07.12.2026 (DAUER: Dauer-Speicher (baustein_dauerspeicher.html, 7 Tage) fehlt/verändert/nicht am
+Stand: 08.12.2026 (ZF: Zeichenfeld (baustein_zeichenfeld.html) genutzt, aber Block fehlt = FEHLER, alte Fassung = Hinweis
+       ZFALT, ANHANG A.2; Story-Engine v27: Konstruktion 'konstruktion' – Prüfung STORY: soll-Elemente, Werkzeuge;
+       07.12.2026: DAUER: Dauer-Speicher (baustein_dauerspeicher.html, 7 Tage) fehlt/verändert/nicht am
        Anfang des <head> oder auf einer EXAM-Seite = FEHLER, TEIL 6.2; STORAGE: localStorage nur im Baustein;
        FTBRUCH: Bruchrechnung Klasse 5–10 mit Freitextfeld ohne Formeltool = Hinweis, TEIL 4.7;
        05.12.2026: STORYEN: Story ohne englische Fassung STORY.en bzw. unvollständig = Hinweis, Sprachfach mit STORY.en = Hinweis, TEIL 2.11;
@@ -122,7 +124,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v26'
+STORY_VERSION = 'v27.1'
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -134,13 +136,20 @@ STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'fang',                                                # v14: Fangspiel
                'suchbild',                                            # v15: Suchbild
                'prisma',                                              # v21: Prismen und Würfel
-               'pfeil', 'zeigen')                                     # v23: Pfeil und Bogen, Stelle zeigen
+               'pfeil', 'zeigen',                                     # v23: Pfeil und Bogen, Stelle zeigen
+               'konstruktion')                                        # v27: Konstruktion (Zeichenfeld)
 STORY_KURS_MODUS = ('fahrzeug', 'gruppe', 'wesen')
 STORY_FAHRZEUGE = ('boot', 'uboot', 'floss', 'schlitten', 'kutsche', 'lore', 'ballon', 'rakete')
 STORY_GELAENDE = ('wasser', 'tiefsee', 'zelle', 'schnee', 'land', 'himmel', 'weltall')
 STORY_RUNEN = ('sonne', 'mond', 'stern', 'auge', 'spirale', 'welle', 'blitz', 'schluessel', 'krone', 'blatt',
                'dreieck', 'raute')
 STORY_WESEN = ('eule', 'fuchs', 'drache', 'roboter', 'geist', 'zwerg', 'golem', 'fee', 'troll', 'organell')
+
+STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis', 'bogen')
+
+# Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
+ZF_VERSION = 'v1'
+ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
 FT_VERSION = 'v2'
@@ -791,7 +800,8 @@ def pruefe(pfad):
                          len(re.findall(r"\bart:\s*'suchbild'", t)) + \
                          len(re.findall(r'\bziele:\s*\[[^\]]*?\bok:\s*true', t, re.S)) + \
                          len(re.findall(r'\bstellen:\s*\[[^\]]*?\bok:\s*true', t, re.S)) + \
-                         len(re.findall(r"\bwort:\s*['\[]", t))
+                         len(re.findall(r"\bwort:\s*['\[]", t)) + \
+                         len(re.findall(r"\bsoll:\s*\[\s*\{\s*typ:", t))          # v27: Konstruktion
                 # v3: Antwortarten und Rätselgeräte
                 for a in re.findall(r"\bart:\s*'([^']*)'", t):
                     if a not in STORY_ARTEN:
@@ -1063,6 +1073,24 @@ def pruefe(pfad):
                     zt = re.search(r'\bzeit:\s*(\d+)', seg)
                     if zt and not 15 <= int(zt.group(1)) <= 90:
                         fehler('STORY', "Karte %s: 'fang' mit zeit %s s – vorgesehen sind 15 bis 90" % (kid, zt.group(1)))
+                # v27: Konstruktion – bekannte Soll-Typen, passende Werkzeuge (Kreis/Bogen → Zirkel,
+                # Lot/Parallele/Gerade/Strecke → Geodreieck)
+                for km2 in re.finditer(r"\bart:\s*'konstruktion'", t):
+                    anf = t.rfind('raetsel:', 0, km2.start())
+                    end = t.find('tipps:', km2.end())
+                    seg = t[anf if anf >= 0 else km2.start():end if end >= 0 else len(t)]
+                    typen = re.findall(r"\btyp:\s*'([^']*)'", seg)
+                    if not typen:
+                        fehler('STORY', "Karte %s: 'konstruktion' ohne soll-Elemente ({ typ: … })" % kid)
+                    for ty in typen:
+                        if ty not in STORY_KONSTRUKTION:
+                            fehler('STORY', "Karte %s: 'konstruktion' mit unbekanntem Soll-Typ '%s'" % (kid, ty))
+                    wzm = re.search(r'\bwerkzeuge:\s*\[([^\]]*)\]', seg)
+                    wzl = re.findall(r"'([^']*)'", wzm.group(1)) if wzm else ['geodreieck', 'zirkel']
+                    if any(ty in ('kreis', 'bogen') for ty in typen) and 'zirkel' not in wzl:
+                        fehler('STORY', "Karte %s: 'konstruktion' verlangt Kreis/Bogen, aber werkzeuge ohne 'zirkel'" % kid)
+                    if any(ty in ('lot', 'parallele', 'gerade', 'strecke') for ty in typen) and 'geodreieck' not in wzl:
+                        fehler('STORY', "Karte %s: 'konstruktion' verlangt Linien, aber werkzeuge ohne 'geodreieck'" % kid)
                 # v15: Suchbild – Bild, 1 bis 12 Punkte mit x und y zwischen 0 und 100
                 for sm2 in re.finditer(r"\bart:\s*'suchbild'", t):
                     anf = t.rfind('raetsel:', 0, sm2.start())
@@ -1170,6 +1198,16 @@ def pruefe(pfad):
     elif story:
         fehler('TYP', 'Seite nutzt die Story-Engine, trägt aber typ="%s" – richtig ist typ="Story" '
                       'und Suffix _story' % typ)
+
+    # Zeichenfeld (ANHANG A.2): nur aus dem Baustein, aktuelle Fassung, einmal
+    if ZF_MARKE in h:
+        if '%s (%s' % (ZF_MARKE, ZF_VERSION) not in h:
+            hinweis('ZFALT', 'Zeichenfeld ist nicht die aktuelle Fassung %s – Baustein ersetzen (ANHANG A.2)' % ZF_VERSION)
+        if h.count(ZF_MARKE) != 1:
+            fehler('ZF', 'Zeichenfeld-Baustein mehrfach eingesetzt – einmal unverändert in den <head> (ANHANG A.2)')
+    elif re.search(r'\bZF\.feld\(|\bmountZeichenfeld\(', js) or re.search(r"\bart:\s*'konstruktion'", h):
+        fehler('ZF', 'Zeichenfeld genutzt, aber baustein_zeichenfeld.html fehlt – Block unverändert in den <head> setzen '
+                     '(ANHANG A.2; Story: Engine v27)')
 
     # Formeltool (TEIL 4.7): nur aus dem Baustein, aktuelle Fassung
     if FT_MARKE in h:

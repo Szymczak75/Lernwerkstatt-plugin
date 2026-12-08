@@ -96,7 +96,9 @@ globale `svg`-Regel, keine Nachfahren-Regel `.xyz svg`, keine Größenregel auf
 **7. Grafiken**
 Ist jede Grafik ein eigenes SVG, angesprochen über den Kind-Selektor (`.kos > svg`,
 `.figur > svg`)? Haben Koordinatensysteme Achsenbeschriftung, mindestens eine Einheit je
-Achse und Pfeilspitzen? Werden keine externen Dateien referenziert, die neben der HTML gar
+Achse und Pfeilspitzen? Wird konstruiert (Lot, Spiegelbild, Zirkel): zeichnen die SuS selbst im
+Zeichenfeld aus `baustein_zeichenfeld.html` (Anweisung ANHANG A.2) – mit `speicher`-Schlüssel je
+Aufgabe, ohne Soll-Element im Hintergrund, Musterkonstruktion erst nach dem Prüfen? Werden keine externen Dateien referenziert, die neben der HTML gar
 nicht existieren?
 
 **8. Layout & Abschluss**
@@ -386,6 +388,16 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Ablage: Story-Seiten immer in `<fach>/<klassenordner>/spiele/`, nie im Themenordner (TEIL 2.11).
 - **Antwortknöpfe mit langen Formeln überlappen** (22.11.2026, Escape Room Q1): Bei `wahl`-Optionen mit mehreren Bedingungen (z. B. \(f(1)=3;\ f''(1)=0;\ f'(1)=-2\)) ragte die Formel über den Knopf in den Nachbarknopf. Seitdem: mehrere Bedingungen **untereinander** (`m('…') + '<br>' + m('…')`), und das Baustein-CSS hält jede Formel im Knopf (`.optionen button > mjx-container`). Optionen immer mit geladenem MathJax ansehen.
 - **Escape Room mit echten Rätselgeräten** (25.11.2026, Bruchurwald Klasse 6): Gewünscht waren Uhrzeiger, Zahlenschloss und Diamanten am Zahlenstrahl – die Engine kannte nur Felder und Antippen. Seit Story-Engine v3: Antwortarten `uhr`, `schloss`, `steck`, `felder`, `schalter`, dazu `erwischt`/`wegTitel`; seit v4 das Fantasie-Paket (leuchtende Edelsteine, Uhr mit Minutenring und frei wählbaren Rollen, gezeichnete Hebel, einmal korrigieren bei Diamanten und Hebeln). Story-Seiten mit mehr Fantasie bleiben im selben Projekt – Neues kommt in den Baustein, nicht in eine Einzelseite. Geräte nie im Datenblock nachbauen; `pruefe.py` meldet unbekannte Antwortarten und Diamanten, die auf keinem Steckplatz liegen, als `STORY`.
+- **Story bricht beim Laden ab: „Cannot create property 'korr' on string“** (08.12.2026, Datei-Vorschau):
+  Unter dem Speicherschlüssel `lw:<Dateiname>:v1` lag der Zustand einer anderen Seite (gleicher
+  Dateiname in der Vorschau), die Engine übernahm ihn ungeprüft. Seit Story-Engine v27.1 wird ein
+  fremder Zustand verworfen. Ältere Storys bekommen das mit dem nächsten Engine-Update.
+- **Konstruieren nur angeschaut statt selbst gezeichnet** (08.12.2026, Detektivgeschichte Physik/Chemie
+  Kl. 7, Bildkonstruktion am ebenen Spiegel): Es gab nur das Gerät `gitter` (einen Gitterpunkt antippen) –
+  das Lot und das Abtragen des Abstands blieben im Kopf. Seitdem: Zeichenfeld `baustein_zeichenfeld.html`
+  mit Stift/Finger, Geodreieck mit harter Kante und Zirkel (Anweisung ANHANG A.2), in Storys das Gerät
+  `konstruktion` (Engine v27). Nie selbst nachbauen; `pruefe.py` meldet `ZF`/`ZFALT` und bei Storys
+  unbekannte Soll-Typen oder fehlende Werkzeuge als `STORY`. Am iPad mit Finger **und** Apple Pencil testen.
 - **Zeitliche Sperre ungefragt angenommen** (22.11.2026): Beim ersten Adventskalender wurde nur
   gefragt, *wie* gesperrt wird, nicht *ob*. Seitdem gilt 2.11 Nr. 4: die Sperre immer
   ausdrücklich abfragen, Vorgabe ist „ohne Sperre“.
@@ -563,4 +575,4 @@ Diese Punkte standen offen und sind inzwischen als Regel in
 
 ---
 
-*Stand: 07.12.2026 (Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
+*Stand: 08.12.2026 (Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
