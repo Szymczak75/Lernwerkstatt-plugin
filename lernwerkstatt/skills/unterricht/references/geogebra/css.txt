@@ -125,6 +125,7 @@
     font-size:1rem;font-weight:700;cursor:pointer;padding:.5rem .6rem;
   }
   .stufe-btn.aktiv{background:var(--akzent);color:#fff;}
+  .stufen-hinweis{margin:.9rem 0 -.4rem;font-weight:700;color:var(--akzent-dark);}
   .stufe-block{display:none;}
   .stufe-block.aktiv{display:block;}
   .stufe-marke{

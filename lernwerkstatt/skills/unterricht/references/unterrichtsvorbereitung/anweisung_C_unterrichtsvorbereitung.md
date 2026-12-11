@@ -188,6 +188,7 @@ Wenn es inhaltlich sinnvoll ist (z. B. Think-Phase, Partnerarbeit, Testphasen), 
 - **Escape Room, Adventskalender, Detektivgeschichte** (z. B. als Übungs- oder Vertretungsstunde): Schüler-Website als `_story`-Seite aus `baustein_story.html` – Rückfragen und Regeln in Lernseiten-Anweisung TEIL 2.11.
 - **Brüche oder Terme als Eingabe:** vorher fragen, ob Zähler/Nenner getrennt oder das Formeltool (Lernseiten-Anweisung TEIL 4.7). Bei Bruchrechnung bis Klasse 10 nie ein einfaches Textfeld – das Formeltool ist immer dabei.
 - Die Stufen werden als **dauerhaft sichtbare Buttons nebeneinander** angeboten (kein Dropdown, kein Aufklapp-Menü); der aktive Button ist hervorgehoben, jeder Button mindestens 44×44px
+- **Erst wählen, dann Aufgaben:** Keine Stufe vorausgewählt; über den Buttons „👇 Wähle die Schwierigkeitsstufe.“ (Oberstufe „Wählen Sie …“), die Aufgaben erscheinen erst nach der Wahl – auf jeder Karte mit Stufen (Lernseiten-Anweisung 2.3)
 - Niveauwechsel behält aktuelle Karte bei
 - Überschriften der Karten bleiben niveauunabhängig
 - Es muss eine echte inhaltliche Unterscheidung zwischen den Stufen geben – sonst nur eine oder zwei Stufen einblenden

@@ -134,6 +134,9 @@ dass kein Kontrollbild die gesuchte Lösung zeigt, und die Lehrplan-Einordnung.
 ### Niveaustufen (Übung)
 `stufenwahl(kid)` setzt die drei Knöpfe, `stufe(kid, 'g'\|'f'\|'p', inhalt)` je einen
 Block. Jede Stufe führt automatisch ihren eigenen Stand – Umschalten blendet nur um.
+Beim ersten Öffnen ist keine Stufe gewählt: `helfer.js` setzt darüber „👇 Wähle die
+Schwierigkeitsstufe.“ (Oberstufe „Wählen Sie …“), die Aufgaben erscheinen erst nach der Wahl
+(Lernseiten-Anweisung 2.3, seit 12.12.2026).
 
 ### Wissenstest
 `timer(32)` setzt den Pflicht-Orientierungstimer **über** die Reiterleiste,

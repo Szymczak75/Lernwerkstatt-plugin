@@ -161,6 +161,10 @@ function mountGeodreieck(container, geraden, optionen){
   let geraden_ = geraden.slice();
   const geo = { x:opt.start.x, y:opt.start.y, rot:opt.start.rot };  // Zustand im JS-Speicher
 
+  // ---- Sprache (11.12.2026): mit dem Sprach-Baustein auf Englisch (TEIL 3.9); optionen.sprache überstimmt ----
+  const EN = opt.sprache ? opt.sprache==='en' : !!(window.SPRACHE && window.SPRACHE.en);
+  const L = (de,en) => EN ? en : de;
+
   // ---- DOM aufbauen ----
   root.innerHTML='';
   const stage = document.createElementNS(SVGNS,'svg');
@@ -171,16 +175,17 @@ function mountGeodreieck(container, geraden, optionen){
   const controls=document.createElement('div'); controls.className='geo-controls';
   controls.innerHTML =
     `<div class="geo-rot">
-       <label>🔄 Drehung: <span class="geo-rotval">0°</span> <span class="geo-rot-hint">(außerhalb der Skala ziehen)</span></label>
+       <label>${L('🔄 Drehung: ','🔄 Rotation: ')}<span class="geo-rotval">0°</span> <span class="geo-rot-hint">${L('(außerhalb der Skala ziehen)','(drag outside the scale)')}</span></label>
        <div class="geo-presets">`+
          opt.presets.map(d=>`<button class="geo-btn geo-set" data-deg="${d}">${d}°</button>`).join('')+
        `</div>
      </div>
-     <button class="geo-btn geo-reset">📐 Geodreieck zurücklegen</button>`;
+     <button class="geo-btn geo-reset">${L('📐 Geodreieck zurücklegen','📐 Put the set square back')}</button>`;
   root.appendChild(controls);
   if(opt.hint){
     const h=document.createElement('p'); h.className='geo-hint';
-    h.innerHTML='👆 <b>Innerhalb</b> der Gradskala ziehen = <b>verschieben</b> · <b>außerhalb</b> ziehen = <b>drehen</b>.';
+    h.innerHTML=L('👆 <b>Innerhalb</b> der Gradskala ziehen = <b>verschieben</b> · <b>außerhalb</b> ziehen = <b>drehen</b>.',
+                  '👆 Drag <b>inside</b> the protractor scale = <b>move</b> · drag <b>outside</b> = <b>rotate</b>.');
     root.appendChild(h);
   }
 

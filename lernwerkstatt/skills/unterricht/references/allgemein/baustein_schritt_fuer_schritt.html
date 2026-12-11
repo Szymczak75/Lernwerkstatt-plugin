@@ -89,10 +89,92 @@
 })();
 </script>
 <!-- ============ ENDE BAUSTEIN Dauer-Speicher ============ -->
+<!-- ============================================================
+     BAUSTEIN: Sprache  (v1, 11.12.2026)
+     Lernseiten-Anweisung TEIL 3.9. Macht eine Seite zweisprachig (Deutsch/Englisch).
+     Pflicht auf jeder neuen Seite außer in Sprachfächern (Englisch, Deutsch, Französisch,
+     Latein, Spanisch, Italienisch …), DaF/DaZ und EXAM-Seiten.
+     Einfügen: UNVERÄNDERT im <head> direkt nach dem Dauer-Speicher (ohne Dauer-Speicher
+     direkt nach <meta charset>) – vor jedem anderen Skript, damit nichts flackert.
+
+     Sprachwahl (gleich wie die Story-Engine ab v26, ein Schlüssel für die ganze Website):
+       1. ?lang=en bzw. ?lang=de in der Adresse (z. B. für Links in sozialen Netzwerken) –
+          wird für die weiteren Seiten im Tab gemerkt,
+       2. sonst die Wahl in diesem Tab (sessionStorage 'lw:sprache'),
+       3. sonst die Gerätesprache: Deutsch → Deutsch, alles andere → Englisch.
+     Der Baustein setzt <html lang="de|en"> und auf Englisch den Tab-Titel aus
+     <meta name="titel-en" content="…"> (Pflicht-Meta-Tag zweisprachiger Seiten, auch für die Startseite). Den Umschalter (halbe Flagge 🇩🇪/🇬🇧) zeigt die
+     Navigationsleiste ab v8, sobald dieser Baustein in der Seite steht.
+
+     So schreibt die Seite ihre Texte:
+       - Statisch:  <p data-sp="de">Rechne aus.</p><p data-sp="en">Work out.</p>
+                    (auch <span data-sp="…">); das jeweils andere ist per CSS ausgeblendet.
+                    Gleicher Aufbau, gleiche Reihenfolge; Aufgabenfelder, Knöpfe mit Logik
+                    und SVG stehen nur EINMAL in der Seite, nur ihre Texte doppelt.
+       - Im Skript: SP('Richtig!', 'Correct!')  bzw.  SPRACHE.en  (true/false).
+       - Datenblöcke: var DATEN = {…, en: {…}};  DATEN = SPRACHE.mische(DATEN, DATEN.en);
+                    (Objekte Feld für Feld, Listen mit Objekten Eintrag für Eintrag, andere
+                    Listen ganz – wie STORY.en.)
+       - Wechsel:   SPRACHE.setze('en'|'de') speichert die Wahl und lädt die Seite neu;
+                    der Stand bleibt (sessionStorage).
+     Kein Übersetzungsdienst – alle Texte stehen fertig in der Seite (Anweisung 8.1).
+     ============================================================ -->
+<style>
+html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:none !important;}
+</style>
+<script>
+(function(){
+  "use strict";
+  var KEY = 'lw:sprache', sp = 'de';
+  try { var q = new URLSearchParams(location.search).get('lang');
+        if (q === 'en' || q === 'de') { sp = q; try { sessionStorage.setItem(KEY, q); } catch (e) {} } else q = null; } catch (e) { q = null; }
+  if (!q) {
+    var s = null; try { s = sessionStorage.getItem(KEY); } catch (e) {}
+    if (s === 'en' || s === 'de') sp = s;
+    else { var l = ''; try { l = (navigator.languages && navigator.languages[0]) || navigator.language || ''; } catch (e) {}
+           sp = !l || /^de\b/i.test(l) ? 'de' : 'en'; }
+  }
+  try { document.documentElement.lang = sp; } catch (e) {}
+  function mische(a, b){
+    if (b === undefined || b === null) return a;
+    if (Array.isArray(b)) {
+      if (!Array.isArray(a) || !b.some(function(x){ return x && typeof x === 'object' && !Array.isArray(x); })) return b;
+      return a.map(function(x, i){ return mische(x, b[i]); });
+    }
+    if (typeof b === 'object' && a && typeof a === 'object' && !Array.isArray(a)) {
+      var o = {};
+      Object.keys(a).forEach(function(k){ if (k !== 'en') o[k] = a[k]; });
+      Object.keys(b).forEach(function(k){ o[k] = mische(a[k], b[k]); });
+      return o;
+    }
+    return b;
+  }
+  function setze(neu){
+    if (neu !== 'en' && neu !== 'de') return;
+    var u = null; try { u = new URL(location.href); } catch (e) {}
+    try {
+      sessionStorage.setItem(KEY, neu);
+      if (u && u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u.toString()); }
+      location.reload();
+    } catch (e) { if (u) { u.searchParams.set('lang', neu); location.replace(u.toString()); } }
+  }
+  window.SPRACHE = { sp: sp, en: sp === 'en', mische: mische, setze: setze };
+  if (sp === 'en') document.addEventListener('DOMContentLoaded', function(){   /* Titel im Tab */
+    var m = document.querySelector('meta[name="titel-en"]');
+    if (m && m.content) document.title = m.content;
+  });
+  window.SP = function(de, en){ return sp === 'en' && en != null ? en : de; };
+})();
+</script>
+<!-- ============ ENDE BAUSTEIN Sprache ============ -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- =============================================================================
-     VORLAGE: Schritt-für-Schritt-Seite (_sfs)  ·  baustein_schritt_fuer_schritt.html (v3, 22.11.2026)
+     VORLAGE: Schritt-für-Schritt-Seite (_sfs)  ·  baustein_schritt_fuer_schritt.html (v4, 11.12.2026)
      Lernseiten-Anweisung TEIL 2.7. Gepflegt im Wartungs-Projekt.
+     v4: zweisprachig Deutsch/Englisch (TEIL 3.9). Sprach-Baustein steht im <head>, die Engine spricht
+         mit. Eigene Texte als data-sp-Paare (<span data-sp="de">…</span><span data-sp="en">…</span>),
+         englische Namen für die Auswertung in data-titel-en (Schritt, Aufgabe) und data-kurz-en (Karte),
+         Meta-Tag titel-en. Nur deutsch (Sprachfach, DaZ): Sprach-Baustein und titel-en entfernen.
      v3: Formeltool (baustein_formeltool.html, TEIL 4.7) in der Wiederholung: statt input.in
          ein <span class="ftfeld" data-ans="3/4" data-eingabe="getrennt|gemischt|formel"
          [data-gekuerzt] aria-label="…"></span>; Terme: <span class="ftfeld" data-term="5x-8"
@@ -133,6 +215,7 @@
 <meta name="fach" content="mathe">
 <meta name="oberthema" content="Differentialrechnung">
 <meta name="thema" content="Tangentengleichung">
+<meta name="titel-en" content="Tangent equation – step by step (template)"><!-- ANPASSEN: englischer Titel (TEIL 3.9) -->
 <meta name="kernkompetenzen" content="K8-6, K8-8, K8-9"><!-- ANPASSEN: Kürzel aus kernkompetenzen.md (TEIL 2.9) -->
 <script>
   MathJax = {
@@ -236,6 +319,7 @@ table.vorlage td.leer{height:2.6rem;background:#fff}
 .nvbtn.active{background:var(--blue);color:#fff}
 .stufe{display:none}
 .stufe.active{display:block}
+.nv-hinweis{margin:8px 0 4px;font-weight:700;color:var(--blue-dark)}
 .task{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:16px 0;background:var(--card)}
 .task .auftrag{margin:0 0 10px}
 .task .auftrag b.nr{color:var(--blue-dark)}
@@ -304,10 +388,12 @@ table.ausw th{background:var(--blue-light)}
 .dino-tipp-fest{right:96px!important;bottom:34px!important;left:auto!important;top:auto!important}
 </style>
 <!-- =============================================================================
-     BAUSTEIN: Formeltool  (v2, 25.11.2026)
+     BAUSTEIN: Formeltool  (v2.1, 11.12.2026)
      Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_formeltool.html).
      Einfügen: UNVERÄNDERT in den <head> (vom Kommentar BAUSTEIN bis ENDE BAUSTEIN).
      Einfache Form – keine Verschachtelung: In jedem Kästchen steht normaler Text.
+     v2.1: zweisprachig – mit dem Sprach-Baustein (TEIL 3.9) auf Englisch alle Tasten-Titel und
+         Screenreader-Bezeichnungen englisch (Bedienung gleich, Malpunkt bleibt ·).
      v2: Tastenleiste dezent UNTER der Eingabezeile, nur sichtbar, solange das Feld aktiv ist
          (Option leiste:'immer' zeigt sie dauerhaft). Die Grundlinie des Feldes ist die der
          Eingabezeile – eine Bezeichnung davor (b =) steht auf gleicher Höhe
@@ -346,7 +432,7 @@ table.ausw th{background:var(--blue-light)}
      Tasten ≥ 44×44 px, Farben nur aus dem Schema (TEIL 2.2).
      ========================================================================== -->
 <style>
-/* ===== BAUSTEIN-CSS: Formeltool (v2) ===== */
+/* ===== BAUSTEIN-CSS: Formeltool (v2.1) ===== */
 .ft{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;vertical-align:baseline;color-scheme:light;}
 .ft-leiste{display:none;flex-wrap:wrap;gap:.3rem;margin:.35rem 0 0;}
 .ft.ft-aktiv > .ft-leiste,.ft.ft-immer > .ft-leiste{display:flex;}
@@ -393,25 +479,28 @@ table.ausw th{background:var(--blue-light)}
 </style>
 <script>
 /* ============================================================
-   BAUSTEIN: Formeltool-Engine (v2, 25.11.2026) – unverändert übernehmen
+   BAUSTEIN: Formeltool-Engine (v2.1, 11.12.2026) – unverändert übernehmen
    ============================================================ */
 var FT = (function(){
 "use strict";
-var VERSION = 'v2';
+var VERSION = 'v2.1';
+var EN = !!(window.SPRACHE && window.SPRACHE.en);          /* v2.1: Sprach-Baustein, TEIL 3.9 */
+function TX(de, en){ return EN ? en : de; }
 var SLOTS = { x:['v'], bruch:['z','n'], gem:['g','z','n'], hoch:['v'], tief:['v'], wurzel:['v'], nwurzel:['n','v'] };
-var NAMEN = { z:'Zähler', n:'Nenner', g:'Ganze', v:'Eingabe' };
+var NAMEN = EN ? { z:'numerator', n:'denominator', g:'whole number', v:'input' }
+              : { z:'Zähler', n:'Nenner', g:'Ganze', v:'Eingabe' };
 var TASTEN = {
-  bruch:   { titel:'Bruch', html:'<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
-  gem:     { titel:'gemischte Zahl', html:'1<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
-  hoch:    { titel:'Hochzahl', html:'x<span class="ft-sym-hoch">n</span>' },
-  tief:    { titel:'Index (tiefgestellt)', html:'x<span class="ft-sym-tief">1</span>' },
-  wurzel:  { titel:'Quadratwurzel', html:'√<span class="ft-sym-wz">x</span>' },
-  nwurzel: { titel:'n-te Wurzel', html:'<span class="ft-sym-nw">n</span>√<span class="ft-sym-wz">x</span>' },
-  mal:     { titel:'Malpunkt', html:'·', zeichen:'·' },
-  klammer: { titel:'Klammer auf', html:'(', zeichen:'(' },
-  klammerzu: { titel:'Klammer zu', html:')', zeichen:')' },
-  minus:   { titel:'Minus', html:'−', zeichen:'-' },
-  loeschen:{ titel:'Baustein löschen', html:'⌫' }
+  bruch:   { titel:TX('Bruch', 'fraction'), html:'<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
+  gem:     { titel:TX('gemischte Zahl', 'mixed number'), html:'1<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
+  hoch:    { titel:TX('Hochzahl', 'exponent'), html:'x<span class="ft-sym-hoch">n</span>' },
+  tief:    { titel:TX('Index (tiefgestellt)', 'subscript'), html:'x<span class="ft-sym-tief">1</span>' },
+  wurzel:  { titel:TX('Quadratwurzel', 'square root'), html:'√<span class="ft-sym-wz">x</span>' },
+  nwurzel: { titel:TX('n-te Wurzel', 'n-th root'), html:'<span class="ft-sym-nw">n</span>√<span class="ft-sym-wz">x</span>' },
+  mal:     { titel:TX('Malpunkt', 'multiplication sign'), html:'·', zeichen:'·' },
+  klammer: { titel:TX('Klammer auf', 'opening bracket'), html:'(', zeichen:'(' },
+  klammerzu: { titel:TX('Klammer zu', 'closing bracket'), html:')', zeichen:')' },
+  minus:   { titel:TX('Minus', 'minus'), html:'−', zeichen:'-' },
+  loeschen:{ titel:TX('Baustein löschen', 'delete block'), html:'⌫' }
 };
 var STANDARD = ['bruch','gem','hoch','tief','wurzel','nwurzel','mal','loeschen'];
 
@@ -687,7 +776,7 @@ function ftFeld(el, opt){
   this.zeile = document.createElement('div');
   this.zeile.className = 'ft-zeile';
   this.zeile.setAttribute('role', 'group');
-  this.zeile.setAttribute('aria-label', opt.label || 'Eingabe');
+  this.zeile.setAttribute('aria-label', opt.label || TX('Eingabe', 'input'));
   this.box.appendChild(this.zeile);
   if (this.leiste) this.box.appendChild(this.leiste);
   el.appendChild(this.box);
@@ -740,30 +829,30 @@ ftFeld.prototype.zeichne = function(ziel){
     var w;
     switch (p.t) {
       case 'x':
-        z.appendChild(inp(i, 'v', 'ft-x', fd.opt.label || 'Eingabe')); break;
+        z.appendChild(inp(i, 'v', 'ft-x', fd.opt.label || TX('Eingabe', 'input'))); break;
       case 'bruch':
         w = span('ft-bruch');
-        var o = span('ft-oben'); o.appendChild(inp(i, 'z', 'ft-s', 'Zähler'));
-        var u = span('ft-unten'); u.appendChild(inp(i, 'n', 'ft-s', 'Nenner'));
+        var o = span('ft-oben'); o.appendChild(inp(i, 'z', 'ft-s', NAMEN.z));
+        var u = span('ft-unten'); u.appendChild(inp(i, 'n', 'ft-s', NAMEN.n));
         w.appendChild(o); w.appendChild(u); z.appendChild(w); break;
       case 'gem':
-        w = span('ft-gem'); w.appendChild(inp(i, 'g', 'ft-s', 'Ganze'));
+        w = span('ft-gem'); w.appendChild(inp(i, 'g', 'ft-s', NAMEN.g));
         var b = span('ft-bruch');
-        var o2 = span('ft-oben'); o2.appendChild(inp(i, 'z', 'ft-s', 'Zähler'));
-        var u2 = span('ft-unten'); u2.appendChild(inp(i, 'n', 'ft-s', 'Nenner'));
+        var o2 = span('ft-oben'); o2.appendChild(inp(i, 'z', 'ft-s', NAMEN.z));
+        var u2 = span('ft-unten'); u2.appendChild(inp(i, 'n', 'ft-s', NAMEN.n));
         b.appendChild(o2); b.appendChild(u2); w.appendChild(b); z.appendChild(w); break;
       case 'hoch':
-        w = span('ft-hoch'); w.appendChild(inp(i, 'v', 'ft-s', 'Hochzahl')); z.appendChild(w); break;
+        w = span('ft-hoch'); w.appendChild(inp(i, 'v', 'ft-s', TX('Hochzahl', 'exponent'))); z.appendChild(w); break;
       case 'tief':
-        w = span('ft-tief'); w.appendChild(inp(i, 'v', 'ft-s', 'Index')); z.appendChild(w); break;
+        w = span('ft-tief'); w.appendChild(inp(i, 'v', 'ft-s', TX('Index', 'subscript'))); z.appendChild(w); break;
       case 'wurzel':
         w = span('ft-wurzel'); var wz = span('ft-wz'); wz.textContent = '√'; w.appendChild(wz);
-        var r = span('ft-rad'); r.appendChild(inp(i, 'v', 'ft-s', 'unter der Wurzel')); w.appendChild(r);
+        var r = span('ft-rad'); r.appendChild(inp(i, 'v', 'ft-s', TX('unter der Wurzel', 'under the root'))); w.appendChild(r);
         z.appendChild(w); break;
       case 'nwurzel':
-        var nw = span('ft-nw'); nw.appendChild(inp(i, 'n', 'ft-s', 'Wurzelexponent')); z.appendChild(nw);
+        var nw = span('ft-nw'); nw.appendChild(inp(i, 'n', 'ft-s', TX('Wurzelexponent', 'root index'))); z.appendChild(nw);
         w = span('ft-wurzel'); var wz2 = span('ft-wz'); wz2.textContent = '√'; w.appendChild(wz2);
-        var r2 = span('ft-rad'); r2.appendChild(inp(i, 'v', 'ft-s', 'unter der Wurzel')); w.appendChild(r2);
+        var r2 = span('ft-rad'); r2.appendChild(inp(i, 'v', 'ft-s', TX('unter der Wurzel', 'under the root'))); w.appendChild(r2);
         z.appendChild(w); break;
     }
   });
@@ -868,65 +957,65 @@ return {
 <!-- ANPASSEN: Kopf -->
 <header class="kopf">
   <div class="inner">
-    <div class="meta">EF · Mathematik · Schritt für Schritt</div>
-    <h1>Tangentengleichung – Schritt für Schritt</h1>
-    <p>Erst im Heft rechnen, dann die Lösung aufdecken und sich selbst kontrollieren.</p>
+    <div class="meta"><span data-sp="de">EF · Mathematik · Schritt für Schritt</span><span data-sp="en">EF · Mathematics · Step by step</span></div>
+    <h1><span data-sp="de">Tangentengleichung – Schritt für Schritt</span><span data-sp="en">Tangent equation – step by step</span></h1>
+    <p data-sp="de">Erst im Heft rechnen, dann die Lösung aufdecken und sich selbst kontrollieren.</p><p data-sp="en">Work it out in your exercise book first, then reveal the solution and check yourself.</p>
   </div>
 </header>
 
 <div class="wrap">
 <!-- ANPASSEN: Reiter – Aufgabenkarten zuerst, Wiederholung vorletzte, Auswertung letzte Karte -->
 <nav class="tabs">
-  <button class="tab active" data-ziel="k1">Aufgabe · Tangente</button>
-  <button class="tab" data-ziel="k2">Wiederholung</button>
-  <button class="tab" data-ziel="k3">Auswertung</button>
+  <button class="tab active" data-ziel="k1"><span data-sp="de">Aufgabe · Tangente</span><span data-sp="en">Task · Tangent</span></button>
+  <button class="tab" data-ziel="k2"><span data-sp="de">Wiederholung</span><span data-sp="en">Revision</span></button>
+  <button class="tab" data-ziel="k3"><span data-sp="de">Auswertung</span><span data-sp="en">Results</span></button>
 </nav>
 
 <!-- ANPASSEN: Aufgabenkarte (beliebig viele) -->
-<section class="karte active" id="k1" data-kurz="Tangente">
-  <h2>Aufgabe: Tangente an einen Funktionsgraphen</h2>
-  <div class="op-tags"><span class="op-tag">ohne Hilfsmittel</span><span class="op-tag">rechnerisch</span></div>
-  <div class="story"><p>Gegeben ist \(f(x)=x^3-2x\). Bestimmen Sie die Gleichung der Tangente an den Graphen von \(f\) an der Stelle \(x_0=1\).</p></div>
+<section class="karte active" id="k1" data-kurz="Tangente" data-kurz-en="Tangent">
+  <h2><span data-sp="de">Aufgabe: Tangente an einen Funktionsgraphen</span><span data-sp="en">Task: tangent to the graph of a function</span></h2>
+  <div class="op-tags"><span class="op-tag"><span data-sp="de">ohne Hilfsmittel</span><span data-sp="en">no calculator</span></span><span class="op-tag"><span data-sp="de">rechnerisch</span><span data-sp="en">by calculation</span></span></div>
+  <div class="story"><div data-sp="de"><p>Gegeben ist \(f(x)=x^3-2x\). Bestimmen Sie die Gleichung der Tangente an den Graphen von \(f\) an der Stelle \(x_0=1\).</p></div><div data-sp="en"><p>Let \(f(x)=x^3-2x\). Determine the equation of the tangent to the graph of \(f\) at \(x_0=1\).</p></div></div>
 
-  <div class="schritt" data-step="t1" data-titel="Ableitung und Steigung">
-    <h3><span class="snr">1</span>Ableitung und Steigung</h3>
-    <div class="heft"><p>📝 <b>Im Heft:</b> Bilden Sie die erste Ableitung von \(f\) und berechnen Sie damit die Steigung der Tangente an der Stelle \(x_0=1\).</p></div>
-    <div class="loesung"><p><span class="lbl">Ableitung</span>\(f'(x)=3x^2-2\)</p><p><span class="lbl">Ergebnis</span>\(m=f'(1)=3-2=1\)</p></div>
+  <div class="schritt" data-step="t1" data-titel="Ableitung und Steigung" data-titel-en="Derivative and gradient">
+    <h3><span class="snr">1</span><span data-sp="de">Ableitung und Steigung</span><span data-sp="en">Derivative and gradient</span></h3>
+    <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Bilden Sie die erste Ableitung von \(f\) und berechnen Sie damit die Steigung der Tangente an der Stelle \(x_0=1\).</span><span data-sp="en">Find the first derivative of \(f\) and use it to calculate the gradient of the tangent at \(x_0=1\).</span></p></div>
+    <div class="loesung"><p><span class="lbl"><span data-sp="de">Ableitung</span><span data-sp="en">Derivative</span></span>\(f'(x)=3x^2-2\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(m=f'(1)=3-2=1\)</p></div>
   </div>
 
-  <div class="schritt" data-step="t2" data-titel="Berührpunkt">
-    <h3><span class="snr">2</span>Berührpunkt</h3>
-    <div class="heft"><p>📝 <b>Im Heft:</b> Berechnen Sie den Funktionswert an der Stelle \(x_0=1\) und geben Sie den Berührpunkt an.</p></div>
-    <div class="loesung"><p>\(f(1)=1-2=-1\)</p><p><span class="lbl">Ergebnis</span>\(B(1|-1)\)</p></div>
+  <div class="schritt" data-step="t2" data-titel="Berührpunkt" data-titel-en="Point of contact">
+    <h3><span class="snr">2</span><span data-sp="de">Berührpunkt</span><span data-sp="en">Point of contact</span></h3>
+    <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Berechnen Sie den Funktionswert an der Stelle \(x_0=1\) und geben Sie den Berührpunkt an.</span><span data-sp="en">Calculate the function value at \(x_0=1\) and state the point of contact.</span></p></div>
+    <div class="loesung"><p>\(f(1)=1-2=-1\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(B(1|-1)\)</p></div>
   </div>
 
-  <div class="weg"><p class="weg-titel">Schritt 3 – wählen Sie einen der beiden Wege</p><p>Beide führen zum selben Ziel. Bewerten Sie den Weg, den Sie gerechnet haben.</p></div>
+  <div class="weg"><div data-sp="de"><p class="weg-titel">Schritt 3 – wählen Sie einen der beiden Wege</p><p>Beide führen zum selben Ziel. Bewerten Sie den Weg, den Sie gerechnet haben.</p></div><div data-sp="en"><p class="weg-titel">Step 3 – choose one of the two methods</p><p>Both lead to the same result. Rate the method you used.</p></div></div>
 
-  <div class="schritt" data-step="t3a" data-wahl="gleichung" data-titel="Tangentengleichung (Punkt-Steigungs-Form)">
-    <h3><span class="snr">3a</span>Tangentengleichung mit der Punkt-Steigungs-Form</h3>
-    <div class="heft"><p>📝 <b>Im Heft:</b> Setzen Sie Ihre Steigung aus Schritt 1 und Ihren Berührpunkt aus Schritt 2 in \(t(x)=m\cdot(x-x_0)+f(x_0)\) ein und vereinfachen Sie.</p></div>
-    <div class="loesung"><p>\(t(x)=1\cdot(x-1)+(-1)\)</p><p><span class="lbl">Ergebnis</span>\(t(x)=x-2\)</p></div>
+  <div class="schritt" data-step="t3a" data-wahl="gleichung" data-titel="Tangentengleichung (Punkt-Steigungs-Form)" data-titel-en="Tangent equation (point-gradient form)">
+    <h3><span class="snr">3a</span><span data-sp="de">Tangentengleichung (Punkt-Steigungs-Form)</span><span data-sp="en">Tangent equation (point-gradient form)</span></h3>
+    <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Setzen Sie Ihre Steigung aus Schritt 1 und Ihren Berührpunkt aus Schritt 2 in \(t(x)=m\cdot(x-x_0)+f(x_0)\) ein und vereinfachen Sie.</span><span data-sp="en">Substitute your gradient from step 1 and your point of contact from step 2 into \(t(x)=m\cdot(x-x_0)+f(x_0)\) and simplify.</span></p></div>
+    <div class="loesung"><p>\(t(x)=1\cdot(x-1)+(-1)\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(t(x)=x-2\)</p></div>
   </div>
 
-  <div class="schritt" data-step="t3b" data-wahl="gleichung" data-titel="Tangentengleichung (Ansatz y = mx + b)">
-    <h3><span class="snr">3b</span>Tangentengleichung mit dem Ansatz \(t(x)=mx+b\)</h3>
-    <div class="heft"><p>📝 <b>Im Heft:</b> Setzen Sie Ihre Steigung aus Schritt 1 in den Ansatz ein. Bestimmen Sie \(b\) mit einer Punktprobe am Berührpunkt.</p></div>
-    <div class="loesung"><p>\(t(x)=1\cdot x+b\). Punktprobe mit \(B(1|-1)\): \(-1=1+b\) ⇒ \(b=-2\)</p><p><span class="lbl">Ergebnis</span>\(t(x)=x-2\)</p></div>
+  <div class="schritt" data-step="t3b" data-wahl="gleichung" data-titel="Tangentengleichung (Ansatz y = mx + b)" data-titel-en="Tangent equation (y = mx + b)">
+    <h3><span class="snr">3b</span><span data-sp="de">Tangentengleichung (Ansatz y = mx + b)</span><span data-sp="en">Tangent equation (y = mx + b)</span></h3>
+    <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Setzen Sie Ihre Steigung aus Schritt 1 in den Ansatz \(t(x)=mx+b\) ein. Bestimmen Sie \(b\) mit einer Punktprobe am Berührpunkt.</span><span data-sp="en">Substitute your gradient from step 1 into \(t(x)=mx+b\). Determine \(b\) using the point of contact.</span></p></div>
+    <div class="loesung"><p>\(t(x)=1\cdot x+b\). <span data-sp="de">Punktprobe mit</span><span data-sp="en">Using</span> \(B(1|-1)\): \(-1=1+b\) ⇒ \(b=-2\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(t(x)=x-2\)</p></div>
   </div>
 </section>
 
 <!-- ANPASSEN: Wiederholungskarte (Pflicht, früheres Lehrplanthema, Niveaustufen) -->
-<section class="karte" id="k2" data-kurz="Wiederholung">
-  <h2>Wiederholung: Geraden und Ableitungen</h2>
-  <div class="op-tags"><span class="op-tag">ohne Hilfsmittel</span><span class="op-tag">rechnerisch</span></div>
+<section class="karte" id="k2" data-kurz="Wiederholung" data-kurz-en="Revision">
+  <h2><span data-sp="de">Wiederholung: Geraden und Ableitungen</span><span data-sp="en">Revision: lines and derivatives</span></h2>
+  <div class="op-tags"><span class="op-tag"><span data-sp="de">ohne Hilfsmittel</span><span data-sp="en">no calculator</span></span><span class="op-tag"><span data-sp="de">rechnerisch</span><span data-sp="en">by calculation</span></span></div>
   <div class="niveau">
-    <button class="nvbtn active" data-stufe="g">Grundlagen</button>
-    <button class="nvbtn" data-stufe="f">Fortgeschritten</button>
-    <button class="nvbtn" data-stufe="p">Profi</button>
+    <button class="nvbtn" data-stufe="g"><span data-sp="de">Grundlagen</span><span data-sp="en">Basic</span></button>
+    <button class="nvbtn" data-stufe="f"><span data-sp="de">Fortgeschritten</span><span data-sp="en">Intermediate</span></button>
+    <button class="nvbtn" data-stufe="p"><span data-sp="de">Profi</span><span data-sp="en">Expert</span></button>
   </div>
-  <div class="stufe active" data-stufe="g">
-    <div class="task" data-id="w_g" data-type="mc" data-titel="Steigung einer Geraden">
-      <p class="auftrag"><b class="nr">1</b> Eine Gerade verläuft durch \(P(0|1)\) und \(Q(2|5)\). Welche Steigung hat sie?</p>
+  <div class="stufe" data-stufe="g">
+    <div class="task" data-id="w_g" data-type="mc" data-titel="Steigung einer Geraden" data-titel-en="Gradient of a line">
+      <p class="auftrag"><b class="nr">1</b> <span data-sp="de">Eine Gerade verläuft durch \(P(0|1)\) und \(Q(2|5)\). Welche Steigung hat sie?</span><span data-sp="en">A line passes through \(P(0|1)\) and \(Q(2|5)\). What is its gradient?</span></p>
       <div class="mc">
         <button class="opt" data-ok="1">\(m=2\)</button>
         <button class="opt" data-ok="0">\(m=\frac{1}{2}\)</button>
@@ -934,24 +1023,24 @@ return {
         <button class="opt" data-ok="0">\(m=-2\)</button>
       </div>
       <div class="hilfe">
-        <div class="tip">Steigung = Höhenunterschied geteilt durch waagerechten Unterschied.</div>
+        <div class="tip"><span data-sp="de">Steigung = Höhenunterschied geteilt durch waagerechten Unterschied.</span><span data-sp="en">Gradient = change in height divided by horizontal change.</span></div>
         <div class="muster">\(m=\frac{5-1}{2-0}=\frac{4}{2}=2\)</div>
       </div>
     </div>
   </div>
   <div class="stufe" data-stufe="f">
-    <div class="task" data-id="w_f" data-type="num" data-titel="Achsenabschnitt bestimmen">
-      <p class="auftrag"><b class="nr">1</b> Die Gerade \(g(x)=3x+b\) verläuft durch den Punkt \(P(2|1)\). Bestimmen Sie \(b\).</p>
+    <div class="task" data-id="w_f" data-type="num" data-titel="Achsenabschnitt bestimmen" data-titel-en="Finding the intercept">
+      <p class="auftrag"><b class="nr">1</b> <span data-sp="de">Die Gerade \(g(x)=3x+b\) verläuft durch den Punkt \(P(2|1)\). Bestimmen Sie \(b\).</span><span data-sp="en">The line \(g(x)=3x+b\) passes through the point \(P(2|1)\). Determine \(b\).</span></p>
       <div class="zeile"><label>\(b=\) <input class="in" data-ans="-5" inputmode="decimal" aria-label="b"></label></div>
       <div class="hilfe">
-        <div class="tip">Setzen Sie die Koordinaten von \(P\) in die Geradengleichung ein (Punktprobe).</div>
+        <div class="tip"><span data-sp="de">Setzen Sie die Koordinaten von \(P\) in die Geradengleichung ein (Punktprobe).</span><span data-sp="en">Substitute the coordinates of \(P\) into the equation of the line.</span></div>
         <div class="muster">\(1=3\cdot 2+b\) ⇒ \(b=1-6=-5\)</div>
       </div>
     </div>
   </div>
   <div class="stufe" data-stufe="p">
-    <div class="task" data-id="w_p" data-type="mc" data-titel="Ableitung mit Bruch-Koeffizient">
-      <p class="auftrag"><b class="nr">1</b> Welche Ableitung gehört zu \(f(x)=\frac{1}{3}x^3-4x\)?</p>
+    <div class="task" data-id="w_p" data-type="mc" data-titel="Ableitung mit Bruch-Koeffizient" data-titel-en="Derivative with a fractional coefficient">
+      <p class="auftrag"><b class="nr">1</b> <span data-sp="de">Welche Ableitung gehört zu \(f(x)=\frac{1}{3}x^3-4x\)?</span><span data-sp="en">Which derivative belongs to \(f(x)=\frac{1}{3}x^3-4x\)?</span></p>
       <div class="mc">
         <button class="opt" data-ok="1">\(f'(x)=x^2-4\)</button>
         <button class="opt" data-ok="0">\(f'(x)=x^3-4\)</button>
@@ -959,9 +1048,9 @@ return {
         <button class="opt" data-ok="0">\(f'(x)=\frac{1}{3}x^2-4\)</button>
       </div>
       <div class="hilfe">
-        <div class="tip">Potenzregel: Der Exponent wandert als Faktor nach vorn und wird um 1 kleiner.</div>
-        <div class="tip">Was ergibt \(3\cdot\frac{1}{3}\)?</div>
-        <div class="muster">\(\left(\frac{1}{3}x^3\right)'=\frac{1}{3}\cdot 3x^2=x^2\) und \((-4x)'=-4\), also \(f'(x)=x^2-4\).</div>
+        <div class="tip"><span data-sp="de">Potenzregel: Der Exponent wandert als Faktor nach vorn und wird um 1 kleiner.</span><span data-sp="en">Power rule: the exponent moves to the front as a factor and decreases by 1.</span></div>
+        <div class="tip"><span data-sp="de">Was ergibt \(3\cdot\frac{1}{3}\)?</span><span data-sp="en">What is \(3\cdot\frac{1}{3}\)?</span></div>
+        <div class="muster">\(\left(\frac{1}{3}x^3\right)'=\frac{1}{3}\cdot 3x^2=x^2\) <span data-sp="de">und</span><span data-sp="en">and</span> \((-4x)'=-4\), <span data-sp="de">also</span><span data-sp="en">so</span> \(f'(x)=x^2-4\).</div>
       </div>
     </div>
   </div>
@@ -969,7 +1058,7 @@ return {
 
 <!-- Auswertung: Inhalt erzeugt die Engine -->
 <section class="karte" id="k3" data-auswertung="1">
-  <h2>Auswertung</h2>
+  <h2><span data-sp="de">Auswertung</span><span data-sp="en">Results</span></h2>
   <div class="ausw-inhalt"></div>
 </section>
 </div>
@@ -978,7 +1067,7 @@ return {
 
 <script>
 /* =============================================================================
-   BAUSTEIN: Schritt-für-Schritt-Engine  (v3, 22.11.2026)
+   BAUSTEIN: Schritt-für-Schritt-Engine  (v5, 12.12.2026)
    Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_schritt_fuer_schritt.html).
    UNVERÄNDERT übernehmen – Seiteninhalte stehen nur im HTML, nie hier.
    Erwartet im HTML:
@@ -990,6 +1079,11 @@ return {
        num-Felder: input.in[data-ans] oder (v3) .ftfeld[data-ans|data-term] mit Formeltool
      - Auswertung  section.karte[data-auswertung]  mit  .ausw-inhalt
    Anrede über <body data-anrede="sie|du">, Version über <body data-version="v1">.
+   v4: zweisprachig (TEIL 3.9). Steht der Sprach-Baustein in der Seite und ist Englisch gewählt,
+   sprechen alle Engine-Texte Englisch („you“, kein du/Sie). Englische Namen für die Auswertung:
+   data-titel-en am .schritt und an der .task, data-kurz-en an der Karte.
+   v5: Niveaustufen erst wählen (TEIL 2.3): keine Stufe vorausgewählt, die Engine setzt über
+   .niveau den Hinweis „👇 Wähle die Schwierigkeitsstufe.“; Aufgaben erst nach der Wahl.
    Zustand: ein Status-Objekt, gespeichert in sessionStorage unter
    lw:<dateiname>:<version>; jeder Zugriff in try/catch (TEIL 6).
    ============================================================================= */
@@ -999,8 +1093,30 @@ return {
 var KEY = 'lw:' + ((location.pathname.split('/').pop() || 'seite').replace(/\.html?$/i, '')) +
           ':' + (document.body.getAttribute('data-version') || 'v1');
 var DU = document.body.getAttribute('data-anrede') === 'du';
+var EN = !!(window.SPRACHE && window.SPRACHE.en);
+function L(de, en){ return EN ? en : de; }
+function attrL(el, name){ return (EN && el.getAttribute(name + '-en')) || el.getAttribute(name) || ''; }
 
-var TX = DU ? {
+var TX = EN ? {
+  anleitung: '<b>How to work:</b> Do each step completely in your exercise book first. Then tap “I have written it down”, reveal the solution and rate your step honestly with 0 to 5 stars. Note what went well and what did not – and mark questions for your teacher.',
+  bewerten: '<b>Rate this step with 0 to 5 stars.</b> Compare your notes carefully with the solution:',
+  sterntext: [
+    'This did not work yet. Go through the solution line by line, write the step out again – and ask your teacher if anything is unclear.',
+    'A start has been made. Mark the exact place in your book where your notes differ from the solution, and correct it.',
+    'Partly done. What is still missing – content, reasoning or clear layout? Note it next to the step.',
+    'Solid. Check that all reasons are there and that someone else can read your notes easily.',
+    'Very good – only one criterion is missing. Which one? That is your goal for the next step.',
+    'Excellent: correct, complete, explained and clearly written!'
+  ],
+  modal: '<p>The step is now marked and will appear in the results.</p><p><b>Write your question in your exercise book now</b> – right next to the step – so that you remember exactly what you wanted to ask.</p><p class="muster-frage">For example: “Step 2: Why can I rearrange it like this?”</p>',
+  waehle: 'Choose an answer first.',
+  mcFalsch: 'Not quite right yet. Use the help and try again.',
+  leer: 'Fill in all the boxes.',
+  feldFalsch: 'Check the boxes marked in red.',
+  auswIntro: 'Here you can see how you rated your steps, where you want to ask your teacher and how the revision went. The overview updates every time you open this card.',
+  fragenKopf: '❓ You want to discuss this with your teacher:',
+  auswSchluss: 'Improve the steps with few stars in your exercise book. Take your marked questions to your teacher.'
+} : DU ? {
   anleitung: '<b>So arbeitest du:</b> Bearbeite jeden Schritt zuerst vollständig im Heft. Tippe dann auf „Habe ich im Heft notiert“, decke die Lösung auf und bewerte deinen Schritt ehrlich mit 0 bis 5 Sternen. Notiere, was gut war und was nicht – und markiere Fragen für die Lehrkraft.',
   bewerten: '<b>Bewerte diesen Schritt mit 0 bis 5 Sternen.</b> Vergleiche dafür deine Heftnotiz genau mit der Lösung:',
   sterntext: [
@@ -1039,12 +1155,16 @@ var TX = DU ? {
   fragenKopf: '❓ Das möchten Sie mit der Lehrkraft besprechen:',
   auswSchluss: 'Schritte mit wenigen Sternen sollten Sie im Heft verbessern. Nehmen Sie Ihre markierten Fragen mit zur Lehrkraft.'
 };
-var RASTER = '<ul class="raster">' +
+var RASTER = EN ? '<ul class="raster">' +
+  '<li><b>2 stars – content:</b> completely correct (only partly correct: 1 star)</li>' +
+  '<li><b>1 star – completeness:</b> nothing forgotten, all parts of the step done</li>' +
+  '<li><b>1 star – reasoning:</b> reasons and intermediate steps are written down</li>' +
+  '<li><b>1 star – clearly written:</b> neat, well laid out, result marked – someone else understands it without asking</li></ul>' : '<ul class="raster">' +
   '<li><b>2 Sterne – Inhalt:</b> vollständig richtig (nur teilweise richtig: 1 Stern)</li>' +
   '<li><b>1 Stern – Vollständigkeit:</b> nichts vergessen, alle Teile des Schritts bearbeitet</li>' +
   '<li><b>1 Stern – Nachvollziehbarkeit:</b> Begründungen und Zwischenschritte stehen da</li>' +
   '<li><b>1 Stern – Verständlich notiert:</b> sauber, übersichtlich, Ergebnis markiert – eine andere Person versteht es ohne Nachfragen</li></ul>';
-var NVNAME = { g:'Grundlagen', f:'Fortgeschritten', p:'Profi' };
+var NVNAME = EN ? { g:'Basic', f:'Intermediate', p:'Expert' } : { g:'Grundlagen', f:'Fortgeschritten', p:'Profi' };
 
 /* ---------- Hilfsfunktionen ---------- */
 function liste(nl){ return Array.prototype.slice.call(nl); }
@@ -1075,7 +1195,7 @@ S.st = S.st || {}; S.t = S.t || {}; S.nv = S.nv || {};
 function sichern(){ try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 /* ---------- Hinweisfenster „Lehrkraft fragen“ ---------- */
-var modal = neu('div', 'modal-bg', '<div class="modal" role="dialog" aria-modal="true"><h3>❓ Frage für die Lehrkraft</h3>' + TX.modal + '<button class="btn">Verstanden</button></div>');
+var modal = neu('div', 'modal-bg', '<div class="modal" role="dialog" aria-modal="true"><h3>❓ ' + L('Frage für die Lehrkraft', 'Question for your teacher') + '</h3>' + TX.modal + '<button class="btn">' + L('Verstanden', 'Got it') + '</button></div>');
 document.body.appendChild(modal);
 modal.querySelector('.btn').addEventListener('click', function(){ modal.classList.remove('offen'); });
 modal.addEventListener('click', function(e){ if (e.target === modal) modal.classList.remove('offen'); });
@@ -1091,15 +1211,15 @@ liste(document.querySelectorAll('.schritt')).forEach(function(s){
   var id = s.getAttribute('data-step'), lo = s.querySelector('.loesung');
   if (!id || !lo) return;
   var z = S.st[id] || (S.st[id] = {});
-  var bN = neu('button', 'abtn notiert', '✍️ Habe ich im Heft notiert');
+  var bN = neu('button', 'abtn notiert', L('✍️ Habe ich im Heft notiert', '✍️ I have written it down'));
   var rv = neu('div', 'reveal'), bR = neu('button', 'abtn rbtn', '');
   lo.parentNode.insertBefore(bN, lo);
   lo.parentNode.insertBefore(rv, lo);
   rv.appendChild(bR); rv.appendChild(lo);
-  var knoepfe = '<button class="null" data-n="0">0 Sterne</button>';
-  for (var i = 1; i <= 5; i++) knoepfe += '<button class="stern" data-n="' + i + '" aria-label="' + i + (i === 1 ? ' Stern' : ' Sterne') + '">★</button>';
+  var knoepfe = '<button class="null" data-n="0">' + L('0 Sterne', '0 stars') + '</button>';
+  for (var i = 1; i <= 5; i++) knoepfe += '<button class="stern" data-n="' + i + '" aria-label="' + i + (i === 1 ? L(' Stern', ' star') : L(' Sterne', ' stars')) + '">★</button>';
   var sel = neu('div', 'selbst', '<p>' + TX.bewerten + '</p>' + RASTER + '<div class="sterne">' + knoepfe + '</div><div class="sterntext"></div>' +
-    '<div class="heft refl"><p>📝 <b>Im Heft neben diesem Schritt notieren:</b></p><p>✔ Das ist mir gut gelungen: …</p><p>✘ Das muss ich noch verbessern: …</p></div>' +
+    L('<div class="heft refl"><p>📝 <b>Im Heft neben diesem Schritt notieren:</b></p><p>✔ Das ist mir gut gelungen: …</p><p>✘ Das muss ich noch verbessern: …</p></div>', '<div class="heft refl"><p>📝 <b>Write next to this step in your book:</b></p><p>✔ This went well: …</p><p>✘ I still need to improve: …</p></div>') +
     '<button class="fragebtn"></button>');
   s.appendChild(sel);
   var stxt = sel.querySelector('.sterntext'), bF = sel.querySelector('.fragebtn');
@@ -1108,15 +1228,15 @@ liste(document.querySelectorAll('.schritt')).forEach(function(s){
     bN.style.display = z.n ? 'none' : '';
     rv.style.display = z.n ? 'block' : 'none';
     lo.classList.toggle('offen', !!z.o);
-    bR.textContent = z.o ? '▼ Lösung zudecken' : '▶ Lösung aufdecken';
+    bR.textContent = z.o ? L('▼ Lösung zudecken', '▼ Hide solution') : L('▶ Lösung aufdecken', '▶ Show solution');
     sel.style.display = z.a ? 'block' : 'none';
     var n = (typeof z.s === 'number') ? z.s : -1;
     liste(sel.querySelectorAll('.stern')).forEach(function(x){ x.classList.toggle('an', +x.getAttribute('data-n') <= n); });
     sel.querySelector('.null').classList.toggle('an', n === 0);
     stxt.style.display = n >= 0 ? 'block' : 'none';
-    stxt.textContent = n >= 0 ? n + (n === 1 ? ' Stern: ' : ' Sterne: ') + TX.sterntext[n] : '';
+    stxt.textContent = n >= 0 ? n + (n === 1 ? L(' Stern: ', ' star: ') : L(' Sterne: ', ' stars: ')) + TX.sterntext[n] : '';
     bF.classList.toggle('an', !!z.f);
-    bF.textContent = z.f ? '❓ Für die Lehrkraft markiert (zum Aufheben antippen)' : '❓ Hierzu möchte ich die Lehrkraft fragen';
+    bF.textContent = z.f ? L('❓ Für die Lehrkraft markiert (zum Aufheben antippen)', '❓ Marked for your teacher (tap to undo)') : L('❓ Hierzu möchte ich die Lehrkraft fragen', '❓ I want to ask my teacher about this');
   }
   bN.addEventListener('click', function(){ z.n = 1; sichern(); zeichneSchritt(); });
   bR.addEventListener('click', function(){ z.o = z.o ? 0 : 1; if (z.o) { z.a = 1; setzeFormel(lo); } sichern(); zeichneSchritt(); });
@@ -1143,7 +1263,7 @@ sichern();
 tasks.forEach(function(t){
   var id = t.getAttribute('data-id'), typ = t.getAttribute('data-type');
   var z = S.t[id] || (S.t[id] = {});
-  var ctrl = neu('div', 'ctrl', '<div class="btnrow"><button class="btn pruefen">✔ Prüfen</button><button class="btn leeren" style="display:none">↺ Leeren</button></div><div class="fb" role="status"></div>');
+  var ctrl = neu('div', 'ctrl', '<div class="btnrow"><button class="btn pruefen">' + L('✔ Prüfen', '✔ Check') + '</button><button class="btn leeren" style="display:none">' + L('↺ Leeren', '↺ Clear') + '</button></div><div class="fb" role="status"></div>');
   var hilfe = t.querySelector('.hilfe');
   if (hilfe) t.insertBefore(ctrl, hilfe); else t.appendChild(ctrl);
   var bP = ctrl.querySelector('.pruefen'), bL = ctrl.querySelector('.leeren'), fb = ctrl.querySelector('.fb');
@@ -1151,9 +1271,9 @@ tasks.forEach(function(t){
   /* gestufte Hilfe: Tipps einzeln, zuletzt der Lösungsweg (TEIL 5.2/5.3) */
   var tips = hilfe ? liste(hilfe.querySelectorAll('.tip')) : [], tipKn = [], mu = hilfe ? hilfe.querySelector('.muster') : null, bM = null;
   if (hilfe) {
-    hilfe.insertBefore(neu('div', 'htitel', '💡 Hilfe'), hilfe.firstChild);
+    hilfe.insertBefore(neu('div', 'htitel', L('💡 Hilfe', '💡 Help')), hilfe.firstChild);
     tips.forEach(function(tp, k){
-      var b = neu('button', 'abtn', 'Tipp ' + (k + 1) + ' zeigen');
+      var b = neu('button', 'abtn', L('Tipp ' + (k + 1) + ' zeigen', 'Show hint ' + (k + 1)));
       tp.parentNode.insertBefore(b, tp); tipKn.push(b);
       b.addEventListener('click', function(){ z.tip = k + 1; sichern(); zeichneHilfe(); setzeFormel(tp); });
     });
@@ -1168,7 +1288,7 @@ tasks.forEach(function(t){
     hilfe.classList.toggle('frei', !!z.h);
     var offen = z.tip || 0;
     tips.forEach(function(tp, k){ tp.classList.toggle('offen', k < offen); tipKn[k].style.display = (k === offen) ? 'inline-block' : 'none'; });
-    if (bM) { bM.style.display = offen >= tips.length ? 'inline-block' : 'none'; bM.textContent = z.mu ? '📖 Lösungsweg ausblenden' : '📖 Lösungsweg zeigen'; mu.classList.toggle('offen', !!z.mu); }
+    if (bM) { bM.style.display = offen >= tips.length ? 'inline-block' : 'none'; bM.textContent = z.mu ? L('📖 Lösungsweg ausblenden', '📖 Hide worked solution') : L('📖 Lösungsweg zeigen', '📖 Show worked solution'); mu.classList.toggle('offen', !!z.mu); }
   }
   function meldung(ok, text){ fb.className = 'fb ' + (ok ? 'ok' : 'bad'); fb.innerHTML = (ok ? '✅ ' : '❌ ') + text; setzeFormel(fb); }
   function zeichneStatus(){
@@ -1190,7 +1310,7 @@ tasks.forEach(function(t){
         o.disabled = !!z.r;
       });
       zeichneStatus();
-      if (z.r) meldung(z.r === 'ok', z.r === 'ok' ? 'Richtig!' : TX.mcFalsch);
+      if (z.r) meldung(z.r === 'ok', z.r === 'ok' ? L('Richtig!', 'Correct!') : TX.mcFalsch);
     };
     opts.forEach(function(o){ o.addEventListener('click', function(){ if (z.r) return; z.sel = +o.getAttribute('data-i'); sichern(); zeichneMC(); }); });
     bP.addEventListener('click', function(){
@@ -1216,7 +1336,7 @@ tasks.forEach(function(t){
       }
       var e = el.getAttribute('data-eingabe') || (el.hasAttribute('data-term') ? 'formel' : 'getrennt');
       var f = FT.feld(el, { art: e === 'formel' ? 'frei' : e === 'gemischt' ? 'gem' : 'bruch',
-                            label: el.getAttribute('aria-label') || 'Antwort',
+                            label: el.getAttribute('aria-label') || L('Antwort', 'Answer'),
                             aendern: function(x){ z.v[i] = x.zustand(); sichern(); } });
       if (z.v[i] && typeof z.v[i] === 'object') f.setze(z.v[i]);
       return f;
@@ -1256,7 +1376,7 @@ tasks.forEach(function(t){
       zeichneStatus();
       if (z.r) {
         var leer = ins.filter(function(el, i){ return istLeer(i); }).length;
-        meldung(z.r === 'ok', z.r === 'ok' ? 'Richtig!' : (leer ? TX.leer + ' ' : '') + TX.feldFalsch);
+        meldung(z.r === 'ok', z.r === 'ok' ? L('Richtig!', 'Correct!') : (leer ? TX.leer + ' ' : '') + TX.feldFalsch);
       }
     };
     bP.addEventListener('click', function(){
@@ -1281,12 +1401,18 @@ tasks.forEach(function(t){
 liste(document.querySelectorAll('.karte')).forEach(function(k){
   var btns = liste(k.querySelectorAll('.nvbtn')), stufen = liste(k.querySelectorAll('.stufe'));
   if (!btns.length) return;
+  /* v5: erst wählen, dann Aufgaben – keine Stufe vorausgewählt (TEIL 2.3) */
+  var leiste = k.querySelector('.niveau'), hw = document.createElement('p');
+  hw.className = 'nv-hinweis';
+  hw.textContent = '👇 ' + L(DU ? 'Wähle die Schwierigkeitsstufe.' : 'Wählen Sie die Schwierigkeitsstufe.', 'Choose your level.');
+  if (leiste) leiste.parentNode.insertBefore(hw, leiste);
   function zeigeStufe(st){
+    hw.style.display = st ? 'none' : '';
     btns.forEach(function(x){ x.classList.toggle('active', x.getAttribute('data-stufe') === st); });
     stufen.forEach(function(x){ var an = x.getAttribute('data-stufe') === st; x.classList.toggle('active', an); if (an) setzeFormel(x); });
   }
   btns.forEach(function(b){ b.addEventListener('click', function(){ S.nv[k.id] = b.getAttribute('data-stufe'); sichern(); zeigeStufe(S.nv[k.id]); }); });
-  zeigeStufe(S.nv[k.id] || btns[0].getAttribute('data-stufe'));
+  zeigeStufe(S.nv[k.id] || null);
 });
 
 /* ---------- Auswertung ---------- */
@@ -1294,7 +1420,7 @@ function sternAnzeige(n){ var t = ''; for (var i = 1; i <= 5; i++) t += i <= n ?
 function auswerten(ziel){
   var zeilen = '', summen = [], fragen = [], okW = 0, nW = 0;
   liste(document.querySelectorAll('.karte')).forEach(function(k){
-    var h2 = k.querySelector('h2'), titel = k.getAttribute('data-kurz') || (h2 ? h2.textContent : k.id);
+    var h2 = k.querySelector('h2'), titel = attrL(k, 'data-kurz') || (h2 ? h2.textContent : k.id);
     var schritte = liste(k.querySelectorAll('.schritt[data-step]'));
     if (schritte.length) {
       var gruppen = {}, summe = 0, max = 0, bewertet = 0, anzahl = 0;
@@ -1302,29 +1428,29 @@ function auswerten(ziel){
         var z = S.st[s.getAttribute('data-step')] || {}, w = s.getAttribute('data-wahl');
         var n = (typeof z.s === 'number') ? z.s : null;
         var nr = s.querySelector('.snr') ? s.querySelector('.snr').textContent : '';
-        var name = 'Schritt ' + nr + ': ' + s.getAttribute('data-titel');
+        var name = L('Schritt ', 'Step ') + nr + ': ' + attrL(s, 'data-titel');
         if (w) { var g = gruppen[w] || (gruppen[w] = { best: null }); if (n !== null && (g.best === null || n > g.best)) g.best = n; }
         else { max += 5; anzahl++; if (n !== null) { summe += n; bewertet++; } }
-        var zelle = n !== null ? sternAnzeige(n) : '<span class="st-open">– noch nicht bewertet</span>';
-        if (w) zelle += ' <i>(alternativer Weg)</i>';
+        var zelle = n !== null ? sternAnzeige(n) : '<span class="st-open">' + L('– noch nicht bewertet', '– not rated yet') + '</span>';
+        if (w) zelle += ' <i>' + L('(alternativer Weg)', '(alternative method)') + '</i>';
         if (z.f) { zelle += ' ❓'; fragen.push(esc(titel) + ' – ' + esc(name)); }
         zeilen += '<tr><td>' + esc(titel) + '</td><td>' + esc(name) + '</td><td>' + zelle + '</td></tr>';
       });
       Object.keys(gruppen).forEach(function(w){ max += 5; anzahl++; if (gruppen[w].best !== null) { summe += gruppen[w].best; bewertet++; } });
-      summen.push(esc(titel) + ': ' + summe + ' von ' + max + ' Sternen' + (bewertet < anzahl ? ' (' + bewertet + ' von ' + anzahl + ' Schritten bewertet)' : ''));
+      summen.push(esc(titel) + ': ' + summe + L(' von ', ' of ') + max + L(' Sternen', ' stars') + (bewertet < anzahl ? ' (' + bewertet + L(' von ', ' of ') + anzahl + L(' Schritten bewertet)', ' steps rated)') : ''));
     }
     liste(k.querySelectorAll('.task')).forEach(function(t){
       nW++;
       var r = (S.t[t.getAttribute('data-id')] || {}).r, stf = t.closest('.stufe');
       if (r === 'ok') okW++;
-      var stand = r === 'ok' ? '<span class="st-ok">✔ richtig</span>' : (r === 'bad' ? '<span class="st-bad">✘ noch falsch</span>' : '<span class="st-open">– offen</span>');
-      zeilen += '<tr><td>' + esc(titel) + '</td><td>' + (stf ? NVNAME[stf.getAttribute('data-stufe')] + ': ' : '') + esc(t.getAttribute('data-titel') || '') + '</td><td>' + stand + '</td></tr>';
+      var stand = r === 'ok' ? '<span class="st-ok">' + L('✔ richtig', '✔ correct') + '</span>' : (r === 'bad' ? '<span class="st-bad">' + L('✘ noch falsch', '✘ not right yet') + '</span>' : '<span class="st-open">' + L('– offen', '– open') + '</span>');
+      zeilen += '<tr><td>' + esc(titel) + '</td><td>' + (stf ? NVNAME[stf.getAttribute('data-stufe')] + ': ' : '') + esc(attrL(t, 'data-titel')) + '</td><td>' + stand + '</td></tr>';
     });
   });
   ziel.innerHTML = '<p>' + TX.auswIntro + '</p><p class="summe">' + summen.join('<br>') + '</p>' +
     (fragen.length ? '<div class="fragen"><p><b>' + TX.fragenKopf + '</b></p><ul><li>' + fragen.join('</li><li>') + '</li></ul></div>' : '') +
-    '<h3>Schritte und Aufgaben im Überblick</h3><div class="scroll-x"><table class="ausw"><thead><tr><th>Karte</th><th>Schritt / Aufgabe</th><th>Bewertung</th></tr></thead><tbody>' + zeilen + '</tbody></table></div>' +
-    (nW ? '<p class="summe">Wiederholung: ' + okW + ' von ' + nW + ' Aufgaben richtig.</p>' : '') +
+    '<h3>' + L('Schritte und Aufgaben im Überblick', 'Steps and tasks at a glance') + '</h3><div class="scroll-x"><table class="ausw"><thead><tr><th>' + L('Karte', 'Card') + '</th><th>' + L('Schritt / Aufgabe', 'Step / task') + '</th><th>' + L('Bewertung', 'Rating') + '</th></tr></thead><tbody>' + zeilen + '</tbody></table></div>' +
+    (nW ? '<p class="summe">' + L('Wiederholung: ', 'Revision: ') + okW + L(' von ', ' of ') + nW + L(' Aufgaben richtig.', ' tasks correct.') + '</p>' : '') +
     '<p>' + TX.auswSchluss + '</p>';
 }
 
@@ -1467,14 +1593,27 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
 })();
 </script>
 <!-- ============================================================
-     BAUSTEIN: Navigationsleiste  (v7.1, 16.11.2026)
+     BAUSTEIN: Navigationsleiste  (v8.1, 11.12.2026)
      Pflicht auf jeder Lernseite (anweisung_lernseiten.txt, TEIL 3.6).
+     - v8: zweisprachig. Alle Texte der Leiste und der Fenster folgen <html lang> (en… → Englisch,
+       sonst Deutsch), auch wenn eine Story die Sprache erst später setzt. Steht der
+       Sprach-Baustein (baustein_sprache.html, TEIL 3.9) in der Seite, zeigt die Leiste rechts neben
+       ↺ einen schwebenden Umschalter (halbe Flagge 🇩🇪/🇬🇧) – nicht, wenn die Seite schon einen
+       eigenen hat (.sprach-knopf der Story-Engine). Impressum bleibt deutsch (Hinweis „in German“).
+     - v8.1: Steht der Sprach-Baustein in der Seite, hält der Dino (#trex) zwei Fähnchen 🇩🇪/🇬🇧 –
+       wie in zweisprachigen Storys und auf der Startseite. Hat die Seite schon eigene Fähnchen
+       (.dino-fahnen der Story-Engine), passiert nichts.
      Einfügen: UNVERÄNDERT direkt vor dem T-Rex bzw. vor </body> – nicht in <main>.
      - 🏠 schwebender Knopf unten links (immer sichtbar, T-Rex bleibt rechts) + Leiste am Seitenende.
      - Seit v7: schwebender QR-Knopf rechts neben 🏠. Antippen zeigt einen großen
        QR-Code mit der Adresse dieser Seite (ohne #…), dazu Titel und Adresse;
        Antippen schließt ihn. Eigener Encoder (dinoQr), keine Bibliothek, kein Dienst.
      - v7.1: QR-Code 30 % kleiner, damit Überschrift und Adresse auf dem iPad ganz sichtbar sind.
+     - v7.2: schwebender Knopf ↺ rechts neben QR: „Seite neu beginnen“. Erscheint, sobald die Seite
+       etwas gespeichert hat. Nach kurzer Nachfrage löscht er die gespeicherten Stände NUR dieser Seite
+       (sessionStorage-Schlüssel lw:<Dateiname>… und ggf. gc|<GRUPPE.key>; die 7-Tage-Kopie des
+       Dauer-Speichers fällt dabei mit weg) und lädt die Seite frisch von oben. Andere Seiten und die
+       Sprachwahl bleiben. Nie auf EXAM-Seiten.
      - 🏠 Startseite: feste Adresse, funktioniert aus jedem Unterordner.
      - 📚 Alles für …: liest <meta name="klasse"> und hängt ?klasse=… an.
        Fehlt das Meta-Tag, bleibt der Knopf unsichtbar.
@@ -1491,7 +1630,7 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
      - Impressum & Datenschutz: feste Adresse, seit v4 freigeschaltet
        (impressum.html im Repo-Root existiert).
      - Eigene Klassen mit Präfix "dino-", Systemschrift,
-       kein Speicher, Schrift ≥ 1rem, Tipp-Ziele ≥ 44 px.
+       eigener Speicher nur zum Löschen (v7.2), Schrift ≥ 1rem, Tipp-Ziele ≥ 44 px.
      - Die Kommentarzeilen BAUSTEIN/ENDE BAUSTEIN bleiben stehen –
        pruefe.py und das Nachrüst-Skript erkennen den Block daran.
      ============================================================ -->
@@ -1544,6 +1683,22 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
   font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1rem;font-weight:800;
   box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
 .dino-qr:active{transform:scale(.93);}
+.dino-neu{position:fixed;left:calc(.7rem + 104px);bottom:.7rem;z-index:49;width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0;padding:0;
+  background:#fff;border:2px solid #22303f;color:#22303f;cursor:pointer;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1.4rem;font-weight:800;line-height:1;
+  box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
+.dino-neu[hidden]{display:none;}
+.dino-neu:active{transform:scale(.93);}
+.dino-sprache{position:fixed;left:calc(.7rem + 156px);bottom:.7rem;z-index:49;height:44px;min-width:44px;
+  display:flex;align-items:center;gap:.3rem;border-radius:22px;margin:0;padding:0 .55rem 0 .45rem;
+  background:#fff;border:2px solid #22303f;color:#22303f;cursor:pointer;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1rem;font-weight:800;
+  box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
+.dino-sprache[hidden]{display:none;}
+.dino-sprache > svg{display:block;width:33px;height:22px;}
+.dino-sprache:active{transform:scale(.95);}
+.dino-fb-knoepfe .dino-neu-ja{background:#c1272d;border-color:#c1272d;color:#fff;}
 .dino-qrfenster{position:fixed;inset:0;margin:auto;height:fit-content;
   width:min(40rem,calc(100vw - 1.5rem));max-height:calc(100vh - 1.5rem);overflow:auto;border:3px solid #22303f;
   border-radius:1rem;padding:1rem;background:#fff;color:#22303f;text-align:center;cursor:pointer;
@@ -1554,49 +1709,165 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
 .dino-qr-adresse{word-break:break-all;color:#6b7686;}
 .dino-qr-bild{margin:.5rem auto;width:min(70%,calc(70vh - 9rem));width:min(70%,calc(70dvh - 9rem));}
 .dino-qr-bild > svg{display:block;width:100%;height:auto;}
-@media print{.dino-nav,.dino-fb,.dino-home,.dino-qr,.dino-qrfenster{display:none;}}
+.dino-fahnen{position:fixed;right:.7rem;bottom:.7rem;width:72px;height:72px;z-index:51;pointer-events:none;}
+.dino-fahnen > svg{display:block;width:72px;height:72px;overflow:visible;}
+@media print{.dino-nav,.dino-fb,.dino-home,.dino-qr,.dino-qrfenster,.dino-neu,.dino-sprache,.dino-fahnen{display:none;}}
 </style>
 <a class="dino-home" href="STARTSEITE_URL" title="Zur Startseite" aria-label="Zur Startseite">🏠</a>
 <button type="button" class="dino-qr" id="dino-qr" title="QR-Code dieser Seite" aria-label="QR-Code dieser Seite groß anzeigen">QR</button>
+<button type="button" class="dino-neu" id="dino-neu" title="Seite neu beginnen" aria-label="Seite neu beginnen: alle Eingaben dieser Seite löschen" hidden>↺</button>
+<button type="button" class="dino-sprache" id="dino-sprache" hidden></button>
+<dialog class="dino-fb" id="dino-neufenster" aria-labelledby="dino-neu-titel">
+  <h2 id="dino-neu-titel" data-dino-t="neuTitel">↺ Seite neu beginnen?</h2>
+  <p data-dino-t="neuText">Alle Eingaben, Lösungen und Spielstände <b>dieser Seite</b> werden auf diesem Gerät gelöscht. Andere Seiten bleiben, wie sie sind.</p>
+  <div class="dino-fb-knoepfe">
+    <button type="button" class="dino-neu-ja" id="dino-neu-ja" data-dino-t="neuJa">↺ Ja, neu beginnen</button>
+    <button type="button" id="dino-neu-nein" data-dino-t="abbrechen">Abbrechen</button>
+  </div>
+</dialog>
 <dialog class="dino-qrfenster" id="dino-qrfenster" aria-labelledby="dino-qr-titel">
   <h2 id="dino-qr-titel"></h2>
   <div class="dino-qr-bild" id="dino-qr-bild"></div>
   <p class="dino-qr-adresse" id="dino-qr-adresse"></p>
-  <p>Zum Schließen antippen.</p>
+  <p data-dino-t="qrZu">Zum Schließen antippen.</p>
 </dialog>
 <nav class="dino-nav" aria-label="Seitennavigation">
   <div class="dino-nav-innen">
-    <a class="dino-nav-start" href="STARTSEITE_URL">🏠 Startseite</a>
+    <a class="dino-nav-start" href="STARTSEITE_URL" data-dino-t="start">🏠 Startseite</a>
     <a id="dino-nav-klasse" href="STARTSEITE_URL" hidden>📚 Alles für …</a>
-    <button type="button" id="dino-nav-fb">✉️ Feedback zu dieser Seite</button>
-    <a class="dino-nav-impressum" href="IMPRESSUM_URL">Impressum &amp; Datenschutz</a>
+    <button type="button" id="dino-nav-fb" data-dino-t="fbTitel">✉️ Feedback zu dieser Seite</button>
+    <a class="dino-nav-impressum" href="IMPRESSUM_URL" data-dino-t="impressum">Impressum &amp; Datenschutz</a>
   </div>
 </nav>
 <dialog class="dino-fb" id="dino-fb" aria-labelledby="dino-fb-titel">
-  <h2 id="dino-fb-titel">✉️ Feedback zu dieser Seite</h2>
-  <p>Seite: <span class="dino-fb-seite" id="dino-fb-seite"></span></p>
+  <h2 id="dino-fb-titel" data-dino-t="fbTitel">✉️ Feedback zu dieser Seite</h2>
+  <p><span data-dino-t="seite">Seite:</span> <span class="dino-fb-seite" id="dino-fb-seite"></span></p>
   <fieldset class="dino-fb-arten">
-    <legend>Worum geht es?</legend>
-    <label><input type="radio" name="dino-fb-art" value="Fehler" checked> 🐞 Fehler</label>
-    <label><input type="radio" name="dino-fb-art" value="Idee"> 💡 Idee</label>
-    <label><input type="radio" name="dino-fb-art" value="Lob"> 👍 Lob</label>
+    <legend data-dino-t="worum">Worum geht es?</legend>
+    <label><input type="radio" name="dino-fb-art" value="Fehler" checked> <span data-dino-t="fehler">🐞 Fehler</span></label>
+    <label><input type="radio" name="dino-fb-art" value="Idee"> <span data-dino-t="idee">💡 Idee</span></label>
+    <label><input type="radio" name="dino-fb-art" value="Lob"> <span data-dino-t="lob">👍 Lob</span></label>
   </fieldset>
   <textarea id="dino-fb-text" aria-label="Nachricht"
     placeholder="Was ist aufgefallen? Bei Fehlern: Welche Karte, welche Aufgabe?"></textarea>
-  <p>Bitte schreib keine persönlichen Daten hinein.</p>
+  <p data-dino-t="privat">Bitte schreib keine persönlichen Daten hinein.</p>
   <div class="dino-fb-knoepfe">
-    <button type="button" class="dino-fb-senden" id="dino-fb-senden">✉️ Mail öffnen</button>
-    <button type="button" id="dino-fb-kopieren">📋 Text kopieren</button>
-    <button type="button" id="dino-fb-zu">Schließen</button>
+    <button type="button" class="dino-fb-senden" id="dino-fb-senden" data-dino-t="mail">✉️ Mail öffnen</button>
+    <button type="button" id="dino-fb-kopieren" data-dino-t="kopieren">📋 Text kopieren</button>
+    <button type="button" id="dino-fb-zu" data-dino-t="schliessen">Schließen</button>
   </div>
   <p class="dino-fb-meldung" id="dino-fb-meldung" aria-live="polite"></p>
-  <p>Kein Mailprogramm? Text kopieren und an <b id="dino-fb-adresse"></b> schicken.</p>
+  <p><span data-dino-t="ohneMail">Kein Mailprogramm? Text kopieren und schicken an</span> <b id="dino-fb-adresse"></b></p>
 </dialog>
 <script>
 (function(){
   /* Empfänger – nur hier ändern */
   var FB_NAME = 'FEEDBACK_NAME', FB_DOMAIN = 'FEEDBACK_DOMAIN';
   var START = 'STARTSEITE_URL';
+
+  /* v8: Texte Deutsch/Englisch – folgen <html lang> */
+  var TX = {
+    start:['🏠 Startseite','🏠 Home'], heimTitel:['Zur Startseite','To the home page'],
+    qrTitel:['QR-Code dieser Seite','QR code of this page'],
+    qrAria:['QR-Code dieser Seite groß anzeigen','Show a large QR code of this page'],
+    qrZu:['Zum Schließen antippen.','Tap to close.'], qrLang:['Adresse zu lang für einen QR-Code.','Address too long for a QR code.'],
+    neuKurz:['Seite neu beginnen','Start this page again'],
+    neuAria:['Seite neu beginnen: alle Eingaben dieser Seite löschen','Start this page again: delete all entries on this page'],
+    neuTitel:['↺ Seite neu beginnen?','↺ Start this page again?'],
+    neuText:['Alle Eingaben, Lösungen und Spielstände <b>dieser Seite</b> werden auf diesem Gerät gelöscht. Andere Seiten bleiben, wie sie sind.',
+             'All entries, answers and game progress on <b>this page</b> will be deleted on this device. Other pages stay as they are.'],
+    neuJa:['↺ Ja, neu beginnen','↺ Yes, start again'], abbrechen:['Abbrechen','Cancel'],
+    fbTitel:['✉️ Feedback zu dieser Seite','✉️ Feedback on this page'],
+    impressum:['Impressum &amp; Datenschutz','Legal notice &amp; privacy (in German)'],
+    seite:['Seite:','Page:'], worum:['Worum geht es?','What is it about?'],
+    fehler:['🐞 Fehler','🐞 Mistake'], idee:['💡 Idee','💡 Idea'], lob:['👍 Lob','👍 Praise'],
+    nachricht:['Nachricht','Message'],
+    platzhalter:['Was ist aufgefallen? Bei Fehlern: Welche Karte, welche Aufgabe?','What did you notice? For mistakes: which card, which task?'],
+    privat:['Bitte schreib keine persönlichen Daten hinein.','Please do not include any personal data.'],
+    mail:['✉️ Mail öffnen','✉️ Open email'], kopieren:['📋 Text kopieren','📋 Copy text'], schliessen:['Schließen','Close'],
+    ohneMail:['Kein Mailprogramm? Text kopieren und schicken an','No email app? Copy the text and send it to'],
+    leer:['Bitte schreib zuerst etwas in das Feld.','Please write something in the box first.'],
+    offen:['Das Mailprogramm öffnet sich. Danke! 🦖','Your email app is opening. Thank you! 🦖'],
+    kopiert:['Kopiert! Jetzt in eine Mail einfügen.','Copied! Now paste it into an email.'],
+    nichtKopiert:['Kopieren ging nicht – bitte Text markieren und kopieren.','Copying did not work – please select and copy the text.'],
+    umEn:['Switch to English','Switch to English'], umDe:['Auf Deutsch umschalten','Auf Deutsch umschalten']
+  };
+  function istEn(){ return /^en/i.test(document.documentElement.getAttribute('lang') || ''); }
+  function tx(k){ return TX[k][istEn() ? 1 : 0]; }
+  var spracheZuletzt = null, nachSprache = [];
+  function texte(){
+    var en = istEn();
+    if (en === spracheZuletzt) return;
+    spracheZuletzt = en;
+    var L = document.querySelectorAll('[data-dino-t]');
+    for (var i = 0; i < L.length; i++) { var k = L[i].getAttribute('data-dino-t'); if (TX[k]) L[i].innerHTML = TX[k][en ? 1 : 0]; }
+    function attr(id, t, a){ var e = document.getElementById(id); if (!e) return;
+      if (t) e.title = tx(t); if (a) e.setAttribute('aria-label', tx(a)); }
+    var h = document.querySelectorAll('.dino-home');
+    for (i = 0; i < h.length; i++) { h[i].title = tx('heimTitel'); h[i].setAttribute('aria-label', tx('heimTitel')); }
+    attr('dino-qr', 'qrTitel', 'qrAria'); attr('dino-neu', 'neuKurz', 'neuAria');
+    var ta = document.getElementById('dino-fb-text');
+    if (ta) { ta.placeholder = tx('platzhalter'); ta.setAttribute('aria-label', tx('nachricht')); }
+    nachSprache.forEach(function(f){ try { f(); } catch (e) {} });
+  }
+  try { new MutationObserver(texte).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', texte);
+
+  /* v8: Umschalter – nur mit Sprach-Baustein und ohne eigenen Umschalter der Seite */
+  (function(){
+    var b = document.getElementById('dino-sprache');
+    if (!b || !window.SPRACHE || typeof window.SPRACHE.setze !== 'function') return;
+    var flagge = '<svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><defs>'
+      + '<clipPath id="dino-spr-rund"><rect width="60" height="40" rx="7"/></clipPath>'
+      + '<clipPath id="dino-spr-uk"><polygon points="60,0 60,40 0,40"/></clipPath></defs>'
+      + '<g clip-path="url(#dino-spr-rund)"><rect width="60" height="13.4" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/>'
+      + '<rect y="26.6" width="60" height="13.4" fill="#ffce00"/><g clip-path="url(#dino-spr-uk)"><rect width="60" height="40" fill="#012169"/>'
+      + '<path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/>'
+      + '<path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="7"/></g>'
+      + '<path d="M60,0 L0,40" stroke="#fff" stroke-width="2.5"/></g>'
+      + '<rect x=".8" y=".8" width="58.4" height="38.4" rx="6.4" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/></svg>';
+    function zeig(){
+      var en = istEn();
+      b.innerHTML = flagge + '<span>' + (en ? 'DE' : 'EN') + '</span>';
+      var t = en ? TX.umDe[0] : TX.umEn[0];
+      b.title = t; b.setAttribute('aria-label', t); b.setAttribute('lang', en ? 'de' : 'en');
+      b.hidden = !!document.querySelector('.sprach-knopf');
+    }
+    var neuBtn = document.getElementById('dino-neu');
+    function lage(){ b.style.left = neuBtn && !neuBtn.hidden ? '' : 'calc(.7rem + 104px)'; }
+    try { if (neuBtn) new MutationObserver(lage).observe(neuBtn, { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}
+    b.addEventListener('click', function(){ window.SPRACHE.setze(istEn() ? 'de' : 'en'); });
+    nachSprache.push(zeig);
+    zeig(); lage();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ zeig(); lage(); });
+  })();
+
+  /* v8.1: Dino hält zwei Fähnchen – nur mit Sprach-Baustein, nicht doppelt (Story-Engine hat eigene) */
+  (function(){
+    if (!window.SPRACHE || typeof window.SPRACHE.setze !== 'function') return;
+    var DE = '<rect width="60" height="13.4" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>';
+    var UK = '<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/>'
+      + '<path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/>'
+      + '<path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="7"/>';
+    function fahnen(){
+      if (!document.getElementById('trex') || document.querySelector('.dino-fahnen')) return;
+      var d = document.createElement('div');
+      d.className = 'dino-fahnen'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs>'
+        + '<clipPath id="dino-fahne-de"><path d="M-14,8 Q-9,5 -4,8 T6,8 V20 Q1,17 -4,20 T-14,20 z"/></clipPath>'
+        + '<clipPath id="dino-fahne-uk"><path d="M52,8 Q57,5 62,8 T72,8 V20 Q67,17 62,20 T52,20 z"/></clipPath></defs>'
+        + '<path d="M13,41 L6,7" stroke="#6b4a1f" stroke-width="2" stroke-linecap="round"/>'
+        + '<path d="M32,44 L52,7" stroke="#6b4a1f" stroke-width="2" stroke-linecap="round"/>'
+        + '<g clip-path="url(#dino-fahne-de)"><svg x="-14" y="5" width="20" height="16" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">' + DE + '</svg></g>'
+        + '<g clip-path="url(#dino-fahne-uk)"><svg x="52" y="5" width="20" height="16" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">' + UK + '</svg></g>'
+        + '<path d="M-14,8 Q-9,5 -4,8 T6,8 V20 Q1,17 -4,20 T-14,20 z M52,8 Q57,5 62,8 T72,8 V20 Q67,17 62,20 T52,20 z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>'
+        + '</svg>';
+      document.body.appendChild(d);
+    }
+    /* nach dem Laden, damit Story-Engine und T-Rex zuerst dran sind */
+    if (document.readyState === 'complete') setTimeout(fahnen, 0);
+    else window.addEventListener('load', function(){ setTimeout(fahnen, 0); });
+  })();
 
   /* Fach der Seite → Startseite öffnet zuerst diesen Reiter */
   var FAECHER = ['mathe', 'bio', 'kompass'];
@@ -1620,8 +1891,12 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
   var a = document.getElementById('dino-nav-klasse');
   if (k && a) {
     a.href = START + '?klasse=' + encodeURIComponent(k) + (fach ? '&start=' + fach : '');
-    var name = /^\d+$/.test(k) ? 'Klasse ' + parseInt(k, 10) : 'die ' + k.replace('_', '/');
-    a.textContent = '📚 Alles für ' + name;
+    var klasseText = function(){
+      a.textContent = /^\d+$/.test(k)
+        ? (istEn() ? '📚 Everything for grade ' : '📚 Alles für Klasse ') + parseInt(k, 10)
+        : (istEn() ? '📚 Everything for ' : '📚 Alles für die ') + k.replace('_', '/');
+    };
+    nachSprache.push(klasseText); klasseText();
     a.hidden = false;
   }
 
@@ -1784,7 +2059,7 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
         var ziel = location.href.split('#')[0];
         var svg = null;
         try { svg = dinoQr(ziel); } catch (e) {}
-        document.getElementById('dino-qr-bild').innerHTML = svg || '<p>Adresse zu lang für einen QR-Code.</p>';
+        document.getElementById('dino-qr-bild').innerHTML = svg || '<p>' + tx('qrLang') + '</p>';
         document.getElementById('dino-qr-titel').textContent =
           (document.title || '').trim() || location.pathname.split('/').pop();
         document.getElementById('dino-qr-adresse').textContent = ziel;
@@ -1796,6 +2071,46 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
       if (typeof qrFenster.close === 'function') qrFenster.close(); else qrFenster.removeAttribute('open');
     });
   }
+
+  /* ↺ Seite neu beginnen (v7.2): löscht nur die gespeicherten Stände DIESER Seite */
+  (function(){
+    var knopf = document.getElementById('dino-neu'), fenster = document.getElementById('dino-neufenster');
+    if (!knopf || !fenster || /\/EXAM\/|_exam\.html?$/i.test(location.pathname)) return;
+    var datei = (location.pathname.split('/').pop() || 'seite').replace(/\.html?$/i, ''), gesperrt = false, ss = null;
+    try { ss = window.sessionStorage; } catch (e) { return; }
+    function eigen(k){
+      k = String(k); var p = 'lw:' + datei;
+      if (k === p || k.indexOf(p + ':') === 0) return true;
+      try { if (window.GRUPPE && window.GRUPPE.key && k === 'gc|' + window.GRUPPE.key) return true; } catch (e) {}
+      return false;
+    }
+    function schluessel(){
+      var L = [];
+      try { for (var i = 0; i < ss.length; i++) { var k = ss.key(i); if (k && eigen(k)) L.push(k); } } catch (e) {}
+      return L;
+    }
+    try {                                     /* Knopf zeigen, sobald die Seite etwas speichert; nach dem Löschen nichts mehr sichern */
+      var P = window.Storage && Storage.prototype, setz = P && P.setItem;
+      if (setz) P.setItem = function(k, v){
+        if (this === ss && eigen(k)) { if (gesperrt) return; knopf.hidden = false; }
+        return setz.apply(this, arguments);
+      };
+    } catch (e) {}
+    knopf.hidden = !schluessel().length;
+    function zu(){ if (typeof fenster.close === 'function') fenster.close(); else fenster.removeAttribute('open'); }
+    knopf.addEventListener('click', function(){
+      if (typeof fenster.showModal === 'function') fenster.showModal(); else fenster.setAttribute('open', '');
+    });
+    document.getElementById('dino-neu-nein').addEventListener('click', zu);
+    document.getElementById('dino-neu-ja').addEventListener('click', function(){
+      gesperrt = true;
+      schluessel().forEach(function(k){ try { ss.removeItem(k); } catch (e) {} });   /* Dauer-Speicher löscht die Kopie mit */
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      location.replace(location.href.split('#')[0]);
+    });
+  })();
+
+  texte();
 
   /* ✉️ Feedback */
   var dlg = document.getElementById('dino-fb');
@@ -1815,13 +2130,13 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
   }
   function betreff(){ return '[Dino-Feedback] ' + art() + ': ' + titel; }
   function inhalt(){
-    return 'Seite: ' + titel + '\nAdresse: ' + url + '\nArt: ' + art() +
+    return 'Seite: ' + titel + '\nAdresse: ' + url + '\nArt: ' + art() + (istEn() ? '\nSprache: Englisch' : '') +
            '\n\n' + text.value.trim() + '\n';
   }
   function melde(t, ok){ meldung.textContent = t; meldung.className = 'dino-fb-meldung ' + (ok ? 'ok' : 'nok'); }
   function leer(){
     if (text.value.trim()) return false;
-    melde('Bitte schreib zuerst etwas in das Feld.', false);
+    melde(tx('leer'), false);
     text.focus();
     return true;
   }
@@ -1838,7 +2153,7 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
     if (leer()) return;
     location.href = 'mailto:' + adresse + '?subject=' + encodeURIComponent(betreff()) +
                     '&body=' + encodeURIComponent(inhalt());
-    melde('Das Mailprogramm öffnet sich. Danke! 🦖', true);
+    melde(tx('offen'), true);
   });
   document.getElementById('dino-fb-kopieren').addEventListener('click', function(){
     if (leer()) return;
@@ -1848,11 +2163,11 @@ if (trex) trex.addEventListener('click', function(){ trex.classList.toggle('show
       t.value = ganz; document.body.appendChild(t); t.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(t);
-      melde(ok ? 'Kopiert! Jetzt in eine Mail einfügen.' : 'Kopieren ging nicht – bitte Text markieren und kopieren.', ok);
+      melde(ok ? tx('kopiert') : tx('nichtKopiert'), ok);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ganz).then(function(){
-        melde('Kopiert! Jetzt in eine Mail einfügen.', true);
+        melde(tx('kopiert'), true);
       }, ersatz);
     } else ersatz();
   });

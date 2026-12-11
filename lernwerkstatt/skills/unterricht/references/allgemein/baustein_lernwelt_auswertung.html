@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<!--WERKZEUG-META-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baustein: Lernwelt-Auswertung</title>
+<!-- ============================================================
+     BAUSTEIN: Lernwelt-Auswertung  (v1.0, 11.12.2026)
+     Lernseiten-Anweisung TEIL 2.14. Gepflegt im Wartungs-Projekt.
+
+     Seite nur für die Lehrkraft: Abgabezeilen „Nickname Code“ einfügen, je Doppelstunde
+     mit Datum (Nachtrag möglich), Klassenübersicht und Verlauf ansehen, Excel-Datei laden
+     und wieder herunterladen. Die Excel-Datei ist der Speicher: Sie funktioniert auch ohne
+     diese Seite (nur Formeln), die Seite liest und schreibt nur die gelben Eingabezellen.
+
+     NICHT von Hand einsetzen: Die fertige Seite <thema>_auswertung.html entsteht mit
+       python3 lernwelt_auswertung.py <thema>_lw.html <ausgabe.xlsx>
+     Das Skript setzt zwischen WELT-START und WELT-ENDE den Datenblock WELT (wortgleich wie im
+     Basislager) und XL (Aufbau der Excel-Datei), legt die leere Excel-Datei als Vorlage in
+     VORLAGE (Base64) und trägt hubignore ein. Ohne VORLAGE (dieser Baustein selbst) geht der
+     Download erst, nachdem eine Excel-Datei geöffnet wurde.
+
+     Code-Prüfung wie in baustein_lernwelt.html (Engine v1.3) – bei Änderungen dort hier
+     nachziehen (pruefe.py: LWA). Kein Server, kein Speicher im Browser, kein CDN:
+     .xlsx wird mit DecompressionStream gelesen und mit CompressionStream geschrieben (ohne: ZIP „stored“).
+     ============================================================ -->
+<style>
+:root{--ink:#22303f;--grau:#5d6878;--card:#fff;--bg:#f6f8fb;--line:#dbe3ee;--blue:#2f5fa6;--blue-dark:#1f4680;
+  --blue-light:#e6eefb;--orange:#c2410c;--orange-light:#fff7ed;--green:#1e7d32;--green-light:#e3f3e6;--amber:#b8860b;
+  --amber-light:#fdf3d9;--red:#c1272d;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--orange);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.5rem}
+header p{margin:4px 0 0;opacity:.95}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+.karte h2{margin:0 0 8px;font-size:1.2rem;color:var(--blue-dark)}
+.hilfe{color:var(--grau);font-size:.95rem;margin:4px 0 10px}
+.reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.knopf{font:inherit;font-weight:700;border-radius:8px;padding:9px 14px;cursor:pointer;border:2px solid var(--blue);
+  background:var(--blue);color:#fff;display:inline-block}
+button.zweit,.knopf.zweit{background:#fff;color:var(--blue)}
+button:disabled{opacity:.45;cursor:not-allowed}
+textarea,input[type=date],select{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+textarea{width:100%;min-height:120px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+textarea:focus,select:focus,input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-light)}
+label.feld{font-weight:700;display:block;margin:0 0 4px}
+.zwei{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media (max-width:760px){.zwei{grid-template-columns:1fr}}
+.meldung{margin:10px 0 0;padding:10px 12px;border-radius:8px;display:none}
+.meldung.an{display:block}
+.meldung.ok{background:var(--green-light);border-left:5px solid var(--green)}
+.meldung.warn{background:var(--amber-light);border-left:5px solid var(--amber)}
+.meldung.fehler{background:#fde8e8;border-left:5px solid var(--red)}
+.meldung ul{margin:6px 0 0;padding-left:1.2em}
+.meldung code{font-size:.9em}
+.reiter{display:flex;gap:6px;margin:0 0 12px;border-bottom:2px solid var(--line)}
+.reiter button{background:none;border:none;color:var(--grau);border-bottom:3px solid transparent;border-radius:0;padding:8px 14px;margin-bottom:-2px}
+.reiter button[aria-selected=true]{color:var(--blue-dark);border-bottom-color:var(--blue)}
+.kurz{color:var(--grau);font-size:.95rem;margin:0 0 10px}
+.tabhuelle{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.uebersicht{border-collapse:separate;border-spacing:0;font-size:.92rem}
+table.uebersicht th,table.uebersicht td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center;white-space:nowrap}
+table.uebersicht th{background:#f1f4f9;font-weight:700}
+table.uebersicht th.gruppe{border-left:2px solid #fff}
+table.uebersicht td.name,table.uebersicht th.name{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+table.uebersicht th.name{background:#f1f4f9}
+th.pf{box-shadow:inset 0 -3px 0 var(--orange)}
+td.st{width:30px;padding:3px}
+.haken{display:inline-block;width:22px;height:22px;border-radius:5px;background:var(--green);color:#fff;font-weight:700;line-height:22px}
+.leer{display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid var(--line);background:#fff}
+td.st.pf .leer{border-color:#f3b08a}
+.balken{display:flex;align-items:center;gap:6px;min-width:120px}
+.balken .spur{flex:1;height:10px;border-radius:5px;background:#e8edf4;overflow:hidden}
+.balken .voll{height:100%;background:var(--blue);border-radius:5px}
+.chip{display:inline-block;border-radius:12px;padding:1px 8px;font-size:.85rem;font-weight:700}
+.chip.warn{background:var(--amber-light);color:#7a5a00}
+.chip.grau{background:#eef1f5;color:var(--grau)}
+.chip.ok{background:var(--green-light);color:var(--green)}
+.diagramm{position:relative;max-width:820px}
+.diagramm svg{width:100%;height:auto;display:block}
+.tipp{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:.9rem;display:none;white-space:nowrap}
+.legende{display:flex;flex-wrap:wrap;gap:14px;font-size:.92rem;margin:6px 0 10px;color:var(--ink)}
+.legende i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+table.waerme td.z{width:44px;font-weight:700;border-radius:4px;border:2px solid #fff}
+table.waerme tr{cursor:pointer}
+table.waerme tr.gewaehlt td.name{font-weight:700;color:var(--orange)}
+.klein{font-size:.88rem;color:var(--grau)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Baustein: Lernwelt-Auswertung</h1>
+  <p>Nur für die Lehrkraft · Fortschritts-Codes einfügen, Klasse ansehen, Excel-Datei sichern</p>
+</header>
+<main>
+  <section class="karte">
+    <h2>1. Excel-Datei öffnen</h2>
+    <p class="hilfe">Hast du schon eine Auswertung? Öffne sie hier, dann geht es mit ihrem Stand weiter.
+      Beim ersten Mal einfach mit Schritt 2 und 3 anfangen.</p>
+    <div class="reihe">
+      <label class="knopf zweit">Excel-Datei öffnen …<input type="file" id="datei" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
+      <span id="datei-info" class="klein">Noch keine Datei geöffnet.</span>
+    </div>
+    <div id="datei-meldung" class="meldung" role="status"></div>
+  </section>
+
+  <div class="zwei">
+    <section class="karte">
+      <h2>2. Codes einfügen</h2>
+      <p class="hilfe">Alle Abgabezeilen „Nickname Code“ dieser Doppelstunde hineinkopieren, gern durcheinander.
+        Alles, was du auf einmal übernimmst, kommt in dieselbe Doppelstunde.</p>
+      <textarea id="zeilen" placeholder="Mia7 XX-AAAAD-QR&#10;Jonas XX-AAABK-MT"></textarea>
+      <div class="reihe" style="margin-top:10px">
+        <select id="ziel" aria-label="Doppelstunde"></select>
+        <input type="date" id="datum" aria-label="Datum der Doppelstunde">
+        <button type="button" id="uebernehmen">Übernehmen</button>
+        <button type="button" id="rueck" class="zweit" disabled>Rückgängig</button>
+      </div>
+      <div id="meldung" class="meldung" role="status"></div>
+    </section>
+    <section class="karte">
+      <h2>3. Klassenliste</h2>
+      <p class="hilfe">Ein Nickname je Zeile. Dann siehst du, wer noch keinen Code geschickt hat.</p>
+      <textarea id="klasse" placeholder="Mia7&#10;Jonas"></textarea>
+    </section>
+  </div>
+
+  <section class="karte">
+    <h2>4. Übersicht</h2>
+    <div class="reiter" role="tablist">
+      <button type="button" role="tab" id="r-klasse" aria-selected="true">Klasse</button>
+      <button type="button" role="tab" id="r-verlauf" aria-selected="false">Verlauf</button>
+    </div>
+    <div id="ansicht"></div>
+  </section>
+
+  <section class="karte">
+    <h2>5. Excel-Datei sichern</h2>
+    <p class="hilfe">Lädt die Excel-Datei mit allen Zeilen, Daten und der Klassenliste herunter. Sie ist dein Speicher:
+      Diese Seite merkt sich nichts. Beim nächsten Mal öffnest du sie in Schritt 1 wieder.</p>
+    <div class="reihe">
+      <button type="button" id="laden">Excel-Datei herunterladen</button>
+      <span id="laden-info" class="klein"></span>
+    </div>
+  </section>
+</main>
+<footer>Alles bleibt in diesem Browser – nichts wird ins Netz geschickt.</footer>
+
+<script>
+/* ===== WELT-START (von lernwelt_auswertung.py gesetzt) ===== */
+var WELT = {
+  kurz: 'XX', salz: 1, schluessel: 'lw:baustein_lernwelt:stand', basislager: 'baustein_lernwelt.html',
+  bits: ['A-G', 'A-FA', 'A-FB', 'B-G', 'B-FA', 'B-FB', 'GIPFEL'],
+  namen: { 'A-G':'Gegend A · Grundlage', 'A-FA':'Gegend A · Zweig A', 'A-FB':'Gegend A · Zweig B',
+           'B-G':'Gegend B · Grundlage', 'B-FA':'Gegend B · Zweig A', 'B-FB':'Gegend B · Zweig B', 'GIPFEL':'Gipfel · Abschlusstest' },
+  gegenden: [{ id:'A', name:'Gegend A', icon:'⛰️', stufen:['A-G', 'A-FA', 'A-FB'] },
+             { id:'B', name:'Gegend B', icon:'🏝️', stufen:['B-G', 'B-FA', 'B-FB'] }],
+  orte: [{ id:'gipfel', name:'Gipfel', icon:'🏔️' }]
+};
+var XL = { ds:10, zeilen:60, klasseAb:6, klasse:36, datei:'auswertung_beispiel.xlsx', seite:'baustein_lernwelt_auswertung.html' };
+/* ===== WELT-ENDE ===== */
+var VORLAGE = '';
+
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ';
+  var BITS = WELT.bits, NB = BITS.length;
+
+  /* ---------- Code-Prüfung (wie Engine v1.3) ---------- */
+  function normNick(s){
+    return String(s || '').toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS')
+      .replace(/ẞ/g, 'SS').replace(/[^A-Z0-9]/g, '').slice(0, 12);
+  }
+  function stellen(){ var n = 5; while (Math.pow(23, n) < Math.pow(2, NB)) n++; return n; }
+  var NST = stellen();
+  function pruefZahl(nick, v){
+    var s = 0;
+    for (var i = 0; i < nick.length; i++) s += (2 * i + 3) * nick.charCodeAt(i);
+    if (WELT.alterCode) return (37 * s + 11 * v + WELT.salz) % 529;
+    var t = 0, g = 1, x = v;
+    while (x > 0) { t += g * (x % 23); x = Math.floor(x / 23); g = (g * 3) % 529; }
+    return (37 * s + t + WELT.salz) % 529;
+  }
+  function liesZeile(text){
+    var t = String(text).replace(/\t/g, ' ').replace(/\s+/g, ' ').trim();
+    var i = t.lastIndexOf(' ');
+    if (i < 0) return { fehler:'kein Leerzeichen zwischen Nickname und Code' };
+    var nick = normNick(t.slice(0, i));
+    if (!nick) return { fehler:'Nickname fehlt' };
+    var z = t.slice(i + 1).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (z.indexOf(WELT.kurz) !== 0) return { nick:nick, fehler:'Code beginnt nicht mit ' + WELT.kurz };
+    var rest = z.slice(WELT.kurz.length), m = rest.length - 2;
+    if (m < 5 || m > NST) return { nick:nick, fehler:'Code hat die falsche Länge' };
+    var v = 0;
+    for (var k = 0; k < m; k++) {
+      var d = ALPH.indexOf(rest.charAt(k));
+      if (d < 0) return { nick:nick, fehler:'Zeichen „' + rest.charAt(k) + '“ kommt im Code nicht vor' };
+      v = v * 23 + d;
+    }
+    var a = ALPH.indexOf(rest.charAt(m)), b = ALPH.indexOf(rest.charAt(m + 1));
+    if (a < 0 || b < 0 || v >= Math.pow(2, NB) || a * 23 + b !== pruefZahl(nick, v))
+      return { nick:nick, fehler:'Code passt nicht zum Nickname (vertippt oder fremder Code)' };
+    return { nick:nick, wert:v };
+  }
+  function hat(v, i){ return Math.floor(v / Math.pow(2, i)) % 2 === 1; }
+
+  /* ---------- Stufen, Gruppen, Pflicht (wie in der Excel-Datei) ---------- */
+  var gruppen = (WELT.gegenden || []).map(function(g){
+    return { name:g.name, icon:g.icon || '', st:(g.stufen || []).filter(function(b){ return BITS.indexOf(b) >= 0; }) };
+  });
+  var inGegend = {};
+  gruppen.forEach(function(g){ g.st.forEach(function(b){ inGegend[b] = true; }); });
+  BITS.forEach(function(b){
+    if (inGegend[b]) return;
+    var ort = String((WELT.namen || {})[b] || b).split(' · ')[0];
+    var letzte = gruppen[gruppen.length - 1];
+    if (letzte && letzte.name === ort && letzte.ort) letzte.st.push(b);
+    else {
+      var o = (WELT.orte || []).filter(function(x){ return x.name === ort; })[0];
+      gruppen.push({ name:ort, icon:o ? o.icon : '⭐', st:[b], ort:true });
+    }
+  });
+  var PFLICHT = WELT.pflicht ? WELT.pflicht.filter(function(b){ return BITS.indexOf(b) >= 0; })
+    : BITS.filter(function(b){ return inGegend[b] && /-(G|FA|FB)$/.test(b); });
+  var NP = PFLICHT.length;
+  function pflichtZahl(v){ var n = 0; PFLICHT.forEach(function(b){ if (hat(v, BITS.indexOf(b))) n++; }); return n; }
+  function etikett(b){
+    var n = String((WELT.namen || {})[b] || b);
+    return inGegend[b] ? b.split('-').slice(1).join('-') || b : (n.split(' · ')[1] || n);
+  }
+
+  /* ---------- Zustand ---------- */
+  var S = { ds:[], klasse:[], dateien:null, dateiName:'', geaendert:false, rueck:null, reiter:'klasse', kind:'' };
+  function heute(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function kurzDatum(iso){ if (!iso) return ''; var p = iso.split('-'); return (+p[2]) + '.' + (+p[1]) + '.'; }
+  function serial(iso){ var p = iso.split('-'); return (Date.UTC(+p[0], p[1] - 1, +p[2]) - Date.UTC(1899, 11, 30)) / 864e5; }
+  function vonSerial(n){ var d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 864e5);
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function kopie(){ return JSON.parse(JSON.stringify({ ds:S.ds, klasse:S.klasse })); }
+  function geaendert(){ S.geaendert = true; $('laden-info').textContent = 'Es gibt Änderungen, die noch nicht gesichert sind.'; }
+
+  /* ---------- Auswertung ---------- */
+  function auswerten(){
+    var fehler = [], proDs = S.ds.map(function(d, i){
+      var m = {};
+      d.zeilen.forEach(function(z){
+        var r = liesZeile(z);
+        if (r.fehler) { fehler.push({ ds:i, zeile:z, fehler:r.fehler });
+          if (r.nick) { m[r.nick] = m[r.nick] || { wert:null }; } return; }
+        m[r.nick] = m[r.nick] || { wert:null };
+        if (m[r.nick].wert === null || r.wert > m[r.nick].wert) m[r.nick].wert = r.wert;
+      });
+      return m;
+    });
+    var kinder = [], gesehen = {};
+    S.klasse.forEach(function(n){ var k = normNick(n); if (k && !gesehen[k]) { gesehen[k] = 1; kinder.push({ name:n.trim(), k:k, liste:true }); } });
+    proDs.forEach(function(m){ Object.keys(m).forEach(function(k){
+      if (!gesehen[k] && m[k].wert !== null) { gesehen[k] = 1; kinder.push({ name:k, k:k, liste:false }); } }); });
+    kinder.forEach(function(c){
+      c.verlauf = proDs.map(function(m, i){
+        if (!S.ds[i].zeilen.length) return { art:'leer' };
+        var e = m[c.k];
+        if (!e) return { art:'fehlt' };
+        if (e.wert === null) return { art:'code' };
+        return { art:'ok', wert:e.wert, pf:pflichtZahl(e.wert) };
+      });
+      c.letzt = null; c.letztDs = -1;
+      for (var i = c.verlauf.length - 1; i >= 0; i--) if (c.verlauf[i].art === 'ok') { c.letzt = c.verlauf[i].wert; c.letztDs = i; break; }
+      var li = -1; for (var j = S.ds.length - 1; j >= 0; j--) if (S.ds[j].zeilen.length) { li = j; break; }
+      c.jetzt = li >= 0 ? c.verlauf[li].art : 'leer';
+      c.jetztDs = li;
+    });
+    return { kinder:kinder, fehler:fehler };
+  }
+
+  /* ---------- Eingabe ---------- */
+  function zielAuffrischen(){
+    var z = $('ziel'), alt = z.value, h = '';
+    if (S.ds.length < XL.ds) h += '<option value="neu">neue Doppelstunde (DS ' + (S.ds.length + 1) + ')</option>';
+    S.ds.forEach(function(d, i){ h += '<option value="' + i + '">Nachtrag zu DS ' + (i + 1) + (d.datum ? ' (' + kurzDatum(d.datum) + ')' : '') + '</option>'; });
+    z.innerHTML = h;
+    if (alt && z.querySelector('option[value="' + alt + '"]')) z.value = alt;
+    datumZumZiel();
+  }
+  function datumZumZiel(){
+    var v = $('ziel').value;
+    $('datum').value = v === 'neu' || v === '' ? heute() : (S.ds[+v].datum || '');
+  }
+  function melde(id, art, html){ var m = $(id); m.className = 'meldung an ' + art; m.innerHTML = html; }
+
+  function uebernehmen(){
+    var roh = $('zeilen').value.split(/\r?\n/).map(function(z){ return z.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    if (!roh.length) { melde('meldung', 'warn', 'Das Feld ist leer – kopiere zuerst die Abgabezeilen hinein.'); return; }
+    var v = $('ziel').value, i = v === 'neu' ? S.ds.length : +v;
+    var d = v === 'neu' ? { datum:'', zeilen:[] } : S.ds[i];
+    var neu = [], doppelt = 0;
+    roh.forEach(function(z){ if (d.zeilen.indexOf(z) >= 0 || neu.indexOf(z) >= 0) doppelt++; else neu.push(z); });
+    if (d.zeilen.length + neu.length > XL.zeilen) {
+      melde('meldung', 'fehler', 'In der Excel-Datei ist je Doppelstunde Platz für ' + XL.zeilen + ' Zeilen – DS ' + (i + 1) +
+        ' hätte ' + (d.zeilen.length + neu.length) + '. Bitte doppelte oder leere Zeilen weglassen.');
+      return;
+    }
+    S.rueck = kopie();
+    d.zeilen = d.zeilen.concat(neu);
+    d.datum = $('datum').value || d.datum;
+    if (v === 'neu') S.ds.push(d);
+    $('zeilen').value = '';
+    $('rueck').disabled = false;
+    geaendert();
+    var falsch = neu.map(function(z){ return { z:z, r:liesZeile(z) }; }).filter(function(x){ return x.r.fehler; });
+    var h = '<b>' + neu.length + ' Zeile' + (neu.length === 1 ? '' : 'n') + ' in DS ' + (i + 1) + ' übernommen.</b>' +
+      (doppelt ? ' ' + doppelt + ' doppelt, übersprungen.' : '');
+    if (falsch.length) h += '<br>⚠ ' + falsch.length + ' davon mit Fehler:<ul>' + falsch.map(function(x){
+      return '<li><code>' + esc(x.z) + '</code> – ' + esc(x.r.fehler) + '</li>'; }).join('') + '</ul>';
+    melde('meldung', falsch.length ? 'warn' : 'ok', h);
+    zielAuffrischen(); $('ziel').value = String(i); datumZumZiel(); zeichne();
+  }
+  function rueckgaengig(){
+    if (!S.rueck) return;
+    S.ds = S.rueck.ds; S.klasse = S.rueck.klasse; S.rueck = null;
+    $('rueck').disabled = true; $('klasse').value = S.klasse.join('\n');
+    melde('meldung', 'ok', 'Letzte Übernahme zurückgenommen.');
+    geaendert(); zielAuffrischen(); zeichne();
+  }
+
+  /* ---------- Ansicht Klasse ---------- */
+  function zeichneKlasse(a){
+    var k = a.kinder.slice();
+    if (!k.length) return '<p class="kurz">Noch keine Codes – füge in Schritt 2 die Abgabezeilen ein.</p>';
+    var sort = $('sortiert') && $('sortiert').checked;
+    if (sort) k.sort(function(x, y){ return (y.letzt === null ? -1 : pflichtZahl(y.letzt)) - (x.letzt === null ? -1 : pflichtZahl(x.letzt)); });
+    var li = k[0].jetztDs, fehlen = k.filter(function(c){ return c.liste && c.jetzt === 'fehlt'; });
+    var h = '<p class="kurz">' + a.kinder.length + ' Kinder · ' + S.ds.filter(function(d){ return d.zeilen.length; }).length +
+      ' Doppelstunde(n) · Pflicht = ' + NP + ' Stufen';
+    if (li >= 0) h += ' · in DS ' + (li + 1) + ' ohne Code: ' + (fehlen.length ? fehlen.map(function(c){ return esc(c.name); }).join(', ') : 'niemand');
+    h += '</p><label class="klein"><input type="checkbox" id="sortiert"' + (sort ? ' checked' : '') + '> nach Fortschritt sortieren</label>';
+    h += '<div class="tabhuelle"><table class="uebersicht"><thead><tr><th class="name" rowspan="2">Nickname</th><th rowspan="2">Pflicht</th>';
+    gruppen.forEach(function(g){ h += '<th class="gruppe" colspan="' + g.st.length + '">' + esc(g.icon + ' ' + g.name) + '</th>'; });
+    h += '<th rowspan="2">Stand</th></tr><tr>';
+    gruppen.forEach(function(g){ g.st.forEach(function(b){
+      h += '<th class="' + (PFLICHT.indexOf(b) >= 0 ? 'pf' : '') + '" title="' + esc((WELT.namen || {})[b] || b) + '">' + esc(etikett(b)) + '</th>'; }); });
+    h += '</tr></thead><tbody>';
+    k.forEach(function(c){
+      var pf = c.letzt === null ? 0 : pflichtZahl(c.letzt);
+      h += '<tr><td class="name">' + esc(c.name) + (c.liste ? '' : ' <span class="chip grau">nicht in Liste</span>') + '</td>';
+      h += '<td><div class="balken"><div class="spur"><div class="voll" style="width:' + (NP ? Math.round(100 * pf / NP) : 0) +
+        '%"></div></div><span>' + (c.letzt === null ? '–' : pf + '/' + NP) + '</span></div></td>';
+      gruppen.forEach(function(g){ g.st.forEach(function(b){
+        var ok = c.letzt !== null && hat(c.letzt, BITS.indexOf(b));
+        h += '<td class="st' + (PFLICHT.indexOf(b) >= 0 ? ' pf' : '') + '" title="' + esc(((WELT.namen || {})[b] || b) + (ok ? ': geschafft' : ': offen')) + '">' +
+          (ok ? '<span class="haken">✓</span>' : '<span class="leer"></span>') + '</td>'; }); });
+      var st = c.jetzt === 'ok' ? '<span class="chip ok">DS ' + (c.jetztDs + 1) + '</span>'
+        : c.jetzt === 'fehlt' ? '<span class="chip warn">⚠ fehlt in DS ' + (c.jetztDs + 1) + '</span>'
+        : c.jetzt === 'code' ? '<span class="chip warn">⚠ Code falsch in DS ' + (c.jetztDs + 1) + '</span>' : '';
+      if (c.jetzt !== 'ok' && c.letztDs >= 0) st += ' <span class="klein">zuletzt DS ' + (c.letztDs + 1) + '</span>';
+      h += '<td style="text-align:left">' + st + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    if (a.fehler.length) {
+      h += '<details style="margin-top:12px"><summary>⚠ ' + a.fehler.length + ' Zeile(n) mit Fehler</summary><ul>' +
+        a.fehler.map(function(f){ return '<li>DS ' + (f.ds + 1) + ': <code>' + esc(f.zeile) + '</code> – ' + esc(f.fehler) + '</li>'; }).join('') + '</ul></details>';
+    }
+    return h;
+  }
+
+  /* ---------- Ansicht Verlauf ---------- */
+  var RAMPE = ['#cce3fd', '#b6d5f8', '#9dc8f7', '#84b9f3', '#6aabf1', '#519ced', '#338ced', '#257de0', '#2370cd', '#1b64be', '#1757ac', '#0f4a96'];
+  function farbe(pf){ var i = NP ? Math.round(pf / NP * (RAMPE.length - 1)) : 0; return RAMPE[i]; }
+  function zeichneVerlauf(a){
+    var nDs = S.ds.length, k = a.kinder;
+    if (!nDs || !k.length) return '<p class="kurz">Der Verlauf erscheint, sobald Codes eingefügt sind.</p>';
+    var sel = S.kind;
+    var h = '<div class="reihe" style="margin-bottom:6px"><label class="feld" for="kind" style="margin:0">Kind hervorheben</label><select id="kind"><option value="">–</option>' +
+      k.map(function(c){ return '<option value="' + esc(c.k) + '"' + (c.k === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>';
+    var gew = k.filter(function(c){ return c.k === sel; })[0];
+    h += '<div class="legende"><span><i style="background:#c3ccd8"></i>einzelne Kinder</span><span><i style="background:#2f5fa6;height:4px"></i>Klassenmittel</span>' +
+      (gew ? '<span><i style="background:#c2410c;height:4px"></i>' + esc(gew.name) + '</span>' : '') + '</div>';
+    // Diagramm
+    var W = 720, H = 300, L = 44, R = 16, T = 14, B = 46, pw = W - L - R, ph = H - T - B;
+    var xs = function(i){ return nDs === 1 ? L + pw / 2 : L + i * pw / (nDs - 1); };
+    var ys = function(v){ return T + ph - (NP ? v / NP : 0) * ph; };
+    var schritt = NP > 12 ? Math.ceil(NP / 6) : (NP > 6 ? 2 : 1);
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Pflicht-Fortschritt je Doppelstunde">';
+    for (var v = 0; v <= NP; v += schritt) s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(v) + '" y2="' + ys(v) + '" stroke="#e8edf4"/>' +
+      '<text x="' + (L - 8) + '" y="' + (ys(v) + 4) + '" font-size="12" text-anchor="end" fill="#5d6878">' + v + '</text>';
+    s += '<text x="12" y="' + (T + ph / 2) + '" font-size="12" fill="#5d6878" transform="rotate(-90 12 ' + (T + ph / 2) + ')" text-anchor="middle">Pflicht-Stufen</text>';
+    S.ds.forEach(function(d, i){
+      s += '<text x="' + xs(i) + '" y="' + (H - B + 20) + '" font-size="12" text-anchor="middle" fill="#22303f">DS ' + (i + 1) + '</text>' +
+        '<text x="' + xs(i) + '" y="' + (H - B + 36) + '" font-size="11" text-anchor="middle" fill="#5d6878">' + esc(kurzDatum(d.datum)) + '</text>';
+    });
+    function linie(c, farbeL, breite){
+      var p = [];
+      c.verlauf.forEach(function(e, i){ if (e.art === 'ok') p.push(xs(i) + ',' + ys(e.pf)); });
+      return p.length > 1 ? '<polyline points="' + p.join(' ') + '" fill="none" stroke="' + farbeL + '" stroke-width="' + breite + '" stroke-linejoin="round" stroke-linecap="round"/>' : '';
+    }
+    k.forEach(function(c){ if (c !== gew) s += linie(c, '#c3ccd8', 1.5); });
+    var mittel = S.ds.map(function(d, i){
+      var w = k.map(function(c){ return c.verlauf[i]; }).filter(function(e){ return e.art === 'ok'; });
+      return w.length ? w.reduce(function(x, e){ return x + e.pf; }, 0) / w.length : null; });
+    var mp = []; mittel.forEach(function(m, i){ if (m !== null) mp.push(xs(i) + ',' + ys(m)); });
+    if (mp.length > 1) s += '<polyline points="' + mp.join(' ') + '" fill="none" stroke="#2f5fa6" stroke-width="3" stroke-linejoin="round"/>';
+    mittel.forEach(function(m, i){ if (m !== null) s += '<circle cx="' + xs(i) + '" cy="' + ys(m) + '" r="5" fill="#2f5fa6" stroke="#fff" stroke-width="2"/>'; });
+    if (gew) {
+      s += linie(gew, '#c2410c', 3);
+      gew.verlauf.forEach(function(e, i){ if (e.art === 'ok') s += '<circle cx="' + xs(i) + '" cy="' + ys(e.pf) + '" r="5" fill="#c2410c" stroke="#fff" stroke-width="2"/>'; });
+    }
+    var bw = nDs === 1 ? pw : pw / (nDs - 1);
+    S.ds.forEach(function(d, i){ s += '<rect class="ziel" data-i="' + i + '" x="' + (xs(i) - bw / 2) + '" y="' + T + '" width="' + bw + '" height="' + ph + '" fill="transparent"/>'; });
+    s += '<line id="fadenkreuz" x1="0" x2="0" y1="' + T + '" y2="' + (T + ph) + '" stroke="#22303f" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>';
+    s += '</svg>';
+    h += '<div class="diagramm" id="diagramm">' + s + '<div class="tipp" id="tipp"></div></div>';
+    // Wärmetabelle
+    h += '<h3 style="margin:18px 0 6px;font-size:1.05rem">Pflicht-Stufen je Doppelstunde</h3><p class="klein" style="margin:0 0 6px">Zeile antippen = Kind im Diagramm hervorheben. – = noch nichts eingefügt, ⚠ = kein gültiger Code.</p>';
+    h += '<div class="tabhuelle"><table class="uebersicht waerme"><thead><tr><th class="name">Nickname</th>' +
+      S.ds.map(function(d, i){ return '<th>DS ' + (i + 1) + '<br><span class="klein">' + esc(kurzDatum(d.datum)) + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+    k.forEach(function(c){
+      h += '<tr data-k="' + esc(c.k) + '"' + (c === gew ? ' class="gewaehlt"' : '') + '><td class="name">' + esc(c.name) + '</td>';
+      c.verlauf.forEach(function(e){
+        if (e.art === 'ok') { var f = farbe(e.pf), hell = RAMPE.indexOf(f) < 6;
+          h += '<td class="z" style="background:' + f + ';color:' + (hell ? '#22303f' : '#fff') + '">' + e.pf + '</td>'; }
+        else h += '<td class="z">' + (e.art === 'leer' ? '' : e.art === 'fehlt' ? '<span class="chip warn" title="keine Zeile">⚠ fehlt</span>' : '<span class="chip warn" title="Code passt nicht">⚠ Code</span>') + '</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    zeichneVerlauf.mittel = mittel; zeichneVerlauf.gew = gew;
+    return h;
+  }
+  function verlaufHover(){
+    var dg = $('diagramm'); if (!dg) return;
+    var tipp = $('tipp'), fk = $('fadenkreuz');
+    function zeig(ev, el){
+      var i = +el.getAttribute('data-i'), m = zeichneVerlauf.mittel[i], g = zeichneVerlauf.gew;
+      var t = '<b>DS ' + (i + 1) + '</b> ' + esc(kurzDatum(S.ds[i].datum)) + '<br>Klassenmittel: ' + (m === null ? '–' : m.toFixed(1).replace('.', ',')) + ' von ' + NP;
+      if (g) { var e = g.verlauf[i]; t += '<br>' + esc(g.name) + ': ' + (e.art === 'ok' ? e.pf + ' von ' + NP : e.art === 'fehlt' ? 'keine Zeile' : e.art === 'code' ? 'Code falsch' : '–'); }
+      tipp.innerHTML = t; tipp.style.display = 'block';
+      var box = dg.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+      tipp.style.left = Math.min(x + 12, box.width - tipp.offsetWidth - 4) + 'px'; tipp.style.top = Math.max(0, y - 50) + 'px';
+      var cx = +el.getAttribute('x') + +el.getAttribute('width') / 2;
+      fk.setAttribute('x1', cx); fk.setAttribute('x2', cx); fk.setAttribute('visibility', 'visible');
+    }
+    Array.prototype.forEach.call(dg.querySelectorAll('rect.ziel'), function(el){
+      el.addEventListener('pointermove', function(ev){ zeig(ev, el); });
+      el.addEventListener('pointerdown', function(ev){ zeig(ev, el); });
+    });
+    dg.addEventListener('pointerleave', function(){ tipp.style.display = 'none'; fk.setAttribute('visibility', 'hidden'); });
+  }
+
+  function zeichne(){
+    var a = auswerten();
+    $('r-klasse').setAttribute('aria-selected', String(S.reiter === 'klasse'));
+    $('r-verlauf').setAttribute('aria-selected', String(S.reiter === 'verlauf'));
+    $('ansicht').innerHTML = S.reiter === 'klasse' ? zeichneKlasse(a) : zeichneVerlauf(a);
+    if ($('sortiert')) $('sortiert').addEventListener('change', zeichne);
+    if ($('kind')) $('kind').addEventListener('change', function(){ S.kind = this.value; zeichne(); });
+    Array.prototype.forEach.call(document.querySelectorAll('table.waerme tr[data-k]'), function(tr){
+      tr.addEventListener('click', function(){ S.kind = S.kind === tr.getAttribute('data-k') ? '' : tr.getAttribute('data-k'); zeichne(); });
+    });
+    verlaufHover();
+  }
+
+  /* ---------- ZIP lesen und schreiben ---------- */
+  async function inflate(daten){
+    var ds = new DecompressionStream('deflate-raw');
+    return new Uint8Array(await new Response(new Blob([daten]).stream().pipeThrough(ds)).arrayBuffer());
+  }
+  async function entpacke(buf){
+    var d = new DataView(buf), u = new Uint8Array(buf), i, out = {}, td = new TextDecoder();
+    for (i = u.length - 22; i >= 0; i--) if (d.getUint32(i, true) === 0x06054b50) break;
+    if (i < 0) throw new Error('keine Excel-Datei (.xlsx)');
+    var n = d.getUint16(i + 10, true), off = d.getUint32(i + 16, true);
+    for (var k = 0; k < n; k++) {
+      if (d.getUint32(off, true) !== 0x02014b50) throw new Error('Datei ist beschädigt');
+      var meth = d.getUint16(off + 10, true), csize = d.getUint32(off + 20, true), nlen = d.getUint16(off + 28, true),
+          xlen = d.getUint16(off + 30, true), clen = d.getUint16(off + 32, true), lho = d.getUint32(off + 42, true);
+      var name = td.decode(u.subarray(off + 46, off + 46 + nlen));
+      var start = lho + 30 + d.getUint16(lho + 26, true) + d.getUint16(lho + 28, true);
+      var roh = u.subarray(start, start + csize);
+      out[name] = meth === 0 ? roh.slice() : await inflate(roh);
+      off += 46 + nlen + xlen + clen;
+    }
+    return out;
+  }
+  var CRC = (function(){ var t = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u){ var c = 0xffffffff; for (var i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+  async function deflate(daten){
+    var cs = new CompressionStream('deflate-raw');
+    return new Uint8Array(await new Response(new Blob([daten]).stream().pipeThrough(cs)).arrayBuffer());
+  }
+  async function packe(dateien){
+    var te = new TextEncoder(), teile = [], zentral = [], off = 0, namen = Object.keys(dateien);
+    for (var q = 0; q < namen.length; q++) {
+      var name = namen[q], roh = dateien[name], nb = te.encode(name), crc = crc32(roh), meth = 0, daten = roh;
+      if (window.CompressionStream) { try { daten = await deflate(roh); meth = 8; } catch (e) { daten = roh; meth = 0; } }
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, meth, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, daten.length, true); lh.setUint32(22, roh.length, true); lh.setUint16(26, nb.length, true);
+      teile.push(new Uint8Array(lh.buffer), nb, daten);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, meth, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, daten.length, true); ch.setUint32(24, roh.length, true); ch.setUint16(28, nb.length, true);
+      ch.setUint32(42, off, true);
+      zentral.push(new Uint8Array(ch.buffer), nb);
+      off += 30 + nb.length + daten.length;
+    }
+    var groesse = zentral.reduce(function(s, x){ return s + x.length; }, 0), n = namen.length;
+    var e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, n, true); e.setUint16(10, n, true); e.setUint32(12, groesse, true); e.setUint32(16, off, true);
+    return new Blob(teile.concat(zentral, [new Uint8Array(e.buffer)]), { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  /* ---------- Excel-Blätter ---------- */
+  function xmlDoc(u8){ return new DOMParser().parseFromString(new TextDecoder().decode(u8), 'application/xml'); }
+  function blattPfade(f){
+    var wb = xmlDoc(f['xl/workbook.xml']), rels = xmlDoc(f['xl/_rels/workbook.xml.rels']), ziel = {}, pf = {};
+    Array.prototype.forEach.call(rels.getElementsByTagName('Relationship'), function(r){ ziel[r.getAttribute('Id')] = r.getAttribute('Target'); });
+    Array.prototype.forEach.call(wb.getElementsByTagName('sheet'), function(s){
+      var rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      var t = ziel[rid] || ''; pf[s.getAttribute('name')] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t;
+    });
+    return pf;
+  }
+  function spalte(n){ var s = ''; n++; while (n > 0) { var m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+  function spNr(ref){ var s = ref.replace(/\d+/g, ''), n = 0; for (var i = 0; i < s.length; i++) n = n * 26 + s.charCodeAt(i) - 64; return n; }
+  function zellen(doc, sst){
+    var z = {};
+    Array.prototype.forEach.call(doc.getElementsByTagName('c'), function(c){
+      var t = c.getAttribute('t'), v = c.getElementsByTagName('v')[0], wert;
+      if (t === 's') wert = v ? sst[+v.textContent] : '';
+      else if (t === 'inlineStr') { var is = c.getElementsByTagName('is')[0]; wert = is ? is.textContent : ''; }
+      else if (t === 'str' || t === 'e') wert = v ? v.textContent : '';
+      else wert = v ? +v.textContent : '';
+      if (c.getElementsByTagName('f').length) return;        // Formeln überspringen
+      if (wert !== '' && wert !== undefined) z[c.getAttribute('r')] = wert;
+    });
+    return z;
+  }
+  async function oeffne(datei){
+    var f = await entpacke(await datei.arrayBuffer());
+    var pf = blattPfade(f);
+    if (!pf.Eingabe || !pf.Auswertung || !pf.Rechnung) throw new Error('Das ist keine Auswertung einer Lernwelt (Blätter Eingabe, Auswertung, Rechnung fehlen).');
+    var sst = [];
+    if (f['xl/sharedStrings.xml']) Array.prototype.forEach.call(xmlDoc(f['xl/sharedStrings.xml']).getElementsByTagName('si'), function(si){ sst.push(si.textContent); });
+    var re = zellen(xmlDoc(f[pf.Rechnung]), sst);
+    if (re.B2 !== WELT.kurz) throw new Error('Diese Excel-Datei gehört zu einer anderen Lernwelt (Kürzel ' + (re.B2 || '?') + ', hier ' + WELT.kurz + ').');
+    var ei = zellen(xmlDoc(f[pf.Eingabe]), sst), au = zellen(xmlDoc(f[pf.Auswertung]), sst);
+    var ds = [];
+    for (var d = 0; d < XL.ds; d++) {
+      var sp = spalte(d), dat = ei[sp + '3'], zl = [];
+      for (var r = 4; r < 4 + XL.zeilen; r++) if (ei[sp + r] !== undefined && String(ei[sp + r]).trim()) zl.push(String(ei[sp + r]).replace(/\s+/g, ' ').trim());
+      ds.push({ datum:typeof dat === 'number' ? vonSerial(dat) : '', zeilen:zl });
+    }
+    while (ds.length && !ds[ds.length - 1].zeilen.length && !ds[ds.length - 1].datum) ds.pop();
+    var kl = [];
+    for (var k = 0; k < XL.klasse; k++) { var n = au['A' + (XL.klasseAb + k)]; if (n !== undefined && String(n).trim()) kl.push(String(n).trim()); }
+    S.dateien = f; S.ds = ds; S.klasse = kl; S.dateiName = datei.name; S.geaendert = false; S.rueck = null;
+    $('rueck').disabled = true; $('klasse').value = kl.join('\n'); $('laden-info').textContent = '';
+    var zahl = ds.reduce(function(s, x){ return s + x.zeilen.length; }, 0);
+    $('datei-info').textContent = datei.name;
+    melde('datei-meldung', 'ok', 'Geöffnet: ' + ds.length + ' Doppelstunde(n), ' + zahl + ' Zeilen, ' + kl.length + ' Kinder in der Klassenliste.');
+    zielAuffrischen(); zeichne();
+  }
+
+  function setzeZelle(doc, ref, wert){
+    var ns = doc.documentElement.namespaceURI, sd = doc.getElementsByTagName('sheetData')[0];
+    var rn = +ref.replace(/[A-Z]+/g, ''), row = null, rows = sd.getElementsByTagName('row');
+    for (var i = 0; i < rows.length; i++) { var r = +rows[i].getAttribute('r'); if (r === rn) { row = rows[i]; break; } if (r > rn) { row = doc.createElementNS(ns, 'row'); row.setAttribute('r', rn); sd.insertBefore(row, rows[i]); break; } }
+    if (!row) { if (wert === null) return; row = doc.createElementNS(ns, 'row'); row.setAttribute('r', rn); sd.appendChild(row); }
+    var c = null, cs = row.getElementsByTagName('c'), sn = spNr(ref);
+    for (var j = 0; j < cs.length; j++) { var cr = cs[j].getAttribute('r'); if (cr === ref) { c = cs[j]; break; } if (spNr(cr) > sn) { c = doc.createElementNS(ns, 'c'); c.setAttribute('r', ref); row.insertBefore(c, cs[j]); break; } }
+    if (!c) { if (wert === null) return; c = doc.createElementNS(ns, 'c'); c.setAttribute('r', ref); row.appendChild(c); }
+    while (c.firstChild) c.removeChild(c.firstChild);
+    c.removeAttribute('t');
+    if (wert === null) return;
+    if (typeof wert === 'number') { var v = doc.createElementNS(ns, 'v'); v.textContent = String(wert); c.appendChild(v); return; }
+    c.setAttribute('t', 'inlineStr');
+    var is = doc.createElementNS(ns, 'is'), t = doc.createElementNS(ns, 't');
+    t.setAttribute('xml:space', 'preserve'); t.textContent = wert; is.appendChild(t); c.appendChild(is);
+  }
+  function b64(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+
+  async function herunterladen(){
+    try {
+      var f = S.dateien;
+      if (!f) {
+        if (!VORLAGE) { $('laden-info').textContent = 'Im Baustein selbst fehlt die Vorlage – erst eine Excel-Datei öffnen.'; return; }
+        f = await entpacke(b64(VORLAGE));
+      }
+      var pf = blattPfade(f), te = new TextEncoder(), xs = new XMLSerializer();
+      var ei = xmlDoc(f[pf.Eingabe]), au = xmlDoc(f[pf.Auswertung]);
+      for (var d = 0; d < XL.ds; d++) {
+        var sp = spalte(d), x = S.ds[d];
+        setzeZelle(ei, sp + '3', x && x.datum ? serial(x.datum) : null);
+        for (var r = 0; r < XL.zeilen; r++) setzeZelle(ei, sp + (4 + r), x && x.zeilen[r] !== undefined ? x.zeilen[r] : null);
+      }
+      for (var k = 0; k < XL.klasse; k++) setzeZelle(au, 'A' + (XL.klasseAb + k), S.klasse[k] !== undefined ? S.klasse[k] : null);
+      var neu = {};
+      Object.keys(f).forEach(function(n){ neu[n] = f[n]; });
+      neu[pf.Eingabe] = te.encode(xs.serializeToString(ei));
+      neu[pf.Auswertung] = te.encode(xs.serializeToString(au));
+      var wb = xmlDoc(f['xl/workbook.xml']), cp = wb.getElementsByTagName('calcPr')[0];
+      if (cp) { cp.setAttribute('fullCalcOnLoad', '1'); neu['xl/workbook.xml'] = te.encode(xs.serializeToString(wb)); }
+      delete neu['xl/calcChain.xml'];
+      var blob = await packe(neu), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = S.dateiName || XL.datei;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      S.dateien = neu; S.geaendert = false;
+      $('laden-info').textContent = 'Heruntergeladen: ' + (S.dateiName || XL.datei) + ' – Excel rechnet beim Öffnen neu.';
+    } catch (e) { $('laden-info').textContent = '⚠ ' + e.message; }
+  }
+
+  /* ---------- Start ---------- */
+  $('uebernehmen').addEventListener('click', uebernehmen);
+  $('rueck').addEventListener('click', rueckgaengig);
+  $('ziel').addEventListener('change', datumZumZiel);
+  $('datum').addEventListener('change', function(){
+    var v = $('ziel').value;
+    if (v !== 'neu' && S.ds[+v]) { S.ds[+v].datum = this.value; geaendert(); zielAuffrischen(); zeichne(); }
+  });
+  $('klasse').addEventListener('input', function(){
+    S.klasse = this.value.split(/\r?\n/).map(function(z){ return z.trim(); }).filter(Boolean).slice(0, XL.klasse);
+    geaendert(); zeichne();
+  });
+  $('datei').addEventListener('change', function(){
+    var d = this.files[0]; if (!d) return;
+    if (S.geaendert && !confirm('Es gibt ungesicherte Änderungen. Trotzdem die Datei öffnen?')) { this.value = ''; return; }
+    oeffne(d).catch(function(e){ melde('datei-meldung', 'fehler', '⚠ ' + esc(e.message)); });
+    this.value = '';
+  });
+  $('r-klasse').addEventListener('click', function(){ S.reiter = 'klasse'; zeichne(); });
+  $('r-verlauf').addEventListener('click', function(){ S.reiter = 'verlauf'; zeichne(); });
+  $('laden').addEventListener('click', herunterladen);
+  window.addEventListener('beforeunload', function(e){ if (S.geaendert) { e.preventDefault(); e.returnValue = ''; } });
+  if (!window.DecompressionStream) melde('datei-meldung', 'warn', 'Dieser Browser kann Excel-Dateien nicht öffnen (zu alt). Einfügen und Herunterladen gehen trotzdem.');
+  zielAuffrischen(); zeichne();
+  window.LWA = { liesZeile:liesZeile, auswerten:auswerten, S:S };      /* für Tests */
+})();
+</script>
+</body>
+</html>

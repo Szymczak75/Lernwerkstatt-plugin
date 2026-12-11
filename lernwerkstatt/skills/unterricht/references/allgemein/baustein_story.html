@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- =====================================================================
-     BAUSTEIN: Story (_story)  v27.1, 08.12.2026
+     BAUSTEIN: Story (_story)  v28.2, 11.12.2026
      Escape Room, Adventskalender, Detektivgeschichte oder freie Story: eine Geschichte
      in mehreren Karten, jede Karte endet mit einem Rätsel.
      Richtig → weiter zur nächsten Karte (mit Codewort zum späteren Wiedereinstieg).
@@ -136,6 +136,22 @@
      v27.1 (08.12.2026): Gespeicherter Zustand wird nur übernommen, wenn er zur Story passt (S.k ist ein Objekt,
         jede Karte ein Objekt) – vorher brach die Seite mit „Cannot create property 'korr' on string“ ab, wenn unter
         demselben Schlüssel der Zustand einer anderen Seite lag (z. B. Datei-Vorschau mit gleichem Dateinamen).
+     v28 (Wegweiser, 08.12.2026): 'kurs' mit modus 'wegweiser' – ein Wegweiser mit 2 bis 4 beschrifteten Armen
+        (abwechselnd nach links und rechts), angetippt wird ein Arm; genau einer ist richtig. stil: 'holz' (Vorgabe) |
+        'schild' (weißes Wegschild) | 'messing'. Abwärtskompatibel, Datenblock unverändert.
+     v28.1 (09.12.2026, Escape Room Satzglieder Kl. 5): Steinweg ('reihe') mit satzanfang: true – die Teile stehen im
+        Datenblock so, wie sie mitten im Satz geschrieben werden; das Teil auf Platz 1 wird automatisch großgeschrieben.
+        Vorher blieben „In der Nacht“ oder „Bringt“ auch mitten im Satz groß und verrieten den Satzanfang.
+        satzzeichen: '.' | '?' | '!' erscheint hinter dem fertig gelegten Satz. Ohne beide Angaben wie bisher.
+        Fach Deutsch (Meta-Tag fach="deutsch"): kein Sprach-Umschalter, Bedienung immer deutsch – auch auf Geräten mit
+        anderer Systemsprache und mit ?lang=en. STORY.umschalter: false schaltet den Umschalter in jeder Story ab.
+        Absturz behoben: „z.mix[s].forEach is not a function“ – eine gespeicherte Mischung, die nicht zum Gerät passt
+        (anderes Gerät an derselben Stelle, andere Anzahl), wird verworfen und neu gemischt (mixOk).
+     v28.2 (Jährlicher Adventskalender, 11.12.2026): zeitraum.nachEnde 'jaehrlich' mit offenBis 'MM-TT' – jedes Jahr
+        wieder ein Türchen pro Tag ab Tag und Monat von „von“, offen bis offenBis (z. B. 10.01.), dazwischen gesperrt
+        mit „Der Adventskalender öffnet wieder am …“. Lehrer- und Testcode heben die Sperre wie bisher auf.
+        Adventskalender zeigen das Jahr aus <meta name="jahr"> im Untertitel (… · 2026), außer es steht schon darin.
+        Abwärtskompatibel, Datenblock unverändert.
      ===================================================================== -->
 <html lang="de">
 <head>
@@ -247,7 +263,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <style>
-/* ===== BAUSTEIN-CSS: Story (v27.1, 08.12.2026) – unverändert übernehmen ===== */
+/* ===== BAUSTEIN-CSS: Story (v28.2, 11.12.2026) – unverändert übernehmen ===== */
 :root{
   --ink:#22303f; --card:#ffffff; --green:#1e7d32; --red:#c1272d;
   --amber:#b8860b; --amber-light:#fdf3d9; --amber-dark:#96690a;
@@ -578,6 +594,7 @@ mjx-container{max-width:100%;overflow-x:auto;}
   background:radial-gradient(ellipse 60% 40% at 30% 30%,rgba(255,255,255,.18),transparent 70%),linear-gradient(160deg,#4f7f93,#2f5868 55%,#1d3a46);
   box-shadow:inset 0 6px 14px rgba(0,0,0,.45),0 4px 10px rgba(0,0,0,.3);}
 .reihe.holz .reihe-weg{background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 46px),linear-gradient(#6b4a2a,#4a3018);}
+.reihe-zeichen{font-size:1.8rem;font-weight:800;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);}
 .reihe-platz{display:inline-flex;align-items:center;justify-content:center;min-width:2.6rem;min-height:2.6rem;border:2px dashed rgba(255,255,255,.55);
   border-radius:.6rem;color:#fdf3d9;font-weight:700;font-size:1rem;}
 .reihe-haufen{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin:.8rem 0 .3rem;min-height:3.4rem;padding:.6rem;border-radius:1rem;
@@ -696,6 +713,65 @@ mjx-container{max-width:100%;overflow-x:auto;}
 @keyframes pr-funke{0%{transform:scale(.2) rotate(0deg);opacity:0;}30%{opacity:1;}100%{transform:scale(1.5) rotate(90deg);opacity:0;}}
 .prisma.hupf{animation:pr-hupf .35s ease-out;}
 @keyframes pr-hupf{0%{transform:translateY(-12px) scale(1.05);}100%{transform:none;}}
+/* v28: Wegweiser ('kurs', modus 'wegweiser') – Arme als Knöpfe, Pfahl mit Dach, Wiese mit Gras und Blumen */
+.wegweiser{position:relative;max-width:560px;margin:.4rem auto 0;padding:2.6rem 0 3.2rem;}
+.ww-pfahl{position:absolute;left:50%;top:1.6rem;bottom:1.4rem;width:24px;margin-left:-12px;border-radius:9px 9px 6px 6px;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 11px),
+             linear-gradient(90deg,#4f2f12,#9a6631 40%,#a8743c 55%,#7a4b20 75%,#4f2f12);
+  box-shadow:inset -3px 0 4px rgba(0,0,0,.35);}
+.ww-kappe{position:absolute;left:50%;top:.35rem;width:70px;height:30px;margin-left:-35px;
+  clip-path:path('M35,0 C42,4 58,14 70,22 C71,27 69,30 64,30 L6,30 C1,30 -1,27 0,22 C12,14 28,4 35,0 Z');
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px),linear-gradient(#7a4b20,#4f2f12);}
+.ww-kappe::after{content:'';position:absolute;left:50%;top:5px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff0b0,#d4a63a 55%,#6e4c0d);}
+.ww-boden{position:absolute;left:12%;right:12%;bottom:0;height:3.2rem;pointer-events:none;}
+.ww-boden > svg{display:block;width:100%;height:100%;}
+.ww-arme{position:relative;display:flex;flex-direction:column;gap:.75rem;}
+.ww-arm{--kipp:0deg;display:block;width:56%;min-height:64px;padding:0;border:0;background:none;font:inherit;cursor:pointer;
+  touch-action:manipulation;transform:rotate(var(--kipp));transform-origin:var(--angel,50%) 50%;
+  transition:filter .2s,transform .15s;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35));}
+.ww-arm.links{margin-right:auto;margin-left:3%;--angel:92%;}
+.ww-arm.rechts{margin-left:auto;margin-right:3%;--angel:8%;}
+.ww-arm:disabled{cursor:default;}
+.ww-arm:not(:disabled):active{transform:rotate(var(--kipp)) scale(.97);}
+.ww-arm:focus-visible{outline:4px solid #5cc8ef;outline-offset:3px;}
+.ww-arm.wackel{animation:ww-wackel .6s ease-out;}
+@keyframes ww-wackel{0%{transform:rotate(var(--kipp));}25%{transform:rotate(calc(var(--kipp) - 4deg));}
+  55%{transform:rotate(calc(var(--kipp) + 2.5deg));}80%{transform:rotate(calc(var(--kipp) - 1deg));}100%{transform:rotate(var(--kipp));}}
+.ww-arm{position:relative;}
+.ww-form{position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.ww-rand{fill:none;stroke-width:3.2;stroke-linejoin:round;transition:stroke .2s;}
+.ww-holz .ww-rand{stroke:#4f2f12;} .ww-schild .ww-rand{stroke:#22303f;} .ww-messing .ww-rand{stroke:#4a3208;}
+.ww-innen{position:relative;display:flex;align-items:center;justify-content:center;min-height:64px;padding:.55rem 1.9rem .55rem 2.4rem;
+  text-align:center;font-size:1.15rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere;
+  font-family:'Noteworthy','Bradley Hand','Segoe Print','Chalkboard SE','Comic Sans MS',cursive;letter-spacing:.01em;}   /* geschwungen, nur Systemschriften */
+.ww-arm.rechts .ww-innen{padding:.55rem 2.4rem .55rem 1.9rem;}
+.ww-innen mjx-container{max-width:100%;overflow-x:auto;}
+.ww-messing .ww-innen{font-family:'Snell Roundhand','Apple Chancery','Segoe Script','Noteworthy',cursive;font-size:1.25rem;}
+/* Nägel bzw. Schrauben am Pfahl-Ende des Arms */
+.ww-innen::before,.ww-innen::after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#dbe3ee,#6b7686 60%,#22303f);box-shadow:0 1px 0 rgba(255,255,255,.35);}
+.ww-innen::before{top:10px;} .ww-innen::after{bottom:10px;}
+.ww-arm.links .ww-innen::before,.ww-arm.links .ww-innen::after{right:13px;}
+.ww-arm.rechts .ww-innen::before,.ww-arm.rechts .ww-innen::after{left:13px;}
+.ww-holz .ww-innen{color:#fff3d6;text-shadow:0 1px 1px rgba(0,0,0,.7);}
+.ww-schild .ww-innen{color:#22303f;padding-bottom:.85rem;}
+.ww-messing .ww-innen{color:#2a1a05;text-shadow:0 1px 0 rgba(255,240,176,.6);}
+.ww-messing .ww-innen::before,.ww-messing .ww-innen::after{background:radial-gradient(circle at 35% 35%,#fff0b0,#a77a1c 60%,#4a3208);}
+.ww-schild .ww-pfahl{background:linear-gradient(90deg,#6b7686,#dbe3ee 45%,#b9c2cc 70%,#6b7686);width:16px;margin-left:-8px;border-radius:8px 8px 3px 3px;}
+.ww-schild .ww-kappe{width:26px;height:14px;margin-left:-13px;top:1.1rem;clip-path:none;border-radius:50% 50% 3px 3px;
+  background:linear-gradient(#dbe3ee,#6b7686);}
+.ww-schild .ww-kappe::after{display:none;}
+.ww-arm.an{filter:drop-shadow(0 0 4px #5cc8ef) drop-shadow(0 0 9px #5cc8ef);}
+.ww-arm.ok{filter:drop-shadow(0 0 4px #3fd27f) drop-shadow(0 0 10px #3fd27f);}
+.ww-arm.nok{filter:drop-shadow(0 0 4px #f0476b) drop-shadow(0 0 8px #f0476b);}
+.ww-arm.an .ww-rand{stroke:#1f7fb8;}
+.ww-arm.ok .ww-rand{stroke:#16934d;}
+.ww-arm.nok .ww-rand{stroke:#c1272d;}
+.ww-arm.aus .ww-form{filter:saturate(.55) brightness(.9);}
+@media (max-width:480px){ .ww-arm{width:74%;} .ww-innen{font-size:1.05rem;} .ww-messing .ww-innen{font-size:1.15rem;} }
+@media (prefers-reduced-motion:reduce){ .ww-arm{transition:none;} .ww-arm.wackel{animation:none;} }
+@media (prefers-reduced-motion:reduce){ .ww-arm{transition:none;} }
 @media (prefers-reduced-motion:reduce){ .fang-teil,.fang-muell{transition:none;} }
 /* v19: Vollbild fürs Fangspiel */
 .fang-kopf{display:flex;justify-content:flex-end;max-width:640px;margin:0 auto .3rem;}
@@ -1352,24 +1428,36 @@ return {
 </script>
 <!-- ============ ENDE BAUSTEIN Formeltool ============ -->
 <!-- =============================================================================
-     BAUSTEIN: Zeichenfeld  (v1, 08.12.2026)
+     BAUSTEIN: Zeichenfeld  (v2.6, 11.12.2026)
      Gepflegt im Wartungs-Projekt (_wartung/geodreieck/baustein_zeichenfeld.html).
      Lernseiten-Anweisung ANHANG A.2. Einfügen: UNVERÄNDERT in den <head>
      (vom Kommentar BAUSTEIN bis ENDE BAUSTEIN). Steckt auch in baustein_story.html
      (Rätselgerät 'konstruktion', Engine v27) – Änderungen dort mitziehen (ZF_VERSION in pruefe.py).
 
      Konstruieren auf dem iPad mit Finger oder Apple Pencil:
-       ✏️ Stift (Freihand; am Geodreieck rastet der Strich auf die Kante ein: harte Kante)
+       ✏️ Stift (Freihand; am Geodreieck rastet der Strich auf die Kante ein: harte Kante –
+          Beginn bis 22 px außerhalb bzw. 8 px innerhalb einer Kante; solange das Geodreieck an der Linie
+          liegt, wird sie dick und hell umrandet ÜBER dem Geodreieck gezeigt)
        ✕ Punkt (rastet auf Schnittpunkte, Endpunkte und vorgegebene Punkte ein)
+       ✋ Verschieben (v2.3: gesetzte Punkte ziehen, rasten wieder ein)
        🧽 Radierer (löscht ganze Striche) · ↶ Rückgängig · 🗑 Leeren
-       ✋ Geodreieck bewegen (Kernregeln wie geodreieck_baustein.html: innerhalb der Gradskala
-          ziehen = verschieben, außerhalb = um den Nullpunkt drehen, Presets, kein Slider)
+       Geodreieck direkt anfassen (v2, ohne Umschalter): auf dem Geodreieck wird nicht gezeichnet.
+          Innerhalb der Gradskala ziehen = verschieben, im übrigen Dreieck (Spitze, Ecken) = um den
+          Nullpunkt drehen; dazu drei Dreh-Griffe ⟳ an Spitze und Ecken (v2.1, großer Greifbereich,
+          Vorrang vor allem anderen). Presets 0/45/90/135°, kein Slider. „📐 Geodreieck weglegen“ blendet es aus, „hinlegen“
+          holt es in die Ausgangslage zurück (v2.2, ersetzt „zurücklegen“).
        🧭 Zirkel (Nadel setzen/ziehen, Bleistiftspitze ziehen = Radius in 1-mm-Schritten,
           NUR am blauen Griff oben im Kreis ziehen = Kreis/Kreisbogen zeichnen – Berührungen
           anderswo zeichnen nichts; der Radius bleibt eingestellt)
+     Radius (v2.5): auch per Tastatur – Zahl in cm ins Feld tippen (Komma oder Punkt), Enter oder antippen daneben.
+     Der Zirkel startet mit Radius 0 und steht wieder auf 0, sobald ein anderes Werkzeug gewählt (der Zirkel
+     weggelegt) oder die Seite neu geladen wird – der Radius muss jedes Mal bewusst eingestellt werden.
+     Gradskala (v2.4): ein Strichbogen, zwei gegenläufige Bezifferungen wie am echten Geodreieck –
+       außen von links 10 … 170, innen von rechts 10 … 170 (0 und 180 ohne Zahl).
      Maßstab: 20 Einheiten der Zeichenfläche = 1 cm (wie auf dem Geodreieck).
      Stift erkannt (pointerType 'pen') → nur noch der Stift zeichnet, die Hand darf aufliegen
-     (Palm-Rejection); umschaltbar. Während des Zeichnens scrollt die Seite nicht.
+     (Palm-Rejection); umschaltbar. Liegt die Hand auf dem Geodreieck und der Stift setzt auf,
+     springt das Geodreieck an seine Lage zurück. Während des Zeichnens scrollt die Seite nicht.
 
      Ein Feld anlegen:  var zf = ZF.feld(element | 'id', optionen)   (gleich: mountZeichenfeld)
        breite, hoehe   Zeichenfläche in Einheiten (Vorgabe 600 × 400 = 30 cm × 20 cm)
@@ -1386,7 +1474,7 @@ return {
        speicher        Schlüssel für sessionStorage (TEIL 6), z. B. 'lw:lot_ue:v1:a1'
        zustand         gespeicherte Daten (statt speicher); beiAenderung: function(daten)
        aktiv           false → nur anzeigen (gesperrt)
-       sprache 'de'|'en', anrede 'du'|'sie' (Vorgabe: <body data-anrede>)
+       sprache 'de'|'en' (v2.6: Vorgabe aus dem Sprach-Baustein, sonst 'de'), anrede 'du'|'sie' (Vorgabe: <body data-anrede>)
      Soll-Elemente (Einheiten; tol Vorgabe 6 = 3 mm, wtol Vorgabe 2°; name = Text in der Rückmeldung):
        { typ:'punkt', x, y }                    gesetzter Punkt (Werkzeug ✕)
        { typ:'strecke', a:[x,y], b:[x,y] }      Kantenstrich von a nach b
@@ -1403,7 +1491,7 @@ return {
      die Lage des Geodreiecks bleibt bewusst nur im JS-Speicher (ANHANG A). Kein localStorage.
      ============================================================================= -->
 <style>
-/* ===== BAUSTEIN-CSS: Zeichenfeld (v1, 08.12.2026) – unverändert übernehmen ===== */
+/* ===== BAUSTEIN-CSS: Zeichenfeld (v2.6, 11.12.2026) – unverändert übernehmen ===== */
 .zf{max-width:780px;margin:.6rem auto;}
 .zf-leiste{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;align-items:center;margin:.4rem 0;}
 .zf-knopf{min-height:44px;min-width:44px;padding:.3rem .7rem;border:2px solid #dbe3ee;background:#ffffff;border-radius:.7rem;
@@ -1416,8 +1504,10 @@ return {
 .zf-buehne > svg{display:block;width:100%;height:auto;touch-action:none;overscroll-behavior:contain;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;border:2px solid #dbe3ee;border-radius:.8rem;background:#ffffff;}
 .zf-buehne > svg text{pointer-events:none;-webkit-user-select:none;user-select:none;}
-.zf-hinweis{font-size:1rem;color:#6b7686;text-align:center;margin:.3rem 0;}
+.zf-hinweis{font-size:1rem;color:#6b7686;text-align:center;margin:.3rem 0;min-height:2.7em;}   /* feste Höhe: Feld springt nicht */
 .zf-wert{font-size:1rem;font-weight:700;color:#1f4680;padding:0 .3rem;}
+.zf-rein{width:3.6rem;font:inherit;font-weight:700;color:#1f4680;text-align:center;padding:.25rem .3rem;border:2px solid #9fb3cf;border-radius:.5rem;margin:0 .25rem;}
+.zf-rein:focus{outline:none;border-color:#2f5fa6;background:#e6eefb;}
 .zf-stiftzeile{font-size:1rem;background:#e6eefb;border-radius:.7rem;padding:.3rem .7rem;}
 .zf-fb{display:none;margin:.5rem 0;padding:.6rem .9rem;border-radius:.7rem;color:#ffffff;font-weight:700;font-size:1rem;}
 .zf-fb.ok{display:block;background:#1e7d32;}
@@ -1430,7 +1520,7 @@ return {
 </style>
 <script>
 /* ============================================================
-   BAUSTEIN: Zeichenfeld-Engine (v1, 08.12.2026) – unverändert übernehmen
+   BAUSTEIN: Zeichenfeld-Engine (v2.6, 11.12.2026) – unverändert übernehmen
    ============================================================ */
 var ZF = (function(){
 "use strict";
@@ -1624,6 +1714,7 @@ function zeichneMuster(g, soll){
 
 /* ---------- Geodreieck (Aussehen wie geodreieck_baustein.html, dazu mm-Striche) ---------- */
 var GW = 180, GH = 180, GRS = GW * 0.66;
+var GGRIFFE = [[-GW - 16, 10], [GW + 16, 10], [0, -GH - 18]];   /* v2.1: Dreh-Griffe außen an Ecken und Spitze */
 function baueGeo(){
   var COL = '#2f5fa6', EDGE = '#1f4680', g = sv('g', { 'class':'zf-geo', 'pointer-events':'none' }), y, n, a;
   g.appendChild(sv('path', { d:'M ' + (-GW + 8) + ',0 Q ' + (-GW) + ',0 ' + (-GW + 6) + ',-4 L -4,' + (-GH + 6) + ' Q 0,' + (-GH) + ' 4,' + (-GH + 6)
@@ -1641,17 +1732,23 @@ function baueGeo(){
     g.appendChild(sv('text', { x:x, y:19, 'text-anchor':'middle', 'font-size':9, fill:COL, opacity:.85 }, String(n)));
   });
   g.appendChild(sv('line', { x1:0, y1:0, x2:0, y2:10, stroke:EDGE, 'stroke-width':1.6 }));
-  var Ri = GRS * 0.86;
-  g.appendChild(sv('path', { d:'M ' + (-GRS) + ' 0 A ' + GRS + ' ' + GRS + ' 0 0 1 ' + GRS + ' 0', fill:'none', stroke:COL, 'stroke-width':1, opacity:.7 }));
-  g.appendChild(sv('path', { d:'M ' + (-Ri) + ' 0 A ' + Ri + ' ' + Ri + ' 0 0 1 ' + Ri + ' 0', fill:'none', stroke:COL, 'stroke-width':0.8, opacity:.5 }));
+  var TB = GRS - 14;                                            /* v2.4: Strichbogen zwischen den beiden Skalen */
+  g.appendChild(sv('path', { d:'M ' + (-TB) + ' 0 A ' + TB + ' ' + TB + ' 0 0 1 ' + TB + ' 0', fill:'none', stroke:COL, 'stroke-width':1, opacity:.7 }));
   for (a = 0; a <= 180; a++) {
-    var rad = Math.PI * a / 180, zehn = a % 10 === 0, fuenf = a % 5 === 0, r2 = GRS - (zehn ? 13 : fuenf ? 9 : 5);
-    g.appendChild(sv('line', { x1:-Math.cos(rad) * GRS, y1:-Math.sin(rad) * GRS, x2:-Math.cos(rad) * r2, y2:-Math.sin(rad) * r2,
+    var rad = Math.PI * a / 180, zehn = a % 10 === 0, fuenf = a % 5 === 0, r2 = TB - (zehn ? 13 : fuenf ? 9 : 5);
+    g.appendChild(sv('line', { x1:-Math.cos(rad) * TB, y1:-Math.sin(rad) * TB, x2:-Math.cos(rad) * r2, y2:-Math.sin(rad) * r2,
       stroke:COL, 'stroke-width':zehn ? 1.5 : fuenf ? 1 : 0.6, opacity:zehn ? 0.9 : fuenf ? 0.8 : 0.6 }));
-    if (zehn) { var tr = r2 - 8;
-      g.appendChild(sv('text', { x:-Math.cos(rad) * tr, y:-Math.sin(rad) * tr + 3, 'text-anchor':'middle', 'font-size':8, fill:COL, opacity:.85 }, String(a))); }
+    if (zehn && a > 0 && a < 180) { var ta = TB + 7, ti = TB - 20;  /* außen 10–170 von links, innen 170–10 (0 und 180 ohne Zahl) */
+      g.appendChild(sv('text', { x:-Math.cos(rad) * ta, y:-Math.sin(rad) * ta + 3, 'text-anchor':'middle', 'font-size':8, fill:COL, opacity:.9 }, String(a)));
+      g.appendChild(sv('text', { x:-Math.cos(rad) * ti, y:-Math.sin(rad) * ti + 3, 'text-anchor':'middle', 'font-size':8, fill:EDGE, opacity:.9 }, String(180 - a))); }
   }
   g.appendChild(sv('rect', { x:-9, y:-GH + 8, width:9, height:9, fill:'none', stroke:EDGE, 'stroke-width':1.8 }));
+  GGRIFFE.forEach(function(q){                                         /* v2.1: Dreh-Griffe */
+    g.appendChild(sv('circle', { cx:q[0], cy:q[1], r:15, fill:COL, stroke:'#ffffff', 'stroke-width':2.5, opacity:.9 }));
+    g.appendChild(sv('path', { d:'M' + (q[0] + 7) + ',' + (q[1] - 2) + ' A7,7 0 1 0 ' + (q[0] + 2) + ',' + (q[1] + 6.5),
+      fill:'none', stroke:'#ffffff', 'stroke-width':2.4, 'stroke-linecap':'round' }));
+    g.appendChild(sv('path', { d:'M' + (q[0] + 3) + ',' + (q[1] - 5) + ' L' + (q[0] + 8) + ',' + (q[1] - 1.5) + ' L' + (q[0] + 10) + ',' + (q[1] - 7.5) + ' Z', fill:'#ffffff' }));
+  });
   return g;
 }
 
@@ -1660,7 +1757,7 @@ function feld(container, o){
   o = o || {};
   var root = typeof container === 'string' ? document.getElementById(container) : container;
   var B = o.breite || 600, H = o.hoehe || 400, nr = ++NR;
-  var EN = o.sprache === 'en';
+  var EN = o.sprache ? o.sprache === 'en' : !!(window.SPRACHE && window.SPRACHE.en);   /* v2.6: Vorgabe aus dem Sprach-Baustein */
   var SIE = o.anrede ? o.anrede === 'sie' : !!(document.body && document.body.getAttribute('data-anrede') === 'sie');
   function T(du, sie, en){ return EN ? en : (SIE ? sie : du); }
   function L(de, en){ return EN ? en : de; }
@@ -1671,13 +1768,13 @@ function feld(container, o){
   var gs = o.geodreieck || {};
   var geoStart = { x: gs.x != null ? gs.x : B / 2, y: gs.y != null ? gs.y : Math.min(H - 40, H * 0.62), rot: gs.rot || 0 };
   var geo = { x:geoStart.x, y:geoStart.y, rot:geoStart.rot, an:mitGeo };          /* nur JS-Speicher (ANHANG A) */
-  var Z = { el:[], zr:(o.zirkel && o.zirkel.r) || 3 * CM, zm:null, zw:0, gp:false, ga:false, mu:false };
+  var Z = { el:[], zr:0, zm:null, zw:0, gp:false, ga:false, mu:false };      /* v2.5: Radius startet bei 0 */
   var wz = 'stift', farbe = farben[0], stiftDa = false, fingerAus = true, neuEinstich = false, verlauf = [];
 
   function uebernimm(d){
     d = d || {};
     Z.el = Array.isArray(d.el) ? d.el.filter(gueltig) : [];
-    Z.zr = d.zr > 0 ? d.zr : Z.zr; Z.zm = Array.isArray(d.zm) ? d.zm : null; Z.zw = +d.zw || 0;
+    Z.zm = Array.isArray(d.zm) ? d.zm : null; Z.zw = +d.zw || 0;            /* Radius nicht übernehmen: nach dem Laden wieder 0 */
     Z.gp = !!d.gp; Z.ga = !!d.ga; Z.mu = !!d.mu;
   }
   function daten(){ return { el:Z.el.slice(), zr:Z.zr, zm:Z.zm, zw:Z.zw, gp:Z.gp, ga:Z.ga, mu:Z.mu }; }
@@ -1696,8 +1793,8 @@ function feld(container, o){
   function knopf(html, fn, cls){ var b = dv('button', 'zf-knopf' + (cls ? ' ' + cls : ''), html); b.type = 'button'; b.addEventListener('click', fn); return b; }
   var zWerk = dv('div', 'zf-leiste'), zMehr = dv('div', 'zf-leiste'), zGeo = dv('div', 'zf-leiste'), zZirk = dv('div', 'zf-leiste');
   var zStift = dv('div', 'zf-leiste'), hinweis = dv('p', 'zf-hinweis', '');
-  var WK = { stift:'✏️ ' + L('Stift', 'Pen'), punkt:'✕ ' + L('Punkt', 'Point'), radierer:'🧽 ' + L('Radierer', 'Eraser') };
-  if (mitGeo) WK.geo = '✋ ' + L('Geodreieck bewegen', 'Move set square');
+  var WK = { stift:'✏️ ' + L('Stift', 'Pen'), punkt:'✕ ' + L('Punkt', 'Point'), schieben:'✋ ' + L('Verschieben', 'Move'),
+             radierer:'🧽 ' + L('Radierer', 'Eraser') };
   if (mitZirkel) WK.zirkel = '🧭 ' + L('Zirkel', 'Compasses');
   var wkKnoepfe = {};
   Object.keys(WK).forEach(function(k){ wkKnoepfe[k] = knopf(WK[k], function(){ waehle(k); }); zWerk.appendChild(wkKnoepfe[k]); });
@@ -1712,13 +1809,28 @@ function feld(container, o){
   if (o.leeren !== false) zMehr.appendChild(knopf('🗑 ' + L('Leeren', 'Clear'), leeren));
   var bGeoAn = null;
   if (mitGeo) {
-    bGeoAn = knopf('', function(){ geo.an = !geo.an; if (!geo.an && wz === 'geo') wz = 'stift'; zeigeWerkzeug(); }); zMehr.appendChild(bGeoAn);
+    bGeoAn = knopf('', function(){                       /* v2.2: weglegen = ausblenden, hinlegen = in Ausgangslage */
+      geo.an = !geo.an;
+      if (geo.an) { geo.x = geoStart.x; geo.y = geoStart.y; geo.rot = geoStart.rot; }
+      zeigeWerkzeug(); plane();
+    }); zMehr.appendChild(bGeoAn);
     var rotWert = dv('span', 'zf-wert', '');
     zGeo.appendChild(rotWert);
     [0, 45, 90, 135].forEach(function(d){ zGeo.appendChild(knopf(d + '°', function(){ setzeRot(d); })); });
-    zGeo.appendChild(knopf('📐 ' + L('zurücklegen', 'reset'), function(){ geo.x = geoStart.x; geo.y = geoStart.y; setzeRot(geoStart.rot); }));
   }
-  var rWert = dv('span', 'zf-wert', '');
+  var rWert = dv('span', 'zf-wert', '');                                 /* v2.5: Radius auch per Tastatur */
+  var rLab = dv('span', '', L('Radius', 'Radius')), rEin = document.createElement('input'), rEinh = dv('span', '', 'cm');
+  rEin.type = 'text'; rEin.className = 'zf-rein'; rEin.setAttribute('inputmode', 'decimal'); rEin.setAttribute('aria-label', L('Radius in cm', 'Radius in cm'));
+  rWert.appendChild(rLab); rWert.appendChild(rEin); rWert.appendChild(rEinh);
+  function zeigeR(){ if (document.activeElement !== rEin) rEin.value = cmText(Z.zr).replace(' cm', ''); }
+  function nimmR(){
+    var v = parseFloat(String(rEin.value).replace(',', '.').replace(/[^0-9.]/g, ''));
+    if (isNaN(v) || v <= 0) { zeigeR(); return; }
+    setzeR(Math.round(v * 10) * 2);                                        /* auf 1 mm = 2 Einheiten */
+  }
+  rEin.addEventListener('change', nimmR);
+  rEin.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { ev.preventDefault(); nimmR(); rEin.blur(); } });
+  rEin.addEventListener('blur', function(){ nimmR(); zeigeR(); });
   if (mitZirkel) {
     zZirk.appendChild(knopf('−', function(){ setzeR(Math.round((Z.zr - 2) / 2) * 2); }));
     zZirk.appendChild(rWert);
@@ -1728,9 +1840,10 @@ function feld(container, o){
   var stiftText = dv('span', 'zf-stiftzeile', '');
   var bFinger = knopf('', function(){ fingerAus = !fingerAus; zeigeStift(); });
   zStift.appendChild(stiftText); zStift.appendChild(bFinger); zStift.style.display = 'none';
-  [zWerk, zMehr, zGeo, zZirk, zStift, hinweis].forEach(function(x){ wrap.appendChild(x); });
+  [zWerk, zMehr, zGeo, zZirk, hinweis].forEach(function(x){ wrap.appendChild(x); });
 
   var buehne = dv('div', 'zf-buehne'); wrap.appendChild(buehne);
+  wrap.appendChild(zStift);          /* v2: unter dem Feld – erscheint beim ersten Stift-Strich, ohne das Feld zu verschieben */
   var svg = sv('svg', { viewBox:'0 0 ' + B + ' ' + H, role:'img',
     'aria-label':o.label || L('Zeichenfeld zum Konstruieren mit Geodreieck und Zirkel', 'Drawing area for constructions with set square and compasses') });
   buehne.appendChild(svg);
@@ -1758,7 +1871,8 @@ function feld(container, o){
   zeichneMuster(gMuster, soll);
   if (o.muster) { var gm2 = sv('g', {}); gm2.innerHTML = o.muster; gMuster.appendChild(gm2); }
   var gEl = sv('g', {}), gLive = sv('g', {}), gGeo = baueGeo(), gZirk = sv('g', { 'pointer-events':'none' });
-  svg.appendChild(gEl); svg.appendChild(gLive); svg.appendChild(gGeo); svg.appendChild(gZirk);
+  var gHoch = sv('g', { 'pointer-events':'none' });     /* v2: Linien an der Kante, über dem Geodreieck */
+  svg.appendChild(gEl); svg.appendChild(gLive); svg.appendChild(gGeo); svg.appendChild(gHoch); svg.appendChild(gZirk);
 
   var zPruef = dv('div', 'zf-leiste'), fb = dv('div', 'zf-fb', ''), bMuster = null;
   if (eigene) {
@@ -1774,11 +1888,33 @@ function feld(container, o){
     while (gEl.firstChild) gEl.removeChild(gEl.firstChild);
     Z.el.forEach(function(e){ gEl.appendChild(elKnoten(e)); });
     bUndo.disabled = !verlauf.length;
+    zeichneHoch();
+  }
+  /* v2: Striche, die gerade an einer Kante des Geodreiecks liegen, dick und hell umrandet ÜBER dem
+     Geodreieck zeigen; wird es weggeschoben, sind sie wieder normal. */
+  function anKante(e, K){
+    return K.some(function(k){
+      var fa = lotFuss(e.a, k[0], k[1]), fb = lotFuss(e.b, k[0], k[1]);
+      return fa.d <= 1.5 && fb.d <= 1.5 && Math.max(fa.t, fb.t) > -0.02 && Math.min(fa.t, fb.t) < 1.02;
+    });
+  }
+  function hochKnoten(e){
+    var g = sv('g', {});
+    g.appendChild(sv('line', { x1:e.a[0], y1:e.a[1], x2:e.b[0], y2:e.b[1], stroke:'#ffffff', 'stroke-width':10, 'stroke-linecap':'round', opacity:.9 }));
+    g.appendChild(sv('line', { x1:e.a[0], y1:e.a[1], x2:e.b[0], y2:e.b[1], stroke:farbeOk(e.c), 'stroke-width':5, 'stroke-linecap':'round' }));
+    return g;
+  }
+  function zeichneHoch(){
+    while (gHoch.firstChild) gHoch.removeChild(gHoch.firstChild);
+    if (!geo.an || !aktiv) return;
+    var K = kanten();
+    Z.el.forEach(function(e){ if (e.t === 's' && anKante(e, K)) gHoch.appendChild(hochKnoten(e)); });
+    if (live && live.t === 's') gHoch.appendChild(hochKnoten(live));
   }
   var live = null, fang = null;
   function zeichneLive(){
     while (gLive.firstChild) gLive.removeChild(gLive.firstChild);
-    if (live) gLive.appendChild(elKnoten(live));
+    if (live && live.t !== 's') gLive.appendChild(elKnoten(live));
     if (fang) gLive.appendChild(sv('circle', { cx:fang[0], cy:fang[1], r:9, fill:'none', stroke:'#1e7d32', 'stroke-width':2 }));
   }
   function geoTransform(){ gGeo.setAttribute('transform', 'translate(' + geo.x + ' ' + geo.y + ') rotate(' + geo.rot + ')'); }
@@ -1788,6 +1924,7 @@ function feld(container, o){
   var griffSeite = 1;
   function griff(){
     var m = Z.zm, t = spitze(), mx = (m[0] + t[0]) / 2, my = (m[1] + t[1]) / 2, dx = t[0] - m[0], dy = t[1] - m[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (Z.zr === 0) return [m[0], m[1] - 150 >= 14 ? m[1] - 150 : m[1] + 150];      /* geschlossener Zirkel */
     var h = Math.max(45, 150 - Z.zr * 0.35);
     function lage(sg){ return [mx + sg * dy / l * h, my - sg * dx / l * h]; }
     function drin(q){ return q[0] >= 14 && q[0] <= B - 14 && q[1] >= 14 && q[1] <= H - 14; }
@@ -1813,39 +1950,47 @@ function feld(container, o){
   var raf = 0;
   function plane(){
     if (raf) return;
-    raf = requestAnimationFrame(function(){ raf = 0; geoTransform(); zeichneLive(); zeichneZirkel(); });
+    raf = requestAnimationFrame(function(){ raf = 0; geoTransform(); zeichneLive(); zeichneHoch(); zeichneZirkel(); });
   }
   function setzeRot(d){
-    geo.rot = ((Math.round(d) % 360) + 360) % 360;
-    if (mitGeo) rotWert.textContent = L('Drehung: ', 'Rotation: ') + geo.rot + '°';
+    geo.rot = ((Math.round(d * 2) / 2 % 360) + 360) % 360;                 /* v2.1: halbe Grad – flüssiger */
+    if (mitGeo) rotWert.textContent = L('Drehung: ', 'Rotation: ') + String(geo.rot).replace('.', EN ? '.' : ',') + '°';
     plane();
   }
   function cmText(u){ var t = (u / CM).toFixed(1); return (EN ? t : t.replace('.', ',')) + ' cm'; }
-  function setzeR(r){ Z.zr = Math.max(2, Math.min(Math.max(B, H), r)); rWert.textContent = L('Radius ', 'Radius ') + cmText(Z.zr); speichere(); plane(); }
+  function setzeR(r){ Z.zr = Math.max(0, Math.min(Math.max(B, H), r)); zeigeR(); speichere(); hinweis.textContent = HINW[wz](); plane(); }
   var HINW = {
-    stift: function(){ return geo.an ? T('Zeichne frei. Am Geodreieck rastet der Strich auf die Kante ein.', 'Zeichnen Sie frei. Am Geodreieck rastet der Strich auf die Kante ein.', 'Draw freely. At the set square the line snaps to the edge.')
+    stift: function(){ return geo.an ? T('An der Kante des Geodreiecks entlang zeichnen – der Strich rastet ein. Geodreieck: in der Gradskala ziehen = schieben, an den runden Griffen ⟳ ziehen = drehen.',
+                                         'An der Kante des Geodreiecks entlang zeichnen – der Strich rastet ein. Geodreieck: in der Gradskala ziehen = schieben, an den runden Griffen ⟳ ziehen = drehen.',
+                                         'Draw along the edge of the set square – the line snaps. Set square: drag inside the angle scale = move, drag the round handles ⟳ = turn.')
                                      : T('Zeichne frei.', 'Zeichnen Sie frei.', 'Draw freely.'); },
+    schieben: function(){ return T('Zieh einen gesetzten Punkt an seine richtige Stelle. Er rastet wieder ein.',
+                                   'Ziehen Sie einen gesetzten Punkt an seine richtige Stelle. Er rastet wieder ein.', 'Drag a point you set to the right place. It snaps again.'); },
     punkt: function(){ return T('Tippe, wo der Punkt hin soll. In der Nähe von Schnittpunkten rastet er ein (grüner Kreis).',
                                 'Tippen Sie, wo der Punkt hin soll. In der Nähe von Schnittpunkten rastet er ein (grüner Kreis).', 'Tap where the point should be. Near intersections it snaps (green circle).'); },
     radierer: function(){ return T('Fahre über einen Strich, um ihn zu löschen.', 'Fahren Sie über einen Strich, um ihn zu löschen.', 'Move over a line to delete it.'); },
-    geo: function(){ return T('Innerhalb der Gradskala ziehen = verschieben · außerhalb ziehen = drehen.', 'Innerhalb der Gradskala ziehen = verschieben · außerhalb ziehen = drehen.', 'Drag inside the angle scale = move · drag outside = turn.'); },
     zirkel: function(){ return (!Z.zm || neuEinstich) ? T('Tippe, wo die Nadel einstechen soll.', 'Tippen Sie, wo die Nadel einstechen soll.', 'Tap where the needle should go in.')
-      : T('Zeichnen: den blauen Griff oben im Kreis ziehen · Nadel ziehen = Einstich verschieben · Bleistiftspitze ziehen = Radius.',
-          'Zeichnen: den blauen Griff oben im Kreis ziehen · Nadel ziehen = Einstich verschieben · Bleistiftspitze ziehen = Radius.',
-          'Draw: drag the blue handle at the top around · drag the needle = move it · drag the pencil tip = radius.'); }
+      : Z.zr === 0 ? T('Stelle zuerst den Radius ein: oben eintippen, mit + oder die Bleistiftspitze aus der Nadel herausziehen.',
+          'Stellen Sie zuerst den Radius ein: oben eintippen, mit + oder die Bleistiftspitze aus der Nadel herausziehen.',
+          'Set the radius first: type it in above, use + or drag the pencil tip out of the needle.')
+      : T('Zeichnen: den blauen Griff oben im Kreis ziehen · Nadel ziehen = Einstich verschieben · Radius: Bleistiftspitze ziehen oder oben eintippen.',
+          'Zeichnen: den blauen Griff oben im Kreis ziehen · Nadel ziehen = Einstich verschieben · Radius: Bleistiftspitze ziehen oder oben eintippen.',
+          'Draw: drag the blue handle at the top around · drag the needle = move it · radius: drag the pencil tip or type it in above.'); }
   };
   function zeigeWerkzeug(){
     Object.keys(wkKnoepfe).forEach(function(k){ wkKnoepfe[k].classList.toggle('an', k === wz); });
-    if (bGeoAn) bGeoAn.textContent = '📐 ' + (geo.an ? L('Geodreieck weglegen', 'Put set square away') : L('Geodreieck anlegen', 'Use set square'));
+    if (bGeoAn) bGeoAn.textContent = '📐 ' + (geo.an ? L('Geodreieck weglegen', 'Put set square away') : L('Geodreieck hinlegen', 'Put set square down'));
     gGeo.style.display = geo.an && aktiv ? '' : 'none';
-    zGeo.style.display = geo.an && wz === 'geo' ? '' : 'none';
+    zeichneHoch();
+    zGeo.style.display = geo.an ? '' : 'none';
     zZirk.style.display = wz === 'zirkel' ? '' : 'none';
     hinweis.textContent = HINW[wz]();
-    rWert.textContent = L('Radius ', 'Radius ') + cmText(Z.zr);
+    zeigeR();
     setzeRot(geo.rot);
     zeichneZirkel();
   }
-  function waehle(k){ wz = k; if (k === 'geo') geo.an = true; neuEinstich = false; zeigeWerkzeug(); }
+  function waehle(k){ if (wz === 'zirkel' && k !== 'zirkel') { Z.zr = 0; zeigeR(); }   /* Zirkel weglegen: Radius zurück auf 0 */
+    wz = k; neuEinstich = false; zeigeWerkzeug(); }
   function zeigeStift(){
     zStift.style.display = stiftDa && aktiv ? '' : 'none';
     stiftText.textContent = fingerAus ? '✏️ ' + L('Stift erkannt: Nur der Stift zeichnet, die Hand darf aufliegen.', 'Pen found: only the pen draws, your hand may rest on the screen.')
@@ -1886,43 +2031,84 @@ function feld(container, o){
     var r = geo.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     return K.map(function(k){ return k.map(function(q){ return [geo.x + q[0] * c - q[1] * s, geo.y + q[0] * s + q[1] * c]; }); });
   }
+  /* v2: Lage eines Punkts zum Geodreieck – lokale Koordinaten (Nullpunkt, lange Kante auf y = 0, Spitze bei y = −GH) */
+  function lokal(p){
+    var r = geo.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = p[0] - geo.x, dy = p[1] - geo.y;
+    return [dx * c + dy * s, -dx * s + dy * c];
+  }
+  function amDrehgriff(p){
+    var q = lokal(p), r = Math.max(26, px(34));
+    return GGRIFFE.some(function(g){ return abst(q, g) <= r; });
+  }
+  function imDreieck(p){ var q = lokal(p); return q[1] <= 2 && q[1] >= -GH - 2 && Math.abs(q[0]) <= GW + q[1] + 2; }
+  /* Kante, an der gezeichnet wird: bis 22 px außerhalb oder 8 px innerhalb, längs innerhalb der Kante */
+  function kanteBei(p){
+    if (!geo.an) return null;
+    var best = null, aussen = px(22), innen = px(8), q = lokal(p), w = Math.SQRT2;
+    var tiefe = [-q[1], (GW - 2 - (-q[0] - q[1])) / w, (GW - 2 - (q[0] - q[1])) / w];   /* lange Kante, linke, rechte Kathete; > 0 = innen */
+    kanten().forEach(function(k, i){
+      if (i > 0 && o.geodreieck && o.geodreieck.katheten === false) return;
+      var f = lotFuss(p, k[0], k[1]), L = abst(k[0], k[1]) || 1;
+      if (f.t < -8 / L || f.t > 1 + 8 / L) return;
+      var t = tiefe[i];
+      if (t <= innen && t >= -aussen && (!best || Math.abs(t) < best.t)) best = { k:k, t:Math.abs(t), q:aufStrecke(p, k[0], k[1]).q };
+    });
+    return best;
+  }
   function fange(p, ohne){
     var best = null, bd = px(14);
     fangpunkte(Z.el, o.punkte).forEach(function(q){ var d = abst(p, q); if (d <= bd && !(ohne && abst(q, ohne) < 1)) { bd = d; best = q; } });
     return best ? [best[0], best[1]] : null;
   }
-  var aktivId = null, aktivTyp = '', modus = null, s0 = null, radiert = false, dreh = null;
-  function abbrechen(){ live = fang = null; modus = null; aktivId = null; plane(); }
+  var aktivId = null, aktivTyp = '', modus = null, s0 = null, radiert = false, dreh = null, pAlt = null;
+  function abbrechen(){
+    if ((modus === 'schieben' || modus === 'drehen') && s0) { geo.x = s0.x; geo.y = s0.y; setzeRot(s0.rot); }   /* Hand hatte es verschoben */
+    if (modus === 'pschieben' && pAlt) { Z.el.push(pAlt); verlauf.pop(); zeichneEl(); }                     /* Punkt bleibt, wo er war */
+    live = fang = null; modus = null; aktivId = null; plane();
+  }
   svg.addEventListener('pointerdown', function(e){
     if (!aktiv || (e.button != null && e.button > 0)) return;
     if (e.pointerType === 'pen' && !stiftDa) { stiftDa = true; zeigeStift(); }
-    var zeichnend = wz !== 'geo';
-    if (zeichnend && stiftDa && fingerAus && e.pointerType === 'touch') return;      /* Handballen */
     if (aktivId !== null) {
-      if (e.pointerType === 'pen' && aktivTyp !== 'pen' && zeichnend) abbrechen();   /* Stift schlägt Finger */
+      if (e.pointerType === 'pen' && aktivTyp !== 'pen') abbrechen();                  /* Stift schlägt Finger/Hand */
       else return;
     }
+    var p = pt(e);
+    /* v2: Was wird angefasst? Kante (zeichnen) vor Zirkel vor Geodreieck vor Zeichenwerkzeug */
+    var amGriff = geo.an && amDrehgriff(p);
+    var kante = !amGriff && (wz === 'stift' || wz === 'punkt') ? kanteBei(p) : null;
+    var amZirkel = wz === 'zirkel' && Z.zm && !neuEinstich &&
+      (abst(p, griff()) <= px(26) || abst(p, Z.zm) <= px(24) || abst(p, spitze()) <= px(24));
+    var schiebPunkt = -1;                                    /* v2.3: Verschieben – Punkt vor Geodreieck */
+    if (wz === 'schieben') {
+      var bd = Math.max(16, px(24));
+      Z.el.forEach(function(x, i){ if (x.t === 'p') { var d = abst(p, [x.x, x.y]); if (d <= bd) { bd = d; schiebPunkt = i; } } });
+    }
+    var amGeo = schiebPunkt < 0 && geo.an && (amGriff || (!kante && !amZirkel && imDreieck(p)));
+    if (!amGeo && stiftDa && fingerAus && e.pointerType === 'touch') return;          /* Handballen */
     aktivId = e.pointerId; aktivTyp = e.pointerType;
     try { svg.setPointerCapture(e.pointerId); } catch (x) {}
     e.preventDefault();
-    var p = pt(e);
-    if (wz === 'geo') {
-      if (abst(p, [geo.x, geo.y]) <= GRS) { modus = 'schieben'; s0 = { p:p, x:geo.x, y:geo.y }; }
-      else { modus = 'drehen'; s0 = { w:winkel([geo.x, geo.y], p), rot:geo.rot }; }
+    if (amGeo) {
+      if (!amGriff && abst(p, [geo.x, geo.y]) <= GRS) { modus = 'schieben'; s0 = { p:p, x:geo.x, y:geo.y, rot:geo.rot }; }
+      else { modus = 'drehen'; s0 = { w:winkel([geo.x, geo.y], p), x:geo.x, y:geo.y, rot:geo.rot }; }
     } else if (wz === 'stift') {
-      modus = 'stift'; live = null;
-      if (geo.an) {
-        var best = null;
-        kanten().forEach(function(k){ var f = aufStrecke(p, k[0], k[1]); if (f.d <= px(12) && (!best || f.d < best.f.d)) best = { k:k, f:f }; });
-        if (best) live = { t:'s', c:farbe, a:best.f.q, b:best.f.q, kante:best.k };
-      }
-      if (!live) live = { t:'f', c:farbe, p:[rund(p[0]), rund(p[1])] };
+      modus = 'stift';
+      live = kante ? { t:'s', c:farbe, a:kante.q, b:kante.q, kante:kante.k } : { t:'f', c:farbe, p:[rund(p[0]), rund(p[1])] };
+    } else if (schiebPunkt >= 0) {
+      merkeVerlauf(); modus = 'pschieben';
+      pAlt = Z.el[schiebPunkt]; Z.el.splice(schiebPunkt, 1); zeichneEl();
+      live = { t:'p', c:pAlt.c, x:pAlt.x, y:pAlt.y };
+    } else if (wz === 'schieben') {
+      aktivId = null; try { svg.releasePointerCapture(e.pointerId); } catch (x) {} return;
     } else if (wz === 'punkt') {
-      modus = 'punkt'; fang = fange(p); var q0 = fang || p; live = { t:'p', c:farbe, x:q0[0], y:q0[1] };
+      modus = 'punkt'; fang = fange(p); var q0 = fang || (kante ? kante.q : p); live = { t:'p', c:farbe, x:q0[0], y:q0[1] };
     } else if (wz === 'radierer') {
       modus = 'radierer'; radiert = false; radiere(p);
     } else if (wz === 'zirkel') {
       if (!Z.zm || neuEinstich) { neuEinstich = false; Z.zm = p; modus = 'nadel'; zeigeWerkzeug(); }
+      else if (Z.zr === 0 && abst(p, Z.zm) <= px(24)) modus = 'spitze';              /* Radius 0: Spitze aus der Nadel herausziehen */
+      else if (Z.zr === 0) { aktivId = null; try { svg.releasePointerCapture(e.pointerId); } catch (x) {} return; }
       else if (abst(p, griff()) <= px(26)) { modus = 'kreis'; dreh = { letzt:winkel(Z.zm, p), sweep:0, w0:Z.zw };   /* nur am Griff */
              live = { t:'k', c:farbe, m:Z.zm.slice(), r:Z.zr, w0:Z.zw, w1:Z.zw }; }
       else if (abst(p, Z.zm) <= px(24)) modus = 'nadel';
@@ -1940,13 +2126,13 @@ function feld(container, o){
     else if (modus === 'stift') {
       if (live.t === 's') live.b = aufStrecke(p, live.kante[0], live.kante[1]).q;
       else { var n = live.p.length; if (abst(p, [live.p[n - 2], live.p[n - 1]]) >= 1.2) live.p.push(rund(p[0]), rund(p[1])); }
-    } else if (modus === 'punkt') { fang = fange(p); var q = fang || p; live.x = q[0]; live.y = q[1]; }
+    } else if (modus === 'punkt' || modus === 'pschieben') { fang = fange(p); var kb = fang ? null : kanteBei(p); var q = fang || (kb ? kb.q : p); live.x = q[0]; live.y = q[1]; }
     else if (modus === 'radierer') radiere(p);
     else if (modus === 'nadel') { fang = fange(p); Z.zm = fang || p; }
     else if (modus === 'spitze') {
       fang = fange(p, Z.zm);
       var ziel = fang || p, r = abst(ziel, Z.zm);
-      if (r >= 2) { Z.zr = fang ? rund(r) : Math.max(2, Math.round(r / 2) * 2); Z.zw = winkel(Z.zm, ziel); rWert.textContent = L('Radius ', 'Radius ') + cmText(Z.zr); }
+      if (r >= 2) { Z.zr = fang ? rund(r) : Math.max(2, Math.round(r / 2) * 2); Z.zw = winkel(Z.zm, ziel); zeigeR(); hinweis.textContent = HINW[wz](); }
     } else if (modus === 'kreis') {
       var w = winkel(Z.zm, p), d = w - dreh.letzt;
       if (d > 180) d -= 360; if (d < -180) d += 360;
@@ -1973,7 +2159,8 @@ function feld(container, o){
     if (m === 'stift' && live) {
       if (live.t === 's' && abst(live.a, live.b) >= 2) { merkeVerlauf(); Z.el.push({ t:'s', c:live.c, a:rp(live.a), b:rp(live.b) }); geaendert(); }
       else if (live.t === 'f' && live.p.length >= 4) { merkeVerlauf(); Z.el.push({ t:'f', c:live.c, p:live.p.slice() }); geaendert(); }
-    } else if (m === 'punkt' && live) { merkeVerlauf(); Z.el.push({ t:'p', c:live.c, x:rund(live.x), y:rund(live.y) }); geaendert(); }
+    } else if (m === 'pschieben' && live) { Z.el.push({ t:'p', c:live.c, x:rund(live.x), y:rund(live.y) }); geaendert(); }
+    else if (m === 'punkt' && live) { merkeVerlauf(); Z.el.push({ t:'p', c:live.c, x:rund(live.x), y:rund(live.y) }); geaendert(); }
     else if (m === 'kreis' && live) {
       var sw = live.w1 - live.w0;
       if (Math.abs(sw) >= 2) {
@@ -2002,7 +2189,7 @@ function feld(container, o){
     element: wrap
   };
 }
-return { feld:feld, pruefe:pruefe, version:'v1', CM:CM };
+return { feld:feld, pruefe:pruefe, version:'v2.6', CM:CM };
 })();
 function mountZeichenfeld(container, optionen){ return ZF.feld(container, optionen); }
 /* ============ ENDE BAUSTEIN Zeichenfeld-Engine ============ */
@@ -2053,7 +2240,10 @@ function w(wort, de, sprich){
    STORY.zeitraum   { von: '2026-12-01', bis: '2026-12-24', proTag: true, nachEnde: 'sperren' }
                     proTag: true → Karte k öffnet am Tag  von + (k−1)  (Adventskalender);
                     false → alle Karten ab „von“. Einzelne Karte abweichend: ab: '2026-12-07'.
-                    nachEnde: 'sperren' (Vorgabe) | 'offen'. Ganz weglassen = immer spielbar.
+                    nachEnde: 'sperren' (Vorgabe) | 'offen' | 'jaehrlich' (v28.2). Ganz weglassen = immer spielbar.
+                    'jaehrlich': jedes Jahr derselbe Ablauf ab Tag und Monat von „von“ (Türchen 1 am 1.12.
+                    usw.), offen bis offenBis: 'MM-TT' (z. B. '01-10' = Ende der Weihnachtsferien),
+                    danach gesperrt mit „… öffnet wieder am …“. Ohne offenBis gesperrt ab dem Tag nach „bis“.
    STORY.vorschau   Freischaltcode für die Lehrkraft: auf der Startkarte ins Codewort-Feld
                     eingeben (oder seite_story.html?vorschau=CODE) → in diesem Tab keine
                     Datumssperre und keine Reihenfolge, alle Karten sofort offen. Kein echtes Passwort.
@@ -2109,6 +2299,9 @@ function w(wort, de, sprich){
                  'reihe'    (v12) Steinweg: teile: ['Heute', 'wollen', …] in die richtige Reihenfolge legen;
                             soll: ['Heute wollen wir …', …] = ALLE richtigen Reihenfolgen als Text
                             (ohne Leerzeichen/Satzzeichen/Groß-klein verglichen); stil: 'stein' | 'holz'
+                            satzanfang: true (v28.1) → Teile klein wie mitten im Satz schreiben (Nomen/Namen groß);
+                            das Teil auf Platz 1 wird automatisch großgeschrieben. satzzeichen: '.' | '?' | '!'
+                            steht hinter dem fertigen Satz (nur Anzeige, verglichen wird weiter ohne Satzzeichen)
                  'luecken'  (v12) mehrere Felder: zeilen: [{ vor:'32 =', soll:['zweiunddreißig'], nach:'' }, …]
                             (2–6 Zeilen, jede wird wie 'text' verglichen – mit Groß/klein, v20)
                  'fang'     (v14) Fangspiel: Teilchen tauchen auf und verschwinden wieder; die mit ok: true antippen.
@@ -2198,6 +2391,9 @@ function w(wort, de, sprich){
                                    gelaende: optional 'wasser' | 'tiefsee' | 'zelle' | 'schnee' | 'land' |
                                              'himmel' | 'weltall' (sonst passend zum Fahrzeug)
                                    einsteigen: true – die Gruppe steigt beim ersten Anzeigen ein (personen: 1–4)
+                            modus: 'wegweiser' (v28) – Wegweiser mit 2 bis 4 Armen (abwechselnd links/rechts), auf jedem
+                                   Arm eine Antwort; angetippt wird ein Arm. Kurze Texte (bis etwa 50 Zeichen).
+                                   stil: 'holz' (Vorgabe) | 'schild' (weißes Wegschild) | 'messing'
                                    ziele: (v10) seit v13 ohne Wirkung – die Antworten stehen immer am Wegende;
                                           Optionen kurz halten (bei langen Sätzen besser modus 'gruppe')
                                  | 'gruppe' – Personen an der Weggabelung schlagen Wege vor
@@ -2289,7 +2485,7 @@ var STORY = {
        + 'Wunschliste des ganzen Dorfes aus der Hand. Die Liste zerreißt in viele Stücke, die über den Winterwald fliegen.</p>'
        + '<p>Jedes Stück ist irgendwo versteckt – und jedes Versteck hütet ein Rätsel. Hilf Lumi, alle Stücke '
        + 'zu finden, bevor der Schlitten losfährt!</p>',
-  zeitraum: { von: '2026-12-01', bis: '2026-12-24', proTag: true, nachEnde: 'sperren' },
+  zeitraum: { von: '2026-12-01', bis: '2026-12-24', proTag: true, nachEnde: 'jaehrlich', offenBis: '01-10' },
   vorschau: 'LEHRER',   /* LEHRERCODE (Vorschaucode): im Codewort-Feld der Startkarte eingeben oder ?vorschau=LEHRER – öffnet alle Karten */
   kern: { 'K6-1': 'Brüche kürzen', 'K6-3': 'Mit Brüchen rechnen', 'K7-7': 'Terme umformen' },
   karten: [
@@ -2399,7 +2595,7 @@ var STORY = {
 
 <script>
 /* ============================================================
-   BAUSTEIN: Story-Engine (v27.1, 08.12.2026) – unverändert übernehmen
+   BAUSTEIN: Story-Engine (v28.2, 11.12.2026) – unverändert übernehmen
    Baut aus dem Objekt STORY: Startkarte (Einleitung, Anleitung, Zeitraum, Einstieg per
    Codewort) → je Karte Geschichte + Rätsel → Endkarte mit Auswertung.
    Ablauf einer Karte:  Haupträtsel richtig → geschafft (direkter Weg).
@@ -2436,8 +2632,11 @@ var STORY = {
    v23 – Pfeil und Bogen 'pfeil' (Antwort { pfeil: Index }), Stelle zeigen 'zeigen' (Antwort { zeigen: Index }).
    v24 – 'pfeil' neu gezeichnet (Ringe, Ständer, Fähnchen, Holzbogen, Federn, Funkenspur), ziele[].bild; Schlossbügel größer.
    v25 – 'prisma' stil 'holz' (Holzwalzen, kein Glitzern).
+   v28 – Wegweiser: 'kurs' mit modus 'wegweiser' → kursWegweiser (Arme als Knöpfe, Antwort { kurs: Index } wie Wegwahl).
    v27 – Konstruktion 'konstruktion': GERAET.konstruktion montiert ZF.feld (Baustein Zeichenfeld) ohne eigene
          Prüf-/Leeren-Knöpfe; Antwort { konstruktion: Daten des Feldes }; bewertet mit ZF.pruefe(soll, el).
+   v28.2 – zeitraum.nachEnde 'jaehrlich' + offenBis 'MM-TT': JV (Jahre seit dem ersten Durchgang), zv() verschiebt alle Daten,
+         phase 'pause' zwischen offenBis und dem nächsten „von“.
    v26 – Deutsch/Englisch: ENGL, T(du, sie, en), LS(de, en); STORY.en über STORY gelegt (mischeSprache);
          Umschalter .sprach-knopf im Kopf, .dino-fahnen am Dino; Sprachfach → nur Bedienung.
          Abakus: Stellen-Kürzel auf Englisch automatisch (E→O, Z→T, T→Th, ZT→TTh, HT→HTh) – stellen in STORY.en nicht übersetzen.
@@ -2478,7 +2677,10 @@ function mischeSprache(a, b){
   }
   return b;
 }
-var ENGL = sprachWahl() === 'en';
+/* v28.1: Deutsch als Fach – Inhalt und Bedienung immer deutsch, kein Umschalter (Wunsch der Lehrkraft 08.12.2026);
+   STORY.umschalter: false schaltet ihn auch in anderen Storys ab. */
+var NUR_DEUTSCH = STORY.umschalter === false || (SPRACHFACH && /^deutsch/.test(FACH));
+var ENGL = !NUR_DEUTSCH && sprachWahl() === 'en';
 var INHALT_EN = !!(STORY.en && !SPRACHFACH);
 if (ENGL && INHALT_EN) { STORY = mischeSprache(STORY, STORY.en); try { document.documentElement.lang = 'en'; } catch (e) {} }
 function T(du, sie, en){ return ENGL && en != null ? en : (SIE ? sie : du); }
@@ -2551,7 +2753,7 @@ function setzeSprache(sp){
 }
 function sprachKnopf(){
   var ki = document.querySelector('.kopf-innen');
-  if (!ki || ki.querySelector('.sprach-knopf')) return;
+  if (NUR_DEUTSCH || !ki || ki.querySelector('.sprach-knopf')) return;   /* v28.1: Deutsch-Storys ohne Umschalter */
   var b = neu('button', 'sprach-knopf', halbFlagge() + '<span>' + (ENGL ? 'DE' : 'EN') + '</span>');
   b.type = 'button';
   var txt = ENGL ? 'Auf Deutsch umschalten' : 'Switch to English';
@@ -2586,10 +2788,27 @@ function datumText(s){
   catch (e) { return s; }
 }
 var HEUTE = iso(new Date());
-function ab(i){ if (K[i].ab) return K[i].ab; if (!Z || !Z.von) return ''; return Z.proTag ? plusTage(Z.von, i) : Z.von; }
+/* v28.2: nachEnde 'jaehrlich' – jedes Jahr derselbe Ablauf ab dem Tag und Monat von „von“; offen bis „offenBis“ (MM-TT) */
+function plusJahre(s, n){ return s ? (+String(s).slice(0, 4) + n) + String(s).slice(4) : s; }
+function jaehrlich(){ return !!(Z && Z.von && Z.nachEnde === 'jaehrlich'); }
+var JV = (function(){   /* Jahre seit dem ersten Durchgang (0 = erster Durchgang bzw. nicht jährlich) */
+  if (!jaehrlich()) return 0;
+  var k = +HEUTE.slice(0, 4) - +Z.von.slice(0, 4);
+  if (k > 0 && HEUTE < plusJahre(Z.von, k)) k--;
+  return Math.max(0, k);
+})();
+function zv(s){ return plusJahre(s, JV); }
+function offenEnde(n){   /* letzter offener Tag des laufenden Durchgangs (n: anderer Durchgang) */
+  var b = plusJahre(Z.bis || Z.von, n == null ? JV : n);
+  if (!Z.offenBis) return b;
+  var e = b.slice(0, 4) + '-' + Z.offenBis;
+  return e < b ? plusJahre(e, 1) : e;
+}
+function ab(i){ if (K[i].ab) return zv(K[i].ab); if (!Z || !Z.von) return ''; return zv(Z.proTag ? plusTage(Z.von, i) : Z.von); }
 function phase(){
   if (S.vorschau || S.test || !Z) return 'laeuft';
-  if (Z.von && HEUTE < Z.von) return 'vor';
+  if (Z.von && HEUTE < zv(Z.von)) return 'vor';
+  if (jaehrlich()) return HEUTE > offenEnde() ? 'pause' : 'laeuft';
   if (Z.bis && HEUTE > Z.bis && Z.nachEnde !== 'offen') return 'nach';
   return 'laeuft';
 }
@@ -2612,6 +2831,8 @@ function sperre(i){
   var p = phase();
   if (p === 'vor') return T('Die Geschichte beginnt am ', 'Die Geschichte beginnt am ', 'The story starts on ') + datumText(Z.von) + '.';
   if (p === 'nach') return LS('Der Spielzeitraum ist vorbei.', 'The time to play is over.');
+  if (p === 'pause') return (STORY.art === 'advent' ? LS('Der Adventskalender öffnet wieder am ', 'The advent calendar opens again on ')
+    : LS('Die Geschichte öffnet wieder am ', 'The story opens again on ')) + datumText(plusJahre(Z.von, JV + 1)) + '.';   /* v28.2 */
   if (!datumOffen(i)) return R.karte + ' ' + (i + 1) + LS(' öffnet am ', ' opens on ') + datumText(ab(i)) + '.';
   if (i > 0 && !S.vorschau && !fertig(i - 1)) return T('Löse zuerst ', 'Lösen Sie zuerst ', 'First solve ') + R.karte + ' ' + i + '.';
   return '';
@@ -2624,6 +2845,15 @@ function mische(n){
   var a = []; for (var k = 0; k < n; k++) a.push(k);
   for (var j = a.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = a[j]; a[j] = a[r]; a[r] = t; }
   return a;
+}
+/* v28.1: Passt eine gespeicherte Mischung zu diesem Gerät? (genau 0 … n−1, jede Zahl einmal) – sonst neu mischen.
+   Vorher stürzte die Seite ab („z.mix[s].forEach is not a function“), wenn unter demselben Schlüssel der Stand
+   eines anderen Geräts lag (frühere Fassung der Seite, Datei-Vorschau mit gleichem Namen). */
+function mixOk(m, n){
+  if (!Array.isArray(m) || m.length !== n) return false;
+  var sortiert = m.slice().sort(function(a, b){ return a - b; });
+  for (var k = 0; k < n; k++) if (sortiert[k] !== k) return false;
+  return true;
 }
 
 /* ---------- Bewerten ---------- */
@@ -3054,6 +3284,98 @@ function reglerY(r, st, x){
   if (r.typ === 'gerade') return reglerWert(r, 'm', st.m) * x + reglerWert(r, 'b', st.b);
   var d = x - reglerWert(r, 'd', st.d);
   return reglerWert(r, 'a', st.a) * d * d + reglerWert(r, 'e', st.e);
+}
+
+/* v28: Wegweiser – 'kurs' mit modus 'wegweiser'. 2 bis 4 Arme (gemischt), abwechselnd nach links und rechts;
+   ein Arm wird angetippt. stil 'holz' | 'schild' | 'messing'. Antwort { kurs: Index in r.optionen } */
+var WW_WIESE = '<svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">'
+  + '<ellipse cx="200" cy="62" rx="196" ry="34" fill="#3f6b25"/><ellipse cx="200" cy="64" rx="170" ry="26" fill="#5f8f3a"/>'
+  + '<path d="M60,40 q3,-14 6,0 M70,42 q2,-17 5,0 M118,34 q4,-15 7,0 M128,35 q2,-12 5,0 M262,33 q3,-16 6,0 M272,35 q4,-12 7,0 M320,40 q3,-15 5,0 M332,42 q2,-11 5,0"'
+  + ' stroke="#2f5a1c" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+  + '<g><circle cx="96" cy="36" r="4" fill="#ffffff"/><circle cx="96" cy="36" r="1.8" fill="#d4a63a"/>'
+  + '<circle cx="300" cy="34" r="4" fill="#f0476b"/><circle cx="300" cy="34" r="1.6" fill="#fff0b0"/>'
+  + '<circle cx="232" cy="44" r="3.5" fill="#5cc8ef"/><circle cx="232" cy="44" r="1.5" fill="#fff0b0"/></g>'
+  + '<ellipse cx="160" cy="44" rx="11" ry="6" fill="#9aa4b0"/><ellipse cx="157" cy="42" rx="5" ry="2" fill="#dbe3ee" opacity=".6"/></svg>';
+/* Brett eines Wegweiser-Arms als SVG: runde, leicht unregelmäßige Kanten (Holz von Hand gesägt), Spitze nach links;
+   Arme nach rechts werden gespiegelt. Die Form wird mit dem Text gestreckt, Linien bleiben gleich dick. */
+var WW_NR = 0;
+var WW_FORM = {
+  holz: ['M34,4 C26,3 22,7 18,12 L5,30 C1.5,35 1.5,38 5,43 L18,61 C22,66 26,69 34,68 L150,66.5 L280,67.5 C292,68 299,60 299,48 C300,40 300,32 299,24 C298,12 292,5 281,5 L160,3.5 Z',
+         'M33,6 C25,5 21,9 17,14 L4,32 C1.5,36 2,39 5,43 L17,60 C21,65 25,67 33,67 L140,68 L282,66 C294,65.5 299,58 299,47 C300,38 299.5,30 298.5,22 C297,11 291,4.5 280,4.5 L150,5.5 Z'],
+  glatt: ['M34,5 C27,5 22,8 19,12 L5,31 C2.5,34 2.5,38 5,41 L19,60 C22,64 27,67 34,67 L283,67 C293,67 298,60 298,50 L298,22 C298,12 293,5 283,5 Z']
+};
+function wwBrett(stil, p){
+  var id = 'ww' + (++WW_NR), d = stil === 'holz' ? WW_FORM.holz[p % 2] : WW_FORM.glatt[0];
+  var spiegel = p % 2 ? ' transform="translate(300,0) scale(-1,1)"' : '', ns = ' vector-effect="non-scaling-stroke"';
+  var defs = '<clipPath id="' + id + 'c"><path d="' + d + '"/></clipPath>', fuell = '', innen = '';
+  if (stil === 'holz') {
+    defs += '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8743c"/><stop offset=".55" stop-color="#7a4b20"/><stop offset="1" stop-color="#6a3f19"/></linearGradient>';
+    fuell = 'url(#' + id + 'g)';
+    innen = '<g clip-path="url(#' + id + 'c)" fill="none" stroke="#4f2f12" stroke-width="1" opacity=".45"' + ns + '>'
+      + '<path d="M0,16 C60,12 110,20 170,15 S260,11 300,17"' + ns + '/><path d="M0,29 C50,32 90,25 150,30 S250,35 300,28"' + ns + '/>'
+      + '<path d="M0,45 C70,42 120,50 190,44 S270,41 300,47"' + ns + '/><path d="M0,58 C40,60 100,55 160,59 S260,62 300,57"' + ns + '/>'
+      + '<ellipse cx="' + (p % 2 ? 210 : 95) + '" cy="37" rx="13" ry="5" stroke-width="1.4"' + ns + '/></g>';
+  } else if (stil === 'messing') {
+    defs += '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".55" stop-color="#d4a63a"/><stop offset="1" stop-color="#a77a1c"/></linearGradient>';
+    fuell = 'url(#' + id + 'g)';
+    innen = '<g clip-path="url(#' + id + 'c)"><path d="M110,0 L150,0 L110,72 L70,72 Z" fill="#ffffff" opacity=".35"/>'
+      + '<path d="' + d + '" fill="none" stroke="#fff0b0" stroke-width="1.2" opacity=".7" transform="translate(150,36) scale(.94,.84) translate(-150,-36)"' + ns + '/></g>';
+  } else {
+    fuell = '#ffffff';
+    innen = '<g clip-path="url(#' + id + 'c)"><rect x="0" y="57" width="300" height="16" fill="#c1272d"/></g>';
+  }
+  return '<svg class="ww-form" viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"><defs>' + defs + '</defs>'
+    + '<g' + spiegel + '><path d="' + d + '" fill="' + fuell + '"/>' + innen + '<path class="ww-rand" d="' + d + '"' + ns + '/></g></svg>';
+}
+function kursWegweiser(r, alt, merke, aktiv, z, s){
+  if (!mixOk(z.mix[s], r.optionen.length)) { z.mix[s] = mische(r.optionen.length); sichern(); }
+  var mix = z.mix[s], n = mix.length, stil = ['holz', 'schild', 'messing'].indexOf(r.stil) >= 0 ? r.stil : 'holz';
+  var wahl = alt && alt.kurs != null ? alt.kurs : null;
+  var geloest = !aktiv && wahl != null && r.optionen[wahl] && r.optionen[wahl].ok;
+  var gescheitert = !aktiv && wahl != null && !geloest;
+  var el = neu('div', 'geraet kurs kurs-wegweiser');
+  var ww = neu('div', 'wegweiser ww-' + stil);
+  ww.setAttribute('role', 'group');
+  ww.setAttribute('aria-label', LS('Wegweiser mit ' + n + ' Armen – tippe den Arm mit der richtigen Antwort an',
+                                   'Signpost with ' + n + ' arms – tap the arm with the right answer'));
+  ww.appendChild(neu('div', 'ww-pfahl')); ww.appendChild(neu('div', 'ww-kappe'));
+  ww.appendChild(neu('div', 'ww-boden', WW_WIESE));
+  var arme = neu('div', 'ww-arme'), knoepfe = [];
+  mix.forEach(function(o, p){
+    var b = neu('button', 'ww-arm ' + (p % 2 ? 'rechts' : 'links'), '');
+    b.style.setProperty('--kipp', [-2.5, 2, 1.5, -2][p % 4] + 'deg');           /* leicht schief, wie gezimmert */
+    b.type = 'button'; b.disabled = !aktiv;
+    if (r.optionen[o].ok) b.setAttribute('data-ok', '1');
+    b.insertAdjacentHTML('afterbegin', wwBrett(stil, p));
+    b.appendChild(neu('span', 'ww-innen', r.optionen[o].t));
+    b.addEventListener('click', function(){ waehle(p); });
+    arme.appendChild(b); knoepfe[p] = b;
+  });
+  ww.appendChild(arme); el.appendChild(ww);
+  var anz = neu('p', 'anzeige', ''); el.appendChild(anz);
+  var gewP = wahl != null ? mix.indexOf(wahl) : null;
+  function zeichne(){
+    knoepfe.forEach(function(b, p){
+      var an = p === gewP;
+      b.classList.toggle('an', an && !geloest && !gescheitert);
+      b.classList.toggle('ok', an && geloest); b.classList.toggle('nok', an && gescheitert);
+      b.classList.toggle('aus', gewP != null && !an);
+      b.setAttribute('aria-pressed', an ? 'true' : 'false');
+    });
+    anz.innerHTML = gewP == null
+      ? T('Tippe den Arm des Wegweisers an, dem ihr folgt.', 'Tippen Sie den Arm des Wegweisers an, dem Sie folgen.', 'Tap the arm of the signpost you want to follow.')
+      : T('Ihr folgt dem ', 'Sie folgen dem ', 'You follow ') + '<b>' + LS((gewP + 1) + '. Arm', 'arm ' + (gewP + 1)) + '</b>'
+        + (gewP % 2 ? LS(' (nach rechts).', ' (to the right).') : LS(' (nach links).', ' (to the left).'));
+  }
+  function waehle(p){
+    if (!aktiv) return;
+    gewP = p; merke({ kurs: mix[p] }); zeichne();
+    var b = knoepfe[p]; b.classList.remove('wackel'); void b.offsetWidth; b.classList.add('wackel');   /* Arm wackelt kurz */
+  }
+  zeichne();
+  return { el:el,
+    hol: function(){ return gewP != null ? { kurs: mix[gewP] } : null; },
+    leere: function(){ gewP = null; zeichne(); } };
 }
 
 /* v7: Zeichnungen für die Wegwahl (art 'kurs') – Gelände, Fahrzeuge von oben, Personen, Wesen.
@@ -3630,7 +3952,7 @@ var GERAET = {
      alle mit ok umlegen; Reihenfolge gemischt (4.3). Nach dem ersten falschen Prüfen wird nur die Anzahl
      richtig gestellter Hebel genannt, dann darf einmal umgestellt werden. */
   schalter: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) { z.mix[s] = mische(r.schalter.length); sichern(); }
+    if (!mixOk(z.mix[s], r.schalter.length)) { z.mix[s] = mische(r.schalter.length); sichern(); }
     var an = alt && alt.schalter ? alt.schalter.slice() : r.schalter.map(function(){ return false; });
     var el = neu('div', 'geraet'), feld = neu('div', 'schalterfeld'), kn = [], bilder = [], zuletzt = null;
     z.mix[s].forEach(function(o){
@@ -3735,7 +4057,7 @@ var GERAET = {
   /* Kartenfächer (v5): blatt [{ t:'…', ok:true }, { t:'…' }, …] – verdeckte Karten; antippen deckt auf,
      nochmal antippen wählt aus. mehr: true → mehrere Karten wählen (genau die ok-Karten). Gemischt (4.3). */
   karten: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) { z.mix[s] = mische(r.blatt.length); sichern(); }
+    if (!mixOk(z.mix[s], r.blatt.length)) { z.mix[s] = mische(r.blatt.length); sichern(); }
     var offen = alt && alt.offen ? alt.offen.slice() : r.blatt.map(function(){ return false; });
     var gew = alt && alt.karten ? alt.karten.slice() : r.blatt.map(function(){ return false; });
     var el = neu('div', 'geraet'), faecher = neu('div', 'faecher'), kn = [];
@@ -4197,7 +4519,8 @@ var GERAET = {
      optionen: [{ t:'…', ok:true }, { t:'…' }, …] – 2 bis 5, einmal gemischt (4.3), dann nummeriert.
      Antwort: { kurs: Index in r.optionen } */
   kurs: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) { z.mix[s] = mische(r.optionen.length); sichern(); }
+    if (r.modus === 'wegweiser') return kursWegweiser(r, alt, merke, aktiv, z, s);   /* v28 */
+    if (!mixOk(z.mix[s], r.optionen.length)) { z.mix[s] = mische(r.optionen.length); sichern(); }
     if (!z.anim) z.anim = {};
     var mix = z.mix[s], n = mix.length, modus = r.modus || 'fahrzeug';
     var wahl = alt && alt.kurs != null ? alt.kurs : null;           /* Originalindex */
@@ -4524,7 +4847,7 @@ var GERAET = {
      Antwort: { wand:[Nische|null je Zeichen] }. Wie bei den Diamanten: nach dem ersten falschen
      Prüfen leuchten richtig gesetzte Runen grün und sind fest, die anderen dürfen einmal umziehen. */
   wand: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) { z.mix[s] = mische(r.zeichen.length); sichern(); }
+    if (!mixOk(z.mix[s], r.zeichen.length)) { z.mix[s] = mische(r.zeichen.length); sichern(); }
     var nz = r.zeichen.length, nn = r.nischen.length;
     var pos = alt && alt.wand ? alt.wand.slice() : r.zeichen.map(function(){ return null; });
     var fest = r.zeichen.map(function(){ return false; }), sel = null, neuR = null;
@@ -4618,21 +4941,26 @@ var GERAET = {
      soll:  ['Heute wollen wir …', 'Wir wollen heute …', …]  – ALLE richtigen Reihenfolgen als Text;
             verglichen wird ohne Leerzeichen, Satzzeichen, Groß/klein (wie bei 'text').
      stil:  'stein' (Vorgabe: Trittsteine über einen Fluss) | 'holz' (Holzplanken)
+     satzanfang: true (v28.1) – das Teil auf Platz 1 wird großgeschrieben (Teile im Datenblock klein wie mitten im Satz);
+     satzzeichen: '.' | '?' | '!' (v28.1) – steht hinter dem fertig gelegten Satz.
      Antwort: { reihe:[Teil-Index in gelegter Reihenfolge] }. Korrekturrunde: nach dem ersten falschen
      Prüfen bleibt der richtige Anfang grün liegen, der Rest darf einmal neu gelegt werden. */
   reihe: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) {                                                 /* v13: nie schon richtig ausgelegt (TEIL 0 Nr. 19) */
+    if (!mixOk(z.mix[s], r.teile.length)) {                          /* v13: nie schon richtig ausgelegt (TEIL 0 Nr. 19) */
       var versuch = 0;
       do { z.mix[s] = mische(r.teile.length); } while (r.teile.length > 1 && ++versuch < 50 && bewerteGeraet(r, { reihe: z.mix[s] }) === 'ok');
       sichern();
     }
-    var weg = alt && alt.reihe ? alt.reihe.slice() : [], fest = 0;
+    var weg = alt && Array.isArray(alt.reihe) ? alt.reihe.filter(function(k, i, a){   /* v28.1: nur gültige Teile */
+      return typeof k === 'number' && k >= 0 && k < r.teile.length && a.indexOf(k) === i; }) : [], fest = 0;
     var el = neu('div', 'geraet reihe' + (r.stil === 'holz' ? ' holz' : '')), bahn = neu('div', 'reihe-weg'), haufen = neu('div', 'reihe-haufen');
     bahn.setAttribute('aria-label', T('Der Weg – hier liegen deine Teile in Reihenfolge', 'Der Weg – hier liegen Ihre Teile in Reihenfolge', 'The path – your pieces lie here in order'));
     var anz = neu('p', 'anzeige', '');
     el.appendChild(bahn); el.appendChild(anz); el.appendChild(haufen);
     function stein(k, nr){
-      var b = neu('button', 'reihe-stein', r.teile[k]); b.type = 'button'; b.disabled = !aktiv;
+      var txt = String(r.teile[k]);
+      if (r.satzanfang && nr === 0) txt = txt.charAt(0).toUpperCase() + txt.slice(1);   /* v28.1: Satzanfang groß */
+      var b = neu('button', 'reihe-stein', txt); b.type = 'button'; b.disabled = !aktiv;
       if (nr != null) { b.classList.add('drin'); b.insertBefore(neu('span', 'reihe-nr', String(nr + 1)), b.firstChild); }
       if (nr != null && nr < fest) { b.classList.add('fest'); b.disabled = true; }
       b.addEventListener('click', function(){
@@ -4645,6 +4973,7 @@ var GERAET = {
       bahn.innerHTML = ''; haufen.innerHTML = '';
       weg.forEach(function(k, nr){ bahn.appendChild(stein(k, nr)); });
       for (var p = weg.length; p < r.teile.length; p++) bahn.appendChild(neu('span', 'reihe-platz', String(p + 1)));
+      if (r.satzzeichen && weg.length === r.teile.length) bahn.appendChild(neu('span', 'reihe-zeichen', String(r.satzzeichen)));   /* v28.1 */
       z.mix[s].forEach(function(k){ if (weg.indexOf(k) < 0) haufen.appendChild(stein(k, null)); });
       haufen.hidden = weg.length === r.teile.length;
       anz.textContent = weg.length === 0
@@ -4990,7 +5319,7 @@ var GERAET = {
      unten Bogen und Pfeil. ◀ ▶ oder Antippen einer Scheibe dreht den Pfeil; Prüfen schießt (gelöst:
      der Pfeil steckt in der Scheibe). Antwort { pfeil: Index in ziele } */
   pfeil: function(r, alt, merke, aktiv, z, s){
-    if (!z.mix[s]) { z.mix[s] = mische(r.ziele.length); sichern(); }
+    if (!mixOk(z.mix[s], r.ziele.length)) { z.mix[s] = mische(r.ziele.length); sichern(); }
     var mix = z.mix[s], n = mix.length, CX = 300, CY = 320, RAD = 230;   /* v24 */
     var spanne = Math.min(150, 30 * n + 20);
     var winkel = mix.map(function(o, p){ return n === 1 ? 0 : -spanne / 2 + spanne * p / (n - 1); });
@@ -5177,7 +5506,8 @@ var GERAET = {
       return achse === 'x' ? [1, 0, 0, 0, c, -s2, 0, s2, c] : [c, 0, s2, 0, 1, 0, -s2, 0, c]; }
     function vorneVon(m){ for (var k = 0; k < 6; k++) { var nn = NORMALE[k];
       if (Math.round(m[6] * nn[0] + m[7] * nn[1] + m[8] * nn[2]) === 1) return k; } return 0; }
-    if (!z.mix[s] || !z.mix[s].d) {                               /* Startstellung: nichts steht schon richtig */
+    if (!z.mix[s] || !Array.isArray(z.mix[s].d) || z.mix[s].d.length !== liste.length
+        || !mixOk(z.mix[s].o, liste.length) || (zwei && !Array.isArray(z.mix[s].l))) {   /* Startstellung: nichts steht schon richtig; v28.1: fremden Stand verwerfen */
       var st, versuch = 0;
       do {
         st = { d: [], o: wuerfel && n > 1 ? mische(n) : liste.map(function(p, k){ return k; }) };
@@ -5527,6 +5857,9 @@ function baue(){
   $('st-typ').textContent = R.icon + ' ' + R.name;
   $('st-titel').innerHTML = STORY.titel || '';
   $('st-untertitel').innerHTML = STORY.untertitel || '';
+  var mj = document.querySelector('meta[name="jahr"]'), jahr = mj ? (mj.getAttribute('content') || '').trim() : '';   /* v28.2: Jahr des Adventskalenders */
+  if (STORY.art === 'advent' && /^\d{4}$/.test(jahr) && String(STORY.untertitel || '').indexOf(jahr) < 0)
+    $('st-untertitel').innerHTML = (STORY.untertitel ? STORY.untertitel + ' · ' : '') + jahr;
   banner();
   var reiter = $('reiter'), main = $('main');
   function tab(id, text, label){
@@ -5606,10 +5939,14 @@ function zeigeStart(){
   }
   b.appendChild(anl);
   if (Z && Z.von) {
-    var zt = ENGL ? '📅 You can play ' + (Z.bis ? 'from ' + datumText(Z.von) + ' to ' + datumText(Z.bis) : 'from ' + datumText(Z.von)) + '.'
-      : '📅 Spielbar ' + (Z.bis ? 'vom ' + datumText(Z.von) + ' bis ' + datumText(Z.bis) : 'ab ' + datumText(Z.von)) + '.';
+    var jd = phase() === 'pause' ? JV + 1 : JV;   /* v28.2: im jährlichen Kalender die Daten dieses bzw. des nächsten Durchgangs */
+    var zvon = plusJahre(Z.von, jd), zbis = Z.bis ? plusJahre(Z.bis, jd) : '';
+    var zt = ENGL ? '📅 You can play ' + (zbis ? 'from ' + datumText(zvon) + ' to ' + datumText(zbis) : 'from ' + datumText(zvon)) + '.'
+      : '📅 Spielbar ' + (zbis ? 'vom ' + datumText(zvon) + ' bis ' + datumText(zbis) : 'ab ' + datumText(zvon)) + '.';
     if (Z.proTag) zt += ENGL ? ' Every day a new ' + (STORY.art === 'advent' ? 'door' : 'card') + ' opens.'
       : ' Jeden Tag öffnet sich ' + (STORY.art === 'advent' ? 'ein neues Türchen' : 'eine neue Karte') + '.';
+    if (jaehrlich() && offenEnde(jd) > (zbis || zvon)) zt += T(' Nachholen kannst du bis ', ' Nachholen können Sie bis ', ' You can catch up until ') + datumText(offenEnde(jd)) + '.';
+    if (jaehrlich()) zt += T(' Jedes Jahr geht es wieder von vorn los.', ' Jedes Jahr geht es wieder von vorn los.', ' It starts again every year.');
     b.appendChild(neu('p', '', zt));
   }
   var p = phase();
@@ -5762,7 +6099,7 @@ function raetselBlock(i, s){
     if (z.st === 'ok' && z.stufe === s) gt.el.classList.add('geloest');   /* v4: gelöstes Gerät leuchtet grün */
     hol = gt.hol; leere = gt.leere;
   } else if (r.art === 'wahl') {
-    if (!z.mix[s]) { z.mix[s] = mische(r.optionen.length); sichern(); }
+    if (!mixOk(z.mix[s], r.optionen.length)) { z.mix[s] = mische(r.optionen.length); sichern(); }
     var opt = neu('div', 'optionen'), gew = z.e[s] && z.e[s].wahl != null ? z.e[s].wahl : null;
     z.mix[s].forEach(function(o){
       var bt = neu('button', '', r.optionen[o].t); bt.type = 'button';
@@ -6165,14 +6502,27 @@ if (rex) rex.addEventListener('click', function(){
 </script>
 
 <!-- ============================================================
-     BAUSTEIN: Navigationsleiste  (v7.1, 16.11.2026)
+     BAUSTEIN: Navigationsleiste  (v8.1, 11.12.2026)
      Pflicht auf jeder Lernseite (anweisung_lernseiten.txt, TEIL 3.6).
+     - v8: zweisprachig. Alle Texte der Leiste und der Fenster folgen <html lang> (en… → Englisch,
+       sonst Deutsch), auch wenn eine Story die Sprache erst später setzt. Steht der
+       Sprach-Baustein (baustein_sprache.html, TEIL 3.9) in der Seite, zeigt die Leiste rechts neben
+       ↺ einen schwebenden Umschalter (halbe Flagge 🇩🇪/🇬🇧) – nicht, wenn die Seite schon einen
+       eigenen hat (.sprach-knopf der Story-Engine). Impressum bleibt deutsch (Hinweis „in German“).
+     - v8.1: Steht der Sprach-Baustein in der Seite, hält der Dino (#trex) zwei Fähnchen 🇩🇪/🇬🇧 –
+       wie in zweisprachigen Storys und auf der Startseite. Hat die Seite schon eigene Fähnchen
+       (.dino-fahnen der Story-Engine), passiert nichts.
      Einfügen: UNVERÄNDERT direkt vor dem T-Rex bzw. vor </body> – nicht in <main>.
      - 🏠 schwebender Knopf unten links (immer sichtbar, T-Rex bleibt rechts) + Leiste am Seitenende.
      - Seit v7: schwebender QR-Knopf rechts neben 🏠. Antippen zeigt einen großen
        QR-Code mit der Adresse dieser Seite (ohne #…), dazu Titel und Adresse;
        Antippen schließt ihn. Eigener Encoder (dinoQr), keine Bibliothek, kein Dienst.
      - v7.1: QR-Code 30 % kleiner, damit Überschrift und Adresse auf dem iPad ganz sichtbar sind.
+     - v7.2: schwebender Knopf ↺ rechts neben QR: „Seite neu beginnen“. Erscheint, sobald die Seite
+       etwas gespeichert hat. Nach kurzer Nachfrage löscht er die gespeicherten Stände NUR dieser Seite
+       (sessionStorage-Schlüssel lw:<Dateiname>… und ggf. gc|<GRUPPE.key>; die 7-Tage-Kopie des
+       Dauer-Speichers fällt dabei mit weg) und lädt die Seite frisch von oben. Andere Seiten und die
+       Sprachwahl bleiben. Nie auf EXAM-Seiten.
      - 🏠 Startseite: feste Adresse, funktioniert aus jedem Unterordner.
      - 📚 Alles für …: liest <meta name="klasse"> und hängt ?klasse=… an.
        Fehlt das Meta-Tag, bleibt der Knopf unsichtbar.
@@ -6189,7 +6539,7 @@ if (rex) rex.addEventListener('click', function(){
      - Impressum & Datenschutz: feste Adresse, seit v4 freigeschaltet
        (impressum.html im Repo-Root existiert).
      - Eigene Klassen mit Präfix "dino-", Systemschrift,
-       kein Speicher, Schrift ≥ 1rem, Tipp-Ziele ≥ 44 px.
+       eigener Speicher nur zum Löschen (v7.2), Schrift ≥ 1rem, Tipp-Ziele ≥ 44 px.
      - Die Kommentarzeilen BAUSTEIN/ENDE BAUSTEIN bleiben stehen –
        pruefe.py und das Nachrüst-Skript erkennen den Block daran.
      ============================================================ -->
@@ -6242,6 +6592,22 @@ if (rex) rex.addEventListener('click', function(){
   font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1rem;font-weight:800;
   box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
 .dino-qr:active{transform:scale(.93);}
+.dino-neu{position:fixed;left:calc(.7rem + 104px);bottom:.7rem;z-index:49;width:44px;height:44px;
+  display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0;padding:0;
+  background:#fff;border:2px solid #22303f;color:#22303f;cursor:pointer;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1.4rem;font-weight:800;line-height:1;
+  box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
+.dino-neu[hidden]{display:none;}
+.dino-neu:active{transform:scale(.93);}
+.dino-sprache{position:fixed;left:calc(.7rem + 156px);bottom:.7rem;z-index:49;height:44px;min-width:44px;
+  display:flex;align-items:center;gap:.3rem;border-radius:22px;margin:0;padding:0 .55rem 0 .45rem;
+  background:#fff;border:2px solid #22303f;color:#22303f;cursor:pointer;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:1rem;font-weight:800;
+  box-shadow:0 2px 6px rgba(34,48,63,.25);-webkit-tap-highlight-color:transparent;}
+.dino-sprache[hidden]{display:none;}
+.dino-sprache > svg{display:block;width:33px;height:22px;}
+.dino-sprache:active{transform:scale(.95);}
+.dino-fb-knoepfe .dino-neu-ja{background:#c1272d;border-color:#c1272d;color:#fff;}
 .dino-qrfenster{position:fixed;inset:0;margin:auto;height:fit-content;
   width:min(40rem,calc(100vw - 1.5rem));max-height:calc(100vh - 1.5rem);overflow:auto;border:3px solid #22303f;
   border-radius:1rem;padding:1rem;background:#fff;color:#22303f;text-align:center;cursor:pointer;
@@ -6252,49 +6618,165 @@ if (rex) rex.addEventListener('click', function(){
 .dino-qr-adresse{word-break:break-all;color:#6b7686;}
 .dino-qr-bild{margin:.5rem auto;width:min(70%,calc(70vh - 9rem));width:min(70%,calc(70dvh - 9rem));}
 .dino-qr-bild > svg{display:block;width:100%;height:auto;}
-@media print{.dino-nav,.dino-fb,.dino-home,.dino-qr,.dino-qrfenster{display:none;}}
+.dino-fahnen{position:fixed;right:.7rem;bottom:.7rem;width:72px;height:72px;z-index:51;pointer-events:none;}
+.dino-fahnen > svg{display:block;width:72px;height:72px;overflow:visible;}
+@media print{.dino-nav,.dino-fb,.dino-home,.dino-qr,.dino-qrfenster,.dino-neu,.dino-sprache,.dino-fahnen{display:none;}}
 </style>
 <a class="dino-home" href="STARTSEITE_URL" title="Zur Startseite" aria-label="Zur Startseite">🏠</a>
 <button type="button" class="dino-qr" id="dino-qr" title="QR-Code dieser Seite" aria-label="QR-Code dieser Seite groß anzeigen">QR</button>
+<button type="button" class="dino-neu" id="dino-neu" title="Seite neu beginnen" aria-label="Seite neu beginnen: alle Eingaben dieser Seite löschen" hidden>↺</button>
+<button type="button" class="dino-sprache" id="dino-sprache" hidden></button>
+<dialog class="dino-fb" id="dino-neufenster" aria-labelledby="dino-neu-titel">
+  <h2 id="dino-neu-titel" data-dino-t="neuTitel">↺ Seite neu beginnen?</h2>
+  <p data-dino-t="neuText">Alle Eingaben, Lösungen und Spielstände <b>dieser Seite</b> werden auf diesem Gerät gelöscht. Andere Seiten bleiben, wie sie sind.</p>
+  <div class="dino-fb-knoepfe">
+    <button type="button" class="dino-neu-ja" id="dino-neu-ja" data-dino-t="neuJa">↺ Ja, neu beginnen</button>
+    <button type="button" id="dino-neu-nein" data-dino-t="abbrechen">Abbrechen</button>
+  </div>
+</dialog>
 <dialog class="dino-qrfenster" id="dino-qrfenster" aria-labelledby="dino-qr-titel">
   <h2 id="dino-qr-titel"></h2>
   <div class="dino-qr-bild" id="dino-qr-bild"></div>
   <p class="dino-qr-adresse" id="dino-qr-adresse"></p>
-  <p>Zum Schließen antippen.</p>
+  <p data-dino-t="qrZu">Zum Schließen antippen.</p>
 </dialog>
 <nav class="dino-nav" aria-label="Seitennavigation">
   <div class="dino-nav-innen">
-    <a class="dino-nav-start" href="STARTSEITE_URL">🏠 Startseite</a>
+    <a class="dino-nav-start" href="STARTSEITE_URL" data-dino-t="start">🏠 Startseite</a>
     <a id="dino-nav-klasse" href="STARTSEITE_URL" hidden>📚 Alles für …</a>
-    <button type="button" id="dino-nav-fb">✉️ Feedback zu dieser Seite</button>
-    <a class="dino-nav-impressum" href="IMPRESSUM_URL">Impressum &amp; Datenschutz</a>
+    <button type="button" id="dino-nav-fb" data-dino-t="fbTitel">✉️ Feedback zu dieser Seite</button>
+    <a class="dino-nav-impressum" href="IMPRESSUM_URL" data-dino-t="impressum">Impressum &amp; Datenschutz</a>
   </div>
 </nav>
 <dialog class="dino-fb" id="dino-fb" aria-labelledby="dino-fb-titel">
-  <h2 id="dino-fb-titel">✉️ Feedback zu dieser Seite</h2>
-  <p>Seite: <span class="dino-fb-seite" id="dino-fb-seite"></span></p>
+  <h2 id="dino-fb-titel" data-dino-t="fbTitel">✉️ Feedback zu dieser Seite</h2>
+  <p><span data-dino-t="seite">Seite:</span> <span class="dino-fb-seite" id="dino-fb-seite"></span></p>
   <fieldset class="dino-fb-arten">
-    <legend>Worum geht es?</legend>
-    <label><input type="radio" name="dino-fb-art" value="Fehler" checked> 🐞 Fehler</label>
-    <label><input type="radio" name="dino-fb-art" value="Idee"> 💡 Idee</label>
-    <label><input type="radio" name="dino-fb-art" value="Lob"> 👍 Lob</label>
+    <legend data-dino-t="worum">Worum geht es?</legend>
+    <label><input type="radio" name="dino-fb-art" value="Fehler" checked> <span data-dino-t="fehler">🐞 Fehler</span></label>
+    <label><input type="radio" name="dino-fb-art" value="Idee"> <span data-dino-t="idee">💡 Idee</span></label>
+    <label><input type="radio" name="dino-fb-art" value="Lob"> <span data-dino-t="lob">👍 Lob</span></label>
   </fieldset>
   <textarea id="dino-fb-text" aria-label="Nachricht"
     placeholder="Was ist aufgefallen? Bei Fehlern: Welche Karte, welche Aufgabe?"></textarea>
-  <p>Bitte schreib keine persönlichen Daten hinein.</p>
+  <p data-dino-t="privat">Bitte schreib keine persönlichen Daten hinein.</p>
   <div class="dino-fb-knoepfe">
-    <button type="button" class="dino-fb-senden" id="dino-fb-senden">✉️ Mail öffnen</button>
-    <button type="button" id="dino-fb-kopieren">📋 Text kopieren</button>
-    <button type="button" id="dino-fb-zu">Schließen</button>
+    <button type="button" class="dino-fb-senden" id="dino-fb-senden" data-dino-t="mail">✉️ Mail öffnen</button>
+    <button type="button" id="dino-fb-kopieren" data-dino-t="kopieren">📋 Text kopieren</button>
+    <button type="button" id="dino-fb-zu" data-dino-t="schliessen">Schließen</button>
   </div>
   <p class="dino-fb-meldung" id="dino-fb-meldung" aria-live="polite"></p>
-  <p>Kein Mailprogramm? Text kopieren und an <b id="dino-fb-adresse"></b> schicken.</p>
+  <p><span data-dino-t="ohneMail">Kein Mailprogramm? Text kopieren und schicken an</span> <b id="dino-fb-adresse"></b></p>
 </dialog>
 <script>
 (function(){
   /* Empfänger – nur hier ändern */
   var FB_NAME = 'FEEDBACK_NAME', FB_DOMAIN = 'FEEDBACK_DOMAIN';
   var START = 'STARTSEITE_URL';
+
+  /* v8: Texte Deutsch/Englisch – folgen <html lang> */
+  var TX = {
+    start:['🏠 Startseite','🏠 Home'], heimTitel:['Zur Startseite','To the home page'],
+    qrTitel:['QR-Code dieser Seite','QR code of this page'],
+    qrAria:['QR-Code dieser Seite groß anzeigen','Show a large QR code of this page'],
+    qrZu:['Zum Schließen antippen.','Tap to close.'], qrLang:['Adresse zu lang für einen QR-Code.','Address too long for a QR code.'],
+    neuKurz:['Seite neu beginnen','Start this page again'],
+    neuAria:['Seite neu beginnen: alle Eingaben dieser Seite löschen','Start this page again: delete all entries on this page'],
+    neuTitel:['↺ Seite neu beginnen?','↺ Start this page again?'],
+    neuText:['Alle Eingaben, Lösungen und Spielstände <b>dieser Seite</b> werden auf diesem Gerät gelöscht. Andere Seiten bleiben, wie sie sind.',
+             'All entries, answers and game progress on <b>this page</b> will be deleted on this device. Other pages stay as they are.'],
+    neuJa:['↺ Ja, neu beginnen','↺ Yes, start again'], abbrechen:['Abbrechen','Cancel'],
+    fbTitel:['✉️ Feedback zu dieser Seite','✉️ Feedback on this page'],
+    impressum:['Impressum &amp; Datenschutz','Legal notice &amp; privacy (in German)'],
+    seite:['Seite:','Page:'], worum:['Worum geht es?','What is it about?'],
+    fehler:['🐞 Fehler','🐞 Mistake'], idee:['💡 Idee','💡 Idea'], lob:['👍 Lob','👍 Praise'],
+    nachricht:['Nachricht','Message'],
+    platzhalter:['Was ist aufgefallen? Bei Fehlern: Welche Karte, welche Aufgabe?','What did you notice? For mistakes: which card, which task?'],
+    privat:['Bitte schreib keine persönlichen Daten hinein.','Please do not include any personal data.'],
+    mail:['✉️ Mail öffnen','✉️ Open email'], kopieren:['📋 Text kopieren','📋 Copy text'], schliessen:['Schließen','Close'],
+    ohneMail:['Kein Mailprogramm? Text kopieren und schicken an','No email app? Copy the text and send it to'],
+    leer:['Bitte schreib zuerst etwas in das Feld.','Please write something in the box first.'],
+    offen:['Das Mailprogramm öffnet sich. Danke! 🦖','Your email app is opening. Thank you! 🦖'],
+    kopiert:['Kopiert! Jetzt in eine Mail einfügen.','Copied! Now paste it into an email.'],
+    nichtKopiert:['Kopieren ging nicht – bitte Text markieren und kopieren.','Copying did not work – please select and copy the text.'],
+    umEn:['Switch to English','Switch to English'], umDe:['Auf Deutsch umschalten','Auf Deutsch umschalten']
+  };
+  function istEn(){ return /^en/i.test(document.documentElement.getAttribute('lang') || ''); }
+  function tx(k){ return TX[k][istEn() ? 1 : 0]; }
+  var spracheZuletzt = null, nachSprache = [];
+  function texte(){
+    var en = istEn();
+    if (en === spracheZuletzt) return;
+    spracheZuletzt = en;
+    var L = document.querySelectorAll('[data-dino-t]');
+    for (var i = 0; i < L.length; i++) { var k = L[i].getAttribute('data-dino-t'); if (TX[k]) L[i].innerHTML = TX[k][en ? 1 : 0]; }
+    function attr(id, t, a){ var e = document.getElementById(id); if (!e) return;
+      if (t) e.title = tx(t); if (a) e.setAttribute('aria-label', tx(a)); }
+    var h = document.querySelectorAll('.dino-home');
+    for (i = 0; i < h.length; i++) { h[i].title = tx('heimTitel'); h[i].setAttribute('aria-label', tx('heimTitel')); }
+    attr('dino-qr', 'qrTitel', 'qrAria'); attr('dino-neu', 'neuKurz', 'neuAria');
+    var ta = document.getElementById('dino-fb-text');
+    if (ta) { ta.placeholder = tx('platzhalter'); ta.setAttribute('aria-label', tx('nachricht')); }
+    nachSprache.forEach(function(f){ try { f(); } catch (e) {} });
+  }
+  try { new MutationObserver(texte).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', texte);
+
+  /* v8: Umschalter – nur mit Sprach-Baustein und ohne eigenen Umschalter der Seite */
+  (function(){
+    var b = document.getElementById('dino-sprache');
+    if (!b || !window.SPRACHE || typeof window.SPRACHE.setze !== 'function') return;
+    var flagge = '<svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><defs>'
+      + '<clipPath id="dino-spr-rund"><rect width="60" height="40" rx="7"/></clipPath>'
+      + '<clipPath id="dino-spr-uk"><polygon points="60,0 60,40 0,40"/></clipPath></defs>'
+      + '<g clip-path="url(#dino-spr-rund)"><rect width="60" height="13.4" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/>'
+      + '<rect y="26.6" width="60" height="13.4" fill="#ffce00"/><g clip-path="url(#dino-spr-uk)"><rect width="60" height="40" fill="#012169"/>'
+      + '<path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/>'
+      + '<path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/><path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="7"/></g>'
+      + '<path d="M60,0 L0,40" stroke="#fff" stroke-width="2.5"/></g>'
+      + '<rect x=".8" y=".8" width="58.4" height="38.4" rx="6.4" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/></svg>';
+    function zeig(){
+      var en = istEn();
+      b.innerHTML = flagge + '<span>' + (en ? 'DE' : 'EN') + '</span>';
+      var t = en ? TX.umDe[0] : TX.umEn[0];
+      b.title = t; b.setAttribute('aria-label', t); b.setAttribute('lang', en ? 'de' : 'en');
+      b.hidden = !!document.querySelector('.sprach-knopf');
+    }
+    var neuBtn = document.getElementById('dino-neu');
+    function lage(){ b.style.left = neuBtn && !neuBtn.hidden ? '' : 'calc(.7rem + 104px)'; }
+    try { if (neuBtn) new MutationObserver(lage).observe(neuBtn, { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}
+    b.addEventListener('click', function(){ window.SPRACHE.setze(istEn() ? 'de' : 'en'); });
+    nachSprache.push(zeig);
+    zeig(); lage();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ zeig(); lage(); });
+  })();
+
+  /* v8.1: Dino hält zwei Fähnchen – nur mit Sprach-Baustein, nicht doppelt (Story-Engine hat eigene) */
+  (function(){
+    if (!window.SPRACHE || typeof window.SPRACHE.setze !== 'function') return;
+    var DE = '<rect width="60" height="13.4" fill="#000"/><rect y="13.3" width="60" height="13.4" fill="#dd0000"/><rect y="26.6" width="60" height="13.4" fill="#ffce00"/>';
+    var UK = '<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/>'
+      + '<path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/>'
+      + '<path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="7"/>';
+    function fahnen(){
+      if (!document.getElementById('trex') || document.querySelector('.dino-fahnen')) return;
+      var d = document.createElement('div');
+      d.className = 'dino-fahnen'; d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs>'
+        + '<clipPath id="dino-fahne-de"><path d="M-14,8 Q-9,5 -4,8 T6,8 V20 Q1,17 -4,20 T-14,20 z"/></clipPath>'
+        + '<clipPath id="dino-fahne-uk"><path d="M52,8 Q57,5 62,8 T72,8 V20 Q67,17 62,20 T52,20 z"/></clipPath></defs>'
+        + '<path d="M13,41 L6,7" stroke="#6b4a1f" stroke-width="2" stroke-linecap="round"/>'
+        + '<path d="M32,44 L52,7" stroke="#6b4a1f" stroke-width="2" stroke-linecap="round"/>'
+        + '<g clip-path="url(#dino-fahne-de)"><svg x="-14" y="5" width="20" height="16" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">' + DE + '</svg></g>'
+        + '<g clip-path="url(#dino-fahne-uk)"><svg x="52" y="5" width="20" height="16" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">' + UK + '</svg></g>'
+        + '<path d="M-14,8 Q-9,5 -4,8 T6,8 V20 Q1,17 -4,20 T-14,20 z M52,8 Q57,5 62,8 T72,8 V20 Q67,17 62,20 T52,20 z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>'
+        + '</svg>';
+      document.body.appendChild(d);
+    }
+    /* nach dem Laden, damit Story-Engine und T-Rex zuerst dran sind */
+    if (document.readyState === 'complete') setTimeout(fahnen, 0);
+    else window.addEventListener('load', function(){ setTimeout(fahnen, 0); });
+  })();
 
   /* Fach der Seite → Startseite öffnet zuerst diesen Reiter */
   var FAECHER = ['mathe', 'bio', 'kompass'];
@@ -6318,8 +6800,12 @@ if (rex) rex.addEventListener('click', function(){
   var a = document.getElementById('dino-nav-klasse');
   if (k && a) {
     a.href = START + '?klasse=' + encodeURIComponent(k) + (fach ? '&start=' + fach : '');
-    var name = /^\d+$/.test(k) ? 'Klasse ' + parseInt(k, 10) : 'die ' + k.replace('_', '/');
-    a.textContent = '📚 Alles für ' + name;
+    var klasseText = function(){
+      a.textContent = /^\d+$/.test(k)
+        ? (istEn() ? '📚 Everything for grade ' : '📚 Alles für Klasse ') + parseInt(k, 10)
+        : (istEn() ? '📚 Everything for ' : '📚 Alles für die ') + k.replace('_', '/');
+    };
+    nachSprache.push(klasseText); klasseText();
     a.hidden = false;
   }
 
@@ -6482,7 +6968,7 @@ if (rex) rex.addEventListener('click', function(){
         var ziel = location.href.split('#')[0];
         var svg = null;
         try { svg = dinoQr(ziel); } catch (e) {}
-        document.getElementById('dino-qr-bild').innerHTML = svg || '<p>Adresse zu lang für einen QR-Code.</p>';
+        document.getElementById('dino-qr-bild').innerHTML = svg || '<p>' + tx('qrLang') + '</p>';
         document.getElementById('dino-qr-titel').textContent =
           (document.title || '').trim() || location.pathname.split('/').pop();
         document.getElementById('dino-qr-adresse').textContent = ziel;
@@ -6494,6 +6980,46 @@ if (rex) rex.addEventListener('click', function(){
       if (typeof qrFenster.close === 'function') qrFenster.close(); else qrFenster.removeAttribute('open');
     });
   }
+
+  /* ↺ Seite neu beginnen (v7.2): löscht nur die gespeicherten Stände DIESER Seite */
+  (function(){
+    var knopf = document.getElementById('dino-neu'), fenster = document.getElementById('dino-neufenster');
+    if (!knopf || !fenster || /\/EXAM\/|_exam\.html?$/i.test(location.pathname)) return;
+    var datei = (location.pathname.split('/').pop() || 'seite').replace(/\.html?$/i, ''), gesperrt = false, ss = null;
+    try { ss = window.sessionStorage; } catch (e) { return; }
+    function eigen(k){
+      k = String(k); var p = 'lw:' + datei;
+      if (k === p || k.indexOf(p + ':') === 0) return true;
+      try { if (window.GRUPPE && window.GRUPPE.key && k === 'gc|' + window.GRUPPE.key) return true; } catch (e) {}
+      return false;
+    }
+    function schluessel(){
+      var L = [];
+      try { for (var i = 0; i < ss.length; i++) { var k = ss.key(i); if (k && eigen(k)) L.push(k); } } catch (e) {}
+      return L;
+    }
+    try {                                     /* Knopf zeigen, sobald die Seite etwas speichert; nach dem Löschen nichts mehr sichern */
+      var P = window.Storage && Storage.prototype, setz = P && P.setItem;
+      if (setz) P.setItem = function(k, v){
+        if (this === ss && eigen(k)) { if (gesperrt) return; knopf.hidden = false; }
+        return setz.apply(this, arguments);
+      };
+    } catch (e) {}
+    knopf.hidden = !schluessel().length;
+    function zu(){ if (typeof fenster.close === 'function') fenster.close(); else fenster.removeAttribute('open'); }
+    knopf.addEventListener('click', function(){
+      if (typeof fenster.showModal === 'function') fenster.showModal(); else fenster.setAttribute('open', '');
+    });
+    document.getElementById('dino-neu-nein').addEventListener('click', zu);
+    document.getElementById('dino-neu-ja').addEventListener('click', function(){
+      gesperrt = true;
+      schluessel().forEach(function(k){ try { ss.removeItem(k); } catch (e) {} });   /* Dauer-Speicher löscht die Kopie mit */
+      try { history.scrollRestoration = 'manual'; } catch (e) {}
+      location.replace(location.href.split('#')[0]);
+    });
+  })();
+
+  texte();
 
   /* ✉️ Feedback */
   var dlg = document.getElementById('dino-fb');
@@ -6513,13 +7039,13 @@ if (rex) rex.addEventListener('click', function(){
   }
   function betreff(){ return '[Dino-Feedback] ' + art() + ': ' + titel; }
   function inhalt(){
-    return 'Seite: ' + titel + '\nAdresse: ' + url + '\nArt: ' + art() +
+    return 'Seite: ' + titel + '\nAdresse: ' + url + '\nArt: ' + art() + (istEn() ? '\nSprache: Englisch' : '') +
            '\n\n' + text.value.trim() + '\n';
   }
   function melde(t, ok){ meldung.textContent = t; meldung.className = 'dino-fb-meldung ' + (ok ? 'ok' : 'nok'); }
   function leer(){
     if (text.value.trim()) return false;
-    melde('Bitte schreib zuerst etwas in das Feld.', false);
+    melde(tx('leer'), false);
     text.focus();
     return true;
   }
@@ -6536,7 +7062,7 @@ if (rex) rex.addEventListener('click', function(){
     if (leer()) return;
     location.href = 'mailto:' + adresse + '?subject=' + encodeURIComponent(betreff()) +
                     '&body=' + encodeURIComponent(inhalt());
-    melde('Das Mailprogramm öffnet sich. Danke! 🦖', true);
+    melde(tx('offen'), true);
   });
   document.getElementById('dino-fb-kopieren').addEventListener('click', function(){
     if (leer()) return;
@@ -6546,11 +7072,11 @@ if (rex) rex.addEventListener('click', function(){
       t.value = ganz; document.body.appendChild(t); t.select();
       var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
       document.body.removeChild(t);
-      melde(ok ? 'Kopiert! Jetzt in eine Mail einfügen.' : 'Kopieren ging nicht – bitte Text markieren und kopieren.', ok);
+      melde(ok ? tx('kopiert') : tx('nichtKopiert'), ok);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ganz).then(function(){
-        melde('Kopiert! Jetzt in eine Mail einfügen.', true);
+        melde(tx('kopiert'), true);
       }, ersatz);
     } else ersatz();
   });

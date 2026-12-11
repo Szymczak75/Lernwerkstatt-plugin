@@ -25,7 +25,8 @@ Stelle in wenigen Zeilen vor:
 - **Storys** (Escape Room, Adventskalender, Abenteuer) mit Rätseln
 - **GeoGebra-Bedienseiten** (Grafikrechner, CAS, Geometrie, 3D)
 - **Unterrichtsvorbereitung**: Stundenablauf, Lehrer- und Schülerseite
-- Ein **Geodreieck** und ein **Formeltool** zum Eingeben von Brüchen, Potenzen, Wurzeln
+- Ein **Zeichenfeld mit Geodreieck und Zirkel** zum Messen und Konstruieren direkt am iPad
+- Ein **Formeltool** zum Eingeben von Brüchen, Potenzen, Wurzeln
 - Jede Seite wird vor der Ausgabe mit einem **Prüfskript** und einer **Fehler-Checkliste**
   geprüft
 

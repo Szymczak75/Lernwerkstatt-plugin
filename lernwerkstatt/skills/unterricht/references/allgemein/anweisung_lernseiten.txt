@@ -164,8 +164,29 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
 41. **Wo konstruiert wird, zeichnen die SuS selbst (seit 08.12.2026, ANHANG A.2).** Geodreieck-Seiten,
     Optik/Bildkonstruktion, Konstruktionen Klasse 5–8: Zeichenfeld aus `baustein_zeichenfeld.html`
     (Stift oder Finger, Geodreieck mit harter Kante, Zirkel), nie selbst nachgebaut; in Storys das
-    Rätselgerät `konstruktion` (2.11). Auswertung über Soll-Elemente mit Toleranz, sonst
+    Rätselgerät `konstruktion` (2.11, seit 09.12.2026 wieder freigegeben). Auswertung über Soll-Elemente mit Toleranz, sonst
     Selbstkontrolle mit Musterkonstruktion (erst nach dem Prüfen sichtbar, Nr. 9). `pruefe.py`: `ZF`.
+    **Geodreieck in Abbildungen (seit 10.12.2026):** nie selbst als SVG zeichnen – immer das Geodreieck des
+    Zeichenfelds, damit Bild und Werkzeug gleich aussehen (ein Zeichenfeld mit Geodreieck an der
+    gewünschten Stelle).
+42. **Lernwelt → `_lw`-Seiten (TEIL 2.14, seit 10.12.2026).** Ein Thema über mehrere
+    Doppelstunden als Expedition: Basislager plus eine Seite je Gegend, Stufen zum Freischalten,
+    Fortschritts-Code statt Server. Immer aus `baustein_lernwelt.html` (Engine unverändert),
+    nur das Basislager auf der Startseite, alle anderen Seiten mit `hubignore`. Vor dem Bau
+    gibt es einen eigenen Plan (Gegenden, Stufen, Bit-Reihenfolge). `pruefe.py`: `LW`.
+43. **Prompts für andere KIs nur im Chat, nie in einer Datei (seit 10.12.2026, alle Projekte).**
+    Prompts für andere KIs (Bilder, Videos, Musik, Texte, z. B. Gemini) schreibe ich nie in eine
+    Datei – weder ins Repo noch in eine Seite, ein Dokument oder einen Plan. Ich gebe sie immer
+    direkt im Chat aus, **jeden Prompt in einem eigenen Codeblock** zum Kopieren, davor eine
+    kurze Zeile, wofür er ist. Gemeinsamer Stil und Negativ-Feld stehen ebenfalls je in einem
+    eigenen Codeblock (Ablauf bei Storys: TEIL 2.11 „Bildprompts“).
+44. **Zweisprachig Deutsch/Englisch nur auf Wunsch (TEIL 3.9).** Der Sprach-Baustein
+    `baustein_sprache.html` ist vorhanden, wird aber nur eingesetzt, wenn die Lehrkraft ausdrücklich eine
+    zweisprachige Seite möchte. Nicht von sich aus anbieten oder nachfragen. Ohne diesen Wunsch ist jede
+    Seite nur deutsch: kein Sprach-Baustein, kein `titel-en`, Storys ohne `STORY.en`, Lernwelten ohne
+    `en`-Fassungen. Bei `_sfs` den Sprach-Baustein aus der Vorlage nehmen, die `data-sp="en"`-Texte löschen
+    und bei den deutschen das Attribut `data-sp` entfernen (`pruefe.py`: `SPRACHE`). Ist eine
+    zweisprachige Seite gewünscht, gilt TEIL 3.9 vollständig.
 
 ---
 
@@ -183,6 +204,7 @@ optimiert für iPad (Safari/Chrome, Touchscreen), gehostet auf GitHub Pages.
 - Aufgabentyp: Erarbeitung / Übung / Wissenstest / Schritt für Schritt (TEIL 2.7) /
   Rückblick KA (Nacharbeit einer Klassenarbeit, TEIL 2.8) / KA-Vorbereitung (`_kavb`, TEIL 9) /
   Story (Escape Room, Adventskalender, Detektivgeschichte – eigene Rückfragen in TEIL 2.11)
+  / Lernwelt (Thema über mehrere Doppelstunden, eigener Plan vorab – TEIL 2.14)
 - Sobald Brüche oder Terme **eingegeben** werden: Zähler/Nenner getrennt oder Formeltool?
   (TEIL 4.7; Bruchrechnung Klasse 5–10: ein einfaches Textfeld ist keine Option)
 - Bei Serien: Wie viele Seiten umfasst die Serie? (für korrekte Verlinkung von Anfang an)
@@ -225,6 +247,8 @@ Dazu kommt als Sonderform der Übung der Typ **Schritt für Schritt** (`_sfs`, T
 als Nacharbeit einer zurückgegebenen Klassenarbeit der Typ **Rückblick KA** (`_rbka`, TEIL 2.8).
 Spielerisches Üben in einer Geschichte (Escape Room, Adventskalender, Detektivgeschichte) ist
 der Typ **Story** (`_story`, TEIL 2.11).
+Ein ganzes Thema über mehrere Doppelstunden mit freier Wahl der Reihenfolge ist der Typ
+**Lernwelt** (`_lw`, TEIL 2.14).
 Für alle Typen in Mathematik gilt TEIL 2.9 (Kernkompetenzen).
 
 **Nicht hier geregelt: EXAM** (`_exam`, `typ="Exam"`) – bewertete Prüfungsseiten mit Sperre und
@@ -295,6 +319,15 @@ Hilfe auf jeder Seite gleich aussieht.
   (kein Dropdown, kein Aufklapp-Menü). Der aktuell gewählte Button ist deutlich
   hervorgehoben (gefüllt/farbig), die übrigen bleiben als anwählbare Buttons sichtbar.
   Jeder Button erfüllt die Mindestgröße 44×44px.
+- **Erst wählen, dann Aufgaben (seit 12.12.2026, alle Seiten mit wählbarem Niveau):** Beim
+  ersten Öffnen ist **keine** Stufe vorausgewählt und **keine** Aufgabe der Karte sichtbar.
+  Über den Buttons steht der Hinweis „👇 Wähle die Schwierigkeitsstufe.“ (Oberstufe:
+  „👇 Wählen Sie die Schwierigkeitsstufe.“, Englisch: „👇 Choose your level.“). Erst nach dem
+  Klick auf einen Button erscheinen die Aufgaben dieser Stufe, der Hinweis verschwindet.
+  Gilt auf **jeder** Karte mit Stufen neu (auch Wiederholungskarte). Eine gewählte Stufe gehört
+  zum Zustand (TEIL 6): Nach Neuladen oder Kartenwechsel ist sie wieder da, ohne erneute
+  Wahl. Karten ohne Stufen (einstufig) zeigen ihre Aufgaben wie bisher sofort.
+  `pruefe.py` meldet eine vorausgewählte Stufe oder einen fehlenden Hinweis als `NIVEAUWAHL`.
 - Stufen müssen sich **wirklich** unterscheiden – sonst nur eine oder zwei einblenden.
 - **Geführte Aufgabenkarten dürfen einstufig sein.** Führt eine Karte Schritt für Schritt
   durch genau einen Lösungsweg, lassen sich Grundlagen/Fortgeschritten/Profi dort meist
@@ -414,6 +447,13 @@ Pro Schritt wird nur geschrieben:
   „wähle einen der beiden Wege". Gezählt wird der besser bewertete Weg.
 - Anrede über `<body data-anrede="du">` (Sek I) bzw. `"sie"` (Oberstufe) – alle
   Engine-Texte folgen automatisch; der eigene Seitentext muss dazu passen (3.7).
+- **Zweisprachig (Engine v4, seit 11.12.2026, TEIL 3.9):** Die Vorlage trägt den Sprach-Baustein;
+  ist Englisch gewählt, spricht die Engine Englisch. Eigene Texte als `data-sp`-Paare, englische Namen
+  für die Auswertung in `data-titel-en` (Schritt, Aufgabe) und `data-kurz-en` (Karte), dazu `titel-en`.
+  Nur auf Wunsch (TEIL 0 Nr. 44): sonst Sprach-Baustein und `data-sp="en"`-Texte aus der Vorlage entfernen,
+  bei den deutschen Texten das Attribut `data-sp` weglassen.
+- **Niveaustufen (Engine v5, seit 12.12.2026):** Keine Stufe vorausgewählt (`.nvbtn`/`.stufe`
+  ohne `active`); die Engine setzt den Hinweis „👇 Wähle die Schwierigkeitsstufe.“ selbst (2.3).
 - Zustand (notiert, aufgedeckt, Sterne, Fragen, Wiederholung, Stufe, Karte) speichert
   die Engine nach TEIL 6; bei geändertem Aufbau einer veröffentlichten Seite
   `data-version` am `<body>` erhöhen.
@@ -691,8 +731,13 @@ Mitmachgeschichte, Story/Storyline. Der Rahmen (`art`) bestimmt nur Icon und Wor
    auch nicht beim Adventskalender. Ohne Zeitraum ist die Story immer spielbar (kein
    `zeitraum`, kein Testcode nötig – der Lehrercode `STORY.vorschau` ist trotzdem Pflicht, s. u.). **Nur wenn gesperrt:** von/bis; je Tag
    eine neue Karte (Türchen) oder alle ab dem Startdatum; einzelne Karten an bestimmten Tagen
-   (z. B. nur Schultage); nach dem Ende sperren oder offen lassen; ob neben dem Lehrercode ein
-   Testcode für SuS gebraucht wird.
+   (z. B. nur Schultage); nach dem Ende sperren, offen lassen oder **jährlich wiederholen**; ob
+   neben dem Lehrercode ein Testcode für SuS gebraucht wird.
+   **Adventskalender mit Sperre (seit 08.12.2026, Engine v28.2): Vorgabe ist jährlich** –
+   `zeitraum: { von: 'JJJJ-12-01', bis: 'JJJJ-12-24', proTag: true, nachEnde: 'jaehrlich',
+   offenBis: '01-10' }`. Jedes Jahr wieder ein Türchen pro Tag ab dem 1.12., offen bis zum
+   10.01. (Ende der Weihnachtsferien), dazwischen gesperrt mit „Der Adventskalender öffnet
+   wieder am …“. Lehrer- und Testcode öffnen ihn jederzeit. `pruefe.py`: `ADVENTJAHR`.
 5. **Inhalte:** Kernkompetenzen – Ja / Nein / Ja, aber nur wo sie gut passen (2.9; in anderen
    Fächern als Mathematik nie auf Kosten des Fachinhalts). Zusätzlich (Mehrfachwahl):
    Kompetenzen bestimmter Jahrgangsstufen, Inhalte bestimmter Jahrgangsstufen, das aktuelle
@@ -719,6 +764,8 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
 - Jede Karte: `geschichte`, `raetsel`, **genau zwei** `umwege` (je eigene `geschichte` und
   `raetsel`), `geschafft`, `code`. Codewörter sind eindeutige Wörter aus Buchstaben/Ziffern,
   passend zur Geschichte und nicht zu erraten (nicht „1", „TÜR2").
+- **`STORY.en` nur auf Wunsch:** Ohne ausdrücklichen Wunsch der Lehrkraft keine englische Fassung
+  schreiben und nicht anbieten (TEIL 0 Nr. 44). Der folgende Punkt gilt nur für gewünschte zweisprachige Storys.
 - **Englische Fassung `STORY.en` (seit Engine v26, 05.12.2026) – Pflicht für jede neue Story, außer in
   Sprachfächern** (Englisch, Deutsch, Französisch, Latein, Spanisch …). Ziel: Die Storys sollen auch
   Interessierte erreichen, die kein Deutsch sprechen (Instagram u. a.). Oben im Kopf sitzt ein Umschalter
@@ -733,7 +780,9 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   Beschriftung. KI-Hinweis auch auf Englisch („AI pictures … can be inaccurate or wrong“). Englisch einfach und
   klar (A2–B1), Fachbegriffe britisch (numerator, denominator, simplify). Mit `STORY.en` hält der Dino zwei
   Fähnchen. **Sprachfächer:** kein `STORY.en` – dort schaltet nur die Bedienung um, der Inhalt bleibt in der
-  Zielsprache (`STORY.sprachfach: true/false` überstimmt den Meta-Tag `fach`). Bestehende Storys werden nach und
+  Zielsprache (`STORY.sprachfach: true/false` überstimmt den Meta-Tag `fach`). **Fach Deutsch (seit Engine v28.1, 09.12.2026):** kein
+  Umschalter, die Bedienung bleibt immer deutsch (der Dino hält dann auch keine Fähnchen); `STORY.umschalter: false`
+  schaltet den Umschalter in jeder anderen Story ebenfalls ab. Bestehende Storys werden nach und
   nach ausgewählt nachgerüstet. `pruefe.py` meldet fehlende oder unvollständige Fassungen als Hinweis `STORYEN`.
 - **Die Geschichte trägt.** Die Rätsel ergeben sich aus der Handlung, die Umweg-Texte erzählen
   den Abzweig, `geschafft` leitet zur nächsten Karte über (roter Faden, 3.5). Nüchtern genug für
@@ -763,8 +812,12 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   nicht), die Startseiten-Suche und das Filterfeld finden es.
 - **Adventskalender: Meta-Tag `jahr` Pflicht** (seit 03.12.2026), z. B.
   `<meta name="jahr" content="2027">`. Die Übersicht `adventskalender.html` sortiert danach
-  (neuestes Jahr oben, darin Klasse 5 → 10). Ein neuer Kalender für ein neues Jahr ist eine neue
-  Datei mit dem Jahr im Namen (`adventskalender_kl5_2027_story.html`); der alte bleibt stehen.
+  (neuestes Jahr oben, darin Klasse 5 → 10); auf `storys.html` stehen die Adventskalender je
+  Klasse zuerst, ebenfalls neuestes Jahr oben, und jede Kachel zeigt das Jahr (📅 2026).
+  Auf der Kalenderseite selbst hängt die Engine (ab v28.2) das Jahr an den Untertitel an (… · 2026).
+  Ein neuer Kalender für ein neues Jahr ist eine neue Story in einer neuen Datei mit dem Jahr im
+  Namen (`adventskalender_kl5_2027_story.html`); der alte bleibt stehen und läuft jährlich weiter
+  (`nachEnde: 'jaehrlich'`), beide sind nebeneinander spielbar.
   Erkannt wird ein Adventskalender an `oberthema="Adventskalender"` bzw. am Dateinamen.
 - **Nicht auf den Übersichten:** `<meta name="uebersicht" content="nein">` blendet eine Story
   auf `storys.html`/`adventskalender.html` aus (z. B. Schul-Funken, läuft nur über die
@@ -825,7 +878,11 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   `soll`: **alle** sprachlich bzw. fachlich richtigen Reihenfolgen als Text (verglichen ohne Leerzeichen,
   Satzzeichen, Groß/klein) – bei Sätzen jede richtige Wortstellung aufnehmen (Vorfeld, Mittelfeld, Satzklammer).
   `pruefe.py` meldet Lösungen, die nicht genau aus den Teilen bestehen. Nach dem ersten falschen Prüfen bleibt
-  der richtige Anfang grün liegen. `luecken` für **mehrere Eingaben** in einem Rätsel (z. B. drei Zahlwörter):
+  der richtige Anfang grün liegen. **Sätze legen (seit Engine v28.1, 09.12.2026):** Teile so schreiben, wie sie
+  mitten im Satz stehen (`'in der Nacht'`, `'bringt'`; Nomen und Namen groß), und `satzanfang: true` setzen – die
+  Engine schreibt das Teil auf Platz 1 groß. Sonst verrät der Großbuchstabe den Satzanfang, und ein großes Teil
+  mitten im Satz ist falsch geschrieben. `satzzeichen: '.' | '?' | '!'` zeigt das Satzzeichen hinter dem fertigen
+  Satz. `pruefe.py` gibt einen Hinweis `STORY`, wenn nur das Anfangsteil großgeschrieben ist. `luecken` für **mehrere Eingaben** in einem Rätsel (z. B. drei Zahlwörter):
   `zeilen: [{ vor, soll, nach }]`, 2 bis 6 Zeilen, jede wie `text` verglichen (seit v20 mit Groß-/Kleinschreibung); nach dem ersten falschen Prüfen
   werden richtige Felder grün und fest.
 - **Umwege abwechslungsreich gestalten:** Umweg-Rätsel nutzen dasselbe Gerät wie das Haupträtsel oder ein
@@ -935,7 +992,16 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   aber keine Sterne; die Punkte stehen in der Frage. Nach dem Prüfen erscheinen die Sterne (getroffene
   leuchten grün, verfehlte sind rot umrandet). `verdeckt: false` nur bewusst, wenn das Rätsel gerade das
   Ausprobieren üben soll. `pruefe.py` meldet `regler` ohne Angabe als Hinweis `STORY`.
-- **Konstruktion (Engine v27, 08.12.2026):** `konstruktion` – die Kinder konstruieren selbst im Zeichenfeld
+- **Wegweiser (Engine v28, 08.12.2026):** `kurs` mit `modus: 'wegweiser'` – ein Wegweiser mit 2 bis 4 Armen
+  (abwechselnd nach links und rechts), auf jedem Arm eine Antwort; die Kinder tippen den Arm an, dem sie folgen. Genau
+  eine Option ist richtig (wie jede Wegwahl), gemischt wird einmal. `stil: 'holz'` (Vorgabe) | `'schild'` (weißes
+  Wegschild) | `'messing'` – passend zur Story wählen. Armaufschriften kurz (bis etwa 50 Zeichen, Formeln mit `m()`
+  gehen). Gut für Richtungs- und Ortsfragen („Wohin wandert das Licht?“, „Welcher Stoff schwimmt oben?“).
+  `pruefe.py` meldet mehr als 4 Arme und unbekannte Stile als `STORY`, lange Aufschriften als Hinweis.
+  Eine **Weggabelung, die die Geschichte verzweigt**, gibt es noch nicht (geplant).
+- **Konstruktion (Engine v27, 08.12.2026; nach Zeichenfeld v2.3 am 09.12.2026 wieder freigegeben):** In Storys für
+  Punkte `tol: 8` (4 mm) setzen – am 08.12. kostete ein knapp verfehlter Bildpunkt den Versuch; seit v2.3 lassen sich
+  Punkte mit ✋ Verschieben zurechtziehen. `konstruktion` – die Kinder konstruieren selbst im Zeichenfeld
   (Baustein `baustein_zeichenfeld.html`, steckt unverändert im Story-Baustein; ANHANG A.2): ✏️ Stift (am Geodreieck rastet
   der Strich auf die Kante ein), ✕ Punkt (rastet auf Schnitt- und Endpunkte ein), 🧽 Radierer, ↶ Rückgängig, ✋ Geodreieck
   bewegen, 🧭 Zirkel. Mit dem Apple Pencil zeichnet nur noch der Stift (Hand darf aufliegen). Daten: `hintergrund` (eigenes
@@ -952,9 +1018,9 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   (ca. 960 px breit, je ≤ 80 KB) in ein Objekt `BILD` im Datenblock und werden mit
   `szene(BILD.r1, 'Alt-Text')` in `geschichte`, `erwischt` oder `ende` gesetzt – nie als Datei
   neben die Seite (8.1). Auf den Bildern keine Zahlen oder Brüche, die stehen im Text.
-- **Bildprompts immer direkt im Chat (seit 01.12.2026):** Sobald für eine Story Bilder
-  gebraucht werden (Szenenbilder, Porträts, Figurenblätter, Urkunde …), gebe ich die Prompts
-  automatisch zusätzlich direkt im Chat aus – auch wenn sie schon in einer Datei stehen:
+- **Bildprompts nur direkt im Chat (seit 01.12.2026, verschärft 10.12.2026, TEIL 0 Nr. 43):**
+  Sobald für eine Story Bilder gebraucht werden (Szenenbilder, Porträts, Figurenblätter,
+  Urkunde …), gebe ich die Prompts automatisch direkt im Chat aus – nie in einer Datei:
   1. Zuerst ein Codeblock mit dem **gemeinsamen Stil** (gilt für alle Bilder der Story).
   2. Danach ein Codeblock mit dem **Negativ-Feld**.
   3. Dann **jeder Prompt in einem eigenen Codeblock**, davor eine kurze Zeile mit Kennung und
@@ -1138,6 +1204,81 @@ weil das Produkt gleich bleibt) und der Ursprungsgeraden der proportionalen Zuor
 gegenüberstellen. Gehört als eigenes Ziel in die Zielvorgabe (2.12).
 
 Weitere Festlegungen kommen hier dazu, sobald die Lehrkraft sie nennt.
+
+## 2.14 Lernwelt (`_lw`) – ein Thema als Expedition (seit 10.12.2026)
+**Was:** Die Kinder starten in einem **Basislager** und erforschen ein Thema in mehreren
+**Gegenden**. Reihenfolge und Sozialform (👤 allein, 👥 zu zweit, 👪 im Team) wählen sie selbst.
+Jede Gegend hat Stufen: **Grundlage → zwei Fortgeschritten-Zweige → Profi**; dazu können Orte
+kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel). Gedacht für 4–7 Doppelstunden.
+
+**Vorher planen:** Eine Lernwelt entsteht nur nach einem abgestimmten Plan (`_wartung/plan/`):
+Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
+Erste Lernwelt und Muster: „Expedition Muster und Figuren“ (Mathe 6).
+
+**Wie – immer aus dem Baustein:** `baustein_lernwelt.html` enthält CSS und Engine; beide Teile
+werden **unverändert** übernommen (Anleitung im Kopfkommentar des Bausteins). Eigenes steht nur in
+den Datenblöcken `var WELT = {…}` (auf **allen** Seiten der Lernwelt wortgleich) und
+`var GEGEND = {…}` (je Gegend). Dazu Dauer-Speicher (6.2), Navigationsleiste (3.6), Dino (8.3),
+MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
+- **Dateien:** eigener Ordner `<thema>/lernwelt/`; Basislager `thema_lw.html`, Gegenden
+  `thema_gegend_lw.html`, alle mit `typ="Lernwelt"`, Lernseiten-Farbschema (2.2), Anrede über
+  `data-anrede`. Meta-Tag `gruppe` gleich für alle Seiten; `kernkompetenzen` wie üblich (2.9).
+- **Nickname:** wird nur im Basislager eingegeben und geändert; die Gegend-Seiten zeigen ihn nur an
+  (Engine ab v1.1).
+- **Startseite:** Nur das Basislager erscheint dort. Jede andere Seite trägt
+  `<meta name="hubignore" content="ja">` in den ersten 16 KB (seit 11.12.2026; vorher 4096 Byte).
+- **Übersicht `lernwelten.html` (seit 11.12.2026):** `build_hub.py` erzeugt sie aus allen Basislagern
+  (oben auf der Startseite verlinkt, wie Storys und Adventskalender), nach Klasse → Fach. Je Lernwelt:
+  Beschreibung, Umfang, Kernkompetenzen, QR-Knopf, zugeklappt „🗺️ Das wird erarbeitet“ (Gegenden aus
+  `WELT.gegenden`, je Stufe der `titel` aus `GEGEND.stufen` der Gegend-Seite – „Stufe: Inhalt“, Ersatz
+  `WELT.namen`; Stufen außerhalb von `WELT.pflicht` als „freiwillig“; dazu die Orte) und zugeklappt „🧩 Das wird gebraucht“. Pflicht im
+  Basislager: Meta-Tag `voraussetzungen` (Stichpunkte mit Semikolon, passend zu „Ausrüstung prüfen“) und
+  `umfang` (z. B. `6 Doppelstunden`). Damit die Übersicht stimmt, beginnt jeder Stufen-`titel` mit der Stufe und
+  nennt danach den Inhalt (z. B. `'🪞 Fortgeschritten A: Spiegeln im Koordinatensystem'`).
+- **Rechnen (Engine ab v1.4, seit 11.12.2026):** Aufgabentyp `rechnen` für schriftliches Addieren,
+  Subtrahieren (Abziehen mit Übertrag wie im Lambacher Schweizer), Multiplizieren und Dividieren (immer mit
+  Rest; ein leeres Rest-Feld zählt als Rest 0): Eingabe im Kästchen-Gitter wie im Heft oder nur das Ergebnis, „🎲 Neue Zahlen“ über `neu`, als
+  letzter Tipp automatisch der Abspieler Schritt für Schritt mit den Zahlen der Aufgabe. Typ `kopf` für
+  Kopfrechen-Reihen. Abspieler im Lernteil: `<div class="lw-abspieler" data-op=":" data-z="756,9">`.
+  Bei Aufgaben mit `neu` nennen die Tipps keine festen Zahlen. Erste Lernwelt damit: „Expedition
+  Rechenland“ (Mathe 5).
+- **Station (eine Stufe):** Einstieg im Expeditions-Ton → Lernteil mit vorgemachtem Beispiel →
+  Aufgaben mit Prüfen, gestuften Tipps und Leeren → Forscheraufträge 👤/👥/👪 → 📓 Forscherbuch
+  (Sicherung im Heft) → 🎤 Expeditionsbericht (höchstens 2 Minuten, drei Leitfragen) →
+  Abschlussfragen → 📚 Forscherbibliothek (Links auf passende bestehende Seiten).
+- **Orte:** Neben den Gegenden kann eine Lernwelt Orte haben – Trainingslager (Übungsstufen ohne Häkchen, Engine ab
+  v1.2: Stufe ohne `abschluss`, mit `bezug` für den Hinweis „Hast du … schon gemacht?“), Expertenhöhle (freiwillig),
+  Atelier (zeitweise offen) und Gipfel (Abschlusstest).
+- **Geschafft:** mindestens 70 % der Aufgaben richtig **und** Abschlussfragen bestanden
+  (G und F: 3 von 3, Profi: 2 von 3; Wiederholen erlaubt). Gesperrte Stufen lassen sich mit
+  Warnung trotzdem öffnen (für Kinder, die ihren Stand verloren haben).
+- **Speichern:** ein gemeinsamer Stand aller Seiten im `sessionStorage` (`WELT.schluessel`),
+  gesichert vom Dauer-Speicher. Kein Server.
+- **Fortschritts-Code** `KURZ-XXXXX-YY`: Häkchen zur Basis 23 plus zwei Prüfzeichen aus
+  Nickname und allen Code-Zeichen (Rechnung im Baustein). Bis 22 Häkchen hat der Code 5 Zeichen,
+  danach wächst er mit (Engine ab v1.3, höchstens 45 Häkchen = 10 Zeichen); kürzere Codes von
+  früher gelten weiter. Die Kinder schicken am Ende jeder Doppelstunde die Abgabezeile
+  `Nickname Code`; die Lehrkraft wertet sie in der Excel-Datei der Lernwelt aus (nur Formeln).
+  **Excel-Datei und Auswertungsseite gehören zu jeder Lernwelt dazu.** Beide entstehen mit
+  `python3 lernwelt_auswertung.py <basislager_lw.html> <ausgabe.xlsx>` (liegt neben
+  `pruefe.py`, liest den Datenblock WELT; Pflicht-Stufen: `WELT.pflicht`, sonst alle Stufen mit
+  Endung `-G`, `-FA`, `-FB`): die Excel-Datei (Blatt Eingabe: je Doppelstunde Datum in Zeile 3,
+  darunter bis zu 60 Zeilen; bis zu 10 Doppelstunden) und neben dem Basislager die Seite
+  `thema_auswertung.html` aus `baustein_lernwelt_auswertung.html` (nur für die Lehrkraft,
+  `hubignore`, kein `_lw`): Excel-Datei öffnen, Abgabezeilen einfügen – alles auf einmal
+  Eingefügte gehört zu einer Doppelstunde, Nachtrag möglich –, Klassenliste, Ansichten „Klasse“
+  und „Verlauf“, Excel-Datei wieder herunterladen. Die Excel-Datei ist der Speicher und
+  funktioniert auch ohne die Seite. Nach jeder Änderung an WELT beides neu erzeugen
+  (`pruefe.py`: `LWA`). **Die Bit-Reihenfolge `WELT.bits`
+  wird nie umsortiert** – neue Stufen nur hinten anhängen –, sonst passen alte Codes nicht mehr.
+  `WELT.alterCode: true` nur für Welten, deren Codes aus Engine v1.0–v1.2 schon im Umlauf sind.
+- **Bilder:** KI-Bilder im einheitlichen Stil als `.webp` (groß und `_klein`), Etikett „KI“
+  und Hinweissatz wie bei Storys (2.11). Fachlich verbindlich sind nur eigene SVGs; jede
+  SVG-Beschriftung liegt innerhalb ihrer Grafik.
+
+`pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite), `LWALT` (alte Engine) und `VORAUS`
+(Basislager ohne `voraussetzungen` oder `umfang`).
 
 ---
 
@@ -1332,6 +1473,12 @@ Ist er gesetzt, zeigt die Startseite (`dino_hub.html`) diesen Namen als Link-Tex
 Suche – statt `<title>` bzw. Dateiname. Sinnvoll, wenn der `<title>` lang ist oder mehrere
 Seiten einer Reihe gleich heißen. Fehlt er, gilt `<title>`.
 
+**Zweisprachige Seiten: zusätzlich Pflicht** (3.9, seit 11.12.2026) – englischer Titel für den Tab und
+die englische Startseite (kurz, wie ein Anzeigename):
+```html
+<meta name="titel-en" content="Area of triangles">
+```
+
 **`typ` ist maßgeblich für Icon und Badge im Hub** (`dino_hub.html`), sofern gesetzt: Das Hub
 bestimmt Icon/Badge zuerst aus `typ`. **Nur wenn `typ` fehlt**, greift ersatzweise die
 **Suffix-Heuristik** aus der Dateibenennungs-Tabelle (`_ls` → 📘, `_ue` → ✏️, sonst neutrales
@@ -1369,12 +1516,19 @@ zu allen Seiten der eigenen Jahrgangsstufe – ohne dass etwas von Hand gepflegt
   Seit v6 sind seine Texte ohne Anrede formuliert („Was ist aufgefallen?"), damit sie zu
   Sek I und Oberstufe passen (3.7).
 - dazu ein schwebender **🏠-Knopf unten links** (der T-Rex bleibt unten rechts, 8.3).
+- **Dino mit Fähnchen (seit v8.1):** Steht der Sprach-Baustein in der Seite, hält der Dino zwei
+  Fähnchen 🇩🇪/🇬🇧 – wie in Storys und auf der Startseite. Nichts einzustellen.
 - **QR-Knopf (seit v7):** schwebend rechts neben dem 🏠-Knopf. Antippen zeigt groß einen
   QR-Code mit der Adresse der Seite (dazu Titel und Adresse), erneutes Antippen schließt
   ihn – so kann die Lehrkraft die Seite am Beamer an die Klasse weitergeben. Der Code wird
   im Baustein selbst erzeugt (keine Bibliothek, kein fremder Dienst, 8.1).
 - Der Link „Impressum & Datenschutz" kommt hinzu, sobald die Seite existiert – vorher nicht
   (sonst toter Link).
+- **Zweisprachig (seit v8, 11.12.2026):** Alle Texte der Leiste und ihrer Fenster folgen `<html lang>`
+  (Englisch, sobald die Seite auf Englisch steht – auch bei Storys). Steht der Sprach-Baustein in der Seite
+  (3.9), zeigt die Leiste rechts neben ↺ einen schwebenden Umschalter mit halber Flagge 🇩🇪/🇬🇧; Storys
+  behalten ihren eigenen Umschalter im Kopf, dann erscheint keiner in der Leiste. Das Impressum bleibt deutsch
+  („Legal notice & privacy (in German)“).
 
 **Einbau (verbindlich):**
 - Den Block **unverändert** hineinkopieren (nicht verlinken, 8.1) – **direkt vor dem T-Rex**
@@ -1477,6 +1631,64 @@ Vorbild: `mathe/klasseEF/analysis/transformationen/potenzfunktionen_transformati
 `ABLAUF`. Ausgenommen sind Lehrerseiten (`…_lehrerseite.html`) und Orga-/Workshop-Skripte
 ohne `<meta name="typ">` (z. B. `demokratie-workshop.html`), deren eigener Reiter
 „Ablaufplan“ bzw. „Überblick“ heißt – dort ist der Plan selbst der Inhalt.
+
+## 3.9 Zweisprachig: Deutsch und Englisch (nur auf Wunsch)
+**Nur auf ausdrücklichen Wunsch der Lehrkraft** (TEIL 0 Nr. 44) – nicht von sich aus anbieten. Ohne
+Wunsch ist jede Seite nur deutsch. Ist eine zweisprachige Seite gewünscht, gilt dieser Abschnitt vollständig;
+„Für wen“ heißt dann: für welche Seitenarten es geht.
+**Ziel (Wunsch der Lehrkraft):** eine internationale Website, die auch an Schulen mit englischsprachigem
+Hintergrund funktioniert. Wer die Seite auf einem Gerät mit anderer Sprache als Deutsch öffnet, bekommt sie
+auf Englisch; ein Umschalter (halbe Flagge 🇩🇪/🇬🇧) wechselt jederzeit. Die Wahl gilt für die ganze Website
+im selben Tab (Schlüssel `lw:sprache`, gleich wie bei Storys); `?lang=en` bzw. `?lang=de` in der Adresse
+erzwingt eine Sprache (Links in sozialen Netzwerken) und wird für die weiteren Seiten gemerkt.
+
+**Für wen:** jede **neue** Seite – Lernseite, Übung, Wissenstest, KA-Vorbereitung, Story, Lernwelt, und
+`_sfs` (Engine v4, seit 11.12.2026: Sprach-Baustein steht in der Vorlage, englische Namen über
+`data-titel-en`/`data-kurz-en`) und `_rbka`, sobald deren Engine zweisprachig ist (bis dahin deutsch).
+**Nicht:** Sprachfächer (Englisch, Deutsch, Französisch, Italienisch, Spanisch, Latein …), Deutsch als
+Fremd-/Zweitsprache (DaF/DaZ) und EXAM-Tests (bleiben deutsch). Bestehende Seiten werden nicht pauschal
+nachgerüstet – nur die Lernwelten und die Storys (außer Sprachfächer).
+
+**Wie – je nach Seitenart:**
+- **Freie Seiten** (`_ls`, `_ue`, `_wt`, `_kavb` …): `baustein_sprache.html` **unverändert** im `<head>`
+  direkt nach dem Dauer-Speicher (ohne Dauer-Speicher direkt nach `<meta charset>`), vor jedem anderen
+  Skript. Dann:
+  - jeder sichtbare Text als Paar, gleicher Aufbau, gleiche Reihenfolge:
+    `<p data-sp="de">Berechne den Flächeninhalt.</p><p data-sp="en">Calculate the area.</p>` (auch an
+    `<span>`, `<h2>`, `<li>`, `<summary>`, SVG-`<text>`). Eingabefelder, Knöpfe mit Logik, Bilder und SVG-
+    Grafiken stehen nur **einmal** in der Seite; nur ihre Beschriftung ist doppelt
+    (`<button><span data-sp="de">Prüfen</span><span data-sp="en">Check</span></button>`);
+  - Texte aus dem Skript (Rückmeldungen, Tipps, Platzhalter, `aria-label`) mit `SP('Richtig!', 'Correct!')`;
+    Datenblöcke mit `en`-Teil und `DATEN = SPRACHE.mische(DATEN, DATEN.en)` (wie `STORY.en`);
+  - `<meta name="titel-en" content="…">` – englischer Titel für Tab und Startseite (Pflicht);
+  - optional `<meta name="description-en">` (englischer Text für Mouseover und Suche der Startseite) und
+    `<meta name="kachel-en">` (englischer Kachelname, wenn `kachel` gesetzt ist). Die Startseite ist
+    zweisprachig; Seiten ohne `titel-en` zeigen dort auf Englisch das Kürzel „DE“;
+  - Meta-Tags `description`, `keywords`, `thema` … bleiben deutsch (Suche der Startseite).
+- **Storys:** `STORY.en` (2.11) – die Engine bringt Umschalter und Bedienung mit; dazu `titel-en`.
+- **Lernwelten:** `en`-Fassungen in `WELT` und `GEGEND` (2.14); Engine und `bauen.py` setzen den
+  Sprach-Baustein selbst.
+- **Bausteine sprechen von selbst mit:** Formeltool (ab v2.1), Zeichenfeld (ab v2.6) und Geodreieck übernehmen
+  die Sprache aus dem Sprach-Baustein (Tasten, Werkzeuge, Rückmeldungen); nichts einzustellen. Eigene Texte
+  um sie herum (Aufgabe, `label`, `name` der Soll-Elemente) schreibt die Seite selbst zweisprachig (`SP()`).
+
+**Englisch schreiben:**
+- einfach und klar (A2–B1), kurze Sätze; Fachbegriffe britisch (numerator, denominator, simplify,
+  right angle, perpendicular); Operatoren mit festen Entsprechungen (Berechne → Calculate, Bestimme →
+  Determine, Begründe → Explain/Justify, Beschreibe → Describe, Zeichne → Draw, Ordne zu → Match).
+- **Dezimalzeichen:** auf Englisch Punkt (0.5), auf Deutsch Komma (0,5) – in Text und MathJax
+  (`0{,}5` ↔ `0.5`). Zahleingaben akzeptieren **immer beide** Zeichen (4.6). Tausender ohne Trennzeichen bzw.
+  mit schmalem Leerzeichen, nie mit Komma (1 000, nicht 1,000).
+- Einheiten und Geld bleiben metrisch und in Euro (das Material spielt in Deutschland); Namen und Orte
+  dürfen deutsch bleiben.
+- KI-Hinweis zu Bildern auch englisch („AI pictures … can be inaccurate or wrong“, 2.11).
+- Anrede: im Englischen gibt es kein du/Sie – beide Fassungen nutzen „you“.
+- Keine Übersetzungsdienste, kein maschinelles Nachladen (8.1): beide Fassungen stehen fertig in der Seite.
+
+**Prüfen:** `pruefe.py` meldet `SPRACHE` (Baustein verändert, falsch platziert oder auf EXAM/Sprachfach;
+`data-sp` bzw. `SP()` ohne Baustein; `titel-en` fehlt; ungleich viele `de`/`en`-Texte; einsprachige Seite =
+Hinweis). Vor der Ausgabe die Seite **einmal komplett auf Englisch durchspielen** (`?lang=en`): kein
+deutscher Rest, jede Rückmeldung englisch, Zahleingaben mit Punkt und Komma richtig.
 
 ---
 
@@ -1802,6 +2014,8 @@ und beim Neuladen der Seite **nicht verloren gehen**.
   ihren **eigenen, getrennten** Stand. Wechselt der Schüler die Stufe und später zurück, ist
   der frühere Stand der jeweiligen Stufe wieder da – Stufen überschreiben sich gegenseitig
   nicht.
+  Solange auf einer Karte noch keine Stufe gewählt wurde, ist auch keine gespeichert: Dann
+  erscheint wieder der Hinweis „Wähle die Schwierigkeitsstufe“ (2.3), nie eine Standard-Stufe.
 - **Prüfen ist kein Zurücksetzen:** Ein Prüf-Vorgang verändert nur den *Status* einer Aufgabe
   (ausgewertet/gesperrt), nie ihren *Inhalt*. Gesetzte Zuordnungen, Reihenfolgen,
   Verbindungen, Punkte und markierte Antworten bleiben danach unverändert sichtbar (5.5).
@@ -1816,11 +2030,16 @@ und beim Neuladen der Seite **nicht verloren gehen**.
   wiederhergestellt. Gespeicherte MC-Reihenfolgen werden übernommen. Nur ohne gespeicherten
   Stand wird neu gemischt (TEIL 4.3).
 - **Tab schließen, Safari beendet:** Der Stand bleibt 7 Tage auf dem iPad erhalten (TEIL 6.2)
-  und kommt beim nächsten Öffnen der Seite zurück. Jeder Schüler arbeitet an einem eigenen
-  iPad – ein eigener Zurücksetzen-Knopf ist deshalb nicht nötig.
+  und kommt beim nächsten Öffnen der Seite zurück. Fenster schließen setzt also nichts mehr
+  zurück. Dafür gibt es seit 08.12.2026 auf jeder Seite den schwebenden Knopf **↺ Seite neu beginnen**
+  aus der Navigationsleiste (v7.2, neben 🏠 und QR): Er erscheint, sobald die Seite etwas gespeichert
+  hat, fragt kurz nach und löscht dann alle gespeicherten Stände **dieser** Seite (auch die
+  7-Tage-Kopie) – andere Seiten und die Sprachwahl bleiben. Seiten bauen dafür nichts selbst.
 - **Schlüssel:** Jede Seite speichert unter einem eigenen Schlüssel aus Dateiname und
   Version, z. B. `lw:quadr_ax2_ue:v1`. Ändert sich der Aufbau einer Seite, wird die
-  Version erhöht.
+  Version erhöht. **Pflicht seit 08.12.2026:** Jeder Schlüssel einer Seite beginnt mit
+  `lw:<Dateiname ohne .html>` (weitere Teile mit `:` angehängt, z. B. `lw:lot_ue:v1:a1`) –
+  nur dann löscht „↺ Seite neu beginnen“ ihn mit (Ausnahme: Gruppen-Check `gc|…`, den kennt der Knopf).
 - **Nur Daten speichern,** nie HTML oder DOM-Zustände.
 - **Robust:** Jeder Zugriff auf den Speicher steht in `try/catch`. Ist der Speicher
   blockiert, läuft die Seite normal weiter, nur ohne Wiederherstellung.
@@ -2359,13 +2578,19 @@ bis `ENDE BAUSTEIN Zeichenfeld` kommt **unverändert** in den `<head>`; nichts d
 Kopfkommentar des Bausteins.
 
 Pflichtregeln:
-- **Werkzeuge:** Stift (Freihand), Punkt, Radierer (ganze Striche), Rückgängig, Leeren; dazu je Aufgabe
+- **Werkzeuge:** Stift (Freihand), Punkt, ✋ Verschieben (gesetzte Punkte ziehen, seit v2.3), Radierer (ganze Striche), Rückgängig, Leeren; dazu je Aufgabe
   Geodreieck und/oder Zirkel (`werkzeuge`). Linienfarben nur aus dem Farbschema (2.2).
-- **Harte Kante:** Liegt das Geodreieck an und beginnt ein Strich nahe der langen Kante oder einer Kathete
-  (12 px), wird er exakt auf die Kante gelegt. Das Lot entsteht wie im Heft: Mittellinie auf g, Kante durch P.
-- **Geodreieck:** Kernregeln aus ANHANG A unverändert (innerhalb der Gradskala ziehen = verschieben, außerhalb =
-  um den Nullpunkt drehen, Presets, kein Slider, `setPointerCapture`, `requestAnimationFrame`). Umschalter
-  „✋ Geodreieck bewegen“ / Zeichenwerkzeuge – so springt am iPad nichts.
+- **Harte Kante:** Beginnt ein Strich an der langen Kante oder einer Kathete (bis 22 px außerhalb oder 8 px
+  innerhalb), wird er exakt auf die Kante gelegt. Solange das Geodreieck an der Linie liegt, wird sie dick und
+  hell umrandet **über** dem Geodreieck gezeigt; wird es weggeschoben, ist sie wieder normal (seit v2). Das Lot
+  entsteht wie im Heft: Mittellinie auf g, Kante durch P.
+- **Geodreieck (seit v2 ohne Umschalter):** Auf dem Geodreieck wird nicht gezeichnet – wer es anfasst, bewegt es:
+  in der Gradskala ziehen = verschieben, im übrigen Dreieck (Spitze, Ecken) und an den drei Dreh-Griffen ⟳ außen an
+  Spitze und Ecken (großer Greifbereich, v2.1) = um den Nullpunkt drehen, in halben Grad. Dazu
+  Presets 0/45/90/135° und „📐 Geodreieck weglegen“ (ausblenden) / „hinlegen“ (Ausgangslage, seit v2.2); kein Slider, `setPointerCapture`, `requestAnimationFrame`.
+  **Zwei Skalen (seit v2.4):** Ein Strichbogen, außen von links und innen von rechts beziffert – wie am echten
+  Geodreieck. Erklärtexte sagen deshalb: „die Skala, die an deinem Schenkel bei 0° beginnt“.
+  Setzt der Stift auf, während die Hand das Geodreieck verschoben hat, springt es an seine Lage zurück.
 - **Zirkel:** Nadel setzen bzw. ziehen, Bleistiftspitze ziehen = Radius (Anzeige in cm, 1-mm-Schritte, ± Knöpfe,
   rastet auf Punkte ein). Gezeichnet wird **nur am blauen Griff** oben, wo die Schenkel zusammenstoßen
   (im Kreis ziehen = Kreis oder Kreisbogen); Berührungen daneben bewirken nichts – so entstehen keine
@@ -2379,7 +2604,7 @@ Pflichtregeln:
   (TEIL 6); Lage des Geodreiecks nur im JS-Speicher; kein `localStorage`.
 - **Keine Lösung im Hintergrund:** Vorgegeben sind Gegenstand, Spiegel, Gerade, Punkte – nie ein Soll-Element
   (TEIL 0 Nr. 19). Die Aufgabe nennt das Werkzeug und was zu markieren ist.
-- **Story:** Rätselgerät `konstruktion` (2.11) – derselbe Baustein, die Engine prüft.
+- **Story:** Rätselgerät `konstruktion` (2.11) – derselbe Baustein, die Engine prüft (Punkte mit `tol: 8`).
 - Änderungen nur im Wartungs-Projekt: Versionsnummer im Kopfkommentar und `ZF_VERSION` in `pruefe.py`
   gemeinsam erhöhen und den Block in `baustein_story.html` mitziehen.
 

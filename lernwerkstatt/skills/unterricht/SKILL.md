@@ -24,7 +24,13 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 3. Je nach Aufgabe zusätzlich:
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
    - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`
-   - Geodreieck → `references/geodreieck/geodreieck_baustein.html`
+   - Zeichnen und Konstruieren (Geodreieck, Zirkel, Zeichenfeld) →
+     `references/geodreieck/baustein_zeichenfeld.html` (neueste Fassung, bevorzugt) bzw.
+     `references/geodreieck/geodreieck_baustein.html`
+   - Lernwelt (Thema über mehrere Doppelstunden) → TEIL 2.14, Engine
+     `references/allgemein/baustein_lernwelt.html`, Auswertung mit `lernwelt_auswertung.py`
+   - Zweisprachig (Deutsch/Englisch) → nur, wenn ausdrücklich gewünscht (TEIL 0 Nr. 44, TEIL 3.9);
+     nicht von sich aus anbieten
 
 ## Abweichungen für die Kollegen-Fassung
 

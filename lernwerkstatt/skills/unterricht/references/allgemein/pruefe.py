@@ -23,7 +23,24 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 08.12.2026 (ZF: Zeichenfeld (baustein_zeichenfeld.html) genutzt, aber Block fehlt = FEHLER, alte Fassung = Hinweis
+Stand: 12.12.2026 (NIVEAUWAHL: Niveaustufen erst wählen – kein Knopf vorausgewählt, Hinweis
+       „Wähle die Schwierigkeitsstufe“ Pflicht, TEIL 2.3; SFSALT: Schritt-für-Schritt-Engine v5;
+       11.12.2026: WIEDERHOLUNG: Reitertext auch aus data-sp-Spans; NAVALT: Navigationsleiste v8.1 – Dino hält Fähnchen auf zweisprachigen Seiten; SFSALT: Schritt-für-Schritt-Engine v4 zweisprachig;
+       ZFALT: Zeichenfeld v2.6, FTALT: Formeltool v2.1 – beide folgen dem Sprach-Baustein;
+       hubignore in den ersten 16 KB statt 4096 Byte (Kopf mit Dauer-Speicher und Sprach-Baustein);
+       SPRACHE: Sprach-Baustein baustein_sprache.html – unverändert, am Anfang des <head>, nicht auf
+       EXAM/Sprachfach, data-sp-Paare, SP() ohne Baustein = FEHLER, einsprachige Seite = Hinweis, TEIL 3.9;
+       NAVALT: Navigationsleiste v8 zweisprachig mit Umschalter;
+       VORAUS: Basislager einer Lernwelt ohne Meta-Tag voraussetzungen oder umfang = FEHLER, TEIL 2.14;
+       Story-Engine v28.2: zeitraum nachEnde 'jaehrlich' + offenBis 'MM-TT' geprüft, ADVENTJAHR =
+       Hinweis bei Adventskalender mit Zeitraum, aber nicht jährlich, TEIL 2.11;
+       LWA: Auswertungsseite einer Lernwelt – hubignore, Baustein, WELT wie im Basislager, Vorlage;
+       LW: Code wächst mit, bis 45 Häkchen, Engine v1.3;
+       10.12.2026: LW: Lernwelt _lw aus baustein_lernwelt.html – Engine, hubignore außer Basislager, gleicher
+       Datenblock WELT auf allen Seiten, Bit-Reihenfolge, TEIL 2.14;
+       09.12.2026: ZFALT: Zeichenfeld v2.4 – Geodreieck mit zwei gegenläufigen Gradskalen; Story-Engine v28.1: 'reihe' mit satzanfang/satzzeichen, Hinweis bei verratenem Satzanfang;
+       Kernkompetenzen Deutsch D4-1 … D4-8; STORY: 'konstruktion' in Storys wieder erlaubt; ZFALT: Zeichenfeld v2.3 mit ✋ Verschieben; 08.12.: Zeichenfeld v2 – Geodreieck direkt anfassen, Linie an der Kante sichtbar; NAVALT: Navigationsleiste v7.2 mit ↺ Seite neu beginnen; STORY: 'konstruktion' in Storys vorerst = Fehler; Story-Engine v28: Wegweiser 'kurs'/'wegweiser' – Prüfung STORY: höchstens 4 Arme, Stil,
+       lange Armaufschrift = Hinweis; ZF: Zeichenfeld (baustein_zeichenfeld.html) genutzt, aber Block fehlt = FEHLER, alte Fassung = Hinweis
        ZFALT, ANHANG A.2; Story-Engine v27: Konstruktion 'konstruktion' – Prüfung STORY: soll-Elemente, Werkzeuge;
        07.12.2026: DAUER: Dauer-Speicher (baustein_dauerspeicher.html, 7 Tage) fehlt/verändert/nicht am
        Anfang des <head> oder auf einer EXAM-Seite = FEHLER, TEIL 6.2; STORAGE: localStorage nur im Baustein;
@@ -109,12 +126,14 @@ SUFFIX_TYP = {'_ls': 'Lernseite', '_ue': 'Übung', '_test': 'Test',
               '_rbka': 'Rückblick KA', '_kavb': 'KA-Vorbereitung',
               '_rb': 'Rückblick', '_ka': 'Klassenarbeit',
               '_bonus': 'Bonus', '_sfs': 'Schritt für Schritt', '_exam': 'Exam',
-              '_story': 'Story'}
+              '_story': 'Story', '_lw': 'Lernwelt'}
 ERLAUBTE_HOSTS = ('cdn.jsdelivr.net/npm/mathjax',)   # Google Fonts seit 16.10.2026 nicht mehr
 
 # Schritt-für-Schritt-Engine (baustein_schritt_fuer_schritt.html, TEIL 2.7)
+# Niveau-Knöpfe aller bekannten Bauarten (Vorlagen und Bestand), TEIL 2.3
+NV_KNOPF = r'nvbtn|stufenbtn|stufbtn|niveau-btn|stufe-btn|lvbtn|lvl-btn'
 SFS_TYP = 'Schritt für Schritt'
-SFS_VERSION = 'v3'
+SFS_VERSION = 'v5'
 SFS_MARKE = 'BAUSTEIN: Schritt-für-Schritt-Engine'
 
 # Rückblick-KA-Engine (baustein_rueckblick_klassenarbeit.html, TEIL 2.8)
@@ -124,7 +143,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v27.1'
+STORY_VERSION = 'v28.2'
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -138,7 +157,8 @@ STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'prisma',                                              # v21: Prismen und Würfel
                'pfeil', 'zeigen',                                     # v23: Pfeil und Bogen, Stelle zeigen
                'konstruktion')                                        # v27: Konstruktion (Zeichenfeld)
-STORY_KURS_MODUS = ('fahrzeug', 'gruppe', 'wesen')
+STORY_KURS_MODUS = ('fahrzeug', 'gruppe', 'wesen', 'wegweiser')          # v28: Wegweiser
+STORY_WEGWEISER_STIL = ('holz', 'schild', 'messing')
 STORY_FAHRZEUGE = ('boot', 'uboot', 'floss', 'schlitten', 'kutsche', 'lore', 'ballon', 'rakete')
 STORY_GELAENDE = ('wasser', 'tiefsee', 'zelle', 'schnee', 'land', 'himmel', 'weltall')
 STORY_RUNEN = ('sonne', 'mond', 'stern', 'auge', 'spirale', 'welle', 'blitz', 'schluessel', 'krone', 'blatt',
@@ -147,12 +167,20 @@ STORY_WESEN = ('eule', 'fuchs', 'drache', 'roboter', 'geist', 'zwerg', 'golem', 
 
 STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis', 'bogen')
 
+# Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
+LWELT_TYP = 'Lernwelt'
+LWELT_VERSION = 'v2'
+LWELT_MARKE = 'BAUSTEIN: Lernwelt-Engine'
+LWELT_CSS_MARKE = 'BAUSTEIN-CSS: Lernwelt'
+LWELT_WELT = re.compile(r'var WELT\s*=\s*\{.*?\n\};', re.S)
+LWELT_MAX_BITS = 45          # Code wächst mit (v1.3): 10 Zeichen zur Basis 23 → 23^10 > 2^45
+
 # Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
-ZF_VERSION = 'v1'
+ZF_VERSION = 'v2.6'
 ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2'
+FT_VERSION = 'v2.1'
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -168,8 +196,10 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
 KERN_ANZAHL = {5: 8, 6: 6, 7: 12, 8: 20, 9: 0, 10: 12}
+# Deutsch (seit 08.12.2026): Kürzel D<Jahrgang>-<Nummer>, bisher nur Ende Klasse 4 (Grundschule NRW).
+KERN_ANZAHL_DEUTSCH = {4: 8}
 KERN_TYPEN = ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', 'Rückblick KA', 'Schritt für Schritt', 'Story')
-KERN_KUERZEL = re.compile(r'^K(\d{1,2})-(\d{1,2})$')
+KERN_KUERZEL = re.compile(r'^([KD])(\d{1,2})-(\d{1,2})$')
 
 # Neulade-Schutz Stufe 1 (baustein_neuladeschutz.html, TEIL 6.1) – nur für Bestandsseiten
 NS1_VERSION = 'v1'
@@ -182,8 +212,13 @@ DS_VERSION = 'v1'
 DS_MARKE = 'BAUSTEIN: Dauer-Speicher'
 DS_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Dauer-Speicher.*?ENDE BAUSTEIN Dauer-Speicher =+ -->', re.S)
 
+# Sprach-Baustein (baustein_sprache.html, TEIL 3.9): Seite zweisprachig Deutsch/Englisch
+SP_VERSION = 'v1'
+SP_MARKE = 'BAUSTEIN: Sprache'
+SP_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Sprache\b.*?ENDE BAUSTEIN Sprache =+ -->', re.S)
+
 # Navigationsleiste (baustein_navigation.html, TEIL 3.6)
-NAV_VERSION = 'v7'
+NAV_VERSION = 'v8.1'
 # Einstellungen der Lehrkraft (Kollegen-Fassung: Werte aus der Ersteinrichtung, per Umgebungsvariable)
 #   LW_START       Adresse der Startseite; leer = Seiten ohne Navigationsleiste
 #   LW_FIGUR       'an' (Figur/Dino in der Ecke) oder 'aus'
@@ -347,7 +382,7 @@ def _doppelte_funktionen(js):
 # v26 (Story zweisprachig): STORY.en vom deutschen Datenblock trennen, damit die Karten-Prüfungen
 # nur die deutsche Fassung zählen; die englische Fassung wird eigens geprüft (STORYEN).
 SPRACHFAECHER = ('englisch', 'deutsch', 'franz', 'latein', 'spanisch', 'italienisch', 'niederl',
-                 'russisch', 'tuerkisch', 'türkisch', 'chinesisch', 'griechisch')
+                 'russisch', 'tuerkisch', 'türkisch', 'chinesisch', 'griechisch', 'daf', 'daz')
 
 
 def _klammer_ende(t, i):
@@ -404,6 +439,36 @@ def _liste_objekte(t):
     return teile
 
 
+LWA_MARKE = 'BAUSTEIN: Lernwelt-Auswertung  (v1.0'
+
+
+def pruefe_lw_auswertung(pfad, h):
+    """LWA: Auswertungsseite einer Lernwelt – hubignore, aktueller Baustein, WELT wie im Basislager, kein CDN."""
+    f = []
+    if 'name="hubignore"' not in h[:16384]:
+        f.append(('FEHLER', 'LWA', 'Auswertungsseite ohne hubignore – sie gehört nicht auf die Startseite'))
+    if LWA_MARKE not in h:
+        f.append(('HINWEIS', 'LWA', 'Auswertungsseite nicht aus der aktuellen baustein_lernwelt_auswertung.html – '
+                                    'mit lernwelt_auswertung.py neu erzeugen'))
+    if re.search(r'<script[^>]+src=', h):
+        f.append(('FEHLER', 'LWA', 'Auswertungsseite lädt ein fremdes Skript'))
+    if "var VORLAGE = '';" in h:
+        f.append(('FEHLER', 'LWA', 'Excel-Vorlage fehlt (VORLAGE leer) – mit lernwelt_auswertung.py erzeugen'))
+    wm = LWELT_WELT.search(h)
+    bl = re.search(r"\bbasislager\s*:\s*'([^']+)'", wm.group(0)) if wm else None
+    if not bl:
+        f.append(('FEHLER', 'LWA', 'Datenblock WELT fehlt'))
+    else:
+        bp = os.path.join(os.path.dirname(os.path.abspath(pfad)), bl.group(1))
+        bw = LWELT_WELT.search(io.open(bp, encoding='utf-8', errors='replace').read()) if os.path.isfile(bp) else None
+        if not bw:
+            f.append(('FEHLER', 'LWA', 'Basislager %s fehlt im selben Ordner' % bl.group(1)))
+        elif bw.group(0) != wm.group(0):
+            f.append(('FEHLER', 'LWA', 'WELT weicht vom Basislager ab – lernwelt_auswertung.py neu laufen lassen '
+                                       '(sonst passen Codes und Stufen nicht)'))
+    return f
+
+
 def pruefe(pfad):
     """Gibt eine Liste (stufe, kuerzel, meldung) zurück. stufe: 'FEHLER' | 'HINWEIS'."""
     h = io.open(pfad, encoding='utf-8').read()
@@ -413,7 +478,10 @@ def pruefe(pfad):
     # Reine Weiterleitung einer umbenannten Seite (hubignore + refresh) ist keine Lernseite.
     if 'name="hubignore"' in h and 'http-equiv="refresh"' in h:
         return []
-    eigen = DS_BLOCK.sub(' ', NAV_BLOCK.sub(' ', h))
+    # Auswertungsseite einer Lernwelt (nur Lehrkraft, aus baustein_lernwelt_auswertung.html) – keine Lernseite
+    if 'name="werkzeug" content="lernwelt-auswertung"' in h:
+        return pruefe_lw_auswertung(pfad, h)
+    eigen = SP_BLOCK.sub(' ', DS_BLOCK.sub(' ', NAV_BLOCK.sub(' ', h)))
     css = _style_bloecke(h)
     js = _skript_bloecke(eigen)
     text = _koerper_text(h)
@@ -539,7 +607,8 @@ def pruefe(pfad):
     # ---------------------------------------------------- 3 Kartengerüst
     typ = meta.get('typ', '')
     # Reiter-Knöpfe; „ka“ = Auswertung auf einigen Klasse-5-Seiten. Nur echte <button>, nicht JS-Selektoren.
-    tabs = re.findall(r'<button[^>]*data-ziel="k(?:\d+|a)"[^>]*>([^<]*)', h)
+    tabs = [re.sub(r'<[^>]+>', ' ', t) for t in
+            re.findall(r'<button[^>]*data-ziel="k(?:\d+|a)"[^>]*>(.*?)</button>', h, re.S)]   # zweisprachige Reiter: Text aus allen Spans
     # TEIL 0 Nr. 39 (01.12.2026): Übungsseiten sind rein – kein Ablaufplan, keine Sozialform/Methode
     if typ == 'Übung':
         teile = [n for n, mu in [('Ablaufplan', r'<details[^>]*class="plan'), ('Phasen-Uhr', r'data-phasen='),
@@ -549,6 +618,18 @@ def pruefe(pfad):
         if teile:
             hinweis('UEBUNG', 'Übungsseite mit %s – Übungsseiten sind rein, der Stundenablauf gehört ins '
                               'Planungs-Docx (TEIL 0 Nr. 39)' % ', '.join(teile))
+    # Niveaustufen (TEIL 2.3, seit 12.12.2026): erst wählen, dann Aufgaben – nichts vorausgewählt
+    # echte Knöpfe: im HTML oder per Skript erzeugt (className = '…'); reine CSS-Reste zählen nicht
+    nv_da = re.search(r'<button\b[^>]*class="[^"]*\b(?:%s)\b|className\s*=\s*[\'"](?:%s)\b' % (NV_KNOPF, NV_KNOPF), h)
+    if nv_da and typ != 'Exam':
+        vorab = [m.group(0) for m in re.finditer(r'<button\b[^>]*class="[^"]*\b(?:%s)\b[^"]*"[^>]*>' % NV_KNOPF, h)
+                 if re.search(r'class="[^"]*\b(?:active|aktiv)\b', m.group(0))]
+        if vorab:
+            fehler('NIVEAUWAHL', '%d Niveau-Knopf/Knöpfe im HTML vorausgewählt (active/aktiv) – beim '
+                                 'ersten Öffnen ist keine Stufe gewählt (TEIL 2.3)' % len(vorab))
+        if 'Schwierigkeitsstufe' not in h:
+            fehler('NIVEAUWAHL', 'Niveaustufen ohne Hinweis „👇 Wähle die Schwierigkeitsstufe.“ – Aufgaben '
+                                 'erst nach der Wahl einblenden (TEIL 2.3)')
     if typ in ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', SFS_TYP):
         if not re.search(r'Auswertung', h):
             fehler('AUSWERTUNG', '%s ohne Auswertungskarte' % typ)
@@ -575,15 +656,16 @@ def pruefe(pfad):
         else:
             for k in [x.strip() for x in roh.split(',') if x.strip()]:
                 km = KERN_KUERZEL.match(k)
-                if not km or int(km.group(1)) not in KERN_ANZAHL or \
-                   not 1 <= int(km.group(2)) <= KERN_ANZAHL[int(km.group(1))]:
+                tabelle = KERN_ANZAHL_DEUTSCH if km and km.group(1) == 'D' else KERN_ANZAHL
+                if not km or int(km.group(2)) not in tabelle or \
+                   not 1 <= int(km.group(3)) <= tabelle[int(km.group(2))]:
                     fehler('KERN', 'unbekanntes Kürzel im Meta-Tag kernkompetenzen: %s '
                                    '(siehe kernkompetenzen.md)' % k)
                     continue
                 kern_meta.append(k)
-                if kl_zahl is not None and int(km.group(1)) > kl_zahl:
+                if kl_zahl is not None and int(km.group(2)) > kl_zahl:
                     fehler('KERN', '%s stammt aus Klasse %s – auf einer Seite der Klasse %s ist das '
-                                   'Vorgriff, keine Wiederholung (TEIL 2.9)' % (k, km.group(1), kl))
+                                   'Vorgriff, keine Wiederholung (TEIL 2.9)' % (k, km.group(2), kl))
     elif typ == STORY_TYP:
         fehler('KERN', 'Story ohne Meta-Tag kernkompetenzen – Kürzel, „passend: …“ oder „keine“ '
                        'eintragen; die Startseite zeigt sie im Mouseover und in der Suche (TEIL 2.11)')
@@ -854,6 +936,19 @@ def pruefe(pfad):
                         fm = re.search(r"\b%s:\s*'([^']*)'" % feld, seg)
                         if fm and fm.group(1) not in erlaubt:
                             fehler('STORY', "Karte %s: unbekannter Wert %s '%s' bei 'kurs'" % (kid, feld, fm.group(1)))
+                    # v28: Wegweiser – höchstens 4 Arme, kurze Texte, bekannter Stil
+                    if re.search(r"\bmodus:\s*'wegweiser'", seg):
+                        if opt and len(re.findall(r'\{\s*t:', opt.group(1))) > 4:
+                            fehler('STORY', "Karte %s: 'kurs'/'wegweiser' mit mehr als 4 Armen – höchstens 4" % kid)
+                        if opt:
+                            lang = [x for x in re.findall(r"\bt:\s*'((?:[^'\\]|\\.)*)'", opt.group(1))
+                                    if len(re.sub(r'\\\(.*?\\\)|<[^>]*>', 'XXXX', x)) > 50]
+                            if lang:
+                                hinweis('STORY', "Karte %s: 'kurs'/'wegweiser' mit langer Armaufschrift (%d Zeichen) – "
+                                                 "auf einem Arm höchstens etwa 50 Zeichen" % (kid, max(len(x) for x in lang)))
+                        sm2 = re.search(r"\bstil:\s*'([^']*)'", seg)
+                        if sm2 and sm2.group(1) not in STORY_WEGWEISER_STIL:
+                            fehler('STORY', "Karte %s: 'kurs'/'wegweiser' mit unbekanntem stil '%s' (holz, schild, messing)" % (kid, sm2.group(1)))
                     wm = re.search(r'\bwesen:\s*\[([^\]]*)\]', seg)
                     if wm:
                         for w in re.findall(r"'([^']*)'", wm.group(1)):
@@ -921,6 +1016,17 @@ def pruefe(pfad):
                     for x in loes:
                         if _buchst(x) != alle:
                             fehler('STORY', "Karte %s: 'reihe' – die Lösung „%s“ besteht nicht genau aus den Teilen" % (kid, x))
+                    # v28.1: satzzeichen nur . ? ! – und Satzanfang nicht schon durch einen Großbuchstaben verraten
+                    sz = re.search(r"\bsatzzeichen:\s*'([^']*)'", seg)
+                    if sz and sz.group(1) not in ('.', '?', '!'):
+                        fehler('STORY', "Karte %s: 'reihe' – satzzeichen „%s“ unbekannt (nur . ? !)" % (kid, sz.group(1)))
+                    if not re.search(r'\bsatzanfang:\s*true', seg) and teile and loes:
+                        def _n(x): return re.sub(r'[^a-zäöüß0-9]', '', x.lower())
+                        erste = set(t2 for t2 in teile for x in loes if _n(x).startswith(_n(t2)))
+                        gross = set(t2 for t2 in teile if t2[:1].isupper())
+                        if gross and gross <= erste:
+                            hinweis('STORY', "Karte %s: 'reihe' – nur das Anfangsteil ist großgeschrieben und verrät den "
+                                             "Satzanfang; Teile klein schreiben und satzanfang: true setzen (v28.1)" % kid)
                 # v23: Pfeil und Bogen / Stelle zeigen – genau eine richtige Antwort, sinnvolle Anzahl
                 for am, feld, lo, hi in (('pfeil', 'ziele', 2, 6), ('zeigen', 'stellen', 2, 12)):
                     for gm in re.finditer(r"\bart:\s*'%s'" % am, t):
@@ -1142,6 +1248,19 @@ def pruefe(pfad):
                         fehler('STORY', "Datum '%s' nicht im Format JJJJ-MM-TT" % w.group(1))
                 if von and bis and von.group(1) > bis.group(1):
                     fehler('STORY', 'Zeitraum: von liegt nach bis')
+                # v28: nachEnde 'jaehrlich' mit offenBis 'MM-TT'
+                ne = re.search(r"nachEnde:\s*'([^']*)'", zr.group(1))
+                ob = re.search(r"offenBis:\s*'([^']*)'", zr.group(1))
+                if ne and ne.group(1) not in ('sperren', 'offen', 'jaehrlich'):
+                    fehler('STORY', "Zeitraum: nachEnde '%s' unbekannt – 'sperren', 'offen' oder 'jaehrlich'" % ne.group(1))
+                if ob and not re.match(r'^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$', ob.group(1)):
+                    fehler('STORY', "Zeitraum: offenBis '%s' nicht im Format MM-TT (z. B. '01-10')" % ob.group(1))
+                if ob and not (ne and ne.group(1) == 'jaehrlich'):
+                    hinweis('STORY', "Zeitraum: offenBis wirkt nur mit nachEnde: 'jaehrlich'")
+                if (re.search(r"\bart:\s*'advent'", d) and not name.startswith('baustein_')
+                        and not (ne and ne.group(1) == 'jaehrlich')):
+                    hinweis('ADVENTJAHR', "Adventskalender mit Zeitraum, aber nicht jährlich – Vorgabe ist "
+                                          "nachEnde: 'jaehrlich', offenBis: '01-10' (TEIL 2.11)")
                 for w in re.findall(r"\bab:\s*'([^']*)'", d):
                     if not re.match(r'^\d{4}-\d{2}-\d{2}$', w):
                         fehler('STORY', "Freischalttag '%s' nicht im Format JJJJ-MM-TT" % w)
@@ -1153,12 +1272,13 @@ def pruefe(pfad):
             sprachfach = (sf.group(1) == 'true') if sf else \
                 meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER)
             if not name.startswith('baustein_'):
+                if story_en and not sprachfach and not meta.get('titel-en', '').strip():
+                    hinweis('STORYEN', 'Meta-Tag titel-en fehlt – englischer Titel für die Startseite (TEIL 3.9)')
                 if sprachfach and story_en:
                     hinweis('STORYEN', 'Sprachfach: STORY.en wird nicht benutzt (dort schaltet nur die Bedienung um) '
                                        '– entfernen (TEIL 2.11)')
                 elif not sprachfach and not story_en:
-                    hinweis('STORYEN', 'Story ohne englische Fassung STORY.en – Pflicht für neue Storys '
-                                       '(außer Sprachfächer), Bestand nach und nach (TEIL 2.11)')
+                    pass
                 elif not sprachfach:
                     km = re.search(r'\bkarten\s*:\s*\[', story_en)
                     en_k = _liste_objekte(story_en[km.end() - 1:_klammer_ende(story_en, km.end() - 1)]) if km else []
@@ -1198,6 +1318,74 @@ def pruefe(pfad):
     elif story:
         fehler('TYP', 'Seite nutzt die Story-Engine, trägt aber typ="%s" – richtig ist typ="Story" '
                       'und Suffix _story' % typ)
+
+    # Lernwelt (TEIL 2.14, seit 10.12.2026): Engine aus dem Baustein, nur das Basislager auf der Startseite,
+    # Datenblock WELT auf allen Seiten gleich (Bit-Reihenfolge = Codes der Kinder)
+    lwelt = LWELT_MARKE in h
+    if typ == LWELT_TYP and not name.startswith('baustein_'):
+        if not lwelt or LWELT_CSS_MARKE not in h:
+            fehler('LW', 'typ="Lernwelt" ohne Engine (CSS- und JS-Teil) aus baustein_lernwelt.html')
+        elif '%s  (%s' % (LWELT_MARKE, LWELT_VERSION) not in h:
+            hinweis('LWALT', 'Lernwelt-Engine ist nicht die aktuelle Fassung %s – mit bauen.py neu setzen' % LWELT_VERSION)
+        wm = LWELT_WELT.search(h)
+        welt = wm.group(0) if wm else ''
+        if not welt:
+            fehler('LW', 'Datenblock var WELT = {…}; fehlt')
+        else:
+            bm = re.search(r'\bbits\s*:\s*\[(.*?)\]', welt, re.S)
+            bits = re.findall(r"'([^']+)'", bm.group(1)) if bm else []
+            if not bits:
+                fehler('LW', 'WELT.bits fehlt oder ist leer')
+            if len(bits) != len(set(bits)):
+                fehler('LW', 'WELT.bits enthält eine Stufe doppelt')
+            if len(bits) > LWELT_MAX_BITS:
+                fehler('LW', 'WELT.bits hat %d Häkchen – der Code fasst höchstens %d' % (len(bits), LWELT_MAX_BITS))
+            for feld in ('voraus', 'namen'):
+                fm = re.search(r'\b%s\s*:\s*\{(.*?)\n\s*\}' % feld, welt, re.S)
+                for k in re.findall(r"'([A-Z0-9-]+)'\s*:", fm.group(1) if fm else ''):
+                    if bits and k not in bits:
+                        fehler('LW', 'WELT.%s nennt %s, das nicht in WELT.bits steht' % (feld, k))
+            for k in re.findall(r"stufen\s*:\s*\[([^\]]*)\]", welt):
+                for s in re.findall(r"'([^']+)'", k):
+                    if bits and s not in bits:
+                        fehler('LW', 'WELT.gegenden nennt die Stufe %s, die nicht in WELT.bits steht' % s)
+            ordner = os.path.dirname(os.path.abspath(pfad))
+            bl = re.search(r"\bbasislager\s*:\s*'([^']+)'", welt)
+            bl = bl.group(1) if bl else ''
+            hub = 'name="hubignore"' in h[:16384]
+            if not bl:
+                fehler('LW', 'WELT.basislager fehlt')
+            elif bl == name:
+                if hub:
+                    fehler('LW', 'Basislager trägt hubignore – es ist die einzige Seite der Lernwelt auf der Startseite')
+                # Übersicht lernwelten.html (seit 11.12.2026, TEIL 2.14): Voraussetzungen und Umfang im Basislager
+                vor = meta.get('voraussetzungen', '').strip()
+                if not vor or 'ANPASSEN' in vor:
+                    fehler('VORAUS', 'Basislager ohne ausgefülltes Meta-Tag voraussetzungen – Stichpunkte mit Semikolon, '
+                                     'was die Kinder mitbringen müssen (TEIL 2.14, Übersicht lernwelten.html)')
+                if not meta.get('umfang', '').strip():
+                    fehler('VORAUS', 'Basislager ohne Meta-Tag umfang (z. B. content="6 Doppelstunden") – '
+                                     'steht auf der Übersicht lernwelten.html (TEIL 2.14)')
+            else:
+                if not hub:
+                    fehler('LW', 'Seite der Lernwelt ohne <meta name="hubignore"> in den ersten 16 KB – '
+                                 'nur das Basislager erscheint auf der Startseite')
+                bp = os.path.join(ordner, bl)
+                if not os.path.isfile(bp):
+                    fehler('LW', 'Basislager %s fehlt im selben Ordner' % bl)
+                else:
+                    bw = LWELT_WELT.search(io.open(bp, encoding='utf-8', errors='replace').read())
+                    if not bw or bw.group(0) != welt:
+                        fehler('LW', 'Datenblock WELT weicht vom Basislager ab – Bit-Reihenfolge und Freischalten '
+                                     'müssen auf allen Seiten gleich sein (bauen.py neu laufen lassen)')
+            for s in re.findall(r"\bseite\s*:\s*'([^']+)'", welt):
+                if not os.path.isfile(os.path.join(ordner, s)):
+                    hinweis('LW', 'WELT verweist auf %s – Datei fehlt im Ordner der Lernwelt' % s)
+        if 'sessionStorage' not in h or re.search(r'\blocalStorage\b', _js_ohne_kommentare(js)):
+            fehler('LW', 'Lernwelt speichert nicht nur im sessionStorage (TEIL 6)')
+    elif lwelt and not name.startswith('baustein_'):
+        fehler('TYP', 'Seite nutzt die Lernwelt-Engine, trägt aber typ="%s" – richtig ist typ="Lernwelt" '
+                      'und Suffix _lw' % typ)
 
     # Zeichenfeld (ANHANG A.2): nur aus dem Baustein, aktuelle Fassung, einmal
     if ZF_MARKE in h:
@@ -1471,6 +1659,40 @@ def pruefe(pfad):
             if '<head' not in vorher.lower() or re.search(r'<script\b', vorher, re.I):
                 fehler('DAUER', 'Dauer-Speicher steht nicht am Anfang des <head> – direkt nach '
                                 '<meta charset> setzen, vor jedes andere Skript (TEIL 6.2)')
+    # Zweisprachig (TEIL 3.9, seit 11.12.2026): Sprach-Baustein auf jeder neuen Seite außer Sprachfach/EXAM;
+    # Storys schalten mit der eigenen Engine um (STORYEN), Lernwelten über die Engine ab v2.
+    sp = SP_BLOCK.findall(h)
+    sprachseite = meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER)
+    ist_exam = exam or typ == EXAM_TYP or '/intern/EXAM/' in os.path.abspath(pfad).replace('\\', '/')
+    if sp or SP_MARKE in h:
+        if len(sp) != 1 or h.count(SP_MARKE) != 1:
+            fehler('SPRACHE', 'Sprach-Baustein mehrfach oder unvollständig – einmal unverändert einsetzen (TEIL 3.9)')
+        elif ('Sprache  (%s' % SP_VERSION not in sp[0] or "'lw:sprache'" not in sp[0]
+              or 'window.SPRACHE' not in sp[0]):
+            fehler('SPRACHE', 'Sprach-Baustein verändert oder alte Fassung – neu einsetzen (TEIL 3.9)')
+        else:
+            vorher = re.sub(r'<!--.*?-->', ' ', DS_BLOCK.sub(' ', h[:h.find(SP_MARKE)]), flags=re.S)
+            if '<head' not in vorher.lower() or re.search(r'<script\b', vorher, re.I):
+                fehler('SPRACHE', 'Sprach-Baustein steht nicht am Anfang des <head> – direkt nach dem '
+                                  'Dauer-Speicher (sonst nach <meta charset>), vor jedes andere Skript (TEIL 3.9)')
+        if ist_exam:
+            fehler('SPRACHE', 'Sprach-Baustein auf einer EXAM-Seite – Tests bleiben deutsch (TEIL 3.9)')
+        elif sprachseite:
+            hinweis('SPRACHE', 'Sprachfach: Seite bleibt einsprachig – Sprach-Baustein entfernen (TEIL 3.9)')
+        if not ist_exam and not sprachseite and not meta.get('titel-en', '').strip():
+            fehler('SPRACHE', 'Meta-Tag titel-en fehlt – englischer Titel für Tab und Startseite (TEIL 3.9)')
+        nde = len(re.findall(r'\bdata-sp="de"', h)); nen = len(re.findall(r'\bdata-sp="en"', h))
+        if nde != nen:
+            hinweis('SPRACHE', 'data-sp="de" %d-mal, data-sp="en" %d-mal – jeder deutsche Text braucht sein '
+                               'englisches Gegenstück (TEIL 3.9)' % (nde, nen))
+    else:
+        if re.search(r'\bdata-sp="(de|en)"', h):
+            fehler('SPRACHE', 'data-sp-Texte ohne Sprach-Baustein – beide Sprachen stehen gleichzeitig da (TEIL 3.9)')
+        if re.search(r'(?<![\w.])SP\s*\(', js) or re.search(r'(?<![\w.])SPRACHE\.', js):
+            fehler('SPRACHE', 'SP(…) bzw. SPRACHE.… ohne Sprach-Baustein – Seite bricht ab (TEIL 3.9)')
+        if (not ist_exam and not sprachseite and STORY_MARKE not in h and LWELT_MARKE not in h
+                and not name.startswith('baustein_') and 'name="hubignore"' not in h[:16384]):
+            pass
     for ph in PLATZHALTER:
         if re.search(r'\b%s\b' % ph, h):
             fehler('PLATZHALTER', 'Platzhalter %s steht noch in der Seite – durch die Einstellung '

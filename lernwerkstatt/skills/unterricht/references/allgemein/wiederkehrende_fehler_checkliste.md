@@ -32,7 +32,7 @@ nach jedem Fund einzeln umgebaut.
 **1. Kopf & Meta**
 Alle sieben Pflicht-Meta-Tags gesetzt und gefüllt (`description`, `keywords`, `typ`,
 `klasse`, `fach`, `oberthema`, `thema`)? Passt `typ` zum Dateinamen-Suffix (`_sfs` ↔
-`Schritt für Schritt`, `_rbka` ↔ `Rückblick KA`, `_kavb` ↔ `KA-Vorbereitung`, `_story` ↔ `Story`)? Passt `klasse`
+`Schritt für Schritt`, `_rbka` ↔ `Rückblick KA`, `_kavb` ↔ `KA-Vorbereitung`, `_story` ↔ `Story`, `_lw` ↔ `Lernwelt`)? Passt `klasse`
 zur restlichen Reihe? In Mathematik: Meta-Tag `kernkompetenzen` mit allen genutzten Kürzeln
 aus `kernkompetenzen.md`, keins aus einem späteren Jahrgang? Bei `_story` (jedes Fach):
 `kernkompetenzen` und `voraussetzungen` (was für die Rätsel gebraucht wird, Semikolon),
@@ -281,6 +281,11 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   mit „du" – auch in Tipps, Lösungswegen, Platzhaltern und allen Rückmeldungen aus dem
   Skript; keine Mischformen. Viele ältere EF-Seiten duzen noch (Fall
   `potenzfunktionen_transformation_ls/_ue`). `pruefe.py` meldet das als `ANREDE`.
+- **Niveaustufen: erst wählen, dann Aufgaben** (12.12.2026). Keine Stufe vorausgewählt (kein
+  `active`/`aktiv` im HTML, kein „sonst erste Stufe“ im Skript), über den Buttons
+  „👇 Wähle die Schwierigkeitsstufe.“ (Oberstufe „Wählen Sie …“, Englisch „Choose your level.“),
+  Aufgaben erst nach der Wahl. Gewählte Stufe im Zustand, nach Neuladen wieder da.
+  `pruefe.py` meldet `NIVEAUWAHL`.
 - **Einstufige geführte Aufgabenkarten sind erlaubt.** Wenn sich Grundlagen /
   Fortgeschritten / Profi bei einer geführten Aufgabe nicht sinnvoll unterscheiden lassen,
   werden dort keine Stufen angeboten; die Niveaustufen liegen dann in der
@@ -388,6 +393,10 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Ablage: Story-Seiten immer in `<fach>/<klassenordner>/spiele/`, nie im Themenordner (TEIL 2.11).
 - **Antwortknöpfe mit langen Formeln überlappen** (22.11.2026, Escape Room Q1): Bei `wahl`-Optionen mit mehreren Bedingungen (z. B. \(f(1)=3;\ f''(1)=0;\ f'(1)=-2\)) ragte die Formel über den Knopf in den Nachbarknopf. Seitdem: mehrere Bedingungen **untereinander** (`m('…') + '<br>' + m('…')`), und das Baustein-CSS hält jede Formel im Knopf (`.optionen button > mjx-container`). Optionen immer mit geladenem MathJax ansehen.
 - **Escape Room mit echten Rätselgeräten** (25.11.2026, Bruchurwald Klasse 6): Gewünscht waren Uhrzeiger, Zahlenschloss und Diamanten am Zahlenstrahl – die Engine kannte nur Felder und Antippen. Seit Story-Engine v3: Antwortarten `uhr`, `schloss`, `steck`, `felder`, `schalter`, dazu `erwischt`/`wegTitel`; seit v4 das Fantasie-Paket (leuchtende Edelsteine, Uhr mit Minutenring und frei wählbaren Rollen, gezeichnete Hebel, einmal korrigieren bei Diamanten und Hebeln). Story-Seiten mit mehr Fantasie bleiben im selben Projekt – Neues kommt in den Baustein, nicht in eine Einzelseite. Geräte nie im Datenblock nachbauen; `pruefe.py` meldet unbekannte Antwortarten und Diamanten, die auf keinem Steckplatz liegen, als `STORY`.
+- **Seite lässt sich nicht neu durchspielen** (08.12.2026): Seit dem Dauer-Speicher (7 Tage) setzt
+  Fenster-Schließen nichts mehr zurück – auch beim Testen nicht. Lösung: Knopf **↺** neben 🏠/QR
+  (Navigationsleiste v7.2) löscht nach Nachfrage alles dieser Seite. Speicherschlüssel deshalb immer
+  `lw:<Dateiname>…`, sonst bleibt der Stand stehen.
 - **Story bricht beim Laden ab: „Cannot create property 'korr' on string“** (08.12.2026, Datei-Vorschau):
   Unter dem Speicherschlüssel `lw:<Dateiname>:v1` lag der Zustand einer anderen Seite (gleicher
   Dateiname in der Vorschau), die Engine übernahm ihn ungeprüft. Seit Story-Engine v27.1 wird ein
@@ -398,6 +407,9 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   mit Stift/Finger, Geodreieck mit harter Kante und Zirkel (Anweisung ANHANG A.2), in Storys das Gerät
   `konstruktion` (Engine v27). Nie selbst nachbauen; `pruefe.py` meldet `ZF`/`ZFALT` und bei Storys
   unbekannte Soll-Typen oder fehlende Werkzeuge als `STORY`. Am iPad mit Finger **und** Apple Pencil testen.
+  **Nachtrag 08.12.2026:** Im Story-Rätsel war das zu ungenau (Bildpunkt knapp verfehlt → falsch, Versuch weg).
+  Nach Zeichenfeld v2.3 (Geodreieck direkt anfassen, Dreh-Griffe, ✋ Verschieben) am 09.12. wieder freigegeben –
+  in Storys Punkte mit `tol: 8`.
 - **Zeitliche Sperre ungefragt angenommen** (22.11.2026): Beim ersten Adventskalender wurde nur
   gefragt, *wie* gesperrt wird, nicht *ob*. Seitdem gilt 2.11 Nr. 4: die Sperre immer
   ausdrücklich abfragen, Vorgabe ist „ohne Sperre“.
@@ -410,6 +422,11 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Seitdem ist jedes Freitextfeld, in das ein Bruch kommt, ein Formeltool-Feld; getrennte Felder
   bleiben erlaubt (Anweisung 4.7). In Engines `eingabe` immer setzen. `pruefe.py` meldet
   `FTBRUCH` als Hinweis; beim Debuggen wird gefragt, ob umgestellt wird.
+- **Zweisprachige Seite ohne Fähnchen am Dino, Schritt für Schritt nur deutsch** (11.12.2026, Physik Kl. 8
+  Widerstände): Die Fähnchen am Dino gab es nur in Storys und auf der Startseite, die SfS-Engine kannte kein
+  Englisch. Seitdem hält der Dino auf jeder Seite mit Sprach-Baustein die Fähnchen (Navigationsleiste v8.1),
+  und die SfS-Engine v4 ist zweisprachig (`data-titel-en`, `data-kurz-en`). `pruefe.py` liest Reitertexte jetzt
+  auch aus `data-sp`-Spans (sonst Fehlalarm `WIEDERHOLUNG` bei zweisprachigen Reitern).
 - **Pull Request ohne vorheriges Review** (10.11.2026): Zwei neue Seiten (`_sfs`, `_ue`) gingen
   direkt als Pull Request raus; der Nutzer hatte sie vorher nie gesehen und konnte sie nicht
   durchspielen. Seitdem regelt TEIL 0 Nr. 26 zwei Stufen: **erst die Dateien im Chat zeigen
@@ -449,6 +466,13 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Vererbung): Storys nutzen oft KI-Szenenbilder; eine KI kennt kein Fach (Chromosomen, Zellen, DNA sehen falsch aus).
   Seitdem Pflicht (TEIL 2.11): Etikett „KI“ an jedem Bild, Hinweis auf der Startkarte (`intro`) und im Abspann
   (`ende`), Fachinhalt nur in eigenen SVGs und Texten. Vorbild ist der Lindenhof. `pruefe.py` meldet `STORYKI`.
+- **Ganze Website zweisprachig** (11.12.2026, Wunsch der Lehrkraft: „internationale Webseite“, auch für Schulen mit
+  englischsprachigem Hintergrund). Seitdem jede neue Seite Deutsch/Englisch außer Sprachfächern, DaF/DaZ und EXAM (TEIL 0
+  Nr. 44, 3.9): `baustein_sprache.html` nach dem Dauer-Speicher, Texte als `data-sp`-Paare bzw. `SP()`, `titel-en`;
+  Navigationsleiste v8 übersetzt sich selbst und zeigt den Umschalter. Typische Fallen: deutsche Reste in Rückmeldungen
+  aus dem Skript, Platzhalter und `aria-label`; Dezimalkomma im englischen Text (dort 0.5); SVG-Beschriftung nur deutsch;
+  Eingabefeld doppelt angelegt (einmal je Sprache) statt nur die Beschriftung doppelt. Einmal mit `?lang=en` durchspielen.
+  `pruefe.py` meldet `SPRACHE`.
 - **Story-Engine v26 – Deutsch/Englisch** (05.12.2026, Wunsch der Lehrkraft: Storys auch für Interessierte ohne Deutsch,
   z. B. über Instagram): Umschalter im Kopf (Flagge halb 🇩🇪, halb 🇬🇧), Start in der Gerätesprache, `?lang=en|de`.
   Neue Storys brauchen `STORY.en` (außer Sprachfächer; dort nur Bedienung). Prüfen: jede Karte samt beider Umwege
@@ -529,6 +553,14 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Dino, 🏠- und QR-Knopf und die Leiste führten auf den Lernseiten-Hub. Seitdem `<meta name="rahmen" content="ohne">`
   (TEIL 3.6): ohne Navigation und Dino, `pruefe.py` überspringt NAV/TREX. Der **QR-Knopf bleibt** aber drauf
   (Seite wird am Tag der offenen Tür per QR weitergegeben).
+- **Story-Engine v28.1 – Großbuchstabe verriet den Satzanfang** (08.12.2026, Escape Room Satzglieder Kl. 5): Im
+  Steinweg standen „In der Nacht“, „Bringt“, „Wo“, „Gebt“ groß – mitten im Satz falsch geschrieben, und am Anfang
+  verrieten sie die Lösung. Seitdem Teile klein wie mitten im Satz und `satzanfang: true` (Platz 1 wird automatisch
+  groß), dazu optional `satzzeichen`. Gleiche Gelegenheit: Antwortvorschläge, die sich nur in einem Wort unterscheiden,
+  wirken auf dem iPad wie doppelt – Ablenker mit deutlich verschiedenem Anfang wählen.
+  Ebenfalls behoben: Absturz „z.mix[s].forEach is not a function“, wenn unter demselben Speicher-Schlüssel ein Stand
+  lag, in dem an derselben Stelle ein anderes Gerät stand (frühere Fassung beim Testen, Datei-Vorschau). Die Engine
+  prüft gespeicherte Mischungen jetzt (`mixOk`) und mischt sonst neu. Nachgestellt: alte Engine stürzt ab, v28.1 nicht.
 - **Story-Engine v11 – Party-Ende** (27.11.2026, Escape Room Schul-Funken): Am Ende fehlte ein Jubel, und die
   Auswertung (direkt / Umweg / Hinweise) passte nicht zu einer Werbeseite für Viertklässler. Seitdem
   `STORY.party` (Banner + Konfetti) und `STORY.auswertung: false`.
@@ -575,4 +607,4 @@ Diese Punkte standen offen und sind inzwischen als Regel in
 
 ---
 
-*Stand: 08.12.2026 (Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
+*Stand: 12.12.2026 (Niveaustufen: erst wählen, dann Aufgaben; Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*

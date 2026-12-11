@@ -86,12 +86,22 @@ document.querySelectorAll('.tab').forEach(tab=>{
 });
 function _waehleStufe(w, s){
   const k=w.dataset.karte;
+  const hw=w.previousElementSibling;
+  if(hw && hw.classList.contains('stufen-hinweis')) hw.style.display = s ? 'none' : '';
   w.querySelectorAll('.stufe-btn').forEach(x=>x.classList.toggle('aktiv', x.dataset.s===s));
   document.querySelectorAll('.stufe-block[data-karte="'+k+'"]').forEach(bl=>{
     bl.classList.toggle('aktiv', bl.dataset.s===s);
   });
 }
+/* Erst wählen, dann Aufgaben (Lernseiten-Anweisung 2.3): keine Stufe vorausgewählt */
 document.querySelectorAll('.stufen-wahl').forEach(w=>{
+  const hw=document.createElement('p');
+  hw.className='stufen-hinweis';
+  let SIE=false;
+  try { const m=document.querySelector('meta[name="klasse"]'); SIE=!!m && /^(EF|Q1|Q2)$/.test(m.content); } catch(e){}
+  const en=!!(window.SPRACHE && window.SPRACHE.en);
+  hw.textContent='👇 '+(en ? 'Choose your level.' : (SIE ? 'Wählen Sie die Schwierigkeitsstufe.' : 'Wähle die Schwierigkeitsstufe.'));
+  w.parentNode.insertBefore(hw, w);
   w.querySelectorAll('.stufe-btn').forEach(b=>{
     b.addEventListener('click',()=>{ _waehleStufe(w, b.dataset.s); });
   });

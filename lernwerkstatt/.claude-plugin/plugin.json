@@ -1,6 +1,6 @@
 {
   "name": "lernwerkstatt",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Interaktive Lernseiten, Übungen, Storys und GeoGebra-Seiten für den Unterricht bauen – mit erprobten Bausteinen, Prüfskript und Checkliste.",
   "author": { "name": "Lernwerkstatt" },
   "keywords": ["schule", "unterricht", "lernseiten", "html", "geogebra"]

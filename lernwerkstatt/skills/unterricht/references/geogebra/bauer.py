@@ -247,16 +247,18 @@ def kennz(hilfsmittel, art):
 
 # ---------------------------------------------------------------- Niveaustufen
 def stufenwahl(kid):
+    # Erst wählen, dann Aufgaben (Lernseiten-Anweisung 2.3, seit 12.12.2026): nichts vorausgewählt,
+    # den Hinweis „👇 Wähle die Schwierigkeitsstufe.“ (Sie/du) setzt helfer.js davor.
     return ('    <div class="stufen-wahl" data-karte="%s">\n'
-            '      <button class="stufe-btn aktiv" data-s="g">Grundlagen</button>\n'
+            '      <button class="stufe-btn" data-s="g">Grundlagen</button>\n'
             '      <button class="stufe-btn" data-s="f">Fortgeschritten</button>\n'
             '      <button class="stufe-btn" data-s="p">Profi</button>\n'
             '    </div>\n' % kid)
 
 
 def stufe(kid, s, inhalt):
-    return ('    <div class="stufe-block%s" data-karte="%s" data-s="%s">\n%s    </div>\n\n'
-            % (' aktiv' if s == 'g' else '', kid, s, inhalt))
+    return ('    <div class="stufe-block" data-karte="%s" data-s="%s">\n%s    </div>\n\n'
+            % (kid, s, inhalt))
 
 
 # ---------------------------------------------------------------- Wissenstest
