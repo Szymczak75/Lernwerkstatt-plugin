@@ -155,7 +155,7 @@
           <option>9</option><option>10</option><option>EF / 11</option><option>Q1 / 12</option><option>Q2 / 13</option>
         </select>
       </div>
-      <div class="feldgruppe">
+      <div class="feldgruppe" data-fuer="ls ue sfs test rb kavb rbka story geogebra stunde bonus">
         <label class="feld" for="zeit">Zeitumfang</label>
         <select id="zeit">
           <option value="">im Chat klären</option>
@@ -212,6 +212,28 @@
         </div>
       </div>
     </div>
+    <div class="feldgruppe" data-fuer="lw">
+      <label class="feld" for="umfang">Wie viele Doppelstunden?</label>
+      <select id="umfang" style="max-width:260px">
+        <option value="">im Chat klären</option>
+        <option>3 Doppelstunden</option><option>4 Doppelstunden</option><option>5 Doppelstunden</option>
+        <option>6 Doppelstunden</option><option>7 Doppelstunden</option>
+      </select>
+      <p class="hilfe" style="margin-top:4px">Gedacht für 4–7 Doppelstunden. Die Kinder starten im Basislager und
+        erforschen das Thema in mehreren Gegenden – Reihenfolge und Sozialform wählen sie selbst.</p>
+    </div>
+    <div class="feldgruppe" data-fuer="lw">
+      <label class="feld" for="gegenden">Welche Teilbereiche (Gegenden)?</label>
+      <textarea id="gegenden" placeholder="z. B. Achsensymmetrie, Punktsymmetrie, Verschieben, Drehen. Leer lassen: Claude macht einen Vorschlag."></textarea>
+    </div>
+    <div class="feldgruppe" data-fuer="lw">
+      <span class="feld" id="l-lwextra">Zusätzliche Orte (freiwillig)</span>
+      <div class="chips" role="group" aria-labelledby="l-lwextra">
+        <label><input type="checkbox" name="lwort" value="Trainingslager (zum Üben)">Trainingslager</label>
+        <label><input type="checkbox" name="lwort" value="Expertenhöhle (für Schnelle)">Expertenhöhle</label>
+        <label><input type="checkbox" name="lwort" value="Gipfel (Abschlusstest)">Gipfel</label>
+      </div>
+    </div>
     <div class="feldgruppe" data-fuer="rbka">
       <label class="feld" for="schwerpunkte">Wo lagen die Probleme?</label>
       <textarea id="schwerpunkte" placeholder="z. B. Aufgabe 3b (Textaufgabe) und Einheiten umrechnen. Leer lassen: Claude schaut selbst."></textarea>
@@ -222,7 +244,7 @@
     </div>
   </fieldset>
 
-  <fieldset data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus test">
+  <fieldset data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus test lw">
     <legend>Wie soll gearbeitet werden?</legend>
     <div class="feldgruppe" data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus">
       <span class="feld" id="l-diff">Differenzierung</span>
@@ -245,7 +267,7 @@
       </div>
     </div>
     <div class="zeile">
-      <div class="feldgruppe">
+      <div class="feldgruppe" data-fuer="ls ue sfs rb kavb rbka geogebra stunde bonus test lw">
         <label class="feld" for="geraet">Gerät der Lernenden</label>
         <select id="geraet">
           <option value="">wie in meinen Einstellungen</option><option>iPad</option><option>PC / Laptop</option>
@@ -348,6 +370,7 @@
     ['kavb','🎯','KA-Vorbereitung','Training vor einer Klassenarbeit','eine KA-Vorbereitung'],
     ['rbka','📋','Rückblick KA','Nacharbeit nach der Rückgabe','einen Rückblick auf eine Klassenarbeit (je Teilaufgabe ähnliche Aufgaben zum Nachüben)'],
     ['story','🗝️','Story','Escape Room, Adventskalender …','eine Story'],
+    ['lw','🗺️','Lernwelt','ein Thema als Expedition über mehrere Doppelstunden','eine Lernwelt (Basislager und Gegenden)'],
     ['geogebra','📐','GeoGebra-Seite','Bedienung Schritt für Schritt','eine GeoGebra-Bedienseite'],
     ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
     ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
@@ -430,7 +453,15 @@
     if (fach) kopf += ' für ' + fach;
     if (jg) kopf += (fach ? ', ' : ' für ') + (/^\d+$/.test(jg) ? 'Klasse ' + jg : jg);
     z.push(kopf + ' zum Thema „' + thema + '“.');
-    if (zeit) z.push('Zeitumfang: ' + zeit + '.'); else offen.push('Zeitumfang');
+    if (art[0] === 'lw') {
+      const um = $('umfang').value;
+      if (um) z.push('Umfang: ' + um + '.'); else offen.push('Umfang (Doppelstunden)');
+      const ge = $('gegenden').value.trim();
+      z.push(ge ? 'Diese Teilbereiche sollen Gegenden werden: ' + ge : 'Schlag mir die Gegenden vor.');
+      const orte = werte('lwort');
+      if (orte.length) z.push('Zusätzliche Orte: ' + liste(orte) + '.');
+      z.push('Mach mir zuerst einen Plan (Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bilder) und baue erst nach meinem OK.');
+    } else if (zeit) z.push('Zeitumfang: ' + zeit + '.'); else offen.push('Zeitumfang');
     if (art[0] === 'story') {
       const idee = $('idee').value.trim();
       z.push(idee ? 'Meine Story-Idee: ' + idee : 'Mach mir zuerst zwei, drei kurze Vorschläge für die Rahmengeschichte.');
@@ -469,6 +500,7 @@
     if (andereMat.length) z.push('Ich hänge ' + liste(andereMat) + ' an. Nutze das Material als Grundlage und sag mir, falls etwas fehlt oder nicht lesbar ist.');
     const w = $('wunsch').value.trim(); if (w) z.push('Außerdem wichtig: ' + w);
     let fm = werte('fmt').map(f => FORMATE[f]); if (!fm.length) fm = [FORMATE.html];
+    if (art[0] === 'lw') fm = fm.map(f => f === FORMATE.html ? 'alle Seiten der Lernwelt als HTML-Dateien' : f);
     z.push('Bitte gib mir am Ende: ' + liste(fm) + '.');
     if (offen.length) z.push('Noch offen – frag mich kurz danach: ' + liste(offen) + '.');
     z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
