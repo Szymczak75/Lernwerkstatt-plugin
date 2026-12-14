@@ -23,8 +23,25 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 12.12.2026 (NIVEAUWAHL: Niveaustufen erst wählen – kein Knopf vorausgewählt, Hinweis
+Stand: 14.12.2026 (Story-Engine v28.4: Dezimalpunkt in Skala und Regler bei englischen Storys;
+       Story-Engine v28.3: Fahrzeuge 'kanu' und 'haengebruecke', Gelände 'schlucht';
+       META/SPRACHE: Meta-Tags werden ohne HTML-Kommentare gelesen – ein Beispiel-Tag in
+       einer Bausteinbeschreibung zählt nicht mehr; TREX: auch die Dino-CSS-Variante „-Block im <head>: -->“
+       ohne <style> davor; STYLE: zweites <style> in einem Style-Block, </style> fehlt;
+       SKERN_VERSION v2 – Form nullstellen im Lernseiten-Baukasten, LS prüft soll/felder;
+       LSENGINE: Baukasten-Seiten eines Sprachfachs ohne Sprach-Baustein – Deutsch bleibt deutsch;
+       LWALT: Lernwelt-Engine v2.1.2 – Zuordnen auf liegendes Teil; FTALT: Formeltool v2.3 – getippte
+       gemischte Zahl „4 3/4“)
+       14.12.2026 (TITEL: Link-Titel wie build_hub.py lesen – Kommentartext oder fehlender <title> = FEHLER;
+       13.12.2026: NEULADEN: Neulade-Schutz Stufe 2 v2 – Elementwege ohne Formel-Elemente, ältere Fassung = FEHLER; LWALT: Lernwelt-Engine v2.1.1; LW: Lernwelt-Engine v2.1 – Dezimalzahlen, Ergänzen, Typ bruch braucht das Formeltool; FTALT: Formeltool v2.2 (Taste Periode);
+       13.12.2026: NIVEAUORT: Niveaustufen stehen unter den Reitern, nicht darüber – Hinweis, TEIL 2.3;
+       12.12.2026 (NIVEAUWAHL: Niveaustufen erst wählen – kein Knopf vorausgewählt, Hinweis
        „Wähle die Schwierigkeitsstufe“ Pflicht, TEIL 2.3; SFSALT: Schritt-für-Schritt-Engine v5;
+12.12.2026 (2): NEULADEN kennt baustein_neuladeschutz2.html (Stufe 2 für Bestandsseiten); LATEXREST
+       erkennt auch $…$-Formeln;
+       12.12.2026: TIPPZU erkennt auch .tipp-box{display:none};
+       12.12.2026: FTBRUCH: Zahlenfelder (inputmode="numeric"/"decimal", type=number), Einheitenfelder und zweisprachige Zähler/Nenner-Labels zählen nicht als Freitext;
+       12.12.2026: NEULADEN: Stufe-2-Baustein nie zusammen mit eigenem Stand (sessionStorage der Seite, SfS-Engine); MJXGROESSE ignoriert :not(mjx-container…); NAVALT v8.2.
        11.12.2026: WIEDERHOLUNG: Reitertext auch aus data-sp-Spans; NAVALT: Navigationsleiste v8.1 – Dino hält Fähnchen auf zweisprachigen Seiten; SFSALT: Schritt-für-Schritt-Engine v4 zweisprachig;
        ZFALT: Zeichenfeld v2.6, FTALT: Formeltool v2.1 – beide folgen dem Sprach-Baustein;
        hubignore in den ersten 16 KB statt 4096 Byte (Kopf mit Dauer-Speicher und Sprach-Baustein);
@@ -143,7 +160,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v28.2'
+STORY_VERSION = 'v28.4'
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -159,8 +176,9 @@ STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'konstruktion')                                        # v27: Konstruktion (Zeichenfeld)
 STORY_KURS_MODUS = ('fahrzeug', 'gruppe', 'wesen', 'wegweiser')          # v28: Wegweiser
 STORY_WEGWEISER_STIL = ('holz', 'schild', 'messing')
-STORY_FAHRZEUGE = ('boot', 'uboot', 'floss', 'schlitten', 'kutsche', 'lore', 'ballon', 'rakete')
-STORY_GELAENDE = ('wasser', 'tiefsee', 'zelle', 'schnee', 'land', 'himmel', 'weltall')
+STORY_FAHRZEUGE = ('boot', 'uboot', 'floss', 'schlitten', 'kutsche', 'lore', 'ballon', 'rakete',
+                   'kanu', 'haengebruecke')                              # v28.3
+STORY_GELAENDE = ('wasser', 'tiefsee', 'zelle', 'schnee', 'land', 'himmel', 'weltall', 'schlucht')   # v28.3: schlucht
 STORY_RUNEN = ('sonne', 'mond', 'stern', 'auge', 'spirale', 'welle', 'blitz', 'schluessel', 'krone', 'blatt',
                'dreieck', 'raute')
 STORY_WESEN = ('eule', 'fuchs', 'drache', 'roboter', 'geist', 'zwerg', 'golem', 'fee', 'troll', 'organell')
@@ -169,10 +187,11 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2'
+LWELT_VERSION = 'v2.1.2'
 LWELT_MARKE = 'BAUSTEIN: Lernwelt-Engine'
 LWELT_CSS_MARKE = 'BAUSTEIN-CSS: Lernwelt'
 LWELT_WELT = re.compile(r'var WELT\s*=\s*\{.*?\n\};', re.S)
+LWELT_ENGINE_BLOCK = re.compile(r'BAUSTEIN: Lernwelt-Engine.*?ENDE BAUSTEIN Lernwelt-Engine', re.S)   # v2.1: Engine selbst nennt FT.feld und typ:'bruch'
 LWELT_MAX_BITS = 45          # Code wächst mit (v1.3): 10 Zeichen zur Basis 23 → 23^10 > 2^45
 
 # Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
@@ -180,7 +199,7 @@ ZF_VERSION = 'v2.6'
 ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2.1'
+FT_VERSION = 'v2.3'
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -190,8 +209,30 @@ EXAM_MARKE = 'BAUSTEIN: EXAM-Seite'
 EXAM_INHALT = re.compile(r'var EXAM = \{.*?\n\};', re.S)
 
 # Gruppenarbeit & Gruppen-Check (baustein_gruppencheck.html, TEIL 2.10)
-GC_VERSION = 'v3'
+GC_VERSION = 'v4'
 GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
+
+# Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
+# LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (später auch im Übungs-Baukasten).
+LS_VERSION = 'v1'
+LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
+SKERN_VERSION = 'v2'
+SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
+LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
+# Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
+LS_TEILE = [
+    ('Kopfdaten', '<!-- ===== ANPASSEN: Kopfdaten ===== -->', '<!-- ===== ENDE ANPASSEN: Kopfdaten ===== -->'),
+    ('seiteneigenes CSS', '/* ===== ANPASSEN: seiteneigenes CSS ===== */', '/* ===== ENDE ANPASSEN: seiteneigenes CSS ===== */'),
+    ('Abbildungen', '<!-- ===== ANPASSEN: Abbildungen (größere SVGs als <template id="bild-…">) ===== -->',
+     '<!-- ===== ENDE ANPASSEN: Abbildungen ===== -->'),
+    ('Daten', '\n   ANPASSEN: Daten der Lernseite', '/* ============ ENDE ANPASSEN: Daten der Lernseite ============ */'),
+]
+LS_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl', 'mehrfach', 'wf', 'paare', 'kategorien',
+             'zuordnen', 'reihenfolge', 'hotspot', 'punkte', 'regler', 'memory', 'selbst', 'notiz', 'konstruktion',
+             'rechenbaum', 'raster', 'dreisatz', 'nullstellen')
+LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
+              'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
+              'wermitwem', 'ziele')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
@@ -202,6 +243,9 @@ KERN_TYPEN = ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', 'Rückblick KA'
 KERN_KUERZEL = re.compile(r'^([KD])(\d{1,2})-(\d{1,2})$')
 
 # Neulade-Schutz Stufe 1 (baustein_neuladeschutz.html, TEIL 6.1) – nur für Bestandsseiten
+NS2_VERSION = 'v2'
+NS2_MARKE = 'BAUSTEIN: Neulade-Schutz Stufe 2'
+NS2_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Neulade-Schutz Stufe 2.*?ENDE BAUSTEIN Neulade-Schutz Stufe 2 =+ -->', re.S)
 NS1_VERSION = 'v1'
 NS1_MARKE = 'BAUSTEIN: Neulade-Schutz Stufe 1'
 NS1_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Neulade-Schutz Stufe 1.*?ENDE BAUSTEIN Neulade-Schutz Stufe 1 =+ -->',
@@ -218,7 +262,7 @@ SP_MARKE = 'BAUSTEIN: Sprache'
 SP_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Sprache\b.*?ENDE BAUSTEIN Sprache =+ -->', re.S)
 
 # Navigationsleiste (baustein_navigation.html, TEIL 3.6)
-NAV_VERSION = 'v8.1'
+NAV_VERSION = 'v8.2'
 # Einstellungen der Lehrkraft (Kollegen-Fassung: Werte aus der Ersteinrichtung, per Umgebungsvariable)
 #   LW_START       Adresse der Startseite; leer = Seiten ohne Navigationsleiste
 #   LW_FIGUR       'an' (Figur/Dino in der Ecke) oder 'aus'
@@ -469,6 +513,339 @@ def pruefe_lw_auswertung(pfad, h):
     return f
 
 
+def ls_teile(h):
+    """Die ANPASSEN-Stellen einer Baukasten-Lernseite: Liste [(Name, Anfang, Ende)] als Indizes in h, None wenn eine fehlt.
+    Daten: vom <script> vor dem Kommentar „ANPASSEN: Daten der Lernseite“ bis hinter dessen ENDE-Marke."""
+    out = []
+    for name, a, e in LS_TEILE:
+        i = h.find(a)
+        j = h.find(e, i if i >= 0 else 0)
+        if i < 0 or j < 0 or h.count(a) != 1 or h.count(e) != 1:
+            return None
+        if name == 'Daten':
+            k = h.rfind('<script>', 0, i)
+            if k < 0:
+                return None
+            out.append((name, k + len('<script>'), j + len(e)))
+        else:
+            out.append((name, i + len(a), j))
+    return out
+
+
+LS_SP_BLOCK = re.compile(r'<!-- =+\s*\n\s*BAUSTEIN: Sprache .*?<!-- =+ ENDE BAUSTEIN Sprache =+ -->\n', re.S)
+
+
+def ls_sprachfach(seite):
+    """True, wenn die Seite laut <meta name="fach"> ein Sprachfach ist (bleibt einsprachig, TEIL 3.9)."""
+    m = re.search(r'<meta\s+name="fach"\s+content="([^"]*)"', re.sub(r'<!--.*?-->', '', seite, flags=re.S))
+    return bool(m and m.group(1).strip().lower().startswith(SPRACHFAECHER))
+
+
+def ls_vorlage_fuer(vorlage, seite):
+    """Vorlage passend zur Seite: Sprachfächer (Deutsch, Englisch …) ohne Sprach-Baustein (seit 14.12.2026)."""
+    return LS_SP_BLOCK.sub('', vorlage, count=1) if ls_sprachfach(seite) else vorlage
+
+
+def ls_einsetzen(vorlage, seite):
+    """Setzt die ANPASSEN-Stellen der Seite in die Vorlage ein (Ergebnis = Seite mit aktueller Vorlage) oder None."""
+    tv, ts = ls_teile(vorlage), ls_teile(seite)
+    if not tv or not ts:
+        return None
+    out, pos = [], 0
+    for (_, a, e), (_, a2, e2) in zip(tv, ts):
+        out.append(vorlage[pos:a])
+        out.append(seite[a2:e2])
+        pos = e
+    out.append(vorlage[pos:])
+    return ''.join(out)
+
+
+def _ls_block_name(text, i):
+    """Name des Bausteins, in dem Position i liegt (letzte BAUSTEIN-Marke davor)."""
+    m = None
+    for m in re.finditer(r'BAUSTEIN(?:-CSS)?:\s*([^\n(]+?)\s*(?:\(|\n|=)', text[:i]):
+        pass
+    return m.group(1).strip() if m else 'Seitengerüst'
+
+
+def _ls_daten_json(h):
+    """Wertet den Datenblock SEITE mit node aus (dict) – None, wenn node fehlt; (None, Fehlertext) bei Fehlern."""
+    import shutil, subprocess, json
+    node = shutil.which('node')
+    if not node:
+        return None
+    t = ls_teile(h)
+    if not t:
+        return (None, 'ANPASSEN-Stellen nicht gefunden')
+    daten = h[t[3][1]:t[3][2]]
+    hilfen = re.search(r'<script>\s*(/\*\s*=+\s*\n\s*BAUSTEIN: Lernseiten-Schreibhilfen.*?)</script>', h, re.S)
+    code = ('var window = {}; var document = {};\n' + (hilfen.group(1) if hilfen else '') + '\n' + daten +
+            '\nprocess.stdout.write(JSON.stringify(SEITE, function(k, v){ return typeof v === "function" ? "[Funktion]" : v; }));')
+    try:
+        r = subprocess.run([node, '-'], input=code.encode('utf-8'), capture_output=True, timeout=20)
+    except Exception as e:                      # noqa: BLE001
+        return (None, str(e))
+    if r.returncode:
+        zeile = r.stderr.decode('utf-8', 'replace').strip().splitlines()
+        return (None, ' / '.join(z for z in zeile if z.strip())[-300:])
+    try:
+        return (json.loads(r.stdout.decode('utf-8')), None)
+    except ValueError as e:
+        return (None, str(e))
+
+
+def _ls_ohne_html(t):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', str(t or ''))).strip()
+
+
+def pruefe_lernseite(pfad, h, meta, name, fehler, hinweis):
+    """Baukasten-Lernseite (TEIL 2.15): Vorlage unverändert und aktuell, Datenblock SEITE stimmig."""
+    vorlage_selbst = os.path.abspath(pfad) == os.path.abspath(LS_VORLAGE)
+    # 1. Versionen
+    if '%s (%s,' % (LS_MARKE, LS_VERSION) not in h:
+        hinweis('LSALT', 'Lernseiten-Engine ist nicht die aktuelle Fassung %s – mit ls_ueberfuehren.py --aktualisieren '
+                         'erneuern (TEIL 2.15)' % LS_VERSION)
+    if '%s (%s,' % (SKERN_MARKE, SKERN_VERSION) not in h:
+        hinweis('LSALT', 'Seiten-Kern ist nicht die aktuelle Fassung %s – mit ls_ueberfuehren.py --aktualisieren '
+                         'erneuern (TEIL 2.15)' % SKERN_VERSION)
+    teile = ls_teile(h)
+    if not teile:
+        fehler('LSENGINE', 'ANPASSEN-Stellen der Vorlage fehlen oder sind doppelt (Kopfdaten, seiteneigenes CSS, '
+                           'Abbildungen, Daten) – Seite aus baustein_lernseite.html neu aufbauen (TEIL 2.15)')
+        return
+    # 2. Alles außerhalb der ANPASSEN-Stellen ist Vorlage – Zeichen für Zeichen (nur bei gleicher Version prüfbar)
+    if not vorlage_selbst and os.path.exists(LS_VORLAGE):
+        v = ls_vorlage_fuer(io.open(LS_VORLAGE, encoding='utf-8').read(), h)
+        gleiche_fassung = all(('%s (%s,' % (mk, ver) in h) == ('%s (%s,' % (mk, ver) in v)
+                              for mk, ver in ((LS_MARKE, LS_VERSION), (SKERN_MARKE, SKERN_VERSION)))
+        if gleiche_fassung:
+            soll = ls_einsetzen(v, h)
+            if soll is None:
+                fehler('LSENGINE', 'Vorlage baustein_lernseite.html hat keine lesbaren ANPASSEN-Stellen')
+            elif soll != h:
+                i = next((k for k in range(min(len(soll), len(h))) if soll[k] != h[k]), min(len(soll), len(h)))
+                zeile = h.count('\n', 0, i) + 1
+                fehler('LSENGINE', 'außerhalb der ANPASSEN-Stellen verändert (ab Zeile %d, Baustein „%s“) – nur Kopfdaten, '
+                                   'seiteneigenes CSS, Abbildungen und Daten schreiben; Fehler in der Vorlage beheben '
+                                   '(TEIL 2.15)' % (zeile, _ls_block_name(h, i)))
+    # Platzhalter und offene TODOs aus ls_ueberfuehren.py
+    kd = h[teile[0][1]:teile[0][2]]
+    dt = re.sub(r'/\*.*?\*/', ' ', h[teile[3][1]:teile[3][2]], flags=re.S)
+    if 'ANPASSEN' in kd or re.search(r"['\"][^'\"]*ANPASSEN", dt):
+        fehler('LS', 'ANPASSEN-Platzhalter stehen noch in Kopfdaten oder Datenblock')
+    n_todo = len(re.findall(r'TODO \d+', dt))
+    if n_todo:
+        fehler('LS', '%d TODO-Stelle(n) aus der Überführung offen – als Aufgaben schreiben (ls_ueberfuehren.py)' % n_todo)
+    # 3. Datenblock
+    erg = _ls_daten_json(h)
+    if erg is None:
+        hinweis('LS', 'Datenprüfung übersprungen – node fehlt (Datenblock SEITE nicht ausgewertet)')
+        return
+    D, err = erg
+    if D is None:
+        fehler('LS', 'Datenblock SEITE lässt sich nicht auswerten: %s' % err)
+        return
+    _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis)
+
+
+def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
+    karten = D.get('karten') or []
+    kids = [k.get('id') for k in karten]
+    if len(karten) < 2:
+        hinweis('LS', 'Lernseite mit nur %d Karte(n)' % len(karten))
+    for x in sorted(set(k for k in kids if kids.count(k) > 1)):
+        fehler('LS', 'Karten-id „%s“ mehrfach' % x)
+    if not str(D.get('titel', '')).strip() or 'ANPASSEN' in str(D.get('titel', '')):
+        fehler('LS', 'SEITE.titel fehlt oder ist noch nicht angepasst')
+    if not isinstance(D.get('version'), int):
+        hinweis('LS', 'SEITE.version fehlt (Zahl 1, 2 … für den Speicherschlüssel, TEIL 6)')
+    # Blöcke und Aufgaben einsammeln
+    aufgaben, bloecke = [], []
+
+    def geh(liste, karte, frei, check):
+        for b in liste or []:
+            if not isinstance(b, dict):
+                continue
+            art = b.get('art', 'text')
+            bloecke.append((karte, art, b, frei))
+            if art not in LS_BLOECKE:
+                fehler('LS', 'Karte %s: unbekannter Block art:\'%s\'' % (karte, art))
+            if art == 'aufgabe':
+                aufgaben.append((karte, b, frei, check))
+            geh(b.get('bloecke'), karte, frei or art in ('umweg', 'profi', 'abkuerzung'), check)
+            geh(b.get('check'), karte, True, check)
+    for k in karten:
+        geh(k.get('bloecke'), k.get('id'), False, k.get('art') == 'gruppencheck')
+        geh(k.get('vorher'), k.get('id'), False, False)
+        if k.get('art') not in (None, 'normal', 'gruppencheck', 'teampunkte', 'sicherung'):
+            fehler('LS', 'Karte %s: unbekannte Kartenart art:\'%s\'' % (k.get('id'), k.get('art')))
+    ids = [b.get('id') for _, b, _, _ in aufgaben]
+    for x in sorted(set(i for i in ids if i and ids.count(i) > 1)):
+        fehler('LS', 'Aufgaben-id „%s“ mehrfach – jede Aufgabe braucht eine eigene id (Zustand, TEIL 6)' % x)
+    ohne_id = [b for _, b, _, _ in aufgaben if not b.get('id')]
+    if ohne_id:
+        hinweis('LS', '%d Aufgabe(n) ohne id – feste ids (a1, a2 …) halten den Zustand stabil, wenn Karten dazukommen'
+                % len(ohne_id))
+    # Ablaufplan und Zeitbudget (TEIL 2.12, 3.8)
+    plan = D.get('plan') or []
+    pids = {}
+    for i, z in enumerate(plan):
+        pids[z.get('id') or 'p%d' % (i + 1)] = z
+        if z.get('karte') and z.get('karte') not in kids:
+            fehler('LS', 'Ablaufplan-Zeile „%s“ verweist auf unbekannte Karte %s' % (_ls_ohne_html(z.get('was')), z.get('karte')))
+        if not isinstance(z.get('min'), (int, float)) or z.get('min') <= 0:
+            fehler('ZEIT', 'Ablaufplan-Zeile „%s“ ohne Minuten (min)' % _ls_ohne_html(z.get('was')))
+    if plan:
+        std = D.get('stunde')
+        if not isinstance(std, (int, float)):
+            hinweis('ZEIT', 'Ablaufplan ohne SEITE.stunde (45 oder 90)')
+        else:
+            arbeit = sum(z.get('min') or 0 for z in plan if not z.get('rest'))
+            alle = sum(z.get('min') or 0 for z in plan)
+            if arbeit > 0.7 * std + 1e-9:
+                fehler('ZEIT', 'Phasen bis zur Präsentation: %g von %d min (%d %%) – höchstens 70 %% (%g min), TEIL 2.12'
+                       % (arbeit, std, round(100.0 * arbeit / std), int(0.7 * std)))
+            if alle > std + 1e-9:
+                fehler('ZEIT', 'Ablaufplan verplant %g min, die Stunde hat %d min' % (alle, std))
+            if not any(z.get('rest') for z in plan):
+                hinweis('ZEIT', 'keine Zeile mit rest:true – Präsentation, Sicherung und Puffer gehören in den Plan (TEIL 3.8)')
+    for k in karten:
+        if k.get('plan') and k.get('plan') not in pids:
+            fehler('LS', 'Karte %s: plan:\'%s\' steht nicht im Ablaufplan' % (k.get('id'), k.get('plan')))
+    for karte, art, b, _ in bloecke:
+        if art in ('phase', 'uhr') and b.get('plan') and b.get('plan') not in pids:
+            fehler('LS', 'Karte %s: Phase verweist auf plan:\'%s\', der nicht im Ablaufplan steht' % (karte, b.get('plan')))
+    # Ziele (TEIL 2.12): 2–4, jedes Ziel auf einer Karte, Sicherung vorhanden
+    ziele = D.get('ziele') or []
+    if not 2 <= len(ziele) <= 4:
+        hinweis('LSZIEL', 'SEITE.ziele: %d Ziel(e) – vorgesehen sind 2–4 fachlich konkrete Ziele (TEIL 2.12)' % len(ziele))
+    genutzt = set()
+    for k in karten:
+        for z in k.get('ziel') or []:
+            genutzt.add(z)
+            if not (isinstance(z, int) and 1 <= z <= len(ziele)):
+                fehler('LSZIEL', 'Karte %s: ziel:%s – es gibt nur %d Ziele' % (k.get('id'), z, len(ziele)))
+    for i in range(1, len(ziele) + 1):
+        if i not in genutzt:
+            hinweis('LSZIEL', 'Ziel %d steht auf keiner Karte (ziel:[%d]) – jedes Ziel wird auf einer Karte erarbeitet (TEIL 2.12)' % (i, i))
+    if ziele and not any(k.get('art') == 'sicherung' for k in karten):
+        hinweis('LSZIEL', 'keine Karte art:\'sicherung\' – die Ziele stehen am Ende in der Sicherung (TEIL 2.12)')
+    # Drei Wege (TEIL 2.12)
+    arten = set(a for _, a, _, _ in bloecke)
+    fehlt = [n for k, n in (('umweg', '🪜 Umweg'), ('abkuerzung', '⏩ Abkürzung'), ('profi', '🚀 Profi-Material')) if k not in arten]
+    if fehlt:
+        hinweis('DIFF', 'Lernseite ohne ' + ', '.join(fehlt) + ' (Blöcke umweg / abkuerzung / profi, TEIL 2.12)')
+    # Sozialform (TEIL 2.10)
+    sf = D.get('sozialform') or {}
+    if sf.get('wahl'):
+        for k, n in (('ea', 'EA'), ('pa', 'PA')):
+            if not any(a == 'auftrag' and b.get(k) for _, a, b, _ in bloecke) and \
+               not any(b.get('fuer') in (k,) for _, _, b, _ in bloecke):
+                hinweis('SOZIAL', 'Sozialform-Wahl, aber kein eigener %s-Auftrag (auftrag mit %s:\'…\') – EA und PA laufen '
+                                  'anders als GA (TEIL 2.10)' % (n, k))
+    gcs = [k for k in karten if k.get('art') == 'gruppencheck']
+    if gcs and not sf.get('wahl'):
+        fehler('GC', 'Gruppen-Check-Karte ohne Sozialform-Wahl (SEITE.sozialform.wahl)')
+    if gcs and not any(c for _, _, _, c in aufgaben):
+        fehler('GC', 'Gruppen-Check-Karte ohne Aufgaben')
+    if gcs and not any(k.get('art') == 'teampunkte' for k in karten):
+        hinweis('GC', 'Gruppen-Check ohne Teampunkte-Karte (art:\'teampunkte\')')
+    # Aufgaben
+    ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
+    kl = meta.get('klasse', '')
+    thema_txt = ' '.join([meta.get('oberthema', ''), meta.get('thema', ''), pfad]).lower()
+    bruch = kl.isdigit() and 5 <= int(kl) <= 10 and re.search(r'br[uü]ch', thema_txt)
+    ohne_tipp = 0
+    for karte, b, frei, check in aufgaben:
+        fo, aid = b.get('form'), b.get('id') or '?'
+        wo = 'Aufgabe %s (Karte %s)' % (aid, karte)
+        if fo not in LS_FORMEN:
+            fehler('LS', '%s: unbekannte form:\'%s\'' % (wo, fo))
+            continue
+        if not _ls_ohne_html(b.get('frage')) and fo not in ('memory',):
+            hinweis('LS', '%s ohne frage – jede Aufgabe ist vollständig formuliert (TEIL 3.5)' % wo)
+        if ober and not b.get('tags'):
+            fehler('KENNZ', '%s: Oberstufe ohne tags:[Hilfsmittel, Lösungsart] (TEIL 3.2)' % wo)
+        pruefbar = fo not in ('memory', 'selbst', 'notiz') and not (fo == 'regler' and not b.get('soll'))
+        if pruefbar and not b.get('tipps') and not b.get('weg'):
+            ohne_tipp += 1
+        if fo in ('mc', 'wahl'):
+            n_ok = len([o for o in b.get('optionen') or [] if o.get('ok')])
+            if n_ok != 1:
+                fehler('LS', '%s: mc braucht genau eine Option mit ok:true (gefunden %d) – mehrere: form \'mehrfach\'' % (wo, n_ok))
+            if len(b.get('optionen') or []) < 3:
+                hinweis('LS', '%s: mc mit weniger als drei Optionen' % wo)
+        if fo == 'mehrfach' and not any(o.get('ok') for o in b.get('optionen') or []):
+            fehler('LS', '%s: mehrfach ohne richtige Option' % wo)
+        if fo == 'wf' and any(not isinstance(x.get('ok'), bool) for x in b.get('aussagen') or []):
+            fehler('LS', '%s: jede Aussage braucht ok:true oder ok:false' % wo)
+        if fo == 'kategorien' or fo == 'zuordnen':
+            nk = len(b.get('kategorien') or [])
+            if any(not isinstance(e.get('k'), int) or not 0 <= e.get('k') < nk for e in b.get('elemente') or []):
+                fehler('LS', '%s: Element mit k außerhalb der %d Kategorien' % (wo, nk))
+        if fo == 'luecken':
+            n = len(set(re.findall(r'\[\[(\d+)\]\]', str(b.get('text', '')))))
+            if n != len(b.get('felder') or []):
+                fehler('LS', '%s: %d Lücken [[n]] im Text, aber %d felder' % (wo, n, len(b.get('felder') or [])))
+        if fo in ('zahl', 'term', 'text') and b.get('soll') in (None, '', []):
+            fehler('LS', '%s: soll fehlt' % wo)
+        if fo == 'zahl' and isinstance(b.get('soll'), list) and (len(b['soll']) != 2 or not b['soll'][1]):
+            fehler('LS', '%s: soll als Bruch [Zähler, Nenner] mit Nenner ≠ 0' % wo)
+        if fo == 'nullstellen':
+            ns = b.get('soll')
+            if not isinstance(ns, list):
+                fehler('LS', "%s: nullstellen braucht soll als Liste, z. B. [-1, 0, [7,2]] ([] = keine Nullstelle)" % wo)
+            else:
+                if b.get('felder') and int(b['felder']) < len(ns):
+                    fehler('LS', '%s: nullstellen mit weniger felder als Nullstellen in soll' % wo)
+                werte = [x[0] / x[1] if isinstance(x, list) and len(x) == 2 and x[1] else x for x in ns]
+                if any(not isinstance(x, (int, float)) for x in werte):
+                    fehler('LS', '%s: nullstellen – jeder Wert in soll ist eine Zahl oder ein Bruch [Zähler, Nenner]' % wo)
+                elif len(set(round(x, 9) for x in werte)) != len(werte):
+                    fehler('LS', '%s: nullstellen – ein Wert steht doppelt in soll (doppelte Nullstelle nur einmal)' % wo)
+        if fo == 'dreisatz':
+            if b.get('zuordnung') not in ('prop', 'anti'):
+                fehler('LS', "%s: dreisatz braucht zuordnung:'prop' oder 'anti'" % wo)
+            if 1 not in (b.get('zwischen') or [1]):
+                hinweis('LS', '%s: dreisatz ohne Zwischenzahl 1 – „über die 1 geht es immer“ (TEIL 2.13)' % wo)
+        if fo == 'reihenfolge' and len(b.get('elemente') or []) < 3:
+            hinweis('LS', '%s: reihenfolge mit weniger als drei Elementen' % wo)
+        if fo == 'hotspot' and not any(p.get('ok') for p in b.get('punkte') or []):
+            fehler('LS', '%s: hotspot ohne richtige Stelle (ok:true)' % wo)
+        if fo == 'punkte' and not b.get('soll'):
+            fehler('LS', '%s: punkte ohne soll' % wo)
+        if bruch and fo == 'zahl' and not b.get('eingabe') and isinstance(b.get('soll'), list) and b['soll'][1] not in (1, -1):
+            hinweis('FTBRUCH', '%s: Bruch als Antwort ohne eingabe:\'getrennt\'|\'gemischt\'|\'formel\' (TEIL 4.7)' % wo)
+        if bruch and fo in ('luecken', 'tabelle'):
+            felder = b.get('felder') or [z for zeile in b.get('zeilen') or [] for z in zeile if isinstance(z, dict)]
+            if any(isinstance(x.get('soll'), list) and not x.get('eingabe') for x in felder):
+                hinweis('FTBRUCH', '%s: Bruch-Feld ohne eingabe (TEIL 4.7)' % wo)
+    if ohne_tipp:
+        hinweis('TIPPS', '%d prüfbare Aufgabe(n) ohne tipps und weg – gestufte Tipps und Lösungsweg (TEIL 5.2, 5.3)' % ohne_tipp)
+    # Weiter (TEIL 3.3)
+    wt = D.get('weiter')
+    if wt:
+        if wt.get('karte') and wt.get('karte') not in kids:
+            fehler('WEITER', 'SEITE.weiter zeigt auf unbekannte Karte %s' % wt.get('karte'))
+        elif wt.get('href'):
+            ziel = wt['href'].split('#')[0].split('?')[0]
+            if not re.match(r'https?://', ziel) and not os.path.exists(os.path.join(os.path.dirname(os.path.abspath(pfad)), ziel)):
+                hinweis('WEITER', 'SEITE.weiter: Datei %s nicht im selben Ordner (online vorhanden?)' % ziel)
+        elif not wt.get('karte'):
+            fehler('WEITER', 'SEITE.weiter ohne href oder karte – ohne echtes Ziel weglassen (TEIL 3.3)')
+    # Zweisprachig (TEIL 3.9)
+    if SP_MARKE in h:
+        en = D.get('en')
+        sprachfach_ls = meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER)
+        if not en and sprachfach_ls:
+            pass   # Sprachfach: Seite bleibt deutsch, die Engine schaltet ohne SEITE.en selbst ab (TEIL 3.9)
+        elif not en:
+            pass
+        elif len(en.get('karten') or []) != len(karten):
+            hinweis('SPRACHE', 'SEITE.en.karten hat %d Einträge, SEITE.karten %d – jede Karte braucht ihre englischen Texte'
+                    % (len(en.get('karten') or []), len(karten)))
+
+
 def pruefe(pfad):
     """Gibt eine Liste (stufe, kuerzel, meldung) zurück. stufe: 'FEHLER' | 'HINWEIS'."""
     h = io.open(pfad, encoding='utf-8').read()
@@ -496,13 +873,23 @@ def pruefe(pfad):
 
     # ---------------------------------------------------- 1 Kopf & Meta
     meta = {}
-    for m in re.finditer(r'<meta\s+name="([^"]+)"\s+content="([^"]*)"', h):
+    # Nur echte Tags: Kommentare (z. B. die Bausteinbeschreibung des Sprach-Bausteins mit einem
+    # Beispiel-Tag titel-en) vorher entfernen – sonst fällt ein fehlendes Meta-Tag nicht auf (14.12.2026).
+    for m in re.finditer(r'<meta\s+name="([^"]+)"\s+content="([^"]*)"', re.sub(r'<!--.*?-->', '', h, flags=re.S)):
         meta[m.group(1)] = m.group(2)
     for schluessel in META_PFLICHT:
         if schluessel not in meta:
             fehler('META', 'Meta-Tag fehlt: %s' % schluessel)
         elif not meta[schluessel].strip():
             fehler('META', 'Meta-Tag leer: %s' % schluessel)
+    # Link-Titel so lesen wie build_hub.py: erstes <title…> bis zum nächsten </title>.
+    # Steht vorher ein wörtliches „<title>“ (z. B. in einem Kommentar), landet Kommentartext auf der Startseite.
+    tm = re.search(r'<title[^>]*>(.*?)</title>', h, re.I | re.S)
+    if not tm:
+        fehler('TITEL', 'kein <title> – die Startseite zeigt dann nur den Dateinamen')
+    elif re.search(r'[<>]', tm.group(1)) or len(re.sub(r'\s+', ' ', tm.group(1)).strip()) > 160:
+        fehler('TITEL', 'Startseite liest als Titel „%s …“ – vor dem echten <title> steht ein weiteres '
+                        '„<title>“ (oft in einem Kommentar); dort umformulieren' % re.sub(r'\s+', ' ', tm.group(1)).strip()[:60])
 
     basis = name[:-5] if name.endswith('.html') else name
     suffix = next((s for s in sorted(SUFFIX_TYP, key=len, reverse=True) if basis.endswith(s)), None)
@@ -538,10 +925,23 @@ def pruefe(pfad):
         fehler('EXTERN', 'Google Fonts per @import – entfernen, Systemschrift genügt (TEIL 8.1)')
 
     ordner = os.path.dirname(os.path.abspath(pfad))
+    # Linkziel nur in der Schule vorhanden? Werkstatt-Pfad seiten/<rel> ↔ Schule-Pfad <rel>.
+    # Schule-Klon: Umgebungsvariable SCHULE_PFAD, sonst Nachbarordner „schule“ neben der Werkstatt.
+    schule_ordner = None
+    teile = os.path.abspath(pfad).split(os.sep)
+    if 'seiten' in teile:
+        i = len(teile) - 1 - teile[::-1].index('seiten')
+        wurzel = os.sep.join(teile[:i])
+        schule = os.environ.get('SCHULE_PFAD') or os.path.join(os.path.dirname(wurzel), 'schule')
+        if os.path.isdir(schule):
+            schule_ordner = os.path.join(schule, *teile[i + 1:-1])
     for m in re.finditer(r'(?:src|href)="(?!https?://|#|data:|mailto:)([^"]+)"', h):
         ziel = m.group(1)
         if not os.path.exists(os.path.join(ordner, ziel)):
-            fehler('DATEI', 'verweist auf nicht vorhandene Datei: %s' % ziel)
+            if schule_ordner and os.path.exists(os.path.join(schule_ordner, ziel)):
+                hinweis('DATEI', 'Linkziel nur im Schule-Repo vorhanden (online in Ordnung): %s' % ziel)
+            else:
+                fehler('DATEI', 'verweist auf nicht vorhandene Datei: %s' % ziel)
 
     # ---------------------------------------------------- 2 Farben & Typografie
     # Story-Engine v6: der Fantasy-Stil der Rätselgeräte (Messing, Holz, Pergament …) hat eigene Töne
@@ -573,7 +973,7 @@ def pruefe(pfad):
         fehler('SVGNACHFAHRE',
                '%s svg{…} ist ein Nachfahren-Selektor: trifft auch MathJax-SVGs im '
                'selben Container. Auf "%s > svg" ändern.' % (m.group(1), m.group(1)))
-    for m in re.finditer(r'mjx-container[^{]*\{([^}]*)\}', css):
+    for m in re.finditer(r'mjx-container[^{]*\{([^}]*)\}', re.sub(r':not\(mjx-container[^)]*\)', '', css)):   # svg:not(mjx-container svg) schützt MathJax
         inhalt = m.group(1)
         rest = re.sub(r'max-width:\s*100%;?|overflow-x:\s*auto;?|\s', '', inhalt)
         if re.search(r'(width|height|font-size|transform)', rest):
@@ -582,7 +982,7 @@ def pruefe(pfad):
         fehler('FRAC', '.frac span ist ein Nachfahren-Selektor – erzeugt Doppelbrüche')
     if re.search(r'>\s*\d+\s*/\s*\d+\s*<', ohne_code):
         fehler('BRUCH', 'Bruch mit Schrägstrich außerhalb von <code>')
-    for rest in re.findall(r'\\(?:;|quad|qquad|,)', re.sub(r'\\\(.*?\\\)', ' ', text, flags=re.S)):
+    for rest in re.findall(r'\\(?:;|quad|qquad|,)', re.sub(r'\\\(.*?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$', ' ', text, flags=re.S)):   # \(…\) und $…$ (MathJax-Konfiguration erlaubt beides)
         fehler('LATEXREST', 'LaTeX-Abstandsbefehl außerhalb von \\(…\\): %s' % rest)
         break
     if 'tex-svg.js' in h and 'mathNotfall' not in h and 'MATHJAX-FALLBACK' not in h:
@@ -606,6 +1006,14 @@ def pruefe(pfad):
 
     # ---------------------------------------------------- 3 Kartengerüst
     typ = meta.get('typ', '')
+    # Lernseiten-Baukasten (TEIL 2.15): Vorlage unverändert, Datenblock stimmig; sonst Bestandsseite
+    ls = LS_MARKE in h
+    if ls:
+        if typ != 'Lernseite':
+            fehler('TYP', 'Seite nutzt die Lernseiten-Engine, trägt aber typ="%s" – richtig ist typ="Lernseite" und Suffix _ls' % typ)
+        pruefe_lernseite(pfad, h, meta, name, fehler, hinweis)
+    elif typ == 'Lernseite' and not name.startswith('baustein_'):
+        pass
     # Reiter-Knöpfe; „ka“ = Auswertung auf einigen Klasse-5-Seiten. Nur echte <button>, nicht JS-Selektoren.
     tabs = [re.sub(r'<[^>]+>', ' ', t) for t in
             re.findall(r'<button[^>]*data-ziel="k(?:\d+|a)"[^>]*>(.*?)</button>', h, re.S)]   # zweisprachige Reiter: Text aus allen Spans
@@ -630,6 +1038,15 @@ def pruefe(pfad):
         if 'Schwierigkeitsstufe' not in h:
             fehler('NIVEAUWAHL', 'Niveaustufen ohne Hinweis „👇 Wähle die Schwierigkeitsstufe.“ – Aufgaben '
                                  'erst nach der Wahl einblenden (TEIL 2.3)')
+    # Reihenfolge (TEIL 2.3, seit 13.12.2026): oben die Reiter (Bereich), darunter die Niveaustufen.
+    # Nur Hinweis – Bestandsseiten werden beim Debuggen/Überarbeiten angeglichen.
+    nur_html = re.sub(r'<script\b.*?</script>', '', h, flags=re.S | re.I)
+    m_reiter = re.search(r'<button\b[^>]*(?:class="[^"]*\btabs?\b|data-(?:ziel|card|tab|karte)="k(?:\d+|a)")', nur_html)
+    m_stufe = re.search(r'<button\b[^>]*class="[^"]*\b(?:%s|lvlbtn|levelbtn|nv-btn|stufe)\b(?!-)'
+                        r'|<button\b[^>]*>(?:(?!</button>).){0,200}?\b(?:Grundlagen|Basis)\b' % NV_KNOPF, nur_html, re.S)
+    if m_reiter and m_stufe and m_stufe.start() < m_reiter.start() and typ != 'Exam':
+        hinweis('NIVEAUORT', 'Niveaustufen stehen über den Reitern – oben zuerst den Bereich wählen, '
+                             'darunter die Niveaustufe (TEIL 2.3); beim Überarbeiten angleichen')
     if typ in ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', SFS_TYP):
         if not re.search(r'Auswertung', h):
             fehler('AUSWERTUNG', '%s ohne Auswertungskarte' % typ)
@@ -711,7 +1128,7 @@ def pruefe(pfad):
                            'baustein_schritt_fuer_schritt.html (TEIL 2.7)?')
 
     # Gruppenarbeit & Gruppen-Check (TEIL 2.10)
-    if 'id="gc-box"' in h or GC_MARKE in h:
+    if ('id="gc-box"' in h or GC_MARKE in h) and not ls:     # Baukasten-Lernseiten: in pruefe_lernseite
         if GC_MARKE not in h:
             fehler('GC', 'Teile von baustein_gruppencheck.html ohne dessen Engine')
         else:
@@ -735,7 +1152,7 @@ def pruefe(pfad):
                     hinweis('GC', 'Gruppen-Check ohne Teampunkte-Karte (TEIL C)')
             if 'id="gc-box"' in h and 'data-gr="3"' not in h:
                 fehler('GC', 'Sozialform-Wahl ohne Gruppengröße 3–7')
-    elif re.search(r'Teampunkte berechnen|id="re-erg"', h) and \
+    elif not ls and re.search(r'Teampunkte berechnen|id="re-erg"', h) and \
             not re.search(r'von\s*(?:\'\s*\+\s*\w+\s*\+\s*\'\s*)?m(?:ö|oe|&ouml;)glichen', h):
         hinweis('GRUPPE', 'Gruppenergebnis ohne Vergleich mit der Höchstpunktzahl („x von max möglichen“, TEIL 2.10)')
 
@@ -1383,6 +1800,10 @@ def pruefe(pfad):
                     hinweis('LW', 'WELT verweist auf %s – Datei fehlt im Ordner der Lernwelt' % s)
         if 'sessionStorage' not in h or re.search(r'\blocalStorage\b', _js_ohne_kommentare(js)):
             fehler('LW', 'Lernwelt speichert nicht nur im sessionStorage (TEIL 6)')
+        # Engine v2.1: Aufgabentyp bruch braucht das Formeltool (TEIL 4.7)
+        if re.search(r"typ\s*:\s*'bruch'|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
+            fehler('LW', "Aufgabe typ:'bruch' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
+                         "in den <head> (bauen.py, TEIL 2.14/4.7)")
     elif lwelt and not name.startswith('baustein_'):
         fehler('TYP', 'Seite nutzt die Lernwelt-Engine, trägt aber typ="%s" – richtig ist typ="Lernwelt" '
                       'und Suffix _lw' % typ)
@@ -1401,7 +1822,7 @@ def pruefe(pfad):
     if FT_MARKE in h:
         if '%s (%s' % (FT_MARKE, FT_VERSION) not in h:
             hinweis('FTALT', 'Formeltool ist nicht die aktuelle Fassung %s – Baustein ersetzen' % FT_VERSION)
-    elif re.search(r'\bFT\.feld\(', js) or 'class="ft-zeile"' in h:
+    elif re.search(r'\bFT\.feld\(', LWELT_ENGINE_BLOCK.sub(' ', js)) or 'class="ft-zeile"' in h:
         fehler('FT', 'Formeltool genutzt, aber baustein_formeltool.html fehlt – unverändert in den <head> setzen')
 
     # Bruchrechnung Klasse 5–10 (TEIL 4.7, seit 07.12.2026): kein Freitextfeld ohne Formeltool –
@@ -1419,8 +1840,9 @@ def pruefe(pfad):
         if FT_MARKE not in h:
             # auch <input …> in JS-Zeichenketten; getrennte Zähler/Nenner-Felder zählen nicht
             frei += len([m for m in re.finditer(r'<input\b[^>]*>', ohne_kom)
-                         if not re.search(r'type="(?:checkbox|radio|button|submit|range|hidden|color)"'
-                                          r'|aria-label="(?:Zähler|Nenner|Ganze)', m.group(0))])
+                         if not re.search(r'type="(?:checkbox|radio|button|submit|range|hidden|color|number)"'
+                                          r'|inputmode="(?:numeric|decimal)"|class="unit"|placeholder="Einheit"'
+                                          r'|aria-label="(?:\'\+SP\(\'|\$\{SP\(`)?(?:Zähler|Nenner|Ganze|Numerator|Denominator)', m.group(0))])
             frei += len(re.findall(r'createElement\([\'"]input[\'"]\)', js_ok))
         else:
             # Engines (Rückblick KA, Story): art 'bruch'/'zahl' ohne eingabe = einfaches Textfeld
@@ -1430,7 +1852,7 @@ def pruefe(pfad):
                 if 'eingabe:' not in js_ok[a:b] and 'schloss:' not in js_ok[a:b]:
                     frei += 1
             # Schritt für Schritt: Wiederholung mit input.in statt span.ftfeld
-            frei += len(re.findall(r'<input\b[^>]*class="in\b', html_ohne_js))
+            frei += len([t for t in re.findall(r'<input\b[^>]*class="in\b[^>]*>', html_ohne_js) if not re.search(r'inputmode="(?:numeric|decimal)"', t)])
         if frei:
             hinweis('FTBRUCH', 'Bruchrechnung (Klasse 5–10): %d Freitextfeld(er) ohne Formeltool – '
                                'Brüche nur in getrennte Felder oder ins Formeltool (TEIL 4.7); '
@@ -1463,6 +1885,11 @@ def pruefe(pfad):
         if story:
             # Engine-Texte schalten über data-anrede um; geprüft werden Seitentext und Datenblock
             du = _du_formen(re.sub(r'<script>.*?</script>', ' ', eigen, flags=re.S), story_daten, True)
+        elif ls:
+            # Engine-Texte schalten über data-anrede um; geprüft wird nur der deutsche Datenblock
+            lt = ls_teile(h)
+            ld = _story_ohne_en(h[lt[3][1]:lt[3][2]])[0] if lt else ''
+            du = _du_formen('', ld, True)
         elif exam:
             du = _du_formen('', exam_inhalt, True)
             if not re.search(r"\banrede:\s*'sie'", exam_inhalt):
@@ -1543,7 +1970,7 @@ def pruefe(pfad):
         fehler('GCUHR', 'Phasen-Uhr noch mit Platzhalter-Titel „ANPASSEN“')
 
     # Drei Wege auf Lernseiten (TEIL 2.12): Umweg, Abkürzung, Profi-Material
-    if typ == 'Lernseite':
+    if typ == 'Lernseite' and not ls:
         fehlt = [n for k, n in (('umweg', '🪜 Umweg'), ('abkuerzung', '⏩ Abkürzung'),
                                 ('profi', '🚀 Profi-Material'))
                  if not re.search(r'class="[^"]*\b%s\b' % k, eigen)]
@@ -1566,7 +1993,7 @@ def pruefe(pfad):
 
     # ---------------------------------------------------- 4 Antwortlogik
     if 'mcwahl' in h or 'data-ok' in h:
-        if 'mische(' not in js and 'shuffle(' not in js and 'Fisher' not in js:
+        if not re.search(r'(?:mische|shuffle)\w*\(', js, re.I) and 'Fisher' not in js:
             fehler('MCMISCHEN', 'MC-Optionen werden nicht gemischt')
         if re.search(r"dataset\.(?:ok|c)\s*===?\s*['\"]0['\"]", js):
             fehler('DATAOK', 'data-ok invertiert und im Prüf-Code kompensiert')
@@ -1575,7 +2002,7 @@ def pruefe(pfad):
     if 'btn-pruefen' in h and 'btn-leeren' not in h:
         fehler('LEEREN', 'Prüfen-Button ohne Leeren-Button')
     if re.search(r'class="(?:stufen-tipps|tipp-box)"', h) and \
-       not re.search(r'\.(?:stufen-tipps|tipp-inhalt)\s*\{[^}]*display:\s*none', css):
+       not re.search(r'\.(?:stufen-tipps|tipp-inhalt|tipp-box)\s*\{[^}]*display:\s*none', css):
         hinweis('TIPPZU', 'Tipp-Block ist womöglich schon vor dem Prüfen offen')
 
     # ---------------------------------------------------- 7 Grafiken
@@ -1593,8 +2020,8 @@ def pruefe(pfad):
         if istkoord:
             if '<polygon' not in inhalt:
                 fehler('KOORD', 'Koordinatensystem ohne Pfeilspitzen: %s' % label[:45])
-            # Skalenzahlen aus einer JS-Schablone (${fmt(x)}) zählen ebenfalls
-            zahlen = [t for t in beschriftungen if re.match(r'^[−-]?\d', t) or '${' in t]
+            # Skalenzahlen aus einer JS-Schablone (${fmt(x)}) oder JS-Verkettung ('+fmt(x)+') zählen ebenfalls
+            zahlen = [t for t in beschriftungen if re.match(r'^[−-]?\d', t) or '${' in t or "'+" in t]
             if len(zahlen) < 2:
                 fehler('KOORD', 'Koordinatensystem ohne beschriftete Einheiten: %s' % label[:45])
     for m in re.finditer(r'<svg(?![^>]*(?:role=|aria-hidden=))', h):   # aria-hidden: nur Schmuck (v26)
@@ -1638,6 +2065,23 @@ def pruefe(pfad):
         elif not re.search(r'sessionStorage\s*\.\s*setItem', _skript_bloecke(NS1_BLOCK.sub(' ', eigen))):
             hinweis('NEULADEN1', 'nur Neulade-Schutz Stufe 1 (Prüfergebnisse kommen nach dem Neuladen '
                                  'nicht zurück) – beim Überarbeiten auf Stufe 2 umstellen (TEIL 6.1)')
+    # Neulade-Schutz Stufe 2 als Baustein (Klick-Protokoll, nur Bestandsseiten, TEIL 6.1)
+    if NS2_MARKE in h:
+        n2 = NS2_BLOCK.findall(h)
+        if len(n2) != 1 or h.count(NS2_MARKE) != 1:
+            fehler('NEULADEN', 'Neulade-Schutz Stufe 2 unvollständig oder mehrfach – baustein_neuladeschutz2.html '
+                               'einmal unverändert einsetzen (TEIL 6.1)')
+        elif 'Neulade-Schutz Stufe 2  (%s' % NS2_VERSION not in n2[0] or 'NEULADESCHUTZ2' not in n2[0]:
+            fehler('NEULADEN', 'Neulade-Schutz Stufe 2 verändert oder alte Fassung – Baustein neu einsetzen (TEIL 6.1)')
+        if NS1_MARKE in h:
+            fehler('NEULADEN', 'Neulade-Schutz Stufe 1 und 2 zugleich – Stufe 1 entfernen (TEIL 6.1)')
+        if h.find(NS2_MARKE) > h.find('</head>'):
+            fehler('NEULADEN', 'Neulade-Schutz Stufe 2 gehört in den <head> (nach Dauer-Speicher/Sprache), vor jedes Seitenskript (TEIL 6.1)')
+        # 12.12.2026: nie zusammen mit eigenem Stand der Seite (doppeltes Wiederherstellen beim Neuladen)
+        _ohne = re.sub(r'<!--\s*=+\s*\n?\s*BAUSTEIN:.*?ENDE BAUSTEIN[^>]*-->', '', h, flags=re.S)
+        if 'BAUSTEIN: Schritt-für-Schritt-Engine' in h or len(re.findall(r'sessionStorage', _ohne)) > 1:
+            fehler('NEULADEN', 'Neulade-Schutz Stufe 2 in einer Seite mit eigenem Stand (eigenes sessionStorage bzw. '
+                               'SfS-Engine) – Baustein entfernen, die Seite stellt sich selbst wieder her (TEIL 6.1)')
     # Dauer-Speicher (TEIL 6.2): jede Seite mit sessionStorage, direkt nach <meta charset>, nie EXAM
     ds = DS_BLOCK.findall(h)
     if exam or typ == EXAM_TYP or '/intern/EXAM/' in os.path.abspath(pfad).replace('\\', '/'):
@@ -1707,7 +2151,13 @@ def pruefe(pfad):
             fehler('TREX', 'Dino fehlt – baustein_dino.html einsetzen (8.3)')
     elif FIGUR_TEXT and FIGUR_TEXT not in h:
         fehler('TREX', 'Figur ohne Hinweis „%s“' % FIGUR_TEXT)
-    if '<style>-Block im <head>' in h:
+    # Zwei Fassungen des Kopierfehlers (13.11.2026): „<style>-Block im <head>: -->“ und – ohne
+    # „<style>“ davor – „-Block im <head>: -->“ mit einem zweiten <style> mitten im Style-Block.
+    ohne_komm = re.sub(r'<!--.*?-->|/\*.*?\*/', '', h, flags=re.S)
+    if re.search(r'<style[^>]*>(?:(?!</style>).)*<style[\s>]', ohne_komm, re.S) and 'Block im <head>' not in h:
+        fehler('STYLE', '<style> mitten in einem Style-Block (ein </style> fehlt) – die folgende CSS-Regel wird '
+                        'ungültig und fällt weg')
+    if 'Block im <head>' in h:
         fehler('TREX', 'Dino-CSS samt Kommentarzeile aus baustein_dino.html übernommen – die Regel '
                        '.trex{position:fixed…} wird ungültig, der Dino rutscht ans Seitenende (8.3)')
     if 'backface-visibility' in css and 'min-height' not in css:

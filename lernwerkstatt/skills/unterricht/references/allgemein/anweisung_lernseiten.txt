@@ -328,6 +328,25 @@ Hilfe auf jeder Seite gleich aussieht.
   zum Zustand (TEIL 6): Nach Neuladen oder Kartenwechsel ist sie wieder da, ohne erneute
   Wahl. Karten ohne Stufen (einstufig) zeigen ihre Aufgaben wie bisher sofort.
   `pruefe.py` meldet eine vorausgewählte Stufe oder einen fehlenden Hinweis als `NIVEAUWAHL`.
+  **Bestandsseiten ohne eigene Umsetzung:** Baustein `baustein_niveauwahl.html` (Niveauwahl-Nachrüstung)
+  UNVERÄNDERT vor die Navigationsleiste setzen. Er erkennt die Stufen-Knöpfe am Text (Grundlagen/
+  Fortgeschritten/Profi …), nimmt die Vorauswahl weg, setzt den Hinweis (du/Sie/Englisch) und blendet die
+  Aufgaben bis zum ersten Klick aus. Nach dem Einsetzen testen: Hinweis da, nichts aktiv, Klick zeigt Aufgaben.
+  Seit v1.2 merkt er sich gewählte Leisten (sessionStorage `lw:<Datei>:nv`): Nach dem Neuladen bleibt die
+  Wahl – auch auf Seiten mit eigenem Stand. Er klappt nichts eigenmächtig auf. Nicht in SfS-Seiten (Engine v5
+  setzt die Regel selbst) und nicht in Tests ohne Stufen. Hat eine Seite EINE Stufenleiste für alle Karten mit
+  eigenem Stand je Karte (z. B. KA-Vorbereitung), die Regel lieber seitenintern umsetzen (Standard-Stufe null,
+  Hinweis über der Leiste) statt des Bausteins.
+  Seit v1.3 gilt eine Leiste, nach der in ihrem Block nur noch Beiwerk ohne Aufgaben folgt (z. B. „Aktuell:
+  Grundlagen“), als Teil des umgebenden Blocks – so bleiben auch dort die Aufgaben bis zur Wahl verborgen.
+  Beim Testen prüfen, dass vor der Wahl kein Eingabefeld und keine Aufgabe der Karte sichtbar ist.
+- **Reihenfolge: erst der Bereich, darunter das Niveau (seit 13.12.2026):** Oben steht immer die
+  Wahl, welcher Bereich gerade bearbeitet wird (Reiter/Karten, z. B. „1 Berechnen · 2 Umformen …“),
+  **darunter** die Stufenleiste Grundlagen / Fortgeschritten / Profi samt Hinweis „👇 Wähle die
+  Schwierigkeitsstufe.“. Die Stufenleiste steht nie über den Reitern – auch nicht als seitenweite
+  Leiste. **Bestandsseiten** mit vertauschter Reihenfolge werden nicht eigens umgebaut, sondern beim
+  nächsten Debuggen oder Überarbeiten angeglichen (Leiste unter die Reiter verschieben, Logik
+  unverändert). `pruefe.py` meldet die vertauschte Reihenfolge als Hinweis `NIVEAUORT`.
 - Stufen müssen sich **wirklich** unterscheiden – sonst nur eine oder zwei einblenden.
 - **Geführte Aufgabenkarten dürfen einstufig sein.** Führt eine Karte Schritt für Schritt
   durch genau einen Lösungsweg, lassen sich Grundlagen/Fortgeschritten/Profi dort meist
@@ -856,7 +875,9 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
 - **Wegwahl (Engine v7, 26.11.2026):** Rätsel mit **genau einer** richtigen Antwort möglichst als
   `kurs` statt `wahl` – die Gruppe wählt in der Geschichte einen Weg. `modus: 'fahrzeug'` (Fahrzeug von
   oben mit nummerierten Kurslinien und Steuerrad; `fahrzeug`: boot, uboot, floss, schlitten, kutsche,
-  lore, ballon, rakete; `gelaende` optional; `einsteigen: true` lässt die Gruppe erst einsteigen),
+  lore, ballon, rakete, **kanu** und **haengebruecke** (seit v28.3, 14.12.2026: die Seilschaft steht am
+  Schluchtrand, jede Kurslinie ist eine Hängebrücke aus Planken); `gelaende` optional (wasser, tiefsee,
+  zelle, schnee, land, himmel, weltall, schlucht); `einsteigen: true` lässt die Gruppe erst einsteigen),
   `modus: 'gruppe'` (Personen machen Vorschläge in Sprechblasen; Namen und Frisur über `gruppe`)
   oder `modus: 'wesen'` (Eule, Fuchs, Drache, Roboter, Geist, Zwerg, Golem, Fee, Troll, Organell
   machen Vorschläge). **Seit v16 (29.11.2026) ohne Wegkarte:** Wege mit Weggabelung ergeben nur Sinn,
@@ -1236,12 +1257,43 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   `umfang` (z. B. `6 Doppelstunden`). Damit die Übersicht stimmt, beginnt jeder Stufen-`titel` mit der Stufe und
   nennt danach den Inhalt (z. B. `'🪞 Fortgeschritten A: Spiegeln im Koordinatensystem'`).
 - **Rechnen (Engine ab v1.4, seit 11.12.2026):** Aufgabentyp `rechnen` für schriftliches Addieren,
-  Subtrahieren (Abziehen mit Übertrag wie im Lambacher Schweizer), Multiplizieren und Dividieren (immer mit
-  Rest; ein leeres Rest-Feld zählt als Rest 0): Eingabe im Kästchen-Gitter wie im Heft oder nur das Ergebnis, „🎲 Neue Zahlen“ über `neu`, als
+  Subtrahieren, Multiplizieren und Dividieren (natürliche Zahlen mit Rest; ein leeres Rest-Feld zählt als
+  Rest 0): Eingabe im Kästchen-Gitter wie im Heft oder nur das Ergebnis, „🎲 Neue Zahlen“ über `neu`, als
   letzter Tipp automatisch der Abspieler Schritt für Schritt mit den Zahlen der Aufgabe. Typ `kopf` für
   Kopfrechen-Reihen. Abspieler im Lernteil: `<div class="lw-abspieler" data-op=":" data-z="756,9">`.
   Bei Aufgaben mit `neu` nennen die Tipps keine festen Zahlen. Erste Lernwelt damit: „Expedition
   Rechenland“ (Mathe 5).
+- **Subtrahieren durch Ergänzen (Engine ab v2.1, seit 13.12.2026, Festlegung der Lehrkraft):** In allen
+  Lernwelten wird schriftlich durch **Ergänzen** subtrahiert – wie auf `schriftlich_subtrahieren_ls/_ue`
+  (Kl. 5): von rechts nach links „Von … bis … sind …“; ist unten mehr, bis zur nächsten Zahl mit derselben
+  Einerziffer ergänzen (von 8 bis 12), der Übertrag kommt klein zur nächsten **unteren** Ziffer; bei zwei
+  unteren Zahlen erst die unteren Ziffern und den Übertrag addieren, dann ergänzen. Lernteile, Tipps und
+  Abschlussfragen sprechen genauso. Abziehen nur noch ausdrücklich (`verfahren:'abziehen'` in der Aufgabe
+  bzw. `WELT.verfahren`, im Lernteil `data-verfahren="abziehen"`).
+- **Dezimalzahlen und Brüche (Engine ab v2.1, seit 13.12.2026; erste Lernwelt „Winterexpedition
+  Kommaland“, Mathe 6):** Zahlen mit Komma als Text (`zahlen:['3,5', '12,47']`, im Abspieler
+  `data-z="3,5;12,47"`). Gitter und Abspieler mit eigener Komma-Spalte (Komma unter Komma), fehlende
+  Nachkommastellen als Endnullen in eigenen Kästchen (im Abspieler rot wie im Buch, im Gitter freiwillig),
+  Sprechweise mit Stellenwert („3 Zehntel + 5 Zehntel …“). Multiplizieren: erst ohne Komma, dann Komma
+  setzen (Nachkommastellen zählen); geprüft wird das Ergebnis mit Komma. Dividieren mit Dezimal-Ergebnis
+  (`dezimal:true` oder ein Komma in einer Zahl; Bruch → Dezimalzahl als `zahlen:[3, 8], dezimal:true`):
+  Stellenwertkopf über der Rechnung, führende 0 nicht schreiben, sind die Ziffern verbraucht → Komma ins
+  Ergebnis, Rest umtauschen („1 Einer = 10 Zehntel“), Nullen herunterholen; jede heruntergeholte Ziffer gibt
+  genau eine Ergebnisziffer (Verbindungslinien im Abspieler, passt der Divisor nicht → 0); kommt ein Rest
+  wieder, Abbruch mit Markierung und Ergebnis mit Periodenstrich (17 : 6 = 2,83̅). Ein Komma im Divisor
+  verschiebt der Abspieler zuerst in beiden Zahlen. Das Gitter ist Rechenpapier (in den Zeilen zum Abziehen
+  erscheinen − und Strich von selbst, „‾ Periode markieren“ setzt einen Strich über Ergebnis-Kästchen); das
+  ganze Ergebnis kommt ins **Formeltool** mit Taste Periode (`bauen.py` setzt den Baustein ein).
+  Typ `kopf` vergleicht Werte (Dezimalzahl mit Komma oder Punkt, Bruch).
+  Typ `bruch`: Antwort im **Formeltool** (TEIL 4.7, `baustein_formeltool.html` muss in jeder Seite mit
+  dieser Aufgabe stehen – `bauen.py` setzt es ein), geprüft auf Wertgleichheit, `kuerzen:true` = nur
+  vollständig gekürzt richtig, gemischte Zahlen erlaubt; Dezimalzahl und gleichwertiger Bruch zählen beide
+  (TEIL 0 Nr. 22), außer `darstellung:'bruch' | 'dezimal' | 'gemischt'` verlangt ausdrücklich eine Form
+  (gemischte Zahl mit der Taste oder getippt als `4 3/4`, Formeltool ab v2.3);
+  `periode:true` fragt eine periodische Dezimalzahl ab (Formeltool-Taste Periode, Formeltool ab v2.2).
+  Überträge stehen freiwillig in gestrichelten Kästchen und werden nicht geprüft; beim Multiplizieren ist
+  jedes Kästchen der Teilprodukte beschreibbar.
+  Doku im Baustein.
 - **Station (eine Stufe):** Einstieg im Expeditions-Ton → Lernteil mit vorgemachtem Beispiel →
   Aufgaben mit Prüfen, gestuften Tipps und Leeren → Forscheraufträge 👤/👥/👪 → 📓 Forscherbuch
   (Sicherung im Heft) → 🎤 Expeditionsbericht (höchstens 2 Minuten, drei Leitfragen) →
@@ -1277,8 +1329,9 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   SVG-Beschriftung liegt innerhalb ihrer Grafik.
 
 `pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
-Häkchen doppelt oder zu viele, Verweis auf fehlende Seite), `LWALT` (alte Engine) und `VORAUS`
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine) und `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`).
+
 
 ---
 
@@ -1517,7 +1570,8 @@ zu allen Seiten der eigenen Jahrgangsstufe – ohne dass etwas von Hand gepflegt
   Sek I und Oberstufe passen (3.7).
 - dazu ein schwebender **🏠-Knopf unten links** (der T-Rex bleibt unten rechts, 8.3).
 - **Dino mit Fähnchen (seit v8.1):** Steht der Sprach-Baustein in der Seite, hält der Dino zwei
-  Fähnchen 🇩🇪/🇬🇧 – wie in Storys und auf der Startseite. Nichts einzustellen.
+  Fähnchen 🇩🇪/🇬🇧 – wie in Storys und auf der Startseite. Nichts einzustellen. Seit v8.2 hängen die Fähnchen
+  am sichtbaren Dino-Bild (`.dino-ikon`, sonst `#trex`) – egal, wo und wie groß der Dino steht.
 - **QR-Knopf (seit v7):** schwebend rechts neben dem 🏠-Knopf. Antippen zeigt groß einen
   QR-Code mit der Adresse der Seite (dazu Titel und Adresse), erneutes Antippen schließt
   ihn – so kann die Lehrkraft die Seite am Beamer an die Klasse weitergeben. Der Code wird
@@ -1646,8 +1700,11 @@ erzwingt eine Sprache (Links in sozialen Netzwerken) und wird für die weiteren 
 `_sfs` (Engine v4, seit 11.12.2026: Sprach-Baustein steht in der Vorlage, englische Namen über
 `data-titel-en`/`data-kurz-en`) und `_rbka`, sobald deren Engine zweisprachig ist (bis dahin deutsch).
 **Nicht:** Sprachfächer (Englisch, Deutsch, Französisch, Italienisch, Spanisch, Latein …), Deutsch als
-Fremd-/Zweitsprache (DaF/DaZ) und EXAM-Tests (bleiben deutsch). Bestehende Seiten werden nicht pauschal
-nachgerüstet – nur die Lernwelten und die Storys (außer Sprachfächer).
+Fremd-/Zweitsprache (DaF/DaZ) und EXAM-Tests (bleiben deutsch) – auch dann, wenn die Vorlage (z. B. der
+Lernseiten-Baukasten) den Sprach-Baustein enthält: Er wird dort weggelassen. Bestehende Seiten werden nicht pauschal
+nachgerüstet – nur die Lernwelten, die Storys (außer Sprachfächer) und (seit 12.12.2026) alle Seiten mit
+Niveaustufen, die dabei ohnehin überarbeitet werden. Werkzeug für Bestandsseiten: `zweisprachig.py`
+(sammelt die Texte, setzt die Übersetzung als `data-sp`-Paare, `SP()` und `data-sp-attr` ein).
 
 **Wie – je nach Seitenart:**
 - **Freie Seiten** (`_ls`, `_ue`, `_wt`, `_kavb` …): `baustein_sprache.html` **unverändert** im `<head>`
@@ -1863,6 +1920,8 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
 - **Einfache Form (v1):** keine Verschachtelung. In einem Kästchen steht normaler Text; eine
   Hochzahl im Zähler wird dort als `x^2` getippt. Erweiterungen (z. B. Bruch im Bruch) nur im
   Wartungs-Projekt, mit neuer Versionsnummer und `FT_VERSION` in `pruefe.py`.
+- **Periode (v2.2, seit 13.12.2026):** Taste `periode` – Ziffern unter einem Periodenstrich; „0,8“ + Periode „3“
+  liest `fd.zahl()` als 0,83̅. Nicht in der Standard-Leiste, einschalten mit `tasten:[…, 'periode']`.
 - **Tastenleiste (v2, seit 25.11.2026):** Die Tasten stehen dezent **unter** der Eingabezeile und
   erscheinen erst, wenn das Feld angetippt ist (`leiste: 'immer'` zeigt sie dauerhaft). Die
   Grundlinie des Feldes ist die der Eingabezeile: Steht eine Bezeichnung davor (\(b=\)), bekommt
@@ -2064,7 +2123,12 @@ und beim Neuladen der Seite **nicht verloren gehen**.
   Navigationsleiste einsetzen (Nachrüst-Skript `nachruesten_neuladeschutz.py`). Er sichert nur
   Feldwerte, Häkchen und die offene Karte; Prüfergebnisse kommen nach dem Neuladen nicht
   zurück. Nie in neue Seiten einbauen.
-- Wird eine Bestandsseite überarbeitet, ersetzt Stufe 2 den Stufe-1-Baustein.
+- Wird eine Bestandsseite überarbeitet, ersetzt Stufe 2 den Stufe-1-Baustein: entweder ein eigenes
+  Status-Objekt oder – seit 12.12.2026 – `baustein_neuladeschutz2.html` **unverändert** im `<head>` nach
+  Dauer-Speicher und Sprach-Baustein (Klick-Protokoll: schreibt Klicks, Eingaben und Enter mit, macht
+  `Math.random` je Sitzung wiederholbar und spielt alles nach dem Laden nach). Nur für Bestandsseiten
+  ohne eigenen `sessionStorage`-Stand, nie zusammen mit Stufe 1. Danach einmal prüfen: bedienen, neu
+  laden – alles wieder da (auch Zufallsaufgaben, gewählte Stufe, offene Karte)?
 - `pruefe.py`: `NEULADEN` (kein Schutz, oder Stufe-1-Baustein verändert/mehrfach),
   Hinweis `NEULADEN1` (nur Stufe 1 – beim Überarbeiten umstellen).
 

@@ -1,5 +1,13 @@
 <!-- ======================================================================
-     BAUSTEIN: Gruppenarbeit & Gruppen-Check  v3, 28.11.2026
+     BAUSTEIN: Gruppenarbeit & Gruppen-Check  v4, 13.12.2026
+     v4: zweisprachig Deutsch/Englisch (TEIL 3.9) – alle Texte der Engine folgen dem Sprach-Baustein
+         (SPRACHE.en), Anrede über <body data-anrede="sie">. Die festen Teile A–C stehen nur noch
+         als LEERE Container in der Seite; die Engine füllt sie mit den Texten in der richtigen Sprache
+         und Anrede (nichts mehr von Hand auf „Sie“ umstellen). Container mit eigenem Inhalt (Seiten
+         mit den v3-Teilen) lässt sie unverändert – v4 läuft also auch auf v3-Seiten.
+         Neu im Datenblock: GRUPPE.texte = { ea, pa, ga } (je { de, en } oder Text) für die Zeilen unter
+         der Wahl; ohne texte nimmt die Engine allgemeine Sätze. Steckt unverändert im Lernseiten-Baukasten
+         (baustein_lernseite.html), der GRUPPE aus SEITE.sozialform erzeugt.
      v3: Namensfelder (PA: Person A/B, GA: je Mitglied), Rollen mit Namen (Zeitwächter:in,
          Sprecher:in, Schreiber:in, Prüfer:in, optional Materialwart:in) – auslosen und
          weitergeben, Expertenbuchstaben mit Namen, Platzhalter <span class="gc-name">,
@@ -38,32 +46,34 @@
         data-titel="Expertenphase"></div> – eingeklappt; nur die Zeitwächter:in öffnet sie
         (ihr Name steht in der Kopfzeile). Start/Pause/Zurück, ab 2 min Rest markiert, bei 0 rot.
         data-min = Zeit dieser Phase im Ablaufplan (3.8). Stand übersteht das Neuladen.
+        Zweisprachig (v4): data-titel-en="Expert phase" für den englischen Titel.
 
-     EINBAUEN
+     EINBAUEN (freie Seiten; im Lernseiten-Baukasten erledigt das die Engine)
      a) CSS-Block unten in den <style>-Bereich der Seite (nutzt --h, --hd, --hl, --line,
         --green, --red, --ink der Seite – passt zu Orange und Blau).
-     b) TEIL A (Sozialform-Box) direkt nach </header>, vor die Reiter.
-        Den Rollentext unter „In der Gruppe" an die Methode anpassen.
-     c) TEIL B (Schlüssel + Codebox) in die Gruppen-Check-Karte: Schlüssel VOR die
+     b) TEIL A (leerer Container <section class="gc-box" id="gc-box"></section>) direkt nach
+        </header>, vor die Reiter.
+     c) TEIL B (Schlüssel + Codebox, leere Container) in die Gruppen-Check-Karte: Schlüssel VOR die
         Check-Aufgaben, Codebox DANACH. Check-Karte ist Einzelarbeit („👤 allein").
-     d) TEIL C (Teampunkte-Karte) als eigene Karte nach dem Gruppen-Check.
+     d) TEIL C (Teampunkte-Karte) als eigene Karte nach dem Gruppen-Check; darin der leere
+        Container <div id="gc-rechner"></div>.
      e) Datenblock GRUPPE anpassen und Engine unverändert vor </body> (vor das Seitenskript).
      f) Die Aufgaben-Engine der Seite meldet bei JEDER Check-Aufgabe den ERSTEN Prüfversuch:
            if (window.GC) GC.melde('g1', richtig);    // richtig = true/false; spätere Aufrufe zählen nicht
         Weitere Schnittstellen: GC.sozialform() → 'ea'|'pa'|'ga'|null, GC.groesse() → 1|2|3…7|null,
-        GC.name(i) → Name von Person i (0-basiert), GC.rolle('zeit') → Name, GC.experte('A') → Namen.
+        GC.name(i) → Name von Person i (0-basiert), GC.rolle('zeit') → Name, GC.experte('A') → Namen,
+        GC.T(du, sie, en) → Text in Sprache und Anrede der Seite (v4).
         Bei jeder Änderung der Sozialform feuert document das Ereignis 'gc-sozialform'.
      Ohne Gruppen-Check: TEIL B und C weglassen, GRUPPE.checks = [] – die Sozialform-Wahl
      mit Team, Rollen und Phasen-Uhren funktioniert allein.
-     Oberstufe: <body data-anrede="sie"> – die Engine siezt; die festen Texte in TEIL A–C
-     von Hand auf „Sie" umstellen (ANPASSEN).
+     Oberstufe: <body data-anrede="sie"> – die Engine siezt, auch in den Teilen A–C.
 
      NICHT ÄNDERN: Engine und CSS. Fehler werden hier behoben (Version erhöhen) und dann in
      alle Seiten übertragen, die den Baustein nutzen (pruefe.py meldet alte Fassungen).
      ====================================================================== -->
 
 <style>
-/* ===== BAUSTEIN-CSS: Gruppen-Check (v3, 28.11.2026) ===== */
+/* ===== BAUSTEIN-CSS: Gruppen-Check (v4, 13.12.2026) ===== */
 .gc-box{background:#fff;border:3px solid var(--h);border-radius:12px;padding:12px 16px;margin-bottom:12px}
 .gc-box h2{margin:0 0 8px;font-size:1.15rem;color:var(--hd)}
 .gc-box h3{margin:12px 0 6px;font-size:1.05rem;color:var(--hd)}
@@ -128,88 +138,27 @@ details.gc-uhr-d[open] > summary{border-bottom:1px solid var(--line)}
 .gc-uhr-anz{margin:4px 0;font-size:2.4rem;font-weight:700;color:var(--hd);font-variant-numeric:tabular-nums}
 details.gc-uhr-d.warn .gc-uhr-in{background:var(--hl)}
 details.gc-uhr-d.aus .gc-uhr-anz{background:var(--red);color:#fff;border-radius:10px;padding:2px 12px;display:inline-block}
+.gc-box:empty,.gc-merk:empty{display:none}
 /* ===== ENDE BAUSTEIN-CSS Gruppen-Check ===== */
 </style>
 
-<!-- ===== TEIL A: Sozialform-Wahl (nach </header>) ===== -->
-<section class="gc-box" id="gc-box">
-  <div class="gc-wahl">
-    <h2>Wie arbeitest du heute?</h2>
-    <div class="gc-knoepfe">
-      <button type="button" class="gc-zbtn" data-sf="ea">&#128100; Allein (EA)</button>
-      <button type="button" class="gc-zbtn" data-sf="pa">&#128101; Zu zweit (PA)</button>
-      <button type="button" class="gc-zbtn" data-sf="ga">&#128106; In der Gruppe (GA)</button>
-    </div>
-    <div id="gc-groesse" hidden>
-      <h3>Wie viele seid ihr in der Gruppe?</h3>
-      <div class="gc-zahlwahl">
-        <button type="button" class="gc-zbtn" data-gr="3">3</button>
-        <button type="button" class="gc-zbtn" data-gr="4">4</button>
-        <button type="button" class="gc-zbtn" data-gr="5">5</button>
-        <button type="button" class="gc-zbtn" data-gr="6">6</button>
-        <button type="button" class="gc-zbtn" data-gr="7">7</button>
-      </div>
-    </div>
-  </div>
-  <div class="gc-zeile"><span id="gc-text"></span><button type="button" class="gc-btn sek" id="gc-aendern">ändern</button></div>
-  <!-- ANPASSEN: Texte je Sozialform passend zur Methode der Seite -->
-  <div class="gc-nur-ea"><p style="margin:10px 0 0"><b>Allein:</b> Du bearbeitest alles allein. Wo „zu zweit" oder „in der Gruppe" steht, gibt es einen Auftrag für dich allein.</p></div>
-  <div class="gc-nur-pa"><p style="margin:10px 0 0"><b>Zu zweit:</b> Ihr seid Person A und Person B. A erklärt, B prüft und fragt nach &ndash; bei der nächsten Aufgabe tauscht ihr.</p></div>
-  <div class="gc-nur-ga"><p style="margin:10px 0 0"><b>In der Gruppe:</b> Tragt eure Namen ein. Die Seite verteilt die Rollen. Bei jeder neuen Karte tippt ihr auf &bdquo;Rollen weitergeben&ldquo;. Nur die Zeitwächter:in schaut auf die Uhr.</p></div>
-  <!-- ab v3: Namen, Rollen, Experten – Inhalt erzeugt die Engine -->
-  <div class="gc-team" id="gc-team"></div>
-</section>
+<!-- ===== TEIL A: Sozialform-Wahl (nach </header>) – leer lassen, die Engine füllt ihn (v4) ===== -->
+<section class="gc-box" id="gc-box"></section>
 
 <!-- ===== TEIL D: Phasen-Uhr (ab v3) – auf jede Karte mit Zeitvorgabe, data-min wie im Ablaufplan ===== -->
-<div class="gc-uhr" data-uhr="u1" data-min="10" data-titel="ANPASSEN Phase"></div>
+<div class="gc-uhr" data-uhr="u1" data-min="10" data-titel="ANPASSEN Phase" data-titel-en="ANPASSEN phase"></div>
 
-<!-- ===== TEIL B: Gruppenschlüssel (vor die Check-Aufgaben) ===== -->
-<div class="gc-merk gc-nicht-ea" id="gc-schluessel">
-  <h4>&#128273; Euer Gruppenschlüssel</h4>
-  <p><b>Eine</b> Person aus eurer Gruppe tippt auf „Schlüssel erzeugen" und sagt den Schlüssel an. Alle anderen tippen genau diesen Schlüssel ein. Ohne Schlüssel gibt es keinen Code &ndash; und ein Code gilt nur für eure Gruppe.</p>
-  <div class="gc-eingabe">
-    <input type="text" class="gc-code" id="gc-key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Gruppenschlüssel">
-    <button type="button" class="gc-btn sek" id="gc-key-neu">Schlüssel für unsere Gruppe erzeugen</button>
-  </div>
-  <p id="gc-key-info" style="margin-top:8px"></p>
-</div>
+<!-- ===== TEIL B: Gruppenschlüssel (vor die Check-Aufgaben) – leer lassen ===== -->
+<div class="gc-merk gc-nicht-ea" id="gc-schluessel"></div>
 <!-- … hier die Check-Aufgaben der Seite (erster Versuch zählt, GC.melde) … -->
-<!-- ===== TEIL B: Codebox (nach die Check-Aufgaben) ===== -->
-<p id="gc-offen">Noch nicht alle Aufgaben geprüft &ndash; deine Sterne erscheinen danach hier.</p>
+<!-- ===== TEIL B: Codebox (nach die Check-Aufgaben) – leer lassen ===== -->
+<p id="gc-offen"></p>
 <div class="gc-codebox" id="gc-codebox"></div>
 
-<!-- ===== TEIL C: Teampunkte-Karte (eigene Karte; id/Reiter an die Seite anpassen) ===== -->
+<!-- ===== TEIL C: Teampunkte-Karte (eigene Karte; id/Reiter und Überschrift an die Seite anpassen) ===== -->
 <section class="karte" id="kTEAM">
   <h2>Teampunkte <span class="sf">&#128106; in der Gruppe</span></h2>
-  <div class="stand"><p><b>Wo wir gerade stehen:</b> Jede:r von euch hat beim Gruppen-Check einen Code bekommen. Ein Mitglied gibt jetzt den Gruppenschlüssel und alle Codes ein. Jeder Code darf nur einmal vorkommen.</p></div>
-  <p class="gc-nur-ea"><b>Allein:</b> Die Teampunkte entfallen. Notiere deine Sterne aus dem Gruppen-Check im Heft.</p>
-  <div class="gc-merk" id="gc-regeln"></div>
-  <div class="gc-nicht-ea">
-    <h3>Der Gruppenrechner</h3>
-    <p><b>Euer Gruppenschlüssel:</b></p>
-    <div class="gc-eingabe"><input type="text" class="gc-code" id="gc-re-key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Gruppenschlüssel für den Rechner"></div>
-    <p style="margin-top:12px"><b>Wie viele seid ihr?</b></p>
-    <div class="gc-zahlwahl" id="gc-re-n">
-      <button type="button" class="gc-zbtn" data-n="2">2</button>
-      <button type="button" class="gc-zbtn" data-n="3">3</button>
-      <button type="button" class="gc-zbtn" data-n="4">4</button>
-      <button type="button" class="gc-zbtn" data-n="5">5</button>
-      <button type="button" class="gc-zbtn" data-n="6">6</button>
-      <button type="button" class="gc-zbtn" data-n="7">7</button>
-    </div>
-    <p>Tragt die Codes aller Mitglieder ein:</p>
-    <div class="gc-liste" id="gc-re-liste"></div>
-    <div id="gc-re-praes-box">
-      <p style="margin-top:14px"><b>Präsentationsbonus</b> (tippt die Lehrkraft an):</p>
-      <div class="gc-zahlwahl" id="gc-re-p">
-        <button type="button" class="gc-zbtn" data-p="0">+0</button>
-        <button type="button" class="gc-zbtn" data-p="1">+1</button>
-        <button type="button" class="gc-zbtn" data-p="2">+2</button>
-      </div>
-    </div>
-    <div style="margin-top:14px"><button type="button" class="gc-btn" id="gc-re-btn">&#127942; Teampunkte berechnen</button></div>
-    <div class="gc-erg" id="gc-re-erg"></div>
-  </div>
+  <div id="gc-rechner"></div>
 </section>
 
 <script>
@@ -221,18 +170,21 @@ var GRUPPE = {
   experten: 0,                       /* höchste Zahl an Expertenbuchstaben (z. B. 6 beim Gruppenpuzzle); 0 = keine */
   checks: [ 'g1', 'g2', 'g3', 'g4', 'g5' ],   /* IDs der Check-Aufgaben; [] = kein Gruppen-Check */
   rechnerKarte: 'Karte 7',           /* Name der Teampunkte-Karte, wie im Reiter */
-  praesentation: true                /* Präsentationsbonus 0–2 der Lehrkraft */
+  rechnerKarteEn: 'card 7',          /* v4: dasselbe auf Englisch */
+  praesentation: true,               /* Präsentationsbonus 0–2 der Lehrkraft */
+  texte: null                        /* v4, optional: { ea: { de:'…', en:'…' }, pa: …, ga: … } – Zeilen unter der Wahl */
 };
 /* ===== ENDE ANPASSEN ===== */
 </script>
 
 <script>
 /* ============================================================
-   BAUSTEIN: Gruppen-Check-Engine (v3, 28.11.2026) – nicht ändern
+   BAUSTEIN: Gruppen-Check-Engine (v4, 13.12.2026) – nicht ändern
    ============================================================ */
 (function(){
   "use strict";
-  var KEY = 'gc|' + GRUPPE.key;
+  var GR = window.GRUPPE || {};
+  var KEY = 'gc|' + GR.key;
   var G;
   try { G = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { G = null; }
   G = G || {};
@@ -243,10 +195,78 @@ var GRUPPE = {
   function sichern(){ try { sessionStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} }
   function $(id){ return document.getElementById(id); }
   var SIE = !!(document.body && document.body.getAttribute('data-anrede') === 'sie');
+  var EN = !!(window.SPRACHE && window.SPRACHE.en);
+  /* Text in Sprache und Anrede der Seite: T(du, sie, en); sie/en dürfen fehlen */
+  function T(du, sie, en){ return EN ? (en != null ? en : du) : (SIE && sie != null ? sie : du); }
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function zahlText(x){ var s = String(Math.round(x * 10) / 10); return EN ? s : s.replace('.', ','); }
+  function wahlText(w){ if (w == null) return ''; if (typeof w === 'string') return w; return EN ? (w.en != null ? w.en : w.de) : (SIE && w.sie != null ? w.sie : w.de); }
+  function leer(el){ return el && !el.innerHTML.replace(/<!--[\s\S]*?-->/g, '').trim(); }
+
+  /* ---------- v4: leere Teile A–C mit Text füllen ---------- */
+  var STD = {
+    ea: { de:'<b>Allein:</b> Du bearbeitest alles allein. Wo „zu zweit“ oder „in der Gruppe“ steht, gibt es einen eigenen Auftrag für dich.',
+          sie:'<b>Allein:</b> Sie bearbeiten alles allein. Wo „zu zweit“ oder „in der Gruppe“ steht, gibt es einen eigenen Auftrag für Sie.',
+          en:'<b>On your own:</b> You work on everything alone. Where it says “in pairs” or “in a group”, there is a separate task for you.' },
+    pa: { de:'<b>Zu zweit:</b> Ihr seid Person A und Person B. A erklärt, B prüft und fragt nach – bei der nächsten Aufgabe tauscht ihr.',
+          sie:'<b>Zu zweit:</b> Sie sind Person A und Person B. A erklärt, B prüft und fragt nach – bei der nächsten Aufgabe tauschen Sie.',
+          en:'<b>In pairs:</b> You are person A and person B. A explains, B checks and asks questions – swap for the next task.' },
+    ga: { de:'<b>In der Gruppe:</b> Tragt eure Namen ein. Die Seite verteilt die Rollen. Bei jeder neuen Karte tippt ihr auf „Rollen weitergeben“. Nur die Zeitwächter:in schaut auf die Uhr.',
+          sie:'<b>In der Gruppe:</b> Tragen Sie Ihre Namen ein. Die Seite verteilt die Rollen. Bei jeder neuen Karte tippen Sie auf „Rollen weitergeben“. Nur die Zeitwächter:in schaut auf die Uhr.',
+          en:'<b>In a group:</b> Enter your names. The page hands out the roles. On every new card, tap “Pass roles on”. Only the timekeeper looks at the clock.' }
+  };
+  function teilA(){
+    var box = $('gc-box'); if (!leer(box)) return;
+    var tx = GR.texte || {};
+    var h = '<div class="gc-wahl"><h2>' + T('Wie arbeitest du heute?', 'Wie arbeiten Sie heute?', 'How are you working today?') + '</h2>' +
+      '<div class="gc-knoepfe">' +
+      '<button type="button" class="gc-zbtn" data-sf="ea">&#128100; ' + T('Allein (EA)', null, 'On my own') + '</button>' +
+      '<button type="button" class="gc-zbtn" data-sf="pa">&#128101; ' + T('Zu zweit (PA)', null, 'In pairs') + '</button>' +
+      '<button type="button" class="gc-zbtn" data-sf="ga">&#128106; ' + T('In der Gruppe (GA)', null, 'In a group') + '</button></div>' +
+      '<div id="gc-groesse" hidden><h3>' + T('Wie viele seid ihr in der Gruppe?', 'Wie viele Personen sind Sie in der Gruppe?', 'How many people are in your group?') + '</h3><div class="gc-zahlwahl">';
+    for (var n = 3; n <= 7; n++) h += '<button type="button" class="gc-zbtn" data-gr="' + n + '">' + n + '</button>';
+    h += '</div></div></div>' +
+      '<div class="gc-zeile"><span id="gc-text"></span><button type="button" class="gc-btn sek" id="gc-aendern">' + T('ändern', null, 'change') + '</button></div>';
+    [ 'ea', 'pa', 'ga' ].forEach(function(k){
+      h += '<div class="gc-nur-' + k + '"><p style="margin:10px 0 0">' + (tx[k] ? wahlText(tx[k]) : wahlText(STD[k])) + '</p></div>';
+    });
+    h += '<div class="gc-team" id="gc-team"></div>';
+    box.innerHTML = h;
+  }
+  function teilB(){
+    var s = $('gc-schluessel');
+    if (leer(s)) s.innerHTML = '<h4>&#128273; ' + T('Euer Gruppenschlüssel', 'Ihr Gruppenschlüssel', 'Your group key') + '</h4>' +
+      '<p>' + T('<b>Eine</b> Person aus eurer Gruppe tippt auf „Schlüssel erzeugen“ und sagt den Schlüssel an. Alle anderen tippen genau diesen Schlüssel ein. Ohne Schlüssel gibt es keinen Code – und ein Code gilt nur für eure Gruppe.',
+                '<b>Eine</b> Person aus Ihrer Gruppe tippt auf „Schlüssel erzeugen“ und sagt den Schlüssel an. Alle anderen tippen genau diesen Schlüssel ein. Ohne Schlüssel gibt es keinen Code – und ein Code gilt nur für Ihre Gruppe.',
+                '<b>One</b> person in your group taps “Create key” and reads the key out. Everyone else types in exactly this key. Without a key there is no code – and a code only works for your group.') + '</p>' +
+      '<div class="gc-eingabe"><input type="text" class="gc-code" id="gc-key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + T('Gruppenschlüssel', null, 'Group key') + '">' +
+      '<button type="button" class="gc-btn sek" id="gc-key-neu">' + T('Schlüssel für unsere Gruppe erzeugen', null, 'Create a key for our group') + '</button></div>' +
+      '<p id="gc-key-info" style="margin-top:8px"></p>';
+    var o = $('gc-offen');
+    if (o && !o.innerHTML.trim()) o.innerHTML = T('Noch nicht alle Aufgaben geprüft – deine Sterne erscheinen danach hier.', 'Noch nicht alle Aufgaben geprüft – Ihre Sterne erscheinen danach hier.', 'Not all tasks have been checked yet – your stars will appear here afterwards.');
+  }
+  function teilC(){
+    var r = $('gc-rechner'); if (!leer(r)) return;
+    var h = '<div class="stand"><p>' + T('<b>Wo wir gerade stehen:</b> Jede:r von euch hat beim Gruppen-Check einen Code bekommen. Ein Mitglied gibt jetzt den Gruppenschlüssel und alle Codes ein. Jeder Code darf nur einmal vorkommen.',
+      '<b>Wo wir gerade stehen:</b> Jede:r von Ihnen hat beim Gruppen-Check einen Code bekommen. Ein Mitglied gibt jetzt den Gruppenschlüssel und alle Codes ein. Jeder Code darf nur einmal vorkommen.',
+      '<b>Where we are:</b> Each of you got a code in the group check. One member now enters the group key and all codes. Each code may only appear once.') + '</p></div>' +
+      '<p class="gc-nur-ea">' + T('<b>Allein:</b> Die Teampunkte entfallen. Notiere deine Sterne aus dem Gruppen-Check im Heft.', '<b>Allein:</b> Die Teampunkte entfallen. Notieren Sie Ihre Sterne aus dem Gruppen-Check im Heft.', '<b>On your own:</b> There are no team points. Write your stars from the group check in your exercise book.') + '</p>' +
+      '<div class="gc-merk" id="gc-regeln"></div><div class="gc-nicht-ea"><h3>' + T('Der Gruppenrechner', null, 'The group calculator') + '</h3>' +
+      '<p><b>' + T('Euer Gruppenschlüssel:', 'Ihr Gruppenschlüssel:', 'Your group key:') + '</b></p>' +
+      '<div class="gc-eingabe"><input type="text" class="gc-code" id="gc-re-key" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + T('Gruppenschlüssel für den Rechner', null, 'Group key for the calculator') + '"></div>' +
+      '<p style="margin-top:12px"><b>' + T('Wie viele seid ihr?', 'Wie viele Personen sind Sie?', 'How many of you are there?') + '</b></p><div class="gc-zahlwahl" id="gc-re-n">';
+    for (var n = 2; n <= 7; n++) h += '<button type="button" class="gc-zbtn" data-n="' + n + '">' + n + '</button>';
+    h += '</div><p>' + T('Tragt die Codes aller Mitglieder ein:', 'Tragen Sie die Codes aller Mitglieder ein:', 'Enter the codes of all members:') + '</p><div class="gc-liste" id="gc-re-liste"></div>' +
+      '<div id="gc-re-praes-box"><p style="margin-top:14px"><b>' + T('Präsentationsbonus', null, 'Presentation bonus') + '</b> ' + T('(tippt die Lehrkraft an):', null, '(the teacher taps it):') + '</p><div class="gc-zahlwahl" id="gc-re-p">' +
+      '<button type="button" class="gc-zbtn" data-p="0">+0</button><button type="button" class="gc-zbtn" data-p="1">+1</button><button type="button" class="gc-zbtn" data-p="2">+2</button></div></div>' +
+      '<div style="margin-top:14px"><button type="button" class="gc-btn" id="gc-re-btn">&#127942; ' + T('Teampunkte berechnen', null, 'Calculate team points') + '</button></div>' +
+      '<div class="gc-erg" id="gc-re-erg"></div></div>';
+    r.innerHTML = h;
+  }
+  teilA(); teilB(); teilC();
 
   /* ---------- Sozialform ---------- */
-  var NAME = { ea:'allein (EA)', pa:'zu zweit (PA)', ga:'in der Gruppe (GA)' };
+  var NAME = { ea:T('allein (EA)', null, 'on your own'), pa:T('zu zweit (PA)', null, 'in pairs'), ga:T('in der Gruppe (GA)', null, 'in a group') };
   function groesse(){ return G.sf === 'ea' ? 1 : G.sf === 'pa' ? 2 : G.sf === 'ga' ? G.gr : null; }
   function sfZeig(){
     var box = $('gc-box'); if (!box) return;
@@ -255,10 +275,10 @@ var GRUPPE = {
     b.classList.remove('sf-ea', 'sf-pa', 'sf-ga', 'gr-3', 'gr-4', 'gr-5', 'gr-6', 'gr-7');
     if (fertig) { b.classList.add('sf-' + G.sf); if (G.sf === 'ga') b.classList.add('gr-' + G.gr); }
     box.classList.toggle('gewaehlt', !!fertig);
-    $('gc-groesse').hidden = G.sf !== 'ga';
+    if ($('gc-groesse')) $('gc-groesse').hidden = G.sf !== 'ga';
     box.querySelectorAll('[data-sf]').forEach(function(x){ x.classList.toggle('aktiv', x.getAttribute('data-sf') === G.sf); });
     box.querySelectorAll('[data-gr]').forEach(function(x){ x.classList.toggle('aktiv', +x.getAttribute('data-gr') === G.gr); });
-    $('gc-text').innerHTML = fertig ? (SIE ? 'Sie arbeiten: <b>' : 'Du arbeitest: <b>') + NAME[G.sf] + (G.sf === 'ga' ? ', ' + G.gr + ' Personen' : '') + '</b>' : '';
+    if ($('gc-text')) $('gc-text').innerHTML = fertig ? T('Du arbeitest: <b>', 'Sie arbeiten: <b>', 'You are working: <b>') + NAME[G.sf] + (G.sf === 'ga' ? ', ' + G.gr + T(' Personen', null, ' people') : '') + '</b>' : '';
     teamBau();
     try { document.dispatchEvent(new CustomEvent('gc-sozialform', { detail:{ sf:G.sf, groesse:groesse() } })); } catch (e) {}
   }
@@ -273,21 +293,21 @@ var GRUPPE = {
     $('gc-box').querySelectorAll('[data-gr]').forEach(function(x){
       x.addEventListener('click', function(){ G.gr = +x.getAttribute('data-gr'); G.rech.n = G.gr; sfZeig(); reBau(); codeZeig(); sichern(); });
     });
-    $('gc-aendern').addEventListener('click', function(){ G.sf = null; G.gr = null; sfZeig(); sichern(); });
+    if ($('gc-aendern')) $('gc-aendern').addEventListener('click', function(){ G.sf = null; G.gr = null; sfZeig(); sichern(); });
   }
 
   /* ---------- Code (Gruppenschlüssel + Prüfsumme) ----------
      7 Zeichen: 3 Zufallszeichen, 1 verschlüsseltes Sterne-Zeichen, 3 Prüfzeichen.
      Prüfsumme hängt von Schlüssel und Seite ab. */
   var ZEICHEN = 'ACDEFGHJKMNPQRTUVWXY3479', NZ = ZEICHEN.length;
-  var CHECKS = GRUPPE.checks || [], MAXS = CHECKS.length;
-  var MAXP = GRUPPE.praesentation ? 2 : 0;
+  var CHECKS = GR.checks || [], MAXS = CHECKS.length;
+  var MAXP = GR.praesentation ? 2 : 0;
   var SCHWELLE = Math.ceil(MAXS * 0.6);
   function streu(str){ var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
   function norm(c){ return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
   function gueltig(k){ k = norm(k); if (k.length !== 3) return false; for (var i = 0; i < 3; i++) if (ZEICHEN.indexOf(k.charAt(i)) < 0) return false; return true; }
   function baueCode(schl, r, s){
-    var basis = GRUPPE.key + '|' + norm(schl) + '|' + r.join('.');
+    var basis = GR.key + '|' + norm(schl) + '|' + r.join('.');
     var h = streu(basis), sz = (h % NZ + 7 * s) % NZ, p = streu(basis + '|' + s + '#');
     var k0 = p % NZ, k1 = Math.floor(p / NZ) % NZ, k2 = Math.floor(p / (NZ * NZ)) % NZ;
     var t = [ r[0], k0, sz, r[1], k1, r[2], k2 ].map(function(i){ return ZEICHEN.charAt(i); }).join('');
@@ -299,21 +319,21 @@ var GRUPPE = {
     var idx = [];
     for (var i = 0; i < 7; i++) { var j = ZEICHEN.indexOf(c.charAt(i)); if (j < 0) return null; idx.push(j); }
     var r = [ idx[0], idx[3], idx[5] ];
-    var h = streu(GRUPPE.key + '|' + norm(schl) + '|' + r.join('.'));
+    var h = streu(GR.key + '|' + norm(schl) + '|' + r.join('.'));
     var s = (((idx[2] - h % NZ) % NZ + NZ) % NZ * 7) % NZ;   /* 7 ist zu sich selbst invers (mod 24) */
     if (s > MAXS) return null;
     return baueCode(schl, r, s).replace('-', '') === c ? s : null;
   }
   function sterneText(s){ var t = ''; for (var i = 0; i < MAXS; i++) t += i < s ? '&#11088;' : '&#9734;'; return t; }
-  function komma(x){ return String(Math.round(x * 10) / 10).replace('.', ','); }
+  var RKARTE = EN ? (GR.rechnerKarteEn || GR.rechnerKarte || '') : (GR.rechnerKarte || '');
 
   /* ---------- Gruppenschlüssel + Codebox ---------- */
   function keyZeig(){
     var inp = $('gc-key'), info = $('gc-key-info'); if (!inp) return;
     inp.value = G.key || '';
     if (!G.key) info.innerHTML = '';
-    else if (!gueltig(G.key)) info.innerHTML = '&#10007; Ein Schlüssel hat genau 3 Zeichen. Bitte genau abschreiben.';
-    else info.innerHTML = G.keyNeu ? (SIE ? '&#10004; Diesen Schlüssel sagen Sie Ihrer Gruppe an: <b>' : '&#10004; Diesen Schlüssel sagst du deiner Gruppe an: <b>') + norm(G.key) + '</b>' : '&#10004; Schlüssel eingetragen.';
+    else if (!gueltig(G.key)) info.innerHTML = '&#10007; ' + T('Ein Schlüssel hat genau 3 Zeichen. Bitte genau abschreiben.', null, 'A key has exactly 3 characters. Please copy it exactly.');
+    else info.innerHTML = G.keyNeu ? '&#10004; ' + T('Diesen Schlüssel sagst du deiner Gruppe an: <b>', 'Diesen Schlüssel sagen Sie Ihrer Gruppe an: <b>', 'Read this key out to your group: <b>') + norm(G.key) + '</b>' : '&#10004; ' + T('Schlüssel eingetragen.', null, 'Key entered.');
   }
   if ($('gc-key')) {
     $('gc-key').addEventListener('input', function(){ G.key = norm(this.value).slice(0, 3); G.keyNeu = false; $('gc-key-info').innerHTML = ''; sichern(); codeZeig(); });
@@ -331,12 +351,12 @@ var GRUPPE = {
     var s = CHECKS.reduce(function(a, id){ return a + G.erster[id]; }, 0);
     if (!G.code || G.code.s !== s) { G.code = { s:s, r:[0, 1, 2].map(function(){ return Math.floor(Math.random() * NZ); }) }; sichern(); }
     if (off) off.style.display = 'none';
-    var h = '<p class="gc-sterne">' + sterneText(s) + '</p><p><b>' + (SIE ? 'Ihre Sterne: ' : 'Deine Sterne: ') + s + ' von ' + MAXS + '</b> (erster Versuch).</p>';
-    if (G.sf === 'ea') h += SIE ? '<p>Notieren Sie Ihre Sterne im Heft. Sie können die Aufgaben jetzt mit den Tipps weiterüben.</p>' : '<p>Notiere deine Sterne im Heft. Wenn du willst, kannst du die Aufgaben jetzt mit den Tipps weiterüben.</p>';
-    else if (!gueltig(G.key)) h += SIE ? '<p><b>Ihr Code fehlt noch:</b> Tragen Sie oben den Gruppenschlüssel ein. Dann erscheint Ihr Code hier.</p>' : '<p><b>Dein Code fehlt noch:</b> Trage oben euren Gruppenschlüssel ein. Dann erscheint dein Code hier.</p>';
-    else h += (SIE ? '<p>Ihr Code für den Gruppenrechner (Gruppenschlüssel ' : '<p>Dein Code für den Gruppenrechner (Gruppenschlüssel ') + norm(G.key) + '):</p><p class="gc-codetext">' + baueCode(G.key, G.code.r, s) + '</p>' +
-      (SIE ? '<p>Geben Sie diesen Code an das Mitglied, das den Gruppenrechner auf ' : '<p>Gib diesen Code an das Mitglied, das den Gruppenrechner auf ') + GRUPPE.rechnerKarte +
-      (SIE ? ' bedient. Der Code gilt nur für Ihre Gruppe und nur einmal. Sie können die Aufgaben jetzt mit den Tipps weiterüben.</p>' : ' bedient. Der Code gilt nur für deine Gruppe und nur einmal. Wenn du willst, kannst du die Aufgaben jetzt mit den Tipps weiterüben.</p>');
+    var h = '<p class="gc-sterne">' + sterneText(s) + '</p><p><b>' + T('Deine Sterne: ', 'Ihre Sterne: ', 'Your stars: ') + s + T(' von ', null, ' of ') + MAXS + '</b> ' + T('(erster Versuch).', null, '(first attempt).') + '</p>';
+    if (G.sf === 'ea') h += '<p>' + T('Notiere deine Sterne im Heft. Wenn du willst, kannst du die Aufgaben jetzt mit den Tipps weiterüben.', 'Notieren Sie Ihre Sterne im Heft. Sie können die Aufgaben jetzt mit den Tipps weiterüben.', 'Write your stars in your exercise book. If you like, you can now keep practising the tasks with the hints.') + '</p>';
+    else if (!gueltig(G.key)) h += '<p>' + T('<b>Dein Code fehlt noch:</b> Trage oben euren Gruppenschlüssel ein. Dann erscheint dein Code hier.', '<b>Ihr Code fehlt noch:</b> Tragen Sie oben den Gruppenschlüssel ein. Dann erscheint Ihr Code hier.', '<b>Your code is still missing:</b> Enter your group key above. Then your code appears here.') + '</p>';
+    else h += '<p>' + T('Dein Code für den Gruppenrechner (Gruppenschlüssel ', 'Ihr Code für den Gruppenrechner (Gruppenschlüssel ', 'Your code for the group calculator (group key ') + norm(G.key) + '):</p><p class="gc-codetext">' + baueCode(G.key, G.code.r, s) + '</p>' +
+      '<p>' + T('Gib diesen Code an das Mitglied, das den Gruppenrechner auf ', 'Geben Sie diesen Code an das Mitglied, das den Gruppenrechner auf ', 'Give this code to the member who uses the group calculator on ') + esc(RKARTE) +
+      T(' bedient. Der Code gilt nur für deine Gruppe und nur einmal. Wenn du willst, kannst du die Aufgaben jetzt mit den Tipps weiterüben.', ' bedient. Der Code gilt nur für Ihre Gruppe und nur einmal. Sie können die Aufgaben jetzt mit den Tipps weiterüben.', '. The code only works for your group and only once. If you like, you can now keep practising the tasks with the hints.') + '</p>';
     box.innerHTML = h; box.classList.add('zeig');
   }
 
@@ -344,12 +364,14 @@ var GRUPPE = {
   function regelnZeig(){
     var r = $('gc-regeln'); if (!r) return;
     var max = MAXS + 1 + MAXP;
-    r.innerHTML = '<h4>&#127942; So zählen die Teampunkte</h4><ol>' +
-      '<li><b>Sterne:</b> Jede:r holt beim Gruppen-Check 0 bis ' + MAXS + ' Sterne. Es zählt der erste Versuch.</li>' +
-      '<li><b>Teamwert:</b> Alle Sterne werden zusammengezählt. Das Mitglied mit den <b>wenigsten</b> Sternen zählt dabei <b>doppelt</b>. Dann wird durch (Anzahl der Mitglieder + 1) geteilt. Höchstens ' + MAXS + '.</li>' +
-      '<li><b>+1 Bonus „Alle dabei":</b> wenn jedes Mitglied mindestens ' + SCHWELLE + ' Sterne hat.</li>' +
-      (MAXP ? '<li><b>+0, +1 oder +2 Präsentationsbonus:</b> vergibt die Lehrkraft nach dem Vortrag.</li>' : '') +
-      '</ol><p>Höchstens sind ' + MAXS + ' + 1' + (MAXP ? ' + ' + MAXP : '') + ' = ' + max + ' Teampunkte möglich. Große und kleine Gruppen haben die gleichen Chancen. Es lohnt sich, dass <b>alle</b> es verstehen &ndash; ' + (SIE ? 'helfen Sie sich also gegenseitig!' : 'also helft euch gegenseitig!') + '</p>';
+    r.innerHTML = '<h4>&#127942; ' + T('So zählen die Teampunkte', null, 'How the team points work') + '</h4><ol>' +
+      '<li>' + T('<b>Sterne:</b> Jede:r holt beim Gruppen-Check 0 bis ' + MAXS + ' Sterne. Es zählt der erste Versuch.', null, '<b>Stars:</b> Everyone gets 0 to ' + MAXS + ' stars in the group check. The first attempt counts.') + '</li>' +
+      '<li>' + T('<b>Teamwert:</b> Alle Sterne werden zusammengezählt. Das Mitglied mit den <b>wenigsten</b> Sternen zählt dabei <b>doppelt</b>. Dann wird durch (Anzahl der Mitglieder + 1) geteilt. Höchstens ' + MAXS + '.', null,
+                 '<b>Team score:</b> All stars are added up. The member with the <b>fewest</b> stars counts <b>twice</b>. Then the sum is divided by (number of members + 1). At most ' + MAXS + '.') + '</li>' +
+      '<li>' + T('<b>+1 Bonus „Alle dabei“:</b> wenn jedes Mitglied mindestens ' + SCHWELLE + ' Sterne hat.', null, '<b>+1 bonus “Everyone on board”:</b> if every member has at least ' + SCHWELLE + ' stars.') + '</li>' +
+      (MAXP ? '<li>' + T('<b>+0, +1 oder +2 Präsentationsbonus:</b> vergibt die Lehrkraft nach dem Vortrag.', null, '<b>+0, +1 or +2 presentation bonus:</b> given by the teacher after the presentation.') + '</li>' : '') +
+      '</ol><p>' + T('Höchstens sind ', null, 'At most ') + MAXS + ' + 1' + (MAXP ? ' + ' + MAXP : '') + ' = ' + max + T(' Teampunkte möglich. Große und kleine Gruppen haben die gleichen Chancen. Es lohnt sich, dass <b>alle</b> es verstehen – ', null, ' team points are possible. Large and small groups have the same chances. It pays off if <b>everyone</b> understands it – ') +
+      T('also helft euch gegenseitig!', 'helfen Sie sich also gegenseitig!', 'so help each other!') + '</p>';
     if ($('gc-re-praes-box')) $('gc-re-praes-box').hidden = !MAXP;
   }
   function reBau(){
@@ -359,10 +381,10 @@ var GRUPPE = {
     liste.innerHTML = '';
     for (var i = 0; i < n; i++) (function(i){
       var z = document.createElement('div'); z.className = 'gc-mzeile';
-      z.innerHTML = '<span class="gc-mname">Mitglied ' + (i + 1) + '</span>';
+      z.innerHTML = '<span class="gc-mname">' + T('Mitglied ', null, 'Member ') + (i + 1) + '</span>';
       var inp = document.createElement('input');
       inp.type = 'text'; inp.className = 'gc-code'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'characters');
-      inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', 'Code von Mitglied ' + (i + 1));
+      inp.setAttribute('spellcheck', 'false'); inp.setAttribute('aria-label', T('Code von Mitglied ', null, 'Code of member ') + (i + 1));
       inp.value = G.rech.codes[i] || '';
       inp.addEventListener('input', function(){ G.rech.codes[i] = inp.value; sichern(); });
       z.appendChild(inp); liste.appendChild(z);
@@ -372,13 +394,13 @@ var GRUPPE = {
   }
   function rechne(){
     var erg = $('gc-re-erg'), n = G.rech.n || 4, sterne = [], h = '', fehler = false, gesehen = {};
-    if (!gueltig(G.rech.key)) { erg.innerHTML = SIE ? '<div class="gc-erow bad">&#10007; Tragen Sie zuerst den Gruppenschlüssel (3 Zeichen) ein.</div>' : '<div class="gc-erow bad">&#10007; Tragt zuerst euren Gruppenschlüssel (3 Zeichen) ein.</div>'; erg.classList.add('zeig'); return; }
+    if (!gueltig(G.rech.key)) { erg.innerHTML = '<div class="gc-erow bad">&#10007; ' + T('Tragt zuerst euren Gruppenschlüssel (3 Zeichen) ein.', 'Tragen Sie zuerst den Gruppenschlüssel (3 Zeichen) ein.', 'First enter your group key (3 characters).') + '</div>'; erg.classList.add('zeig'); return; }
     for (var i = 0; i < n; i++) {
-      var c = norm(G.rech.codes[i]), s = liesCode(c, G.rech.key);
-      if (c && gesehen[c]) { fehler = true; h += '<div class="gc-erow bad">&#10007; Mitglied ' + (i + 1) + ': Dieser Code wurde schon bei Mitglied ' + gesehen[c] + ' eingegeben. Jede:r hat einen eigenen Code.</div>'; continue; }
+      var c = norm(G.rech.codes[i]), s = liesCode(c, G.rech.key), wer = T('Mitglied ', null, 'Member ') + (i + 1);
+      if (c && gesehen[c]) { fehler = true; h += '<div class="gc-erow bad">&#10007; ' + wer + T(': Dieser Code wurde schon bei Mitglied ', null, ': This code was already entered for member ') + gesehen[c] + T(' eingegeben. Jede:r hat einen eigenen Code.', null, '. Everyone has their own code.') + '</div>'; continue; }
       if (c) gesehen[c] = i + 1;
-      if (s === null) { fehler = true; h += '<div class="gc-erow bad">&#10007; Mitglied ' + (i + 1) + ': Dieser Code ist ungültig oder gehört nicht zu eurem Gruppenschlüssel. Bitte genau abschreiben.</div>'; }
-      else { sterne.push(s); h += '<div class="gc-erow neutral">Mitglied ' + (i + 1) + ': &#10004; Code gültig</div>'; }   /* keine Einzelsterne zeigen (TEIL 2.10) */
+      if (s === null) { fehler = true; h += '<div class="gc-erow bad">&#10007; ' + wer + T(': Dieser Code ist ungültig oder gehört nicht zu eurem Gruppenschlüssel. Bitte genau abschreiben.', ': Dieser Code ist ungültig oder gehört nicht zu Ihrem Gruppenschlüssel. Bitte genau abschreiben.', ': This code is not valid or does not belong to your group key. Please copy it exactly.') + '</div>'; }
+      else { sterne.push(s); h += '<div class="gc-erow neutral">' + wer + ': &#10004; ' + T('Code gültig', null, 'code valid') + '</div>'; }   /* keine Einzelsterne zeigen (TEIL 2.10) */
     }
     if (fehler) { erg.innerHTML = h; erg.classList.add('zeig'); return; }
     var summe = sterne.reduce(function(a, b){ return a + b; }, 0), min = Math.min.apply(null, sterne);
@@ -386,12 +408,12 @@ var GRUPPE = {
     var gesamt = team + alle + (p === null ? 0 : p);
     var maxGes = MAXS + 1 + MAXP, bezug = p === null ? MAXS + 1 : maxGes;
     var anteil = Math.round(gesamt / bezug * 100);
-    h += '<div class="gc-erow neutral"><b>Teamwert:</b> ' + komma(team) + ' <span class="gc-von">von höchstens ' + MAXS + '</span></div>';
-    h += '<div class="gc-erow ' + (alle ? 'ok' : 'neutral') + '"><b>Bonus „Alle dabei":</b> ' + (alle ? '+1 von 1 &ndash; alle haben mindestens ' + SCHWELLE + ' Sterne!' : '+0 von 1 &ndash; nicht alle haben mindestens ' + SCHWELLE + ' Sterne.') + '</div>';
-    if (MAXP) h += '<div class="gc-erow neutral"><b>Präsentationsbonus:</b> ' + (p === null ? 'noch offen (höchstens +' + MAXP + ') &ndash; die Lehrkraft tippt ihn nach dem Vortrag an.' : '+' + p + ' von ' + MAXP) + '</div>';
-    h += '<div class="gc-gesamt">&#127942; Teampunkte: ' + komma(gesamt) + ' <span class="gc-von">von ' + bezug + ' möglichen' + (p === null ? ' (ohne Präsentationsbonus; mit Bonus höchstens ' + maxGes + ')' : '') + '</span>' +
-      '<div class="gc-balken" role="img" aria-label="' + komma(gesamt) + ' von ' + bezug + ' Teampunkten"><div style="width:' + Math.min(100, anteil) + '%"></div></div>' +
-      '<p class="gc-prozent">Das sind ' + anteil + '&nbsp;% der möglichen Punkte.</p></div>';
+    h += '<div class="gc-erow neutral"><b>' + T('Teamwert:', null, 'Team score:') + '</b> ' + zahlText(team) + ' <span class="gc-von">' + T('von höchstens ', null, 'of at most ') + MAXS + '</span></div>';
+    h += '<div class="gc-erow ' + (alle ? 'ok' : 'neutral') + '"><b>' + T('Bonus „Alle dabei“:', null, 'Bonus “Everyone on board”:') + '</b> ' + (alle ? T('+1 von 1 – alle haben mindestens ', null, '+1 of 1 – everyone has at least ') + SCHWELLE + T(' Sterne!', null, ' stars!') : T('+0 von 1 – nicht alle haben mindestens ', null, '+0 of 1 – not everyone has at least ') + SCHWELLE + T(' Sterne.', null, ' stars.')) + '</div>';
+    if (MAXP) h += '<div class="gc-erow neutral"><b>' + T('Präsentationsbonus:', null, 'Presentation bonus:') + '</b> ' + (p === null ? T('noch offen (höchstens +', null, 'still open (at most +') + MAXP + T(') – die Lehrkraft tippt ihn nach dem Vortrag an.', null, ') – the teacher taps it after the presentation.') : '+' + p + T(' von ', null, ' of ') + MAXP) + '</div>';
+    h += '<div class="gc-gesamt">&#127942; ' + T('Teampunkte: ', null, 'Team points: ') + zahlText(gesamt) + ' <span class="gc-von">' + T('von ', null, 'of ') + bezug + T(' möglichen', null, ' possible') + (p === null ? T(' (ohne Präsentationsbonus; mit Bonus höchstens ', null, ' (without presentation bonus; with bonus at most ') + maxGes + ')' : '') + '</span>' +
+      '<div class="gc-balken" role="img" aria-label="' + zahlText(gesamt) + T(' von ', null, ' of ') + bezug + T(' Teampunkten', null, ' team points') + '"><div style="width:' + Math.min(100, anteil) + '%"></div></div>' +
+      '<p class="gc-prozent">' + T('Das sind ', null, 'That is ') + anteil + '&nbsp;% ' + T('der möglichen Punkte.', null, 'of the possible points.') + '</p></div>';
     erg.innerHTML = h; erg.classList.add('zeig');
   }
   if ($('gc-re-liste')) {
@@ -407,16 +429,16 @@ var GRUPPE = {
 
   /* ---------- Team: Namen, Rollen, Experten (v3) ---------- */
   var ROLLEN = {
-    zeit:      { t:'&#9201;&#65039; Zeitwächter:in', a:'schaut als Einzige:r auf die Phasen-Uhr und sagt bei 2 Minuten und am Ende Bescheid' },
-    sprecher:  { t:'&#127908; Sprecher:in',  a:'stellt das Ergebnis vor' },
-    schreiber: { t:'&#9999;&#65039; Schreiber:in', a:'hält das gemeinsame Ergebnis fest' },
-    pruefer:   { t:'&#9989; Prüfer:in',      a:'fragt nach, ob alle es verstanden haben' },
-    material:  { t:'&#128230; Materialwart:in', a:'holt das Material und räumt es am Ende auf' }
+    zeit:      { t:'&#9201;&#65039; ' + T('Zeitwächter:in', null, 'Timekeeper'), a:T('schaut als Einzige:r auf die Phasen-Uhr und sagt bei 2 Minuten und am Ende Bescheid', null, 'is the only one who looks at the phase clock and calls out at 2 minutes and at the end') },
+    sprecher:  { t:'&#127908; ' + T('Sprecher:in', null, 'Speaker'),  a:T('stellt das Ergebnis vor', null, 'presents the result') },
+    schreiber: { t:'&#9999;&#65039; ' + T('Schreiber:in', null, 'Writer'), a:T('hält das gemeinsame Ergebnis fest', null, 'writes down the shared result') },
+    pruefer:   { t:'&#9989; ' + T('Prüfer:in', null, 'Checker'),      a:T('fragt nach, ob alle es verstanden haben', null, 'asks whether everyone has understood') },
+    material:  { t:'&#128230; ' + T('Materialwart:in', null, 'Materials manager'), a:T('holt das Material und räumt es am Ende auf', null, 'fetches the materials and tidies them away at the end') }
   };
-  var RL = (GRUPPE.rollen || [ 'zeit', 'sprecher', 'schreiber', 'pruefer' ]).filter(function(r){ return ROLLEN[r]; });
-  var EXMAX = +GRUPPE.experten || 0;
+  var RL = (GR.rollen || [ 'zeit', 'sprecher', 'schreiber', 'pruefer' ]).filter(function(r){ return ROLLEN[r]; });
+  var EXMAX = +GR.experten || 0;
   function anzahl(){ return G.sf === 'pa' ? 2 : G.sf === 'ga' ? (G.gr || 0) : 0; }
-  function label(i){ return G.sf === 'pa' ? 'Person ' + 'AB'.charAt(i) : 'Person ' + (i + 1); }
+  function label(i){ return T('Person ', null, 'Person ') + (G.sf === 'pa' ? 'AB'.charAt(i) : (i + 1)); }
   function nameRoh(i){ var n = String(G.namen[i] || '').trim(); return n || label(i); }
   function name(i){ return esc(nameRoh(i)); }
   function rollenVon(i){          /* Rollen-Schlüssel der Person i */
@@ -433,11 +455,11 @@ var GRUPPE = {
     if (!m) { t.innerHTML = ''; t.removeAttribute('data-m'); namenFuellen(); return; }
     if (t.getAttribute('data-m') !== G.sf + m) {
       t.setAttribute('data-m', G.sf + m);
-      var h = '<h3>' + (G.sf === 'pa' ? (SIE ? '&#128101; Wer sind Sie?' : '&#128101; Wer seid ihr?') : (SIE ? '&#128106; Ihre Gruppe' : '&#128106; Eure Gruppe')) + '</h3><div class="gc-namen">';
-      for (var i = 0; i < m; i++) h += '<div><label for="gc-nm' + i + '">' + label(i) + '</label><input type="text" class="gc-nameein" id="gc-nm' + i + '" data-i="' + i + '" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Vorname ' + label(i) + '"></div>';
+      var h = '<h3>' + (G.sf === 'pa' ? '&#128101; ' + T('Wer seid ihr?', 'Wer sind Sie?', 'Who are you?') : '&#128106; ' + T('Eure Gruppe', 'Ihre Gruppe', 'Your group')) + '</h3><div class="gc-namen">';
+      for (var i = 0; i < m; i++) h += '<div><label for="gc-nm' + i + '">' + label(i) + '</label><input type="text" class="gc-nameein" id="gc-nm' + i + '" data-i="' + i + '" maxlength="20" autocomplete="off" spellcheck="false" aria-label="' + T('Vorname ', null, 'First name ') + label(i) + '"></div>';
       h += '</div><div class="gc-tabwrap" id="gc-rollen"></div>';
-      if (G.sf === 'ga') h += '<div class="gc-zahlwahl"><button type="button" class="gc-btn sek" id="gc-los">&#127922; Rollen' + (EXMAX ? ' und Experten' : '') + ' auslosen</button><button type="button" class="gc-btn sek" id="gc-weiter">&#128260; Rollen weitergeben (neue Karte)</button></div>';
-      h += '<p class="gc-klein">Nur der Vorname reicht. Die Namen bleiben auf diesem iPad und verschwinden, wenn die Seite geschlossen wird.</p>';
+      if (G.sf === 'ga') h += '<div class="gc-zahlwahl"><button type="button" class="gc-btn sek" id="gc-los">&#127922; ' + (EXMAX ? T('Rollen und Experten auslosen', null, 'Draw roles and experts') : T('Rollen auslosen', null, 'Draw roles')) + '</button><button type="button" class="gc-btn sek" id="gc-weiter">&#128260; ' + T('Rollen weitergeben (neue Karte)', null, 'Pass roles on (new card)') + '</button></div>';
+      h += '<p class="gc-klein">' + T('Nur der Vorname reicht. Die Namen bleiben auf diesem iPad und verschwinden, wenn die Seite geschlossen wird.', null, 'Your first name is enough. The names stay on this iPad and disappear when the page is closed.') + '</p>';
       t.innerHTML = h;
       t.querySelectorAll('input.gc-nameein').forEach(function(inp){
         inp.value = G.namen[+inp.getAttribute('data-i')] || '';
@@ -453,15 +475,15 @@ var GRUPPE = {
   function rollenZeig(){
     var r = $('gc-rollen'), m = anzahl(); if (!r || !m) return;
     if (G.sf === 'pa') {
-      r.innerHTML = '<table class="gc-rtab"><tr><th>Wer</th><th>Aufgabe</th></tr>' +
-        '<tr><td><b>' + name(0) + '</b> (A)</td><td>erklärt zuerst</td></tr>' +
-        '<tr><td><b>' + name(1) + '</b> (B)</td><td>prüft und fragt nach &ndash; ' + (SIE ? 'dann tauschen Sie' : 'dann tauscht ihr') + '</td></tr></table>';
+      r.innerHTML = '<table class="gc-rtab"><tr><th>' + T('Wer', null, 'Who') + '</th><th>' + T('Aufgabe', null, 'Job') + '</th></tr>' +
+        '<tr><td><b>' + name(0) + '</b> (A)</td><td>' + T('erklärt zuerst', null, 'explains first') + '</td></tr>' +
+        '<tr><td><b>' + name(1) + '</b> (B)</td><td>' + T('prüft und fragt nach – dann tauscht ihr', 'prüft und fragt nach – dann tauschen Sie', 'checks and asks questions – then you swap') + '</td></tr></table>';
       return;
     }
-    var h = '<table class="gc-rtab"><tr><th>Name</th><th>Rolle</th>' + (EXMAX ? '<th>Experte</th>' : '') + '</tr>';
+    var h = '<table class="gc-rtab"><tr><th>' + T('Name', null, 'Name') + '</th><th>' + T('Rolle', null, 'Role') + '</th>' + (EXMAX ? '<th>' + T('Experte', null, 'Expert') + '</th>' : '') + '</tr>';
     for (var i = 0; i < m; i++) {
       var ks = rollenVon(i);
-      h += '<tr><td><b>' + name(i) + '</b></td><td>' + (ks.length ? ks.map(function(k){ return ROLLEN[k].t + ' &ndash; ' + ROLLEN[k].a; }).join('<br>') : 'hilft mit, wo es gerade nötig ist') + '</td>' +
+      h += '<tr><td><b>' + name(i) + '</b></td><td>' + (ks.length ? ks.map(function(k){ return ROLLEN[k].t + ' – ' + ROLLEN[k].a; }).join('<br>') : T('hilft mit, wo es gerade nötig ist', null, 'helps wherever needed')) + '</td>' +
         (EXMAX ? '<td><b>' + buchstabe(i) + '</b></td>' : '') + '</tr>';
     }
     r.innerHTML = h + '</table>';
@@ -470,8 +492,8 @@ var GRUPPE = {
     var m = anzahl();
     document.querySelectorAll('.gc-name').forEach(function(el){
       var k = el.getAttribute('data-rolle'), e = el.getAttribute('data-experte'), p = el.getAttribute('data-person'), t = '';
-      if (k) { var i = inhaber(k); t = i >= 0 ? nameRoh(i) : (ROLLEN[k] ? 'die ' + ROLLEN[k].t.replace(/^&[^;]+;(&[^;]+;)?\s*/, '') : ''); }
-      else if (e) { var ns = []; for (var j = 0; j < m; j++) if (buchstabe(j) === e.toUpperCase()) ns.push(nameRoh(j)); t = ns.length ? ns.join(' und ') : 'Experte ' + e.toUpperCase(); }
+      if (k) { var i = inhaber(k); t = i >= 0 ? nameRoh(i) : (ROLLEN[k] ? T('die ', null, 'the ') + ROLLEN[k].t.replace(/^&[^;]+;(&[^;]+;)?\s*/, '') : ''); }
+      else if (e) { var ns = []; for (var j = 0; j < m; j++) if (buchstabe(j) === e.toUpperCase()) ns.push(nameRoh(j)); t = ns.length ? ns.join(T(' und ', null, ' and ')) : T('Experte ', null, 'Expert ') + e.toUpperCase(); }
       else if (p) { var q = /^[AB]$/i.test(p) ? 'AB'.indexOf(p.toUpperCase()) : +p - 1; t = (q >= 0 && q < Math.max(m, 1)) ? nameRoh(q) : 'Person ' + p; }
       el.textContent = t;
     });
@@ -485,11 +507,11 @@ var GRUPPE = {
   function uhrKoepfe(){
     UHREN.forEach(function(u){
       var zw = inhaber('zeit'), wer;
-      if (G.sf === 'ga') wer = zw >= 0 ? ' &ndash; nur für die Zeitwächter:in <b>' + name(zw) + '</b>' : ' &ndash; nur für die Zeitwächter:in';
-      else if (G.sf === 'pa') wer = ' &ndash; ' + (SIE ? 'für Sie beide' : 'für euch beide');
-      else wer = SIE ? ' &ndash; für Sie' : ' &ndash; für dich';
-      u.kopf.innerHTML = '&#9201;&#65039; Phasen-Uhr &bdquo;' + esc(u.titel) + '&ldquo; (' + u.min + ' min)' + wer;
-      u.tipp.innerHTML = G.sf === 'ga' ? 'Nur die Zeitwächter:in schaut auf die Uhr und sagt bei 2 Minuten Bescheid und wenn die Zeit um ist.' : '';
+      if (G.sf === 'ga') wer = zw >= 0 ? T(' – nur für die Zeitwächter:in <b>', null, ' – only for the timekeeper <b>') + name(zw) + '</b>' : T(' – nur für die Zeitwächter:in', null, ' – only for the timekeeper');
+      else if (G.sf === 'pa') wer = T(' – für euch beide', ' – für Sie beide', ' – for both of you');
+      else wer = T(' – für dich', ' – für Sie', ' – for you');
+      u.kopf.innerHTML = '&#9201;&#65039; ' + T('Phasen-Uhr „', null, 'Phase clock “') + esc(u.titel) + T('“ (', null, '” (') + u.min + ' min)' + wer;
+      u.tipp.innerHTML = G.sf === 'ga' ? T('Nur die Zeitwächter:in schaut auf die Uhr und sagt bei 2 Minuten Bescheid und wenn die Zeit um ist.', null, 'Only the timekeeper looks at the clock and calls out at 2 minutes and when the time is up.') : '';
     });
   }
   function uhrZeig(){
@@ -499,17 +521,18 @@ var GRUPPE = {
       u.anz.textContent = mmss(r);
       u.d.classList.toggle('warn', r <= 120 && r > 0);
       u.d.classList.toggle('aus', r <= 0);
-      u.start.innerHTML = an ? (r > 0 ? '&#9208;&#65039; Pause' : '&#9209;&#65039; Uhr anhalten') : '&#9654;&#65039; Start';
-      if (r <= 0) u.anz.textContent = '0:00 \u2013 Zeit ist um';
+      u.start.innerHTML = an ? (r > 0 ? '&#9208;&#65039; ' + T('Pause', null, 'Pause') : '&#9209;&#65039; ' + T('Uhr anhalten', null, 'Stop the clock')) : '&#9654;&#65039; ' + T('Start', null, 'Start');
+      if (r <= 0) u.anz.textContent = '0:00 – ' + T('Zeit ist um', null, 'time is up');
       if (an && r > 0) laeuft = true;
     });
     if (laeuft && !TAKT) TAKT = setInterval(uhrZeig, 500);
     if (!laeuft && TAKT) { clearInterval(TAKT); TAKT = null; }
   }
   document.querySelectorAll('.gc-uhr[data-uhr]').forEach(function(el){
-    var u = { id:el.getAttribute('data-uhr'), min:+el.getAttribute('data-min') || 10, titel:el.getAttribute('data-titel') || 'Phase' };
+    var u = { id:el.getAttribute('data-uhr'), min:+el.getAttribute('data-min') || 10,
+              titel:(EN && el.getAttribute('data-titel-en')) || el.getAttribute('data-titel') || T('Phase', null, 'Phase') };
     el.innerHTML = '<details class="gc-uhr-d"><summary></summary><div class="gc-uhr-in"><p class="gc-uhr-anz" aria-live="off"></p>' +
-      '<div class="gc-zahlwahl"><button type="button" class="gc-btn" data-u="start"></button><button type="button" class="gc-btn sek" data-u="zurueck">&#8634; Zurück auf ' + u.min + ' min</button></div>' +
+      '<div class="gc-zahlwahl"><button type="button" class="gc-btn" data-u="start"></button><button type="button" class="gc-btn sek" data-u="zurueck">&#8634; ' + T('Zurück auf ', null, 'Reset to ') + u.min + ' min</button></div>' +
       '<p class="gc-klein"></p></div></details>';
     u.d = el.firstChild; u.kopf = u.d.querySelector('summary'); u.anz = u.d.querySelector('.gc-uhr-anz');
     u.start = u.d.querySelector('[data-u="start"]'); u.tipp = u.d.querySelector('.gc-klein');
@@ -532,7 +555,8 @@ var GRUPPE = {
     groesse: groesse,
     name: function(i){ return nameRoh(i); },
     rolle: function(k){ var i = inhaber(k); return i >= 0 ? nameRoh(i) : null; },
-    experte: function(b){ var m = anzahl(), ns = []; for (var j = 0; j < m; j++) if (buchstabe(j) === String(b).toUpperCase()) ns.push(nameRoh(j)); return ns; }
+    experte: function(b){ var m = anzahl(), ns = []; for (var j = 0; j < m; j++) if (buchstabe(j) === String(b).toUpperCase()) ns.push(nameRoh(j)); return ns; },
+    T: T
   };
 
   sfZeig(); keyZeig(); regelnZeig(); reBau(); codeZeig(); uhrKoepfe(); uhrZeig();

@@ -55,7 +55,7 @@ Haupträtsel, genau zwei Umwege und ein eindeutiges Codewort, einen Freischaltco
 Lehrkraft, und tragen – bei „Ja“ zur Kernkompetenz-Abfrage (TEIL 2.9) – mindestens ein Drittel
 der Haupträtsel eine Kernkompetenz (`kk`) – ohne
 dass sie den SuS angezeigt wird? Hat jede
-Oberstufen-Aufgabenkarte unter dem Titel die `.op-tags`-Zeile mit Hilfsmittel- und
+Oberstufen-Aufgabenkarte unter dem Titel die `.op-tags`-Zeile (im Lernseiten-Baukasten: `tags` je Aufgabe) mit Hilfsmittel- und
 Lösungsart-Kennzeichnung? Beginnt jede Aufgabe mit einem Operator der NRW-Liste, und passt
 er zum Badge (Anweisung 3.2a)? Gibt es einen „Weiter"-Button – und wenn ja, mit echtem Ziel?
 Beginnt jede Karte, die auf der vorigen aufbaut, mit „Wo wir gerade stehen"? Sind alle
@@ -281,11 +281,19 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   mit „du" – auch in Tipps, Lösungswegen, Platzhaltern und allen Rückmeldungen aus dem
   Skript; keine Mischformen. Viele ältere EF-Seiten duzen noch (Fall
   `potenzfunktionen_transformation_ls/_ue`). `pruefe.py` meldet das als `ANREDE`.
+- **Bestandsseite überarbeitet → Neulade-Schutz Stufe 2** (12.12.2026): Stufe 1 raus,
+  `baustein_neuladeschutz2.html` in den `<head>` (oder eigenes Status-Objekt). Test: bedienen,
+  neu laden, alles wieder da. Ziehen per pointermove kommt nicht zurück – dann eigenen Stand.
+  Ab v2 (13.12.2026) zählen Formel-Elemente (MathJax, Notfall-Anzeige) bei den Elementwegen nicht mit –
+  mit v1 kamen Feldwerte direkt neben Formeln nach dem Neuladen nicht zurück (Fall Q1 Steckbriefaufgaben).
 - **Niveaustufen: erst wählen, dann Aufgaben** (12.12.2026). Keine Stufe vorausgewählt (kein
   `active`/`aktiv` im HTML, kein „sonst erste Stufe“ im Skript), über den Buttons
   „👇 Wähle die Schwierigkeitsstufe.“ (Oberstufe „Wählen Sie …“, Englisch „Choose your level.“),
   Aufgaben erst nach der Wahl. Gewählte Stufe im Zustand, nach Neuladen wieder da.
   `pruefe.py` meldet `NIVEAUWAHL`.
+- **Erst Bereich, dann Niveau** (13.12.2026). Oben die Reiter (welcher Bereich), darunter die
+  Stufenleiste Grundlagen / Fortgeschritten / Profi – nie umgekehrt. Bestandsseiten mit vertauschter
+  Reihenfolge beim Debuggen/Überarbeiten angleichen, nicht eigens umbauen. `pruefe.py` meldet `NIVEAUORT`.
 - **Einstufige geführte Aufgabenkarten sind erlaubt.** Wenn sich Grundlagen /
   Fortgeschritten / Profi bei einer geführten Aufgabe nicht sinnvoll unterscheiden lassen,
   werden dort keine Stufen angeboten; die Niveaustufen liegen dann in der
@@ -427,6 +435,10 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Englisch. Seitdem hält der Dino auf jeder Seite mit Sprach-Baustein die Fähnchen (Navigationsleiste v8.1),
   und die SfS-Engine v4 ist zweisprachig (`data-titel-en`, `data-kurz-en`). `pruefe.py` liest Reitertexte jetzt
   auch aus `data-sp`-Spans (sonst Fehlalarm `WIEDERHOLUNG` bei zweisprachigen Reitern).
+- **Dino ohne Fähnchen oder Fähnchen neben dem Dino** (12.12.2026, Klasse 5 Rechnen): v8.1 setzte die
+  Fähnchen nur, wenn es `#trex` gab, und immer fest unten rechts. Bestandsseiten haben oft nur `.dino-ecke`
+  mit `.dino-ikon` oder einen höher stehenden Dino. Seit Navigationsleiste v8.2 hängen die Fähnchen am
+  sichtbaren Dino-Bild und folgen ihm. Test: Fähnchen-Box deckt sich mit der Dino-Box (Desktop + Handy).
 - **Pull Request ohne vorheriges Review** (10.11.2026): Zwei neue Seiten (`_sfs`, `_ue`) gingen
   direkt als Pull Request raus; der Nutzer hatte sie vorher nie gesehen und konnte sie nicht
   durchspielen. Seitdem regelt TEIL 0 Nr. 26 zwei Stufen: **erst die Dateien im Chat zeigen
@@ -553,6 +565,12 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Dino, 🏠- und QR-Knopf und die Leiste führten auf den Lernseiten-Hub. Seitdem `<meta name="rahmen" content="ohne">`
   (TEIL 3.6): ohne Navigation und Dino, `pruefe.py` überspringt NAV/TREX. Der **QR-Knopf bleibt** aber drauf
   (Seite wird am Tag der offenen Tür per QR weitergegeben).
+- **Story-Engine v28.4 – Komma in der englischen Fassung** (14.12.2026, Escape Room „Wettlauf gegen den Sturm“ Kl. 6,
+  Dezimalzahlen): Der Schneepegel (`thermo`) zeigte auch auf Englisch „1,5“ und „Set: 1,6 m“, der Text daneben „1.24 m“ –
+  die Engine setzte bei Skala und Regler fest ein Komma. Seit v28.4 Punkt, wenn die Seite englisch angezeigt wird **und**
+  `STORY.en` da ist (ohne `STORY.en` bleibt der Inhalt deutsch, also Komma). Prüfen: jede zweisprachige Story mit
+  Dezimalschritten einmal mit `?lang=en` ansehen – Skalen, Anzeigen und Lösungswege mit Punkt, Text-Antworten (`text`,
+  `luecken`) mit englischem `soll`. Neue Zahlenausgaben in der Engine immer über `dezZahl()`.
 - **Story-Engine v28.1 – Großbuchstabe verriet den Satzanfang** (08.12.2026, Escape Room Satzglieder Kl. 5): Im
   Steinweg standen „In der Nacht“, „Bringt“, „Wo“, „Gebt“ groß – mitten im Satz falsch geschrieben, und am Anfang
   verrieten sie die Lösung. Seitdem Teile klein wie mitten im Satz und `satzanfang: true` (Platz 1 wird automatisch
@@ -607,4 +625,44 @@ Diese Punkte standen offen und sind inzwischen als Regel in
 
 ---
 
-*Stand: 12.12.2026 (Niveaustufen: erst wählen, dann Aufgaben; Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
+*Stand: 13.12.2026 (Niveaustufen unter den Reitern; erst wählen, dann Aufgaben; Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
+- **Zweisprachig: Datenschlüssel mitübersetzt** (12.12.2026, Kl. 5 Geometrie): Einzelwörter wie „Würfel“ wurden
+  per Glossar überall in `SP()` gesetzt – auch in Schlüsseln (`figgk:`, `ok:[…]`), die mit deutschen Werten
+  verglichen oder nachgeschlagen werden → im Englischen „is not a function“ bzw. nie richtig. Schlüssel deutsch
+  lassen, nur die Anzeige übersetzen (z. B. Knopftext per Tabelle). Ebenso Felder wie `vor:'1,5 l ='`, die nicht
+  in `SP()` stehen: im Englischen Dezimalpunkt. `zweisprachig.py` setzt bei getaggten Vorlagen (``R`…` ``) den
+  Tag vor beide Fassungen und hält die Zahl der Rückstriche wie im Original.
+- **Neulade-Schutz Stufe 2 auf Seiten mit eigenem Stand** (12.12.2026, Kl. 6 Brüche): Der Klick-Baustein wurde auch
+  in Seiten gesetzt, die ihren Stand schon selbst speichern (eigenes `sessionStorage`, SfS-Engine). Beim Neuladen
+  stellte die Seite ihren Stand her und der Baustein spielte die Klicks noch einmal ab → Reihenfolgen und Zuordnungen
+  wichen ab. Regel: Stufe 2 nur ohne eigenen Stand; `pruefe.py` meldet es jetzt als `NEULADEN`. Die gewählte Stufe
+  merkt sich die Niveauwahl-Nachrüstung ab v1.2 selbst.
+- **Niveauwahl: Aufgaben vor der Wahl sichtbar** (12.12.2026, Kl. 6 Rechnen): Stand unter der Stufenleiste noch
+  ein Beiwerk-Element („Aktuell: Grundlagen“), hielt die Niveauwahl-Nachrüstung v1.2 nur dieses für „danach“ und
+  blendete die Aufgaben nicht aus. Ab v1.3 zählt die nächsthöhere Ebene als Leiste, wenn danach keine Aufgaben
+  mehr folgen. Test: Vor der Wahl darf auf der Karte kein Eingabefeld sichtbar sein.
+- **Zweisprachig: Zahlen aus dem Skript** (12.12.2026, Kl. 6 Rechnen): Formatierer wie
+  `String(x).replace('.', ',')`, reine Zahl-Tipps (`'4,50 + 3,20'`) und Zahl-Knöpfe (`>0,43<`) blieben im
+  Englischen mit Komma. Formatierer mit `SP(',', '.')`, Zahltexte in `SP()` bzw. `data-sp`-Paaren. Einheiten,
+  die geprüft werden (`unit:['gläser',…]`), deutsch lassen und englische Schreibweisen zusätzlich annehmen.
+- **FTBRUCH-Fehlalarm** (12.12.2026, Kl. 6 Brüche): `pruefe.py` zählte getrennte Zähler/Nenner-Felder mit
+  zweisprachigem Label (`aria-label="'+SP('Zähler', …)`) und reine Ganzzahl-Felder (`inputmode="numeric"`, z. B.
+  Anzahl, Prozentzahl, Erweiterungszahl) als Bruch-Freitext. Beides ist nach 4.7 erlaubt: Auf der Zifferntastatur
+  lässt sich kein Bruch tippen. Seitdem zählen nur noch Felder, in die wirklich ein Bruch getippt werden kann.
+
+- **Zweisprachig: TeX und Einheiten-Menüs** (12.12.2026, Kl. 7 Rationale Zahlen): Englische Texte mit TeX
+  bekamen doppelte Backslashes (`\\(-15\\)` im HTML) und wurden nicht gesetzt; reine Formel-Absätze
+  (`<p>\(-4{,}5+…\)</p>`) blieben ohne englische Fassung und damit mit Komma. Term-Formatierer
+  (`'$1,$2'`) und Kästchen-Terme brauchen `SP(',', '.')`. Auswahlmenüs für Einheiten: Wert deutsch lassen
+  (`o.value`), nur die Anzeige übersetzen (`Etage` → level). Test: im Englischen nach `\\(` und `,` in Zahlen suchen.
+- **Dino-CSS mit Kommentarrest, zweite Fassung** (14.12.2026, EF Ganzrationale Funktionen, 6 Seiten vom Umbau
+  13.11.): Im Style-Block stand `-Block im <head>: -->` und darunter ein zweites `<style>` – ohne „<style>“ davor,
+  deshalb fand `pruefe.py` es nicht. Folge wie bei der ersten Fassung: `.trex{position:fixed}` ungültig, der Dino
+  rutscht ans Seitenende und überdeckt 🏠/QR. Seitdem meldet `pruefe.py` jede Zeile „Block im <head>“ (`TREX`) und
+  jedes zweite `<style>` in einem Style-Block (`STYLE`, ein `</style>` fehlt). Den Dino nur aus `baustein_dino.html`
+  ab der CSS-Zeile kopieren, nie den Kommentar.
+- **titel-en nur im Kommentar des Sprach-Bausteins** (14.12.2026, 157 Seiten): Zweisprachige Seiten ohne eigenes
+  `<meta name="titel-en">`; `pruefe.py` las das Beispiel-Tag aus der Bausteinbeschreibung mit und schwieg. Folge:
+  englischer Tab-Titel deutsch, Startseite ohne englischen Titel. Seitdem liest `pruefe.py` Meta-Tags ohne
+  Kommentare (`SPRACHE`), der Bestand ist mit `nachruesten_titel_en.py` ergänzt. Das Tag gehört in die Kopfdaten
+  direkt hinter `thema`.

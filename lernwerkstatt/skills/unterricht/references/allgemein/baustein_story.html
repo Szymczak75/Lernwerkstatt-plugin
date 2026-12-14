@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- =====================================================================
-     BAUSTEIN: Story (_story)  v28.2, 11.12.2026
+     BAUSTEIN: Story (_story)  v28.4, 14.12.2026
      Escape Room, Adventskalender, Detektivgeschichte oder freie Story: eine Geschichte
      in mehreren Karten, jede Karte endet mit einem Rätsel.
      Richtig → weiter zur nächsten Karte (mit Codewort zum späteren Wiedereinstieg).
@@ -152,6 +152,19 @@
         mit „Der Adventskalender öffnet wieder am …“. Lehrer- und Testcode heben die Sperre wie bisher auf.
         Adventskalender zeigen das Jahr aus <meta name="jahr"> im Untertitel (… · 2026), außer es steht schon darin.
         Abwärtskompatibel, Datenblock unverändert.
+     v28.3 (Kanu und Hängebrücke, 14.12.2026, Escape Room „Expedition Rechenland“ Kl. 5): 'kurs' mit modus 'fahrzeug' kennt
+        zwei neue Fahrzeuge – fahrzeug: 'kanu' (schmales Kanu mit Paddel, Gelände Wasser) und 'haengebruecke' (die Seilschaft
+        von oben steht am Schluchtrand; jede Kurslinie ist eine Hängebrücke aus Holzplanken über die Schlucht, am Ende das
+        Antwortschild; nach dem Lösen geht die Gruppe über die gewählte Brücke). Neues Gelände gelaende: 'schlucht'
+        (Felsränder mit Gesteinsschichten, unten der Fluss). Bei der Hängebrücke sagen Anzeige und Vorlesetext „Brücke“
+        statt „Kurs“; einsteigen wird dort nicht gebraucht (die Gruppe ist schon da).
+        Im Kanu sitzt die Gruppe hintereinander. Behoben: Die Auswertung der Endkarte zeigte bei jeder gelösten Karte
+        „⏳ noch offen“ (seit v17 überschrieb der else-Zweig nach dem Anlauf-Zusatz den Text); das Fazit darunter war richtig.
+        Abwärtskompatibel.
+     v28.4 (Dezimalpunkt im Englischen, 14.12.2026, Escape Room „Wettlauf gegen den Sturm“ Kl. 6): Skala ('thermo') und
+        Schieberegler ('regler') schrieben Dezimalzahlen immer mit Komma – auch in der englischen Fassung („1,5“, „Set: 1,6 m“).
+        Jetzt mit Dezimalpunkt, wenn die Seite englisch angezeigt wird UND die Story eine englische Fassung (STORY.en) hat;
+        ohne STORY.en bleibt das Komma, weil die Rätseltexte dann deutsch sind. Abwärtskompatibel, Datenblock unverändert.
      ===================================================================== -->
 <html lang="de">
 <head>
@@ -263,7 +276,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <style>
-/* ===== BAUSTEIN-CSS: Story (v28.2, 11.12.2026) – unverändert übernehmen ===== */
+/* ===== BAUSTEIN-CSS: Story (v28.4, 14.12.2026) – unverändert übernehmen ===== */
 :root{
   --ink:#22303f; --card:#ffffff; --green:#1e7d32; --red:#c1272d;
   --amber:#b8860b; --amber-light:#fdf3d9; --amber-dark:#96690a;
@@ -869,10 +882,16 @@ html.fang-offen,html.fang-offen body{overflow:hidden;}
 .dino-tipp-fest{right:96px!important;bottom:34px!important;left:auto!important;top:auto!important}
 </style>
 <!-- =============================================================================
-     BAUSTEIN: Formeltool  (v2, 25.11.2026)
+     BAUSTEIN: Formeltool  (v2.3, 14.12.2026)
      Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_formeltool.html).
      Einfügen: UNVERÄNDERT in den <head> (vom Kommentar BAUSTEIN bis ENDE BAUSTEIN).
      Einfache Form – keine Verschachtelung: In jedem Kästchen steht normaler Text.
+     v2.3: Getippte gemischte Zahl „4 3/4“ (Ganze, Leerzeichen, Bruch) gilt als gemischte Zahl: fd.zahl() meldet
+         gem:true (wie die Taste), fd.linear() rechnet 4 + 3/4 (nicht 4 · 3/4), fd.tex() zeigt 4¾ als Bruch.
+     v2.2: Taste 'periode' (Periodenstrich über einem Kästchen): 2,8 + Periode 3 = 2,83̅. Nicht in der
+         Standard-Leiste – einschalten mit tasten:[…, 'periode']. fd.zahl() liest „Text + Periode“ als Zahl.
+     v2.1: zweisprachig – mit dem Sprach-Baustein (TEIL 3.9) auf Englisch alle Tasten-Titel und
+         Screenreader-Bezeichnungen englisch (Bedienung gleich, Malpunkt bleibt ·).
      v2: Tastenleiste dezent UNTER der Eingabezeile, nur sichtbar, solange das Feld aktiv ist
          (Option leiste:'immer' zeigt sie dauerhaft). Die Grundlinie des Feldes ist die der
          Eingabezeile – eine Bezeichnung davor (b =) steht auf gleicher Höhe
@@ -883,14 +902,16 @@ html.fang-offen,html.fang-offen body{overflow:hidden;}
            'bruch'  nur Zähler und Nenner (getrennte Eingabe, keine Tastenleiste)
            'gem'    Ganze, Zähler, Nenner (getrennte Eingabe als gemischte Zahl)
        tasten   Auswahl/Reihenfolge der Tasten bei 'frei', Vorgabe:
-                ['bruch','gem','hoch','tief','wurzel','nwurzel','mal']
+                ['bruch','gem','hoch','tief','wurzel','nwurzel','mal']; dazu wählbar 'periode' (v2.2),
+                'minus', 'klammer', 'klammerzu'
        tastatur 'text' (Vorgabe) | 'zahl' (iPad-Zifferntastatur – hat KEIN Minus)
        label    Bezeichnung für Screenreader, z. B. 'Antwort'
        leiste   'fokus' (Vorgabe, v2): Tasten erscheinen beim Antippen des Feldes | 'immer'
        aendern  function(fd) – wird nach jeder Änderung aufgerufen (Zustand sichern!)
      Am Feld:  fd.zustand() → Daten (JSON-fähig, für sessionStorage, TEIL 6)
                fd.setze(daten)   fd.leeren()   fd.sperre(true|false)   fd.leer()
-               fd.zahl()   → { w:[Zähler,Nenner], gek, dez, vz } oder null (keine Zahl)
+               fd.zahl()   → { w:[Zähler,Nenner], gek, dez, vz, gem } oder null (keine Zahl);
+                             gem:true = als gemischte Zahl geschrieben (Taste oder getippt „4 3/4“, v2.3)
                fd.linear() → Rechentext für FT.rechne/FT.gleichwertig
                fd.tex()    → LaTeX zum Anzeigen der Eingabe (in \( … \) setzen)
                fd.hat('bruch') → true, wenn der Baustein vorkommt (Formvorgaben)
@@ -911,7 +932,7 @@ html.fang-offen,html.fang-offen body{overflow:hidden;}
      Tasten ≥ 44×44 px, Farben nur aus dem Schema (TEIL 2.2).
      ========================================================================== -->
 <style>
-/* ===== BAUSTEIN-CSS: Formeltool (v2) ===== */
+/* ===== BAUSTEIN-CSS: Formeltool (v2.3) ===== */
 .ft{display:inline-flex;flex-direction:column;align-items:flex-start;max-width:100%;vertical-align:baseline;color-scheme:light;}
 .ft-leiste{display:none;flex-wrap:wrap;gap:.3rem;margin:.35rem 0 0;}
 .ft.ft-aktiv > .ft-leiste,.ft.ft-immer > .ft-leiste{display:flex;}
@@ -925,6 +946,8 @@ html.fang-offen,html.fang-offen body{overflow:hidden;}
 .ft-taste .ft-sym-tief{font-size:1rem;position:relative;top:.45em;margin-left:.05em;}
 .ft-taste .ft-sym-wz{border-top:2px solid currentColor;padding:0 .15em;margin-left:.05em;}
 .ft-taste .ft-sym-nw{font-size:1rem;position:relative;top:-.6em;margin-right:-.15em;}
+.ft-taste .ft-sym-per{border-top:2px solid currentColor;padding:0 .1em;line-height:1.1;}
+.ft-per{display:inline-block;border-top:2px solid currentColor;margin-left:.05em;}
 .ft-sym-bruch{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;margin:0 .1em;}
 .ft-sym-bruch > span{display:block;padding:0 .2em;font-size:1rem;}
 .ft-sym-bruch > span:first-child{border-bottom:2px solid currentColor;}
@@ -958,25 +981,29 @@ html.fang-offen,html.fang-offen body{overflow:hidden;}
 </style>
 <script>
 /* ============================================================
-   BAUSTEIN: Formeltool-Engine (v2, 25.11.2026) – unverändert übernehmen
+   BAUSTEIN: Formeltool-Engine (v2.3, 14.12.2026) – unverändert übernehmen
    ============================================================ */
 var FT = (function(){
 "use strict";
-var VERSION = 'v2';
-var SLOTS = { x:['v'], bruch:['z','n'], gem:['g','z','n'], hoch:['v'], tief:['v'], wurzel:['v'], nwurzel:['n','v'] };
-var NAMEN = { z:'Zähler', n:'Nenner', g:'Ganze', v:'Eingabe' };
+var VERSION = 'v2.3';
+var EN = !!(window.SPRACHE && window.SPRACHE.en);          /* v2.1: Sprach-Baustein, TEIL 3.9 */
+function TX(de, en){ return EN ? en : de; }
+var SLOTS = { x:['v'], bruch:['z','n'], gem:['g','z','n'], hoch:['v'], tief:['v'], wurzel:['v'], nwurzel:['n','v'], periode:['v'] };
+var NAMEN = EN ? { z:'numerator', n:'denominator', g:'whole number', v:'input' }
+              : { z:'Zähler', n:'Nenner', g:'Ganze', v:'Eingabe' };
 var TASTEN = {
-  bruch:   { titel:'Bruch', html:'<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
-  gem:     { titel:'gemischte Zahl', html:'1<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
-  hoch:    { titel:'Hochzahl', html:'x<span class="ft-sym-hoch">n</span>' },
-  tief:    { titel:'Index (tiefgestellt)', html:'x<span class="ft-sym-tief">1</span>' },
-  wurzel:  { titel:'Quadratwurzel', html:'√<span class="ft-sym-wz">x</span>' },
-  nwurzel: { titel:'n-te Wurzel', html:'<span class="ft-sym-nw">n</span>√<span class="ft-sym-wz">x</span>' },
-  mal:     { titel:'Malpunkt', html:'·', zeichen:'·' },
-  klammer: { titel:'Klammer auf', html:'(', zeichen:'(' },
-  klammerzu: { titel:'Klammer zu', html:')', zeichen:')' },
-  minus:   { titel:'Minus', html:'−', zeichen:'-' },
-  loeschen:{ titel:'Baustein löschen', html:'⌫' }
+  bruch:   { titel:TX('Bruch', 'fraction'), html:'<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
+  gem:     { titel:TX('gemischte Zahl', 'mixed number'), html:'1<span class="ft-sym-bruch"><span>a</span><span>b</span></span>' },
+  hoch:    { titel:TX('Hochzahl', 'exponent'), html:'x<span class="ft-sym-hoch">n</span>' },
+  tief:    { titel:TX('Index (tiefgestellt)', 'subscript'), html:'x<span class="ft-sym-tief">1</span>' },
+  wurzel:  { titel:TX('Quadratwurzel', 'square root'), html:'√<span class="ft-sym-wz">x</span>' },
+  nwurzel: { titel:TX('n-te Wurzel', 'n-th root'), html:'<span class="ft-sym-nw">n</span>√<span class="ft-sym-wz">x</span>' },
+  periode: { titel:TX('Periode (Ziffern, die sich wiederholen)', 'repeating digits'), html:'0,<span class="ft-sym-per">3</span>' },
+  mal:     { titel:TX('Malpunkt', 'multiplication sign'), html:'·', zeichen:'·' },
+  klammer: { titel:TX('Klammer auf', 'opening bracket'), html:'(', zeichen:'(' },
+  klammerzu: { titel:TX('Klammer zu', 'closing bracket'), html:')', zeichen:')' },
+  minus:   { titel:TX('Minus', 'minus'), html:'−', zeichen:'-' },
+  loeschen:{ titel:TX('Baustein löschen', 'delete block'), html:'⌫' }
 };
 var STANDARD = ['bruch','gem','hoch','tief','wurzel','nwurzel','mal','loeschen'];
 
@@ -1019,7 +1046,7 @@ function ftBetrag(s){
   var r;
   if ((r = s.match(/^(\d+) (\d+) ?\/ ?(\d+)$/))) {
     if (!+r[3]) return null;
-    return { w: ftKurz(+r[1] * +r[3] + +r[2], +r[3]), gek: ftGgt(+r[2], +r[3]) === 1, dez: false };
+    return { w: ftKurz(+r[1] * +r[3] + +r[2], +r[3]), gek: ftGgt(+r[2], +r[3]) === 1, dez: false, gem: true };   /* v2.3 */
   }
   var t = s.replace(/ /g, '');
   if ((r = t.match(/^(\d+)\/(\d+)$/))) {
@@ -1041,6 +1068,12 @@ function ftZahl(daten){
   if (!ftGueltig(daten)) return null;
   var t = daten.filter(function(p){ return !(p.t === 'x' && !String(p.v).trim()); });
   if (t.length === 1 && t[0].t === 'x') return ftLeseZahl(t[0].v);
+  /* v2.2: Dezimalzahl mit Periode – Text vor dem Baustein, Ziffern im Baustein (2,8 + 3 = 2,83̅) */
+  if (t.length === 2 && t[0].t === 'x' && t[1].t === 'periode') {
+    var vor = String(t[0].v).trim(), per = String(t[1].v).replace(/\s/g, '');
+    if (!/^\d+$/.test(per)) return null;
+    return ftLeseZahl(/[,.]/.test(vor) ? vor + '(' + per + ')' : vor + ',(' + per + ')');
+  }
   var vz = 1, mitVz = false;
   if (t.length === 2 && t[0].t === 'x') {
     var v0 = String(t[0].v).trim().replace(/[−–]/g, '-');
@@ -1061,23 +1094,27 @@ function ftZahl(daten){
     if (!g || !z || !n || g.vz || z.vz || n.vz) return null;
     if (g.w[1] !== 1 || z.w[1] !== 1 || n.w[1] !== 1 || !n.w[0]) return null;
     w = ftKurz(vz * (g.w[0] * n.w[0] + z.w[0]), n.w[0]);
-    return { w: w, gek: ftGgt(z.w[0], n.w[0]) === 1, dez: false, vz: mitVz };
+    return { w: w, gek: ftGgt(z.w[0], n.w[0]) === 1, dez: false, vz: mitVz, gem: true };
   }
   return null;
 }
 
 /* ---------- Rechentext und Darstellung ---------- */
+/* v2.3: getippte gemischte Zahl „4 3/4“ (Ganze, Leerzeichen, Bruch) – nie als 4 · 3/4 lesen */
+var GEMTEXT = /(^|[^A-Za-z0-9,.)^_])(\d+)\s+(\d+)\s*\/\s*(\d+)(?![A-Za-z0-9,.(^_])/g;
+function ftGemLinear(v){ return String(v == null ? '' : v).replace(GEMTEXT, '$1(($2)+($3)/($4))'); }
 function ftLinear(daten){
   if (!ftGueltig(daten)) return '';
   return daten.map(function(p){
     switch (p.t) {
-      case 'x':       return p.v;
+      case 'x':       return ftGemLinear(p.v);
       case 'bruch':   return '((' + p.z + ')/(' + p.n + '))';
       case 'gem':     return '((' + p.g + ')+(' + p.z + ')/(' + p.n + '))';
       case 'hoch':    return '^(' + p.v + ')';
       case 'tief':    return '_' + String(p.v).replace(/\s+/g, '');
       case 'wurzel':  return 'sqrt(' + p.v + ')';
       case 'nwurzel': return 'root(' + p.n + ';' + p.v + ')';
+      case 'periode': return '§';                                /* v2.2: kein Rechenterm – fd.zahl() benutzen */
     }
     return '';
   }).join('');
@@ -1085,6 +1122,7 @@ function ftLinear(daten){
 function ftTexText(v){
   var s = String(v == null ? '' : v).replace(/[\\{}$%#&~]/g, '').replace(/[−–]/g, '-');
   if (!s.trim()) return '';
+  s = s.replace(GEMTEXT, '$1$2\\frac{$3}{$4}');                          /* v2.3: 4 3/4 als gemischte Zahl zeigen */
   s = s.replace(/(\d),(\d)/g, '$1{,}$2').replace(/[·*×]/g, '\\cdot ').replace(/</g, '\\lt ').replace(/>/g, '\\gt ');
   s = s.replace(/\^\s*\(([^()]*)\)/g, '^{($1)}').replace(/\^\s*(-?[A-Za-z0-9,{}]+)/g, '^{$1}');
   s = s.replace(/_\s*([A-Za-z0-9]+)/g, '_{$1}');
@@ -1104,6 +1142,7 @@ function ftTex(daten){
       case 'tief':    s = '_{' + ftFeldTex(p.v) + '}'; break;
       case 'wurzel':  s = '\\sqrt{' + ftFeldTex(p.v) + '}'; break;
       case 'nwurzel': s = '\\sqrt[' + ftFeldTex(p.n) + ']{' + ftFeldTex(p.v) + '}'; break;
+      case 'periode': s = '\\overline{' + ftFeldTex(p.v) + '}'; break;
     }
     /* Hochzahl direkt hinter einem Bruch/einer Wurzel: Klammer zeigen, wie gerechnet wird */
     var nach = daten[i + 1];
@@ -1252,7 +1291,7 @@ function ftFeld(el, opt){
   this.zeile = document.createElement('div');
   this.zeile.className = 'ft-zeile';
   this.zeile.setAttribute('role', 'group');
-  this.zeile.setAttribute('aria-label', opt.label || 'Eingabe');
+  this.zeile.setAttribute('aria-label', opt.label || TX('Eingabe', 'input'));
   this.box.appendChild(this.zeile);
   if (this.leiste) this.box.appendChild(this.leiste);
   el.appendChild(this.box);
@@ -1305,31 +1344,33 @@ ftFeld.prototype.zeichne = function(ziel){
     var w;
     switch (p.t) {
       case 'x':
-        z.appendChild(inp(i, 'v', 'ft-x', fd.opt.label || 'Eingabe')); break;
+        z.appendChild(inp(i, 'v', 'ft-x', fd.opt.label || TX('Eingabe', 'input'))); break;
       case 'bruch':
         w = span('ft-bruch');
-        var o = span('ft-oben'); o.appendChild(inp(i, 'z', 'ft-s', 'Zähler'));
-        var u = span('ft-unten'); u.appendChild(inp(i, 'n', 'ft-s', 'Nenner'));
+        var o = span('ft-oben'); o.appendChild(inp(i, 'z', 'ft-s', NAMEN.z));
+        var u = span('ft-unten'); u.appendChild(inp(i, 'n', 'ft-s', NAMEN.n));
         w.appendChild(o); w.appendChild(u); z.appendChild(w); break;
       case 'gem':
-        w = span('ft-gem'); w.appendChild(inp(i, 'g', 'ft-s', 'Ganze'));
+        w = span('ft-gem'); w.appendChild(inp(i, 'g', 'ft-s', NAMEN.g));
         var b = span('ft-bruch');
-        var o2 = span('ft-oben'); o2.appendChild(inp(i, 'z', 'ft-s', 'Zähler'));
-        var u2 = span('ft-unten'); u2.appendChild(inp(i, 'n', 'ft-s', 'Nenner'));
+        var o2 = span('ft-oben'); o2.appendChild(inp(i, 'z', 'ft-s', NAMEN.z));
+        var u2 = span('ft-unten'); u2.appendChild(inp(i, 'n', 'ft-s', NAMEN.n));
         b.appendChild(o2); b.appendChild(u2); w.appendChild(b); z.appendChild(w); break;
       case 'hoch':
-        w = span('ft-hoch'); w.appendChild(inp(i, 'v', 'ft-s', 'Hochzahl')); z.appendChild(w); break;
+        w = span('ft-hoch'); w.appendChild(inp(i, 'v', 'ft-s', TX('Hochzahl', 'exponent'))); z.appendChild(w); break;
       case 'tief':
-        w = span('ft-tief'); w.appendChild(inp(i, 'v', 'ft-s', 'Index')); z.appendChild(w); break;
+        w = span('ft-tief'); w.appendChild(inp(i, 'v', 'ft-s', TX('Index', 'subscript'))); z.appendChild(w); break;
       case 'wurzel':
         w = span('ft-wurzel'); var wz = span('ft-wz'); wz.textContent = '√'; w.appendChild(wz);
-        var r = span('ft-rad'); r.appendChild(inp(i, 'v', 'ft-s', 'unter der Wurzel')); w.appendChild(r);
+        var r = span('ft-rad'); r.appendChild(inp(i, 'v', 'ft-s', TX('unter der Wurzel', 'under the root'))); w.appendChild(r);
         z.appendChild(w); break;
       case 'nwurzel':
-        var nw = span('ft-nw'); nw.appendChild(inp(i, 'n', 'ft-s', 'Wurzelexponent')); z.appendChild(nw);
+        var nw = span('ft-nw'); nw.appendChild(inp(i, 'n', 'ft-s', TX('Wurzelexponent', 'root index'))); z.appendChild(nw);
         w = span('ft-wurzel'); var wz2 = span('ft-wz'); wz2.textContent = '√'; w.appendChild(wz2);
-        var r2 = span('ft-rad'); r2.appendChild(inp(i, 'v', 'ft-s', 'unter der Wurzel')); w.appendChild(r2);
+        var r2 = span('ft-rad'); r2.appendChild(inp(i, 'v', 'ft-s', TX('unter der Wurzel', 'under the root'))); w.appendChild(r2);
         z.appendChild(w); break;
+      case 'periode':
+        w = span('ft-per'); w.appendChild(inp(i, 'v', 'ft-s', TX('Periode', 'repeating digits'))); z.appendChild(w); break;
     }
   });
   this.zeile.classList.toggle('ft-zu', this.zu);
@@ -2387,9 +2428,10 @@ function w(wort, de, sprich){
                             modus: 'fahrzeug' (Vorgabe) – Fahrzeug von oben, nummerierte Kurslinien, am Ende jeder
                                    Linie das Schild mit der Antwort (v13); gewählt wird nur am Steuerrad
                                    fahrzeug: 'boot' | 'uboot' | 'floss' | 'schlitten' | 'kutsche' | 'lore' |
-                                             'ballon' | 'rakete'
+                                             'ballon' | 'rakete' | 'kanu' (v28.3) | 'haengebruecke' (v28.3: die
+                                             Seilschaft wählt eine von mehreren Hängebrücken über die Schlucht)
                                    gelaende: optional 'wasser' | 'tiefsee' | 'zelle' | 'schnee' | 'land' |
-                                             'himmel' | 'weltall' (sonst passend zum Fahrzeug)
+                                             'himmel' | 'weltall' | 'schlucht' (v28.3) (sonst passend zum Fahrzeug)
                                    einsteigen: true – die Gruppe steigt beim ersten Anzeigen ein (personen: 1–4)
                             modus: 'wegweiser' (v28) – Wegweiser mit 2 bis 4 Armen (abwechselnd links/rechts), auf jedem
                                    Arm eine Antwort; angetippt wird ein Arm. Kurze Texte (bis etwa 50 Zeichen).
@@ -2595,7 +2637,7 @@ var STORY = {
 
 <script>
 /* ============================================================
-   BAUSTEIN: Story-Engine (v28.2, 11.12.2026) – unverändert übernehmen
+   BAUSTEIN: Story-Engine (v28.4, 14.12.2026) – unverändert übernehmen
    Baut aus dem Objekt STORY: Startkarte (Einleitung, Anleitung, Zeitraum, Einstieg per
    Codewort) → je Karte Geschichte + Rätsel → Endkarte mit Auswertung.
    Ablauf einer Karte:  Haupträtsel richtig → geschafft (direkter Weg).
@@ -2637,6 +2679,9 @@ var STORY = {
          Prüf-/Leeren-Knöpfe; Antwort { konstruktion: Daten des Feldes }; bewertet mit ZF.pruefe(soll, el).
    v28.2 – zeitraum.nachEnde 'jaehrlich' + offenBis 'MM-TT': JV (Jahre seit dem ersten Durchgang), zv() verschiebt alle Daten,
          phase 'pause' zwischen offenBis und dem nächsten „von“.
+   v28.3 – kursFahrzeug 'kanu' und 'haengebruecke' (Seilschaft), kursGelaende 'schlucht'; im Gerät 'kurs' zeichnet bruecke
+         die Kurslinien als Plankenbrücken (Seil-Schatten + Planken per stroke-dasharray), Breite bleibt beim Wählen gleich.
+   v28.4 – dezZahl(t): Dezimalpunkt statt Komma, wenn ENGL && INHALT_EN (Skala txtThermo, Regler zahlRegler).
    v26 – Deutsch/Englisch: ENGL, T(du, sie, en), LS(de, en); STORY.en über STORY gelegt (mischeSprache);
          Umschalter .sprach-knopf im Kopf, .dino-fahnen am Dino; Sprachfach → nur Bedienung.
          Abakus: Stellen-Kürzel auf Englisch automatisch (E→O, Z→T, T→Th, ZT→TTh, HT→HTh) – stellen in STORY.en nicht übersetzen.
@@ -2685,6 +2730,8 @@ var INHALT_EN = !!(STORY.en && !SPRACHFACH);
 if (ENGL && INHALT_EN) { STORY = mischeSprache(STORY, STORY.en); try { document.documentElement.lang = 'en'; } catch (e) {} }
 function T(du, sie, en){ return ENGL && en != null ? en : (SIE ? sie : du); }
 function LS(de, en){   /* nicht L nennen: L ist in Geräten eine lokale Länge */ return ENGL ? en : de; }
+/* v28.4: Dezimalzahl als Text – Punkt nur, wenn auch der Inhalt englisch ist (sonst passt sie nicht zu den deutschen Rätseltexten) */
+function dezZahl(t){ t = String(t); return ENGL && INHALT_EN ? t : t.replace('.', ','); }
 var LOC = ENGL ? 'en-GB' : 'de-DE';
 var RAHMEN_EN = {
   advent:   { icon:'🎄', name:'Advent calendar', karte:'Door',    wort:'door',    wo:'behind each door' },
@@ -3409,6 +3456,26 @@ function kursGelaende(g, W, H){
       var wx = 60 + (k * 131) % (W - 120), wy = 40 + (k * 83) % (H - 100);
       s += '<g fill="#ffffff" opacity=".9"><ellipse cx="' + wx + '" cy="' + wy + '" rx="34" ry="13"/><ellipse cx="' + (wx + 18) + '" cy="' + (wy - 9) + '" rx="20" ry="12"/></g>';
     }
+  } else if (g === 'schlucht') {                                   /* v28.3: Schlucht mit Gesteinsschichten, unten der Fluss */
+    s += innen('#3b2a1e');
+    var fl = 'M7,' + (H * .54).toFixed(0) + ' C' + (W * .25).toFixed(0) + ',' + (H * .40).toFixed(0) + ' ' + (W * .45).toFixed(0) + ',' + (H * .66).toFixed(0)
+           + ' ' + (W * .64).toFixed(0) + ',' + (H * .50).toFixed(0) + ' S' + (W * .9).toFixed(0) + ',' + (H * .42).toFixed(0) + ' ' + (W - 7) + ',' + (H * .56).toFixed(0);
+    s += '<path d="' + fl + '" fill="none" stroke="#2c6f96" stroke-width="16" stroke-linecap="round" opacity=".9"/>'
+       + '<path d="' + fl + '" fill="none" stroke="#e6f4ff" stroke-width="2" stroke-dasharray="10 16" opacity=".45"/>';
+    var rand = function(oben){                                       /* Felsrand mit Zacken und Schichten */
+      var y0 = oben ? 7 : H - 7, kante = oben ? 70 : H - 70, d = oben ? 1 : -1, p = 'M18,' + y0 + ' H' + (W - 18)
+        + ' Q' + (W - 7) + ',' + y0 + ' ' + (W - 7) + ',' + (y0 + 11 * d) + ' V' + kante;
+      for (var x = W - 7, j = 0; x > 7; x -= 46, j++) p += ' L' + Math.max(7, x - 46) + ',' + (kante + (j % 2 ? -6 : 7) * d);
+      p += ' V' + (y0 + 11 * d) + ' Q7,' + y0 + ' 18,' + y0 + ' z';
+      var t = '<path d="' + p + '" fill="#b9925e" stroke="#6e4c0d" stroke-width="1.5"/>';
+      [18, 34, 50].forEach(function(a, i){
+        var y = y0 + a * d;
+        t += '<path d="M14,' + y + ' q' + (W / 8) + ',' + (5 * d) + ' ' + (W / 4) + ',0 t' + (W / 4) + ',0 t' + (W / 4) + ',0 t' + (W / 4 - 28) + ',0" fill="none" stroke="'
+           + ['#8a6a32', '#d6b574', '#a5611e'][i] + '" stroke-width="2.5" opacity=".7"/>';
+      });
+      return t;
+    };
+    s += rand(true) + rand(false);
   } else if (g === 'weltall') {
     s += innen('#1a1540') + '<rect x="7" y="7" width="' + (W - 14) + '" height="' + (H - 14) + '" rx="11" fill="url(#fx-nacht)"/>';
     for (k = 0; k < 60; k++) s += '<circle cx="' + (12 + (k * 73.7) % (W - 24)).toFixed(1) + '" cy="' + (12 + (k * 47.3) % (H - 24)).toFixed(1) + '" r="' + (k % 5 ? .9 : 1.6) + '" fill="#ffffff" opacity=".8"/>';
@@ -3458,6 +3525,21 @@ function kursFahrzeug(f){
         + '<path d="M-16,14 L-30,44 L-15,40 z M16,14 L30,44 L15,40 z" fill="#c1272d"' + ST + '/>'
         + '<circle cx="0" cy="-16" r="8" fill="#5cc8ef" stroke="#2e1a0b" stroke-width="2.5"/>'
         + '<path d="M-9,38 L0,58 L9,38 z" fill="#f0a52b"/>';
+    case 'kanu':                                                     /* v28.3 */
+      return '<path d="M0,-60 C15,-38 16,34 0,60 C-16,34 -15,-38 0,-60 z" fill="#a5611e"' + ST + '/>'
+        + '<path d="M0,-50 C10,-32 11,28 0,50 C-11,28 -10,-32 0,-50 z" fill="#d6b574" stroke="#5b3519" stroke-width="1.5"/>'
+        + '<path d="M-9,-24 h18 M-10,0 h20 M-9,24 h18" stroke="#8a6a32" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M-38,-9 L38,9" stroke="#5b3519" stroke-width="3.5" stroke-linecap="round"/>'
+        + '<ellipse cx="-40" cy="-9.5" rx="10" ry="4.5" fill="url(#fx-holz)" stroke="#2e1a0b" stroke-width="1.5" transform="rotate(13 -40 -9.5)"/>'
+        + '<ellipse cx="40" cy="9.5" rx="10" ry="4.5" fill="url(#fx-holz)" stroke="#2e1a0b" stroke-width="1.5" transform="rotate(13 40 9.5)"/>';
+    case 'haengebruecke':                                            /* v28.3: die Seilschaft von oben (Rucksack, Kopf) */
+      var sg = '<g transform="scale(1.35)"><path d="M0,-30 V30" stroke="#d9c08c" stroke-width="3" stroke-dasharray="5 3"/>';
+      [[-24, '#2f5fa6', '#2e1a0b'], [0, '#c1272d', '#d9ae3e'], [24, '#1e7d32', '#7a4b20']].forEach(function(q){
+        sg += '<ellipse cx="0" cy="' + q[0] + '" rx="14" ry="8" fill="' + q[1] + '" stroke="#22303f" stroke-width="2"/>'
+            + '<rect x="-8" y="' + (q[0] + 1) + '" width="16" height="9" rx="3" fill="#8a6a32" stroke="#22303f" stroke-width="1.5"/>'
+            + '<circle cx="0" cy="' + (q[0] - 3) + '" r="7" fill="' + q[2] + '" stroke="#22303f" stroke-width="1.5"/>';
+      });
+      return sg + '</g>';
     default:   /* boot */
       return '<path d="M0,-52 C24,-32 26,12 21,44 L-21,44 C-26,12 -24,-32 0,-52 z" fill="url(#fx-holz)"' + ST + '/>'
         + '<path d="M0,-44 C18,-28 19,10 15,38 L-15,38 C-19,10 -18,-28 0,-44 z" fill="#d6b574" stroke="#5b3519" stroke-width="1.5"/>'
@@ -4173,7 +4255,7 @@ var GERAET = {
       'aria-label':LS('Senkrechte Skala von ', 'Upright scale from ') + sk.von + LS(' bis ', ' to ') + sk.bis + (r.einheit ? ' ' + r.einheit : '') + LS(' zum Einstellen', ' to set') });
     function ykThermo(i){ return Y1 - (Y1 - Y0) * i / anzahl; }
     function wertThermo(i){ return [sk.von * sz[1] + i * sz[0], sz[1]]; }
-    function txtThermo(w){ var v = w[0] / w[1]; return String(Math.round(v * 1000) / 1000).replace('.', ',').replace('-', '−'); }
+    function txtThermo(w){ var v = w[0] / w[1]; return dezZahl(Math.round(v * 1000) / 1000).replace('-', '−'); }
     svg.appendChild(svgEl('rect', { x:108, y:Y0 - 22, width:108, height:Y1 - Y0 + 44, fill:'url(#fx-pergament)', stroke:'#8a6a32', filter:'url(#fx-papier)' }));
     svg.appendChild(svgEl('rect', { x:84, y:Y0 - 14, width:32, height:Y1 - Y0 + 28, rx:16, fill:'#eef8ff', 'fill-opacity':'.55', stroke:'#8fa9b8', 'stroke-width':3 }));
     svg.appendChild(svgEl('circle', { cx:100, cy:Y1 + 26, r:24, fill:'url(#fx-trank)', stroke:'#8fa9b8', 'stroke-width':3 }));
@@ -4509,7 +4591,8 @@ var GERAET = {
      modus 'fahrzeug' (Vorgabe): Fahrzeug von oben, nummerierte Kurslinien, Antwortschild am Ende jeder Linie (v13),
            Steuerrad (nur Drehen; Pfeiltasten für die Tastatur) – keine Antworttafel, keine ◀ ▶-Knöpfe
            fahrzeug: 'boot' | 'uboot' | 'floss' | 'schlitten' | 'kutsche' | 'lore' | 'ballon' | 'rakete'
-           gelaende: optional 'wasser' | 'tiefsee' | 'zelle' | 'schnee' | 'land' | 'himmel' | 'weltall'
+                     | 'kanu' | 'haengebruecke' (v28.3; Hängebrücken statt Kurslinien, die Seilschaft geht hinüber)
+           gelaende: optional 'wasser' | 'tiefsee' | 'zelle' | 'schnee' | 'land' | 'himmel' | 'weltall' | 'schlucht' (v28.3)
            einsteigen: true → die Gruppe steigt beim ersten Anzeigen ein (personen: 1–4, Vorgabe 3)
            ziele: true (v10) – seit v13 ohne Wirkung, die Antworten stehen immer am Wegende
      modus 'gruppe': jede Person macht einen Vorschlag in einer Sprechblase, ohne Wegkarte (v16) (STORY.gruppe /
@@ -4531,11 +4614,13 @@ var GERAET = {
     function pos(o){ return mix.indexOf(o); }                         /* angezeigte Stelle 0 … n−1 */
 
     /* ---- Szene: Weggabelung bzw. Karte mit Kurslinien ---- */
+    var bruecke = modus === 'fahrzeug' && r.fahrzeug === 'haengebruecke';      /* v28.3 */
     var W = 600, H = modus === 'fahrzeug' ? 380 : 230;
     var svg = svgLeucht({ viewBox:'0 0 ' + W + ' ' + H, role:'img',
-      'aria-label': modus === 'fahrzeug' ? n + LS(' nummerierte Kurslinien vor dem Fahrzeug; mit dem Steuerrad wird der Kurs gewählt', ' numbered course lines in front of the vehicle; choose the course with the wheel')
+      'aria-label': bruecke ? n + LS(' nummerierte Hängebrücken über die Schlucht; mit dem Rad wird die Brücke gewählt', ' numbered rope bridges across the gorge; choose the bridge with the wheel')
+                  : modus === 'fahrzeug' ? n + LS(' nummerierte Kurslinien vor dem Fahrzeug; mit dem Steuerrad wird der Kurs gewählt', ' numbered course lines in front of the vehicle; choose the course with the wheel')
                                          : LS('Weggabelung mit ' + n + ' nummerierten Wegen', 'Fork with ' + n + ' numbered paths') });
-    var gel = r.gelaende || { boot:'wasser', floss:'wasser', uboot:'tiefsee', schlitten:'schnee', ballon:'himmel', rakete:'weltall' }[r.fahrzeug] || 'land';
+    var gel = r.gelaende || { boot:'wasser', floss:'wasser', kanu:'wasser', uboot:'tiefsee', schlitten:'schnee', ballon:'himmel', rakete:'weltall', haengebruecke:'schlucht' }[r.fahrzeug] || 'land';
     if (modus !== 'fahrzeug') gel = r.gelaende || 'land';
     svg.innerHTML += kursGelaende(gel, W, H);
     var start = modus === 'fahrzeug' ? [300, 322] : [300, 212];
@@ -4547,7 +4632,8 @@ var GERAET = {
       if (modus === 'fahrzeug') { var c = kontrollF(p); return Math.atan2(c[0] - start[0], start[1] - c[1]) * 180 / Math.PI; }
       return n === 1 ? 0 : -spanne / 2 + p * spanne / (n - 1);
     }
-    var linienFarbe = { tiefsee:'#cfe8ff', weltall:'#ffe27a', himmel:'#ffffff', wasser:'#f6f0d8' }[gel] || '#5b3519';
+    var linienFarbe = bruecke ? '#d6b574' : { tiefsee:'#cfe8ff', weltall:'#ffe27a', himmel:'#ffffff', wasser:'#f6f0d8' }[gel] || '#5b3519';
+    var BREIT = bruecke ? [14, 14] : modus === 'fahrzeug' ? [4, 7] : [8, 11];   /* v28.3: [normal, gewählt] */
     for (var p = 0; p < n; p++) {
       var e, c, a = winkel(p) * Math.PI / 180;
       if (modus === 'fahrzeug') {
@@ -4558,9 +4644,11 @@ var GERAET = {
         c = [300 + (e[0] - 300) * 0.25, 120];
       }
       var d = 'M' + start[0] + ',' + start[1] + ' Q' + c[0].toFixed(1) + ',' + c[1].toFixed(1) + ' ' + e[0].toFixed(1) + ',' + e[1].toFixed(1);
-      var spur = svgEl('path', { d:d, fill:'none', stroke:'#000', 'stroke-opacity':'.18', 'stroke-width':modus === 'fahrzeug' ? 9 : 16, 'stroke-linecap':'round' });
-      var li = svgEl('path', { d:d, fill:'none', stroke:linienFarbe, 'stroke-width':modus === 'fahrzeug' ? 4 : 8,
-        'stroke-dasharray':modus === 'fahrzeug' ? '12 9' : '', 'stroke-linecap':'round', 'class':'kurs-linie' });
+      var spur = bruecke                                              /* v28.3: Seile (dunkler Rand) unter den Planken */
+        ? svgEl('path', { d:d, fill:'none', stroke:'#2e1a0b', 'stroke-opacity':'.75', 'stroke-width':20, 'stroke-linecap':'butt' })
+        : svgEl('path', { d:d, fill:'none', stroke:'#000', 'stroke-opacity':'.18', 'stroke-width':modus === 'fahrzeug' ? 9 : 16, 'stroke-linecap':'round' });
+      var li = svgEl('path', { d:d, fill:'none', stroke:linienFarbe, 'stroke-width':BREIT[0],
+        'stroke-dasharray':bruecke ? '5 3' : modus === 'fahrzeug' ? '12 9' : '', 'stroke-linecap':bruecke ? 'butt' : 'round', 'class':'kurs-linie' });
       svg.appendChild(spur); svg.appendChild(li); linien[p] = li;
       var sg = svgEl('g', { 'class':'kurs-schild' });
       sg.appendChild(svgEl('circle', { cx:e[0], cy:e[1], r:19, fill:'url(#fx-messingR)', stroke:'#4a3208', 'stroke-width':2.5 }));
@@ -4574,9 +4662,10 @@ var GERAET = {
       fz = svgEl('g', { 'class':'kurs-fahrzeug' });
       var inner = svgEl('g', {}); inner.innerHTML = kursFahrzeug(r.fahrzeug || 'boot');
       fz.appendChild(inner);
-      if (r.einsteigen) {
+      if (r.einsteigen && !bruecke) {
         var np = Math.max(1, Math.min(4, r.personen || (STORY.gruppe ? STORY.gruppe.length : 3)));
-        var sitze = [[-8, -6], [8, -6], [-8, 12], [8, 12]], farben = ['#2f5fa6', '#c1272d', '#1e7d32', '#b8860b'];
+        var sitze = r.fahrzeug === 'kanu' ? [[0, -26], [0, 26], [0, -2], [0, 44]]          /* v28.3: im Kanu hintereinander */
+                                          : [[-8, -6], [8, -6], [-8, 12], [8, 12]], farben = ['#2f5fa6', '#c1272d', '#1e7d32', '#b8860b'];
         for (var q = 0; q < np; q++) {
           var fg = svgEl('g', { 'class':'kurs-figur' });
           fg.innerHTML = '<circle r="8" fill="' + farben[q] + '" stroke="#22303f" stroke-width="1.5"/>'
@@ -4662,7 +4751,7 @@ var GERAET = {
       for (var p = 0; p < n; p++) {
         var an = p === gewP, farbe = an ? (geloest ? '#3fd27f' : gescheitert ? '#f0476b' : '#5cc8ef') : linienFarbe;
         linien[p].setAttribute('stroke', farbe);
-        linien[p].setAttribute('stroke-width', an ? (modus === 'fahrzeug' ? 7 : 11) : (modus === 'fahrzeug' ? 4 : 8));
+        linien[p].setAttribute('stroke-width', BREIT[an ? 1 : 0]);
         if (an) linien[p].setAttribute('filter', svg.leucht); else linien[p].removeAttribute('filter');
         schilder[p].setAttribute('opacity', gewP == null || an ? '1' : '.7');
         auswahl[p].classList.toggle('an', an);
@@ -4676,13 +4765,16 @@ var GERAET = {
       if (radG) {
         radG.setAttribute('transform', 'rotate(' + radWinkel().toFixed(1) + ')');
         rad.setAttribute('aria-valuenow', gewP != null ? String(gewP + 1) : '0');
-        rad.setAttribute('aria-valuetext', gewP != null ? LS('Kurs ', 'Course ') + (gewP + 1) : LS('kein Kurs gewählt', 'no course chosen'));
+        rad.setAttribute('aria-valuetext', gewP != null ? (bruecke ? LS('Brücke ', 'Bridge ') : LS('Kurs ', 'Course ')) + (gewP + 1)
+                                                        : bruecke ? LS('keine Brücke gewählt', 'no bridge chosen') : LS('kein Kurs gewählt', 'no course chosen'));
       }
       anz.innerHTML = gewP == null
-        ? (modus === 'fahrzeug' ? T('Dreh am Steuerrad, bis der Bug auf die Linie mit der richtigen Antwort zeigt.',
+        ? (bruecke ? T('Dreh am Rad, bis die Gruppe auf die Brücke mit der richtigen Antwort schaut.',
+                       'Drehen Sie am Rad, bis die Gruppe auf die Brücke mit der richtigen Antwort schaut.', 'Turn the wheel until the group faces the bridge with the right answer.')
+          : modus === 'fahrzeug' ? T('Dreh am Steuerrad, bis der Bug auf die Linie mit der richtigen Antwort zeigt.',
                                     'Drehen Sie am Steuerrad, bis der Bug auf die Linie mit der richtigen Antwort zeigt.', 'Turn the wheel until the front points at the line with the right answer.')
                                 : T('Tippe an, wessen Vorschlag du folgst.', 'Tippen Sie an, wessen Vorschlag Sie folgen.', 'Tap the idea you want to follow.'))
-        : (modus === 'fahrzeug' ? LS('Kurs', 'Course') + ' <b>' + (gewP + 1) + '</b> ' + T('gewählt.', 'gewählt.', 'chosen.')
+        : (modus === 'fahrzeug' ? (bruecke ? LS('Brücke', 'Bridge') : LS('Kurs', 'Course')) + ' <b>' + (gewP + 1) + '</b> ' + T('gewählt.', 'gewählt.', 'chosen.')
                                 : T('Du folgst dem Vorschlag von ', 'Sie folgen dem Vorschlag von ', 'You follow the idea of ') + '<b>' + auswahl[gewP].wer + '</b>.');
     }
     function waehle(p, funk){
@@ -4799,7 +4891,7 @@ var GERAET = {
     var anz = neu('p', 'anzeige', '');
     el.appendChild(huelle); el.appendChild(feld); el.appendChild(anz);
     function kopieRegler(){ var o = {}; par.forEach(function(p){ o[p] = stufe[p]; }); return o; }
-    function zahlRegler(v){ return String(v).replace('.', ',').replace('-', '−'); }
+    function zahlRegler(v){ return dezZahl(v).replace('-', '−'); }
     function zeichneRegler(){
       var d = '';
       for (var k = 0; k <= 240; k++) {
@@ -6236,9 +6328,10 @@ function zeigeEnde(){
     if (z.st === 'ok' && z.stufe === 0) { direkt++; text = z.korr && z.korr[0] ? LS('✨ direkt gelöst (nach einer Korrektur)', '✨ solved straight away (after one correction)') : LS('⭐ direkt gelöst', '⭐ solved straight away'); }
     else if (z.st === 'ok') { umweg++; text = ENGL ? '🧭 with ' + z.stufe + (z.stufe === 1 ? ' detour' : ' detours') : '🧭 über ' + z.stufe + (z.stufe === 1 ? ' Umweg' : ' Umwege'); }
     else if (z.st === 'durch') { durch++; text = STORY.codeNurMitLoesung ? LS('📖 Lösungsweg gelesen – noch nicht selbst gelöst', '📖 solution read – not solved yourself yet') : LS('📖 mit Lösungsweg', '📖 with the solution'); }
-    if (z.neu && z.st === 'ok') text += ENGL ? ' · 🔄 on try ' + (z.neu + 1) : ' · 🔄 im ' + (z.neu + 1) + '. Anlauf';
     else if (z.st === 'code') { code++; text = LS('🔑 per Codewort (nicht ausgewertet)', '🔑 with a code word (not counted)'); }
     else text = LS('⏳ noch offen', '⏳ still open');
+    /* v28.3: Anlauf-Zusatz erst nach der Zuordnung – vorher überschrieb das else „noch offen“ jede gelöste Karte */
+    if (z.neu && z.st === 'ok') text += ENGL ? ' · 🔄 on try ' + (z.neu + 1) : ' · 🔄 im ' + (z.neu + 1) + '. Anlauf';
     ul.appendChild(neu('li', '', '<span class="titel">' + (i + 1) + ' · ' + k.titel + '</span><br>' + text
       + (t ? ' · 💡 ' + t + (t === 1 ? LS(' Hinweis', ' hint') : LS(' Hinweise', ' hints')) : '')));
   });
@@ -6502,7 +6595,7 @@ if (rex) rex.addEventListener('click', function(){
 </script>
 
 <!-- ============================================================
-     BAUSTEIN: Navigationsleiste  (v8.1, 11.12.2026)
+     BAUSTEIN: Navigationsleiste  (v8.2, 12.12.2026)
      Pflicht auf jeder Lernseite (anweisung_lernseiten.txt, TEIL 3.6).
      - v8: zweisprachig. Alle Texte der Leiste und der Fenster folgen <html lang> (en… → Englisch,
        sonst Deutsch), auch wenn eine Story die Sprache erst später setzt. Steht der
@@ -6512,6 +6605,9 @@ if (rex) rex.addEventListener('click', function(){
      - v8.1: Steht der Sprach-Baustein in der Seite, hält der Dino (#trex) zwei Fähnchen 🇩🇪/🇬🇧 –
        wie in zweisprachigen Storys und auf der Startseite. Hat die Seite schon eigene Fähnchen
        (.dino-fahnen der Story-Engine), passiert nichts.
+     - v8.2: Fähnchen hängen am sichtbaren Dino-Bild (.dino-ikon, sonst #trex/.dino-ecke) –
+       auch auf Seiten ohne #trex und wenn der Dino nicht unten rechts steht; Lage und Größe
+       folgen dem Dino bei Scrollen, Größenänderung und Ein-/Ausblenden.
      Einfügen: UNVERÄNDERT direkt vor dem T-Rex bzw. vor </body> – nicht in <main>.
      - 🏠 schwebender Knopf unten links (immer sichtbar, T-Rex bleibt rechts) + Leiste am Seitenende.
      - Seit v7: schwebender QR-Knopf rechts neben 🏠. Antippen zeigt einen großen
@@ -6758,8 +6854,13 @@ if (rex) rex.addEventListener('click', function(){
     var UK = '<rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/>'
       + '<path d="M0,0 L60,40 M60,0 L0,40" stroke="#c8102e" stroke-width="3"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="12"/>'
       + '<path d="M30,0 V40 M0,20 H60" stroke="#c8102e" stroke-width="7"/>';
+    function dino(){
+      var l = document.querySelectorAll('.dino-ikon, #trex, .dino-ecke');
+      for (var i = 0; i < l.length; i++) { var r = l[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0) return l[i]; }
+      return l[0] || null;
+    }
     function fahnen(){
-      if (!document.getElementById('trex') || document.querySelector('.dino-fahnen')) return;
+      if (!dino() || document.querySelector('.dino-fahnen')) return;
       var d = document.createElement('div');
       d.className = 'dino-fahnen'; d.setAttribute('aria-hidden', 'true');
       d.innerHTML = '<svg viewBox="0 0 72 72" aria-hidden="true" focusable="false"><defs>'
@@ -6772,6 +6873,21 @@ if (rex) rex.addEventListener('click', function(){
         + '<path d="M-14,8 Q-9,5 -4,8 T6,8 V20 Q1,17 -4,20 T-14,20 z M52,8 Q57,5 62,8 T72,8 V20 Q67,17 62,20 T52,20 z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>'
         + '</svg>';
       document.body.appendChild(d);
+      var warte = false;
+      function lege(){
+        warte = false;
+        var z = dino(), r = z ? z.getBoundingClientRect() : null;
+        if (!r || r.width === 0 || r.height === 0) { d.style.display = 'none'; return; }
+        var g = Math.min(r.width, r.height);
+        d.style.display = ''; d.style.right = 'auto'; d.style.bottom = 'auto';
+        d.style.left = (r.left + (r.width - g) / 2) + 'px'; d.style.top = (r.top + r.height - g) + 'px';
+        d.style.width = d.style.height = g + 'px';
+        d.firstChild.style.width = d.firstChild.style.height = g + 'px';
+      }
+      function bald(){ if (!warte) { warte = true; requestAnimationFrame(lege); } }
+      lege();
+      window.addEventListener('resize', bald); window.addEventListener('scroll', bald, true);
+      try { new MutationObserver(bald).observe(document.body, { attributes: true, childList: true, subtree: true }); } catch (e) {}
     }
     /* nach dem Laden, damit Story-Engine und T-Rex zuerst dran sind */
     if (document.readyState === 'complete') setTimeout(fahnen, 0);
