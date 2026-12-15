@@ -1426,12 +1426,16 @@ def pruefe(pfad):
             fehler('TYP', 'Seite nutzt die Übungs-Engine, trägt aber typ="%s" – richtig ist typ="Übung" und Suffix _ue' % typ)
         pruefe_uebung(pfad, h, meta, name, fehler, hinweis)
     elif typ == 'Übung' and not name.startswith('baustein_') and meta.get('oberthema') != 'GeoGebra Suite':
+        hinweis('UEBAU', 'Übung nicht aus baustein_uebung.html – beim Überarbeiten in den Baukasten überführen '
+                         '(TEIL 2.16); neue Übungen immer aus dem Baukasten')
         pass
     if ls:
         if typ != 'Lernseite':
             fehler('TYP', 'Seite nutzt die Lernseiten-Engine, trägt aber typ="%s" – richtig ist typ="Lernseite" und Suffix _ls' % typ)
         pruefe_lernseite(pfad, h, meta, name, fehler, hinweis)
     elif typ == 'Lernseite' and not name.startswith('baustein_'):
+        hinweis('LSBAU', 'Lernseite nicht aus baustein_lernseite.html – beim Überarbeiten mit ls_ueberfuehren.py in den '
+                         'Baukasten überführen (TEIL 2.15); neue Lernseiten immer aus dem Baukasten')
         pass
     # Reiter-Knöpfe; „ka“ = Auswertung auf einigen Klasse-5-Seiten. Nur echte <button>, nicht JS-Selektoren.
     tabs = [re.sub(r'<[^>]+>', ' ', t) for t in

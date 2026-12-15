@@ -22,6 +22,11 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 2. Lies vollständig: `references/allgemein/anweisung_lernseiten.txt` (mindestens TEIL 0 und
    die Abschnitte zur Seitenart) und `references/allgemein/wiederkehrende_fehler_checkliste.md`.
 3. Je nach Aufgabe zusätzlich:
+   - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
+     und nur Kopfdaten und den Datenblock `SEITE` schreiben
+   - Übung (`_ue`) → immer aus dem Baukasten (TEIL 2.16): `python3 references/allgemein/ue_ueberfuehren.py --neu thema_ue.html`
+     und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; eine Warm-up-Challenge nur, wenn die Lehrkraft sie möchte
+     (beim Erstellen fragen und eine passende vorschlagen)
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
    - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`
    - Zeichnen und Konstruieren (Geodreieck, Zirkel, Zeichenfeld) →

@@ -9,6 +9,10 @@ Aufrufe (aus dem Ordner _wartung/allgemein oder mit Pfad zu diesem Skript):
         setzt die ANPASSEN-Stellen der Seite(n) in die aktuelle Vorlage ein (neue Engine, neuer Seiten-Kern,
         neue Bausteine wie Langtext). Ändert nichts am Inhalt. Danach pruefe.py.
         Sprachfach (<meta name="fach"> deutsch, englisch …): Die Seite bleibt einsprachig (TEIL 3.9).
+  python3 sw_ueberfuehren.py --kern
+        zieht die gemeinsamen Bausteine (Seiten-Kern, Langtext, Formeltool, Zeichenfeld, Dauer-Speicher, Sprache,
+        Navigationsleiste, Dino, MathJax-Notfall, Schreibhilfen, CSS) aus baustein_lernseite.html in
+        baustein_schreibwerkstatt.html nach (pruefe.py KERNGLEICH). Danach --aktualisieren über alle _sw-Seiten.
 """
 
 import io

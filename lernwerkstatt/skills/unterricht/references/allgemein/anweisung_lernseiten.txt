@@ -161,6 +161,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Sozialform, Vergleich mit dem Partner, Sicherung) nur im Planungs-Docx bzw. auf der
     Lehrer-Website; die Schüler-Website dazu ist eine reine `_ue`. Bestehende `_ue` mit
     Ablauf oder Methode werden nur auf Wunsch umgebaut. `pruefe.py` meldet `UEBUNG`.
+    Neue Übungen entstehen aus dem Übungs-Baukasten (Nr. 46, TEIL 2.16) – die Engine hält diese Regel ein.
 41. **Wo konstruiert wird, zeichnen die SuS selbst (seit 08.12.2026, ANHANG A.2).** Geodreieck-Seiten,
     Optik/Bildkonstruktion, Konstruktionen Klasse 5–8: Zeichenfeld aus `baustein_zeichenfeld.html`
     (Stift oder Finger, Geodreieck mit harter Kante, Zirkel), nie selbst nachgebaut; in Storys das
@@ -188,6 +189,19 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     `en`-Fassungen. Bei `_sfs` den Sprach-Baustein aus der Vorlage nehmen, die `data-sp="en"`-Texte löschen
     und bei den deutschen das Attribut `data-sp` entfernen (`pruefe.py`: `SPRACHE`). Ist eine
     zweisprachige Seite gewünscht, gilt TEIL 3.9 vollständig.
+45. **Lernseiten `_ls` immer aus dem Baukasten (TEIL 2.15, seit 13.12.2026).** Jede neue Lernseite
+    entsteht aus `baustein_lernseite.html`: Claude schreibt **nur** die vier ANPASSEN-Stellen (Kopfdaten,
+    seiteneigenes CSS, Abbildungen, Datenblock `SEITE`) – Reiter, Ablaufplan, Sozialform-Wahl, Aufgaben,
+    Prüfen/Leeren, Tipps, Zustand und Weiter-Knopf baut die Engine. **Nie nachbauen**, nie die Engine
+    ändern. Bestandsseiten werden beim Überarbeiten mit `ls_ueberfuehren.py` überführt. `pruefe.py`:
+    `LSENGINE`, `LS`, `LSALT`, `LSBAU`.
+46. **Übungen `_ue` immer aus dem Baukasten (TEIL 2.16, seit 14.12.2026).** Jede neue Übung entsteht aus
+    `baustein_uebung.html` (`ue_ueberfuehren.py --neu`): Claude schreibt **nur** die vier ANPASSEN-Stellen
+    (Kopfdaten, seiteneigenes CSS, Abbildungen, Datenblock `UEBUNG`) – Überblick, Reiter, Niveauleiste,
+    Wiederholungs- und Auswertungskarte, Neue Zahlen, Mini-Timer-Challenge, Tipps und Zustand baut die
+    Engine. Sie nutzt denselben Seiten-Kern wie der Lernseiten-Baukasten. **Nie nachbauen**, nie die Engine
+    ändern. Bestandsübungen werden beim Überarbeiten überführt. `pruefe.py`: `UEENGINE`, `UE`, `UEALT`,
+    `UEBAU`, `KERNGLEICH`.
 47. **Längere Schülertexte → Langtext mit KI-Korrektur (TEIL 4.8, seit 15.12.2026).** Sollen die SuS einen
     längeren Text schreiben (erklären, beschreiben, begründen, erörtern …), ist das **immer** die Form
     `langtext` aus `baustein_langtext.html` – nie ein selbst gebautes Textfeld. Jede Langtext-Aufgabe hat einen
@@ -1349,7 +1363,124 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
 Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine) und `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`).
 
+## 2.15 Lernseite (`_ls`) aus dem Baukasten (Pflicht seit 13.12.2026)
+Jede Lernseite entsteht aus **`baustein_lernseite.html`** – wie `_sfs`, `_rbka`, `_story` und `_lw` aus
+ihren Vorlagen. Grund: frei gebaute Lernseiten hatten jedes Mal andere Reiter, Ablaufpläne, Sozialform-Wahlen
+und Speicher – und dieselben Fehler kamen immer wieder. Die Regeln aus 2.10, 2.12, 2.13, TEIL 3–7 gelten
+unverändert; die Engine setzt sie um, die Seite liefert nur den Inhalt.
 
+**Was Claude schreibt – nur die vier ANPASSEN-Stellen:**
+1. **Kopfdaten** im `<head>`: `<title>`, alle Meta-Tags (3.4), `titel-en` (3.9).
+2. **seiteneigenes CSS** (meist leer; nur Feinheiten, z. B. `.figur > svg{max-width:600px}`).
+3. **Abbildungen**: größere SVGs als `<template id="bild-…">`, im Datenblock mit `{ art:'bild', vorlage:'bild-…' }`
+   oder als Bild einer Hotspot-Aufgabe.
+4. **Datenblock** `var SEITE = { … }`: Titel, Ziele (2.12), Sozialform, Weichen (Material mit/ohne …),
+   Ablaufplan, Karten mit Blöcken und Aufgaben, Weiter-Ziel, `en`-Fassung. Aufbau, alle Blöcke und alle
+   Formen stehen im Kommentar über dem Datenblock der Vorlage.
+
+**Was die Engine übernimmt (nichts davon selbst bauen):** Kopf, Sozialform-Wahl EA/PA/GA mit Gruppengröße,
+Namen, Rollen und Phasen-Uhren (Gruppen-Check-Baustein v4, zweisprachig), Weichen, Ablaufplan oben
+(`data-stunde`/`data-min`/`data-rest`; die Phasen-Uhren holen ihre Minuten aus dem Plan), Reiter mit ✔,
+EA/PA/GA-Aufträge (`auftrag`), Wer-mit-wem bei Think–Pair–Share, drei Wege (`umweg`, `abkuerzung` mit Sprung,
+`profi`), Gruppen-Check- und Teampunkte-Karte, Sicherung mit den Zielen, alle Interaktionsformen aus TEIL 4
+(`zahl` mit Einheit/Formeltool, `term`, `text`, `luecken`, `tabelle`, `mc`, `mehrfach`, `wf`, `paare`,
+`kategorien`, `reihenfolge`, `hotspot`, `punkte`, `regler`, `memory`, `selbst`, `notiz`, `konstruktion`,
+`rechenbaum`, `raster`, `dreisatz`, `nullstellen` – Lösungsmenge der Größe nach, nicht benötigte Felder leer,
+alle leer = keine Nullstelle, seit Seiten-Kern v2), Prüfen/Leeren, gestufte Tipps mit Lösungsweg erst nach dem Prüfen,
+Zustand nach TEIL 6 (Stufe 2, Speicherschlüssel `lw:<datei>:v<version>`, mit Dauer-Speicher), MathJax
+mit Notfall-Anzeige, Anrede aus `<meta name="klasse">` (EF/Q1/Q2 → Sie), Deutsch/Englisch, Weiter-Knopf nur
+mit echtem Ziel, Navigationsleiste und Dino. **Sprachfächer** (`<meta name="fach">` deutsch, englisch …) bleiben
+einsprachig (3.9): `ls_ueberfuehren.py` lässt den Sprach-Baustein dort weg (kein `SEITE.en`, kein `titel-en`),
+`pruefe.py` vergleicht sie mit der Vorlage ohne Sprach-Baustein (seit 14.12.2026).
+
+**Ablauf beim Erstellen:** Rückfragen wie bisher (2.10, 2.12, 4.7, Ziele in eigener Runde). Dann
+`python3 ls_ueberfuehren.py --neu thema_ls.html` (oder Vorlage kopieren), ANPASSEN-Stellen füllen,
+`pruefe.py` (wertet den Datenblock mit node aus), Seite bedienen, neu laden – alles wieder da? –,
+einmal mit `?lang=en` durchspielen.
+
+**Bestandsseiten überführen (beim Überarbeiten, nicht pauschal):** `python3 ls_ueberfuehren.py alt_ls.html
+[ziel.html]` übernimmt Kopfdaten, Ablaufplan, Karten, feste Kästen (Wo wir gerade stehen, Merke, Beispiel,
+Info, Heft), EA/PA/GA-Aufträge, drei Wege und Grafiken. Interaktive Stellen werden **nicht geraten**: Sie
+stehen als `TODO n` mit den Zeilen des alten Skripts im Datenblock und werden als Aufgaben (`form …`) neu
+geschrieben; `pruefe.py` meldet offene TODOs und ANPASSEN-Reste als FEHLER `LS`. Dabei ändert sich der
+Speicherschlüssel – gespeicherte Stände der SuS beginnen neu.
+
+**Fehler in der Engine** werden nur in der Vorlage behoben (Version erhöhen, `LS_VERSION` bzw. `SKERN_VERSION`
+in `pruefe.py`), dann mit `python3 ls_ueberfuehren.py --aktualisieren seite_ls.html …` in alle Seiten
+übertragen – der Inhalt bleibt dabei unverändert.
+
+**Der Seiten-Kern** (Reiter, Zustand, Formen, Tipps, Niveauleiste unter den Reitern) steckt auch im
+Übungs-Baukasten (`_ue`, 2.16). Nach jeder Änderung am Kern oder an einem gemeinsamen Baustein:
+`python3 ue_ueberfuehren.py --kern`, dann die Baukasten-Übungen mit `--aktualisieren` nachziehen.
+
+**`pruefe.py`:** `LSENGINE` (außerhalb der ANPASSEN-Stellen verändert – Vergleich Zeichen für Zeichen mit der
+Vorlage), `LSALT` (alte Engine), `LS` (Datenblock: Karten- und Aufgaben-ids, Formen, MC mit genau einer
+richtigen Option, Lücken, Verweise auf Plan und Karten, Platzhalter, TODOs), `ZEIT` (70 %), `LSZIEL` (2–4 Ziele,
+jedes auf einer Karte, Sicherung), `DIFF`, `SOZIAL`, `KENNZ`, `TIPPS`, `FTBRUCH`, `WEITER`, `SPRACHE` (fehlende
+`en`-Fassung) und `LSBAU` (Lernseite noch nicht aus dem Baukasten – Bestand, beim Überarbeiten überführen).
+
+## 2.16 Übung (`_ue`) aus dem Baukasten (Pflicht seit 14.12.2026)
+Jede Übung entsteht aus **`baustein_uebung.html`** – wie die Lernseite aus ihrem Baukasten (2.15). Die
+Übung ist immer rein (TEIL 0 Nr. 39); die Regeln aus 2.3–2.5, 2.9, TEIL 3–7 gelten unverändert, die Engine
+setzt sie um, die Seite liefert nur den Inhalt.
+
+**Was Claude schreibt – nur die vier ANPASSEN-Stellen:** Kopfdaten (`typ` „Übung“, Meta-Tags 3.4,
+`titel-en`, Mathe: `kernkompetenzen`), seiteneigenes CSS (meist leer), Abbildungen (`<template id="bild-…">`)
+und den Datenblock **`var UEBUNG = { … }`**: Titel, `ueberblick` (Das übst du hier, Merk-Kasten zum
+Nachschlagen), Karten, `en`-Fassung. Aufbau, Felder und alle Formen stehen im Kommentar über dem Datenblock.
+
+**Karten:**
+- **Überblick** (erste Karte, baut die Engine): „Das übst du hier“, Merk-/Beispielkästen aus
+  `ueberblick.bloecke`, „So übst du hier“ und die Liste aller Karten zum Antippen.
+- **Aufgabenkarten** mit `stufen:{ g:[…], f:[…], p:[…] }` – je Stufe eigene Aufgaben mit eigenen ids. Die
+  Leiste steht unter den Reitern, keine Stufe ist vorausgewählt, über ihr „👇 Wähle die Schwierigkeitsstufe.“,
+  die Aufgaben erscheinen erst nach der Wahl; die Wahl gilt je Karte und bleibt im Zustand (2.3). Eine Karte
+  ist geschafft (✔ im Reiter), sobald **eine** Stufe vollständig richtig war – das bleibt so. Stufen müssen sich
+  wirklich unterscheiden, sonst nur zwei; geführte Karten oder Aufwärmen dürfen einstufig sein (ohne `stufen`).
+- **Wiederholungskarte** `art:'wiederholung'` (Pflicht, 2.4): früheres Thema, bevorzugt Kernkompetenz
+  (`kern:'K6-1'`, Kürzel auch im Meta-Tag); Titel beginnt mit „Wiederholung“; die Engine stellt sie als
+  vorletzte Karte vor die Auswertung.
+- **Auswertung** (letzte Karte, baut die Engine, 2.5): geschaffte Karten mit Balken, Stand je Karte und Stufe,
+  „Noch einmal ansehen“ mit aufklappbarer **Musterlösung** (das Feld `weg` der Aufgabe) zu jeder Aufgabe, die
+  beim letzten Prüfen falsch war, mit Sprung „Zur Aufgabe“; Bestleistungen der Challenges; Weiter-Knopf nur mit
+  echtem Ziel (`UEBUNG.weiter`, 3.3).
+
+**Neue Zahlen:** Eine Aufgabe mit `gen:function(z){ return { frage, soll, weg … }; }` bekommt nach dem Prüfen
+den Knopf „🎲 Neue Zahlen – noch einmal üben“. Die Zahlen hängen an einem Startwert im Zustand – nach dem
+Neuladen ist dieselbe Aufgabe wieder da. `z.zahl(a,b)`, `z.wahl`, `z.mische`, `z.k` (Dezimalkomma), `z.t(de, en)`.
+Werte so wählen, dass jede Variante fachlich passt (keine negativen Ergebnisse in Kl. 5, aufgehende Divisionen …);
+`weg` rechnet die Variante vor.
+
+**Warm-up-Challenge** (4.2, freiwillig – nicht auf jeder Übung): `{ art:'challenge', titel, sek:60, gen }` – „Schaff so
+viele wie geht“: Start und Abbrechen per Tap, Aufgaben aus `gen` nacheinander, zählt richtige Antworten, merkt die
+Bestleistung. Kein Zwang, keine Note. Zwei Arten: **Eingabe** (`gen` liefert `{ frage, soll }`, z. B. Kopfrechnen)
+oder **Antippen** (`{ frage, optionen:['spitz','stumpf','recht'], soll:'spitz' }`, schnelles Zuordnen und Erkennen).
+Beim Erstellen einer Übung **fragt Claude, ob eine Challenge dazukommt**, und schlägt eine passende vor (meist als
+Warm-up auf der ersten Karte); ohne Antwort keine Challenge.
+
+**Nicht auf einer Übung** (TEIL 0 Nr. 39; `pruefe.py` meldet `UEBUNG` bzw. `UE`): `plan`, `sozialform`, `weichen`,
+`ziele`, Blöcke `auftrag`, `phase`, `uhr`, `wermitwem`, `heft`, `material`, `umweg`, `abkuerzung`, `profi`,
+`fuer`/`nur`.
+
+**Ablauf beim Erstellen:** Rückfragen nur nach TEIL 0 Nr. 39 (Inhalte und Karten, Niveaustufen,
+Kernkompetenzen, Eingabeform). Dann `python3 ue_ueberfuehren.py --neu thema_ue.html`, ANPASSEN-Stellen
+füllen, `pruefe.py` (wertet den Datenblock mit node aus und ruft jeden `gen` 25-mal auf), Seite bedienen –
+jede Stufe, Neue Zahlen, Challenge, Auswertung –, neu laden (alles wieder da?), einmal mit `?lang=en`.
+
+**Bestandsübungen** werden beim Überarbeiten überführt (nicht pauschal): `--neu`, dann Karten, Stufen und
+Aufgaben der alten Seite als Datenblock schreiben – Aufgaben nie raten, Lösungen aus der alten Seite übernehmen
+und nachrechnen. Der Speicherschlüssel ändert sich, gespeicherte Stände beginnen neu.
+
+**Fehler in der Engine** nur in der Vorlage beheben (Version erhöhen, `UE_VERSION` in `pruefe.py`), dann
+`python3 ue_ueberfuehren.py --aktualisieren seite_ue.html …`. **Der Seiten-Kern und die übrigen gemeinsamen
+Bausteine** (Formeltool, Zeichenfeld, Dauer-Speicher, Sprache, Navigationsleiste, Dino, MathJax-Notfall) werden
+nur im Lernseiten-Baukasten geändert und mit `python3 ue_ueberfuehren.py --kern` in die Übungs-Vorlage
+übernommen; `pruefe.py` meldet Abweichungen als `KERNGLEICH`.
+
+**`pruefe.py`:** `UEENGINE` (außerhalb der ANPASSEN-Stellen verändert), `UEALT` (alte Engine oder alter Kern),
+`UE` (Datenblock: ids, Stufen, gleiche Stufen, Formen, Generatoren), `WIEDERHOLUNG`, `UEBUNG`, `TIPPS`, `KENNZ`,
+`SPRACHE`, `WEITER`, `KERNGLEICH` und `UEBAU` (Übung noch nicht aus dem Baukasten – Bestand, beim Überarbeiten
+überführen; nicht für GeoGebra-Seiten).
 
 ## 2.17 Schreibwerkstatt (`_sw`) – längere Texte mit KI-Korrektur (seit 15.12.2026)
 Eine Schreibwerkstatt übt das Schreiben: erklären, beschreiben, begründen, erörtern, Stellung nehmen,
@@ -1357,6 +1488,7 @@ zusammenfassen … – in jedem Fach. Jede Seite entsteht aus **`baustein_schrei
 (`sw_ueberfuehren.py --neu thema_sw.html`). Claude schreibt **nur** die vier ANPASSEN-Stellen (Kopfdaten mit
 `typ` „Schreibwerkstatt“, seiteneigenes CSS, Abbildungen, Datenblock **`var WERKSTATT = { … }`**); Kopf, Überblick,
 Reiter, Schreibfelder, Musterlösung, KI-Korrektur, „Meine Texte“ und Zustand baut die Engine.
+Sie nutzt denselben Seiten-Kern wie Lernseite und Übung (`sw_ueberfuehren.py --kern`, `KERNGLEICH`).
 **Nie nachbauen**, nie die Engine ändern.
 
 **Karten:**
@@ -2206,7 +2338,8 @@ und beim Neuladen der Seite **nicht verloren gehen**.
   `fach|klasse|typ|thema` aus den Meta-Tags); passt sie nicht, wird er verworfen, der Gruppen-Stand `gc|…`
   mit. (2) Der Stand einer Aufgabe gehört zu ihrer Form; passt er nicht, startet die Aufgabe leer. (3) Ein
   Fehler beim Aufbau einer Aufgabe oder eines Blocks hält nie die ganze Seite an.
-  In der Schreibwerkstatt erledigt das der Seiten-Kern der Vorlage – Seiten bauen dafür nichts selbst.
+  In den Baukästen (Lernseite, Übung, Schreibwerkstatt) erledigt das der Seiten-Kern (ab v6) – Seiten bauen dafür
+  nichts selbst.
   Frei gebaute Seiten: gespeicherte Werte vor der Benutzung auf den erwarteten Typ prüfen (z. B. `Array.isArray`).
 - **Nur Daten speichern,** nie HTML oder DOM-Zustände.
 - **Robust:** Jeder Zugriff auf den Speicher steht in `try/catch`. Ist der Speicher

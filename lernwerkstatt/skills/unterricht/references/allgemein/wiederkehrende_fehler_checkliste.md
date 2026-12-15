@@ -267,7 +267,8 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
 - **Seite stürzt in der Handy-Vorschau ab** („A.st.a.indexOf is not a function“, 15.12.2026): Zwei Seiten
   wurden in derselben App unter gleichem Dateinamen geöffnet, die zweite baute ihre Aufgaben mit dem
   gespeicherten Stand der ersten. Abhilfe: TEIL 6, „Fremden Stand nie übernehmen“.
-  Schreibwerkstätten mit `sw_ueberfuehren.py --aktualisieren` auf die aktuelle Vorlage bringen.
+  Seiten-Kern ab v6; Baukasten-Seiten mit `ls_ueberfuehren.py`, `ue_ueberfuehren.py` bzw. `sw_ueberfuehren.py
+  --aktualisieren` auf die aktuelle Vorlage bringen.
   Beim Testen immer auch zwei Seiten nacheinander unter demselben Dateinamen laden.
 - **Externe Bibliothek eingebunden** (GeoGebra `deployggb.js`) und dazu eine `.ggb`-Datei
   referenziert, die neben der HTML gar nicht existiert. Erlaubt ist nur MathJax; Grafiken als eigenes SVG bauen, angesprochen über den Kind-Selektor
@@ -299,6 +300,21 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
   (`brueche_addieren_subtrahieren_ls`, 02.12.2026). Wird Material eingesetzt, wählen die SuS
   am Seitenanfang „mit“ oder „ohne“, und ohne Material ist die Erarbeitung vollständig
   (Darstellung auf der Seite, Skizze im Heft).
+- **Jede Lernseite anders gebaut** (bis 13.12.2026): Reiter, Ablaufplan, Sozialform-Wahl, Speicher und
+  Prüf-Logik wurden auf jeder `_ls` neu geschrieben – mit immer denselben Fehlern (eigene Uhren statt
+  Baustein, Neulade-Schutz Stufe 1, Tipps vor dem Prüfen offen, MC ungemischt). Seitdem: **jede `_ls` aus
+  `baustein_lernseite.html`, nur die ANPASSEN-Stellen schreiben** (Lernseiten-Anweisung TEIL 2.15).
+  Prüfen: `pruefe.py` ohne `LSENGINE`/`LS`; keine Engine-Zeile von Hand geändert; jede Aufgabe mit
+  fester `id`, `tipps` und `weg`; Ziele auf Karten (`ziel:[…]`) und in der Sicherung; nach dem
+  Überführen keine `TODO`- und `ANPASSEN`-Reste; Seite einmal bedienen, neu laden, `?lang=en`.
+- **Jede Übung anders gebaut** (bis 14.12.2026): Niveauleisten, Auswertung, Wiederholungskarte, Speicher und
+  Neulade-Schutz wurden auf jeder `_ue` neu geschrieben (132 Bestandsseiten, drei Arten von Stufenknöpfen,
+  Niveauwahl nur per Nachrüst-Baustein). Seitdem: **jede `_ue` aus `baustein_uebung.html`, nur die
+  ANPASSEN-Stellen schreiben** (Lernseiten-Anweisung TEIL 2.16). Prüfen: `pruefe.py` ohne `UEENGINE`/`UE`;
+  jede Aufgabe mit fester `id`, `tipps` und `weg` (= Musterlösung in der Auswertung); Stufen wirklich
+  verschieden; Wiederholungskarte `art:'wiederholung'`; kein `plan`, keine `sozialform`; jeder `gen` liefert
+  fachlich passende Zahlen (Ergebnisse nachrechnen); Seite bedienen – jede Stufe, Neue Zahlen, Challenge,
+  Auswertung –, neu laden, `?lang=en`.
 - **Längere Schülertexte ohne Rückmeldung** (bis 15.12.2026): Erklär- und Schreibaufgaben standen als
   `notiz`-Feld oder als einfaches Textfeld auf den Seiten – ohne Erwartungshorizont, ohne Korrektur. Seitdem:
   **Form `langtext` aus `baustein_langtext.html`** (Lernseiten-Anweisung TEIL 4.8), ganze Seiten als

@@ -18,6 +18,8 @@ Zielvorgabe und 70-%-Zeitplan; Claude schlägt dafür auch nichts von sich aus v
 Stunde läuft (Zeiten, ggf. Vergleich mit dem Partner, Sicherung), steht nur im Planungs-Docx
 bzw. auf der Lehrer-Website, und zwar so, wie die Lehrkraft es sagt. Die folgenden Rückfragen,
 die Zielvorgabe und der Zeitplan gelten für **Lernstunden** (Schüler-Website `_ls`).
+Die `_ue` entsteht aus dem Übungs-Baukasten `baustein_uebung.html` (Lernseiten-Anweisung TEIL 2.16,
+`ue_ueberfuehren.py --neu`), die `_ls` aus dem Lernseiten-Baukasten (TEIL 2.15).
 
 **Vor jeder Erstellung fragen (sofern nicht angegeben):**
 - Jahrgangsstufe / Klasse
