@@ -23,6 +23,7 @@ Stelle in wenigen Zeilen vor:
   **Rückblicke auf Klassenarbeiten** als einzelne HTML-Dateien, die auf Tablet und PC laufen
 - **Schritt-für-Schritt-Seiten** mit gestuften Tipps und Lösungsweg
 - **Storys** (Escape Room, Adventskalender, Abenteuer) mit Rätseln
+- **Schreibwerkstätten** und Schreibaufgaben: längere Texte mit Musterlösung und KI-Korrektur (Fehler markiert, als PDF)
 - **GeoGebra-Bedienseiten** (Grafikrechner, CAS, Geometrie, 3D)
 - **Unterrichtsvorbereitung**: Stundenablauf, Lehrer- und Schülerseite
 - Ein **Zeichenfeld mit Geodreieck und Zirkel** zum Messen und Konstruieren direkt am iPad

@@ -155,7 +155,7 @@
           <option>9</option><option>10</option><option>EF / 11</option><option>Q1 / 12</option><option>Q2 / 13</option>
         </select>
       </div>
-      <div class="feldgruppe" data-fuer="ls ue sfs test rb kavb rbka story geogebra stunde bonus">
+      <div class="feldgruppe" data-fuer="ls ue sfs test rb kavb rbka story geogebra stunde bonus sw">
         <label class="feld" for="zeit">Zeitumfang</label>
         <select id="zeit">
           <option value="">im Chat klären</option>
@@ -234,6 +234,33 @@
         <label><input type="checkbox" name="lwort" value="Gipfel (Abschlusstest)">Gipfel</label>
       </div>
     </div>
+    <div class="feldgruppe" data-fuer="sw">
+      <label class="feld" for="swaufgaben">Was sollen die Lernenden schreiben?</label>
+      <textarea id="swaufgaben" placeholder="z. B. eine Vorgangsbeschreibung (Winkel zeichnen) und eine Erklärung (Winkelarten). Leer lassen: Claude schlägt zwei, drei Schreibaufgaben vor."></textarea>
+      <p class="hilfe" style="margin-top:4px">Jede Schreibaufgabe bekommt einen Erwartungshorizont und eine Musterlösung. Die Lernenden
+        vergleichen nach „Ich bin fertig“ selbst und holen sich auf Wunsch eine KI-Korrektur – <a href="langtext.html">so funktioniert es</a>.</p>
+    </div>
+    <div class="zeile" data-fuer="sw">
+      <div class="feldgruppe">
+        <label class="feld" for="swmin">Mindestlänge je Text</label>
+        <select id="swmin">
+          <option value="">im Chat klären</option>
+          <option>30 Wörter</option><option>50 Wörter</option><option>80 Wörter</option><option>120 Wörter</option><option>200 Wörter</option>
+        </select>
+      </div>
+      <div class="feldgruppe">
+        <label class="feld" for="swki">Welche KI hat die Klasse?</label>
+        <input type="text" id="swki" list="kis" placeholder="z. B. fobizz">
+        <datalist id="kis"><option>fobizz</option><option>telli</option><option>schulKI</option><option>ChatGPT</option><option>Claude</option></datalist>
+      </div>
+    </div>
+    <div class="feldgruppe" data-fuer="sw">
+      <span class="feld" id="l-swsprache">Rechtschreibung und Grammatik mitkorrigieren?</span>
+      <div class="chips" role="radiogroup" aria-labelledby="l-swsprache">
+        <label><input type="radio" name="swsprache" value="ja" checked>ja</label>
+        <label><input type="radio" name="swsprache" value="nein">nein, nur der Inhalt zählt</label>
+      </div>
+    </div>
     <div class="feldgruppe" data-fuer="rbka">
       <label class="feld" for="schwerpunkte">Wo lagen die Probleme?</label>
       <textarea id="schwerpunkte" placeholder="z. B. Aufgabe 3b (Textaufgabe) und Einheiten umrechnen. Leer lassen: Claude schaut selbst."></textarea>
@@ -253,6 +280,7 @@
         <label><input type="checkbox" name="diff" value="gestufte Tipps">gestufte Tipps</label>
         <label><input type="checkbox" name="diff" value="Sternchenaufgaben für Schnelle">Sternchenaufgaben</label>
         <label><input type="checkbox" name="diff" value="Sprachhilfen (Wortspeicher, Satzanfänge)">Sprachhilfen</label>
+        <label data-fuer="ls ue rb kavb bonus"><input type="checkbox" name="diff" value="eine Schreibaufgabe mit Musterlösung und KI-Korrektur (Langtext)">Schreibaufgabe mit KI-Korrektur</label>
       </div>
     </div>
     <div class="feldgruppe" data-fuer="ls ue rb kavb stunde geogebra">
@@ -371,6 +399,7 @@
     ['rbka','📋','Rückblick KA','Nacharbeit nach der Rückgabe','einen Rückblick auf eine Klassenarbeit (je Teilaufgabe ähnliche Aufgaben zum Nachüben)'],
     ['story','🗝️','Story','Escape Room, Adventskalender …','eine Story'],
     ['lw','🗺️','Lernwelt','ein Thema als Expedition über mehrere Doppelstunden','eine Lernwelt (Basislager und Gegenden)'],
+    ['sw','✍️','Schreibwerkstatt','längere Texte schreiben, mit KI-Korrektur','eine Schreibwerkstatt (längere Texte mit Musterlösung und KI-Korrektur)'],
     ['geogebra','📐','GeoGebra-Seite','Bedienung Schritt für Schritt','eine GeoGebra-Bedienseite'],
     ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
     ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
@@ -480,6 +509,16 @@
         t = 'Zeitliche Sperre' + (vb ? ' ' + vb : ' (Zeitraum frag bitte nach)') + ': ' + x.join(', ') + '.';
       }
       z.push((k ? 'Anzahl Karten: etwa ' + k + ' (anpassbar). ' : '') + t);
+    }
+    if (art[0] === 'sw') {
+      const sa = $('swaufgaben').value.trim();
+      z.push(sa ? 'Diese Schreibaufgaben möchte ich: ' + sa : 'Schlag mir zwei, drei passende Schreibaufgaben vor (mit Operator), bevor du baust.');
+      const mn = $('swmin').value; if (mn) z.push('Mindestlänge je Text: ' + mn + '.'); else offen.push('Mindestlänge der Texte');
+      z.push(document.querySelector('input[name=swsprache]:checked').value === 'ja'
+        ? 'Die KI soll Rechtschreibung, Grammatik und Zeichensetzung mitkorrigieren.'
+        : 'Die KI soll nur den Inhalt korrigieren, nicht Rechtschreibung und Grammatik.');
+      const ki = $('swki').value.trim(); if (ki) z.push('Die Lernenden nutzen für die Korrektur diese KI: ' + ki + '.');
+      z.push('Schreib zu jeder Schreibaufgabe einen Erwartungshorizont und eine Musterlösung in Schülersprache und zeig sie mir zuerst.');
     }
     if (art[0] === 'rbka') {
       z.push('Die Klassenarbeit hänge ich an (ohne Namen der Lernenden).');

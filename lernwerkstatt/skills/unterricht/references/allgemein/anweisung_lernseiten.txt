@@ -179,7 +179,8 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Datei – weder ins Repo noch in eine Seite, ein Dokument oder einen Plan. Ich gebe sie immer
     direkt im Chat aus, **jeden Prompt in einem eigenen Codeblock** zum Kopieren, davor eine
     kurze Zeile, wofür er ist. Gemeinsamer Stil und Negativ-Feld stehen ebenfalls je in einem
-    eigenen Codeblock (Ablauf bei Storys: TEIL 2.11 „Bildprompts“).
+    eigenen Codeblock (Ablauf bei Storys: TEIL 2.11 „Bildprompts“). Ausnahme: der feste Korrektur-Prompt im
+    Baustein Langtext (TEIL 4.8) – den baut die Seite aus den Daten der Aufgabe; Claude schreibt keinen eigenen.
 44. **Zweisprachig Deutsch/Englisch nur auf Wunsch (TEIL 3.9).** Der Sprach-Baustein
     `baustein_sprache.html` ist vorhanden, wird aber nur eingesetzt, wenn die Lehrkraft ausdrücklich eine
     zweisprachige Seite möchte. Nicht von sich aus anbieten oder nachfragen. Ohne diesen Wunsch ist jede
@@ -187,6 +188,14 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     `en`-Fassungen. Bei `_sfs` den Sprach-Baustein aus der Vorlage nehmen, die `data-sp="en"`-Texte löschen
     und bei den deutschen das Attribut `data-sp` entfernen (`pruefe.py`: `SPRACHE`). Ist eine
     zweisprachige Seite gewünscht, gilt TEIL 3.9 vollständig.
+47. **Längere Schülertexte → Langtext mit KI-Korrektur (TEIL 4.8, seit 15.12.2026).** Sollen die SuS einen
+    längeren Text schreiben (erklären, beschreiben, begründen, erörtern …), ist das **immer** die Form
+    `langtext` aus `baustein_langtext.html` – nie ein selbst gebautes Textfeld. Jede Langtext-Aufgabe hat einen
+    **Erwartungshorizont** (mindestens 2 Punkte) und eine **Musterlösung** in Schülersprache. „Ich bin fertig“
+    (unter der Mindestlänge erst nach einem Hinweis: „Trotzdem fertig“) gibt Musterlösung und KI-Korrektur frei; der Prompt für die KI und die markierte
+    Korrektur samt PDF kommen aus dem Baustein. **Eine ganze Seite nur mit Schreibaufgaben → `_sw`
+    (Schreibwerkstatt, TEIL 2.17)**, immer aus `baustein_schreibwerkstatt.html`. `pruefe.py`: `LT`, `LTALT`,
+    `SW`, `SWENGINE`, `SWALT`.
 
 ---
 
@@ -205,6 +214,7 @@ optimiert für iPad (Safari/Chrome, Touchscreen), gehostet auf GitHub Pages.
   Rückblick KA (Nacharbeit einer Klassenarbeit, TEIL 2.8) / KA-Vorbereitung (`_kavb`, TEIL 9) /
   Story (Escape Room, Adventskalender, Detektivgeschichte – eigene Rückfragen in TEIL 2.11)
   / Lernwelt (Thema über mehrere Doppelstunden, eigener Plan vorab – TEIL 2.14)
+  / Schreibwerkstatt (längere Texte schreiben, mit Musterlösung und KI-Korrektur – TEIL 2.17)
 - Sobald Brüche oder Terme **eingegeben** werden: Zähler/Nenner getrennt oder Formeltool?
   (TEIL 4.7; Bruchrechnung Klasse 5–10: ein einfaches Textfeld ist keine Option)
 - Bei Serien: Wie viele Seiten umfasst die Serie? (für korrekte Verlinkung von Anfang an)
@@ -249,6 +259,8 @@ Spielerisches Üben in einer Geschichte (Escape Room, Adventskalender, Detektivg
 der Typ **Story** (`_story`, TEIL 2.11).
 Ein ganzes Thema über mehrere Doppelstunden mit freier Wahl der Reihenfolge ist der Typ
 **Lernwelt** (`_lw`, TEIL 2.14).
+Längere Texte schreiben, mit der Musterlösung vergleichen und mit einer KI korrigieren lassen ist der Typ
+**Schreibwerkstatt** (`_sw`, TEIL 2.17); einzelne Schreibaufgaben auf anderen Seiten sind die Form `langtext` (4.8).
 Für alle Typen in Mathematik gilt TEIL 2.9 (Kernkompetenzen).
 
 **Nicht hier geregelt: EXAM** (`_exam`, `typ="Exam"`) – bewertete Prüfungsseiten mit Sperre und
@@ -310,8 +322,11 @@ Hilfe auf jeder Seite gleich aussieht.
 ```
 
 **Rückblick (`_rb`)**, **Rückblick KA (`_rbka`)**, **KA-Vorbereitung (`_kavb`)**,
-**Schritt für Schritt (`_sfs`)** und **Story (`_story`)** nutzen das
+**Schritt für Schritt (`_sfs`)**, **Story (`_story`)** und **Schreibwerkstatt (`_sw`)** nutzen das
 Übungs-Schema (blau), **Klassenarbeit** das Test-Schema, **Bonus** das Erarbeitungs-Schema.
+
+**Roter Textmarker für Korrekturen (seit 15.12.2026):** `#f7c6c9` hinterlegt Fehler im Schülertext auf
+Korrekturblättern (Langtext 4.8, EXAM-Auswertung); die Verbesserung steht grün (`--green`) dahinter. Nur dafür.
 
 ## 2.3 Niveaustufen (nur Übung)
 - Stufen **Grundlagen / Fortgeschritten / Profi**, vom Schüler umschaltbar.
@@ -1026,8 +1041,8 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   (Baustein `baustein_zeichenfeld.html`, steckt unverändert im Story-Baustein; ANHANG A.2): ✏️ Stift (am Geodreieck rastet
   der Strich auf die Kante ein), ✕ Punkt (rastet auf Schnitt- und Endpunkte ein), 🧽 Radierer, ↶ Rückgängig, ✋ Geodreieck
   bewegen, 🧭 Zirkel. Mit dem Apple Pencil zeichnet nur noch der Stift (Hand darf aufliegen). Daten: `hintergrund` (eigenes
-  SVG in Feldkoordinaten: Spiegel, Gerade g, Gegenstand – Farben 2.2), `punkte: [{ x, y, name }]`, `werkzeuge:
-  ['geodreieck', 'zirkel']`, `soll: [{ typ, … }]` mit den Typen `punkt`, `strecke`, `gerade`, `lot`, `parallele`, `kreis`,
+  SVG in Feldkoordinaten: Spiegel, Gerade g, Gegenstand – Farben 2.2), `punkte: [{ x, y, name }]` (Geodreieck und
+  Zirkel sind seit Zeichenfeld v3 immer da; `werkzeuge` wird ignoriert), `soll: [{ typ, … }]` mit den Typen `punkt`, `strecke`, `gerade`, `lot`, `parallele`, `kreis`,
   `bogen` (Felder im Kommentar des Datenblocks; Maßstab 20 Einheiten = 1 cm, Feld 600 × 400). Richtig, wenn **alle**
   Soll-Elemente da sind (Toleranz 3 mm bzw. 2°); Hilfslinien stören nicht. Fehlt jeder gesetzte Punkt, kommt ein Hinweis
   ohne Versuch. Die Frage nennt das Werkzeug und was markiert werden soll („Markiere G′ mit ✕“); kein Soll-Element steht
@@ -1317,8 +1332,10 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   Endung `-G`, `-FA`, `-FB`): die Excel-Datei (Blatt Eingabe: je Doppelstunde Datum in Zeile 3,
   darunter bis zu 60 Zeilen; bis zu 10 Doppelstunden) und neben dem Basislager die Seite
   `thema_auswertung.html` aus `baustein_lernwelt_auswertung.html` (nur für die Lehrkraft,
-  `hubignore`, kein `_lw`): Excel-Datei öffnen, Abgabezeilen einfügen – alles auf einmal
-  Eingefügte gehört zu einer Doppelstunde, Nachtrag möglich –, Klassenliste, Ansichten „Klasse“
+  `hubignore`, kein `_lw`): Excel-Datei öffnen, Klassenliste (Schritt 2: Nickname + Enter, doppelte
+  Nicknames werden gemeldet; beim ersten Mal nur eintragen und herunterladen – ab Baustein v1.1),
+  Abgabezeilen einfügen – alles auf einmal Eingefügte gehört zu einer Doppelstunde, Nachtrag
+  möglich –, Ansichten „Klasse“
   und „Verlauf“, Excel-Datei wieder herunterladen. Die Excel-Datei ist der Speicher und
   funktioniert auch ohne die Seite. Nach jeder Änderung an WELT beides neu erzeugen
   (`pruefe.py`: `LWA`). **Die Bit-Reihenfolge `WELT.bits`
@@ -1332,6 +1349,45 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
 Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine) und `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`).
 
+
+
+## 2.17 Schreibwerkstatt (`_sw`) – längere Texte mit KI-Korrektur (seit 15.12.2026)
+Eine Schreibwerkstatt übt das Schreiben: erklären, beschreiben, begründen, erörtern, Stellung nehmen,
+zusammenfassen … – in jedem Fach. Jede Seite entsteht aus **`baustein_schreibwerkstatt.html`**
+(`sw_ueberfuehren.py --neu thema_sw.html`). Claude schreibt **nur** die vier ANPASSEN-Stellen (Kopfdaten mit
+`typ` „Schreibwerkstatt“, seiteneigenes CSS, Abbildungen, Datenblock **`var WERKSTATT = { … }`**); Kopf, Überblick,
+Reiter, Schreibfelder, Musterlösung, KI-Korrektur, „Meine Texte“ und Zustand baut die Engine.
+**Nie nachbauen**, nie die Engine ändern.
+
+**Karten:**
+- **Überblick** (baut die Engine): „Das schreibst du hier“ (`ueberblick.ziele`), „So arbeitest du hier“ (schreiben →
+  „Ich bin fertig“ → Musterlösung → Prompt für die KI → Antwort einfügen → Korrektur-PDF), Hinweis „keine Namen in
+  die Texte“ und die Liste der Karten mit Stand (angefangen / fertig / korrigiert).
+- **Schreibkarten:** Material (Text, Info, Merk-Kasten mit Fachbegriffen, Bild, Link) und **eine** Schreibaufgabe
+  `form:'langtext'` (4.8); `kontext:true` gibt das Material der Karte an die KI weiter. Weitere Formen des
+  Seiten-Kerns sind erlaubt, wenn sie dem Schreiben dienen (z. B. `notiz` als Ideensammlung, `reihenfolge` für eine
+  Gliederung).
+- **Meine Texte** (letzte Karte, baut die Engine): alle Texte mit Stand und Korrektur zum Aufklappen, je Text „Prompt für
+  die KI kopieren“ und „Antwort der KI einfügen“ (springt zur Aufgabe), dazu **alle fertigen Texte auf einmal
+  korrigieren** (ein Prompt mit TEXT 1, TEXT 2 …, eine Antwort, die Engine verteilt die Blöcke `===ERWARTUNG 1===` …
+  auf die Texte) und „📄 Alle Texte mit Korrekturen als PDF“. Einzeln und gesammelt gehen beide, auch nacheinander.
+
+**Nicht in der Schreibwerkstatt:** Ablaufplan, Sozialform-Wahl, Weichen, Niveaustufen, Wiederholungs- und
+Auswertungskarte (es gibt keine Punkte). Schema blau (2.2), Anrede nach 3.7, zweisprachig nach 3.9.
+
+**Rückfragen vor einer `_sw`:** Klasse und Fach, Thema, Anzahl der Schreibaufgaben und ihre Operatoren (3.2a),
+Mindestlänge in Wörtern, ob Rechtschreibung/Grammatik mitkorrigiert werden sollen (`sprache:false` sonst),
+Material (Text, Bild) und ob die Lehrkraft Erwartungshorizont oder Musterlösung vorgibt. Kernkompetenzen nach 2.9
+nur, wenn sie zum Schreiben passen.
+
+**Ablauf beim Erstellen:** `--neu`, ANPASSEN-Stellen füllen (Erwartungshorizont fachlich genau, je Punkt ein
+prüfbarer Aspekt; Musterlösung in der Sprache der SuS, nicht länger als von ihnen verlangt), `pruefe.py`, jede
+Schreibaufgabe einmal durchspielen (schreiben, fertig, Musterlösung, Prompt kopieren, eine KI-Antwort einfügen,
+Korrektur-PDF), neu laden (alles wieder da?), einmal mit `?lang=en`.
+
+**`pruefe.py`:** `SWENGINE` (außerhalb der ANPASSEN-Stellen verändert), `SWALT` (alte Engine oder alter Kern),
+`SW` (Datenblock: ids, Schreibaufgabe je Karte, keine Stufen/Pläne), `LT` (Erwartungshorizont, Musterlösung),
+`SPRACHE`, `WEITER`, `KERNGLEICH`.
 
 ---
 
@@ -1806,6 +1862,7 @@ sichtbar.
 | **Karteikarten / Flip-Cards** | Antippen dreht die Karte (Frage → Antwort) – gut für Begriffe/Definitionen in der Erarbeitung. Pflicht-Formatregeln siehe TEIL 7.7. |
 | **Schritt-für-Schritt aufdecken** | Lösungsweg häppchenweise einblenden (Erarbeitung; Tipps ohne fertige Lösung, siehe 5.2). Nicht verwechseln mit der eigenen Seitenart **Schritt für Schritt** (`_sfs`, 2.7), bei der im Heft gerechnet und selbst eingeschätzt wird. |
 | **Aufdecken zur Selbstkontrolle** | Wo exakte Auto-Prüfung schwer ist: Lösung per Tap aufdecken statt automatisch prüfen. |
+| **Langtext mit KI-Korrektur** | Längere Texte (erklären, beschreiben, begründen …): Schreibfeld mit Wortzähler, „Ich bin fertig“, Musterlösung und Erwartungshorizont zum Vergleichen, Prompt für eine KI, markierte Korrektur als PDF – immer aus `baustein_langtext.html` (4.8). |
 | **Mini-Timer-Challenge** | Nur Übung, freiwillig (z. B. Kopfrechen-Runde) – startbar/abbrechbar per Tap, kein Zwang. |
 
 **Hinweis zur Auswertung:** Bei allen prüfbaren Formen gilt 4.4 (Prüfen-Button pro Aufgabe
@@ -1950,6 +2007,49 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
   Bruch- oder Term-Eingaben, fragt Claude, ob sie auf getrennte Felder bzw. das Formeltool
   umgestellt werden soll – bei einem `FTBRUCH`-Hinweis (Bruchrechnung Klasse 5–10) immer.
 
+## 4.8 Langtext mit KI-Korrektur (seit 15.12.2026)
+Längere Schülertexte lassen sich ohne Server nicht automatisch bewerten. Der Baustein **`baustein_langtext.html`**
+(Form `langtext` im Seiten-Kern; frei: `LT.feld(element, cfg)`) macht daraus einen Ablauf, den die SuS allein
+gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Klassenraum):
+1. **Schreiben:** großes Feld, Wortzähler, Hinweis „keinen Namen hineinschreiben“. Absätze mit der Eingabetaste.
+2. **„✔ Ich bin fertig“** sperrt den Text („✎ weiter bearbeiten“ hebt das auf). `min` (Vorgabe 30 Wörter) ist ein
+   Richtwert: Darunter erscheint erst ein Hinweis (Amber), beim zweiten Tippen „Trotzdem fertig“ gilt der Text als fertig. Dann
+   gibt der Baustein frei: die aufklappbare **Musterlösung mit Erwartungshorizont** (Amber) und die KI-Korrektur.
+3. **„📋 Prompt kopieren“ / „📄 Prompt als PDF“:** fester Steuerprompt + Aufgabe + Material (`kontext`) +
+   Erwartungshorizont + Musterlösung + Schülertext mit nummerierten Absätzen [A1], [A2] … Der Prompt verlangt
+   eine Rückmeldung (✅ gelungen, ⚠️ fehlt, ❌ falsch, 💡 Tipps – keine Neufassung, keine fertige Lösung, Rückfragen
+   erlaubt) und zwei feste Blöcke: `===ERWARTUNG===` (je Punkt erfüllt/teilweise/fehlt) und `===KORREKTUR===`
+   (`R|G|Z|F|A | Stelle genau wie im Text → Verbesserung`, `+ | A2 | was in Absatz 2 fehlt`).
+4. **„Antwort der KI einfügen“ → „Korrektur anzeigen“:** Der eigene Text erscheint korrigiert – Fehler mit rotem
+   Textmarker hinterlegt, Verbesserung grün dahinter, fehlende Aspekte direkt nach dem Absatz –, dazu die
+   Erwartungs-Tabelle und die Rückmeldung der KI. **„📄 Korrektur als PDF“** druckt das Korrekturblatt (wie im EXAM).
+   Fehlen die Blöcke, steht die Rückmeldung als Text da, mit dem Satz, um den die SuS die KI bitten können.
+   Mehrere Texte auf einmal: `LT.promptAlle([{ cfg, text }, …])` (TEXT 1, TEXT 2 …, Blöcke mit Nummer) und
+   `LT.zerlege(antwort, n)` – die Schreibwerkstatt nutzt das in „Meine Texte“ (2.17).
+
+**Daten:** `{ art:'aufgabe', id, titel, form:'langtext', frage, erwartung:['…','…'] oder [{ t, punkte }],
+muster:'…', min:40, kontext:true|'…', sprache:false, ki:'Hinweis an die KI', zeilen, textsprache:'en',
+rueckmeldung:'en' }` – Erwartungshorizont mit
+mindestens 2 prüfbaren Punkten, Musterlösung in Schülersprache und in der Anrede der Seite (3.7). `sprache:false`,
+wenn nur der Inhalt zählt. `ki` für fachliche Schwerpunkte (Fachbegriffe, typische Fehler).
+**Fremdsprachen:** Die Seite bleibt deutsch (Sprachfach, 3.9), der Schülertext ist englisch/französisch …: `textsprache:'en'`
+(Rechtschreibprüfung des Geräts) und `rueckmeldung:'en'` (die KI antwortet in einfacher Fremdsprache; Absprache mit der
+Lehrkraft). Aufgabe, Erwartungshorizont und Musterlösung dann in der Fremdsprache.
+
+**Regeln:**
+- **Wo:** Lernseite (z. B. Sicherung in eigenen Worten), Übung (Erklär-Aufgabe), ganze Seite → Schreibwerkstatt
+  (2.17); freie Seiten bekommen den Baustein unverändert in den `<head>`. Nicht in EXAM-Tests (dort keine KI).
+- **Musterlösung ab „Ich bin fertig“** – die Ausnahme zu 5.3, weil Freitext nicht automatisch geprüft wird. Vorher
+  ist sie nicht sichtbar und nicht anklickbar.
+- **Keine Namen:** Der Text geht an eine KI. Der Baustein weist darauf hin; Aufgaben fragen nie nach Persönlichem.
+- **Brüche in Erklärtexten** dürfen als a/b getippt werden – Langtext ist kein Eingabefeld für Ergebnisse (4.7 gilt
+  für Antworten, die geprüft werden).
+- Der Prompt steht fest im Baustein (TEIL 0 Nr. 43, Ausnahme) und wird nicht je Seite umgeschrieben; Änderungen nur
+  im Baustein (`LT_VERSION` in `pruefe.py`), dann in alle Vorlagen ziehen.
+- Zustand im Seiten-Zustand (Baukästen) bzw. im sessionStorage (`lw:lt:<datei>:<id>`), Dauer-Speicher wie
+  überall (TEIL 6).
+- `pruefe.py`: `LT` (Baustein fehlt oder doppelt, Erwartungshorizont < 2, Musterlösung fehlt), `LTALT`.
+
 ---
 
 # TEIL 5 – AUSWERTUNG, FEEDBACK UND HILFEN
@@ -2006,7 +2106,8 @@ gestuften Tipps dürfen Lösungen enthalten – und erst in der letzten Stufe. D
 - **Erst nach dem Prüfen freigeben (Pflicht):** Der Container von Tipps und Musterlösung
   startet mit `display:none` und wird erst durch die Prüf-Funktion sichtbar gemacht. Ein
   Aufklapp-Element, das schon vor dem ersten Versuch anklickbar ist, ist ein Fehler – auch
-  dann, wenn es „zugeklappt" aussieht.
+  dann, wenn es „zugeklappt" aussieht. **Ausnahme Langtext (4.8):** Freitext wird nicht automatisch geprüft –
+  dort gibt „✔ Ich bin fertig“ (unter der Mindestlänge erst nach einem Hinweis) Musterlösung und Erwartungshorizont frei.
 - Farbe: Amber-Box (2.2), auf allen Aufgabentypen identisch.
 
 ## 5.4 Leeren-Button (Pflicht)
@@ -2099,6 +2200,14 @@ und beim Neuladen der Seite **nicht verloren gehen**.
   Version erhöht. **Pflicht seit 08.12.2026:** Jeder Schlüssel einer Seite beginnt mit
   `lw:<Dateiname ohne .html>` (weitere Teile mit `:` angehängt, z. B. `lw:lot_ue:v1:a1`) –
   nur dann löscht „↺ Seite neu beginnen“ ihn mit (Ausnahme: Gruppen-Check `gc|…`, den kennt der Knopf).
+- **Fremden Stand nie übernehmen (seit 15.12.2026):** Manche Apps (z. B. die Dateivorschau auf dem Handy)
+  öffnen verschiedene Seiten unter demselben Dateinamen – dann trifft eine Seite auf den Stand einer anderen
+  und bricht mit einem Skriptfehler ab. Deshalb: (1) Der Stand trägt die Kennung seiner Seite (Baukasten:
+  `fach|klasse|typ|thema` aus den Meta-Tags); passt sie nicht, wird er verworfen, der Gruppen-Stand `gc|…`
+  mit. (2) Der Stand einer Aufgabe gehört zu ihrer Form; passt er nicht, startet die Aufgabe leer. (3) Ein
+  Fehler beim Aufbau einer Aufgabe oder eines Blocks hält nie die ganze Seite an.
+  In der Schreibwerkstatt erledigt das der Seiten-Kern der Vorlage – Seiten bauen dafür nichts selbst.
+  Frei gebaute Seiten: gespeicherte Werte vor der Benutzung auf den erwarteten Typ prüfen (z. B. `Array.isArray`).
 - **Nur Daten speichern,** nie HTML oder DOM-Zustände.
 - **Robust:** Jeder Zugriff auf den Speicher steht in `try/catch`. Ist der Speicher
   blockiert, läuft die Seite normal weiter, nur ohne Wiederherstellung.
@@ -2271,6 +2380,16 @@ Jeder eigene Aufruf von `MathJax.typesetPromise` steht in
 - Layout funktioniert auf 768px–1024px ohne horizontales Scrollen.
 - Helle, farblich gut erkennbare Layouts (Farben nur aus 2.2).
 - `-webkit-tap-highlight-color: transparent` setzen, eigenes Tap-Feedback über CSS.
+- **Lange deutsche Wörter in schmalen Spalten:** `hyphens:auto` immer zusammen mit
+  `overflow-wrap:break-word`, dazu `<html lang="de">` (der Sprach-Baustein schaltet `lang` selbst
+  um). Fehlt eins davon, läuft der Text über oder bricht mitten im Wort (`pruefe.py`: `TRENNUNG`).
+- **Kein `display:flex` direkt auf `<td>`/`<th>`** – bei `colspan` rechnet Chromium die Breiten
+  falsch. Stattdessen ein inneres `<div>` mit flex (`pruefe.py`: `TABFLEX`).
+- **`<select>` in schmalen Feldern:** Der Pfeil braucht etwa 30 % der Breite. Die Breite nach
+  der längsten Option bemessen, sonst wird der Text abgeschnitten.
+- **Element entfernt → Verweise mit entfernen.** Jedes `getElementById('…')` auf das entfernte
+  Element muss mit raus; ein ungeschützter Verweis ins Leere bricht das Skript ab
+  (`pruefe.py`: `IDTOT`).
 
 ## 7.7 Formatierung & Rendering (Pflicht – vor jeder Abgabe prüfen)
 Riesige oder winzige Formeln, zerrissener Fließtext und überlaufende Flip-Cards sind
@@ -2394,10 +2513,11 @@ ist das Meta-Tag `typ` maßgeblich; diese Suffix-Tabelle greift nur als **Fallba
 | `_rb` | Rückblick / Themenwiederholung (ohne Klassenarbeitsbezug) | Rückblick | 🔁 | „Rückblick" |
 | `_ka` | Klassenarbeit | Klassenarbeit | 📝 | „Klassenarbeit" |
 | `_story` | Story – Escape Room, Adventskalender, Detektivgeschichte (2.11) | Story | 🗝️ | „Story" (Spalte Übung) |
+| `_sw` | Schreibwerkstatt – längere Texte mit Musterlösung und KI-Korrektur (2.17) | Schreibwerkstatt | ✍️ | „Schreibwerkstatt" (Spalte Übung) |
 | `_bonus` | Bonus | Bonus | ⭐ | „Bonus" |
 
 Beispiel: `thema_ls.html`, `thema_ue.html`, `thema_sfs.html`, `thema_test.html`, `thema_rbka.html`,
-`thema_kavb.html`, `thema_rb.html`, `thema_ka.html`, `thema_story.html`, `thema_bonus.html`.
+`thema_kavb.html`, `thema_rb.html`, `thema_ka.html`, `thema_story.html`, `thema_sw.html`, `thema_bonus.html`.
 
 Abgrenzung der drei Rückblick-Arten (seit 08.11.2026):
 - `_kavb` bereitet **auf** eine anstehende Klassenarbeit/Klausur vor (Training über die
@@ -2642,16 +2762,22 @@ bis `ENDE BAUSTEIN Zeichenfeld` kommt **unverändert** in den `<head>`; nichts d
 Kopfkommentar des Bausteins.
 
 Pflichtregeln:
-- **Werkzeuge:** Stift (Freihand), Punkt, ✋ Verschieben (gesetzte Punkte ziehen, seit v2.3), Radierer (ganze Striche), Rückgängig, Leeren; dazu je Aufgabe
-  Geodreieck und/oder Zirkel (`werkzeuge`). Linienfarben nur aus dem Farbschema (2.2).
+- **Werkzeuge (seit v3, 15.12.2026):** Eine Zeichenfläche mit allem – Geodreieck und Zirkel stehen immer zur
+  Verfügung (`werkzeuge` wird nicht mehr ausgewertet). Leiste **links** = Zeichnen: ✏️ Stift (Freihand), ⓧ Punkt,
+  ✋ Verschieben (gesetzte Punkte ziehen, seit v2.3), 🧽 Radierer (ganze Striche), Farben, ↶ Rückgängig, 🗑 Leeren.
+  Leiste **rechts**: 📐 Geodreieck hinlegen/weglegen mit 📐+ / 📐− (Größe in 4 Stufen, cm-Skala bleibt
+  maßstabsgetreu), darunter 🧭 Zirkel nehmen/weglegen mit Radiusfeld, − +, 📍 Einstich neu. Bedienfelder nur, solange das
+  Gerät liegt. Nur Symbole; die Erklärung steht in „ℹ️ So geht’s“ über der Fläche (eingeklappt). Beide Leisten
+  bleiben auch am Handy seitlich; auf ihnen (und den Schiebeflächen ⇕) scrollt der Finger die Seite, ohne zu
+  zeichnen. Linienfarben nur aus dem Farbschema (2.2).
 - **Harte Kante:** Beginnt ein Strich an der langen Kante oder einer Kathete (bis 22 px außerhalb oder 8 px
   innerhalb), wird er exakt auf die Kante gelegt. Solange das Geodreieck an der Linie liegt, wird sie dick und
   hell umrandet **über** dem Geodreieck gezeigt; wird es weggeschoben, ist sie wieder normal (seit v2). Das Lot
   entsteht wie im Heft: Mittellinie auf g, Kante durch P.
 - **Geodreieck (seit v2 ohne Umschalter):** Auf dem Geodreieck wird nicht gezeichnet – wer es anfasst, bewegt es:
   in der Gradskala ziehen = verschieben, im übrigen Dreieck (Spitze, Ecken) und an den drei Dreh-Griffen ⟳ außen an
-  Spitze und Ecken (großer Greifbereich, v2.1) = um den Nullpunkt drehen, in halben Grad. Dazu
-  Presets 0/45/90/135° und „📐 Geodreieck weglegen“ (ausblenden) / „hinlegen“ (Ausgangslage, seit v2.2); kein Slider, `setPointerCapture`, `requestAnimationFrame`.
+  Spitze und Ecken (großer Greifbereich, v2.1) = um den Nullpunkt drehen, in halben Grad. Keine Dreh-Presets
+  (seit v3); 📐 weglegen (ausblenden) / hinlegen (Ausgangslage, seit v2.2); kein Slider, `setPointerCapture`, `requestAnimationFrame`.
   **Zwei Skalen (seit v2.4):** Ein Strichbogen, außen von links und innen von rechts beziffert – wie am echten
   Geodreieck. Erklärtexte sagen deshalb: „die Skala, die an deinem Schenkel bei 0° beginnt“.
   Setzt der Stift auf, während die Hand das Geodreieck verschoben hat, springt es an seine Lage zurück.

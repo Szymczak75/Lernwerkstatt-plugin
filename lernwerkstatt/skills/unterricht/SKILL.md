@@ -1,6 +1,6 @@
 ---
 name: unterricht
-description: Baut interaktive Unterrichtsseiten als HTML nach festen Standards – Lernseiten, Übungen, Tests, Rückblicke, Schritt-für-Schritt-Seiten, Storys/Escape Rooms, GeoGebra-Bedienseiten – und bereitet Unterrichtsstunden vor. Verwenden, wenn eine Lehrkraft eine Lernseite, Übung, Story, Klassenarbeits-Rückblick, GeoGebra-Seite oder Stundenvorbereitung möchte oder eine solche Seite prüfen oder reparieren lassen will.
+description: Baut interaktive Unterrichtsseiten als HTML nach festen Standards – Lernseiten, Übungen, Tests, Rückblicke, Schritt-für-Schritt-Seiten, Storys/Escape Rooms, Schreibwerkstätten (längere Texte mit KI-Korrektur), GeoGebra-Bedienseiten – und bereitet Unterrichtsstunden vor. Verwenden, wenn eine Lehrkraft eine Lernseite, Übung, Story, Klassenarbeits-Rückblick, GeoGebra-Seite oder Stundenvorbereitung möchte oder eine solche Seite prüfen oder reparieren lassen will.
 ---
 
 # Lernwerkstatt: Seiten bauen
@@ -29,6 +29,10 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
      `references/geodreieck/geodreieck_baustein.html`
    - Lernwelt (Thema über mehrere Doppelstunden) → TEIL 2.14, Engine
      `references/allgemein/baustein_lernwelt.html`, Auswertung mit `lernwelt_auswertung.py`
+   - Längere Schülertexte mit KI-Korrektur → TEIL 4.8, Baustein `references/allgemein/baustein_langtext.html`
+     (in selbst gebauten Seiten unverändert in den `<head>`, Feld mit `LT.feld(…)`); eine ganze Seite nur mit
+     Schreibaufgaben → Schreibwerkstatt (TEIL 2.17): `python3 references/allgemein/sw_ueberfuehren.py --neu thema_sw.html`
+     und nur den Datenblock `WERKSTATT` schreiben
    - Zweisprachig (Deutsch/Englisch) → nur, wenn ausdrücklich gewünscht (TEIL 0 Nr. 44, TEIL 3.9);
      nicht von sich aus anbieten
 

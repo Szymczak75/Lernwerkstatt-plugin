@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baustein: Lernwelt-Auswertung</title>
 <!-- ============================================================
-     BAUSTEIN: Lernwelt-Auswertung  (v1.0, 11.12.2026)
+     BAUSTEIN: Lernwelt-Auswertung  (v1.1, 15.12.2026)
      Lernseiten-Anweisung TEIL 2.14. Gepflegt im Wartungs-Projekt.
 
      Seite nur für die Lehrkraft: Abgabezeilen „Nickname Code“ einfügen, je Doppelstunde
@@ -20,6 +20,10 @@
      Basislager) und XL (Aufbau der Excel-Datei), legt die leere Excel-Datei als Vorlage in
      VORLAGE (Base64) und trägt hubignore ein. Ohne VORLAGE (dieser Baustein selbst) geht der
      Download erst, nachdem eine Excel-Datei geöffnet wurde.
+
+     v1.1 (15.12.2026): Klassenliste als Schritt 2 – Nickname tippen + Enter, sofort vereinheitlicht
+     angezeigt, doppelte Nicknames gemeldet, Zähler, Entfernen per ×, mehrere Zeilen auf einmal einfügbar.
+     Erstes Mal: Nicknames eintragen, Excel-Datei herunterladen – schon ist die Klassenliste gespeichert.
 
      Code-Prüfung wie in baustein_lernwelt.html (Engine v1.3) – bei Änderungen dort hier
      nachziehen (pruefe.py: LWA). Kein Server, kein Speicher im Browser, kein CDN:
@@ -90,6 +94,14 @@ table.waerme td.z{width:44px;font-weight:700;border-radius:4px;border:2px solid 
 table.waerme tr{cursor:pointer}
 table.waerme tr.gewaehlt td.name{font-weight:700;color:var(--orange)}
 .klein{font-size:.88rem;color:var(--grau)}
+input[type=text]{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0;flex:1 1 200px}
+.namen{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.namen li{display:inline-flex;align-items:center;gap:6px;background:var(--blue-light);border-radius:18px;padding:4px 4px 4px 12px;font-weight:700}
+.namen li .norm{font-weight:400;color:var(--grau)}
+.namen li button{background:#fff;color:var(--blue);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;padding:0;line-height:1;font-size:1rem}
+.namen li.neu{animation:neu 1.2s ease-out}
+@keyframes neu{from{background:var(--green-light)}to{background:var(--blue-light)}}
+.zaehler{font-weight:700;color:var(--blue-dark)}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font-size:.9rem}
 </style>
 </head>
@@ -102,7 +114,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font
   <section class="karte">
     <h2>1. Excel-Datei öffnen</h2>
     <p class="hilfe">Hast du schon eine Auswertung? Öffne sie hier, dann geht es mit ihrem Stand weiter.
-      Beim ersten Mal einfach mit Schritt 2 und 3 anfangen.</p>
+      <b>Beim ersten Mal:</b> keine Datei öffnen – in Schritt 2 die Nicknames eintragen und in Schritt 5 die Excel-Datei herunterladen.</p>
     <div class="reihe">
       <label class="knopf zweit">Excel-Datei öffnen …<input type="file" id="datei" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label>
       <span id="datei-info" class="klein">Noch keine Datei geöffnet.</span>
@@ -110,10 +122,22 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font
     <div id="datei-meldung" class="meldung" role="status"></div>
   </section>
 
-  <div class="zwei">
-    <section class="karte">
-      <h2>2. Codes einfügen</h2>
-      <p class="hilfe">Alle Abgabezeilen „Nickname Code“ dieser Doppelstunde hineinkopieren, gern durcheinander.
+  <section class="karte">
+    <h2>2. Klassenliste</h2>
+    <p class="hilfe">Nickname eintippen und Enter drücken – so trägst du die Kinder nacheinander ein, wie sie zu dir kommen.
+      Mehrere Zeilen auf einmal hineinkopieren geht auch. Groß-/Kleinschreibung, Umlaute und Leerzeichen sind egal.</p>
+    <div class="reihe">
+      <input type="text" id="nick" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nickname, z. B. Mia7" aria-label="Nickname">
+      <button type="button" id="nick-dazu">Hinzufügen</button>
+      <span class="zaehler" id="zaehler"></span>
+    </div>
+    <div id="nick-meldung" class="meldung" role="status"></div>
+    <ul class="namen" id="namen" aria-label="Klassenliste"></ul>
+  </section>
+
+  <section class="karte">
+      <h2>3. Codes einfügen</h2>
+      <p class="hilfe">Am Ende der Doppelstunde alle Abgabezeilen „Nickname Code“ dieser Doppelstunde hineinkopieren, gern durcheinander.
         Alles, was du auf einmal übernimmst, kommt in dieselbe Doppelstunde.</p>
       <textarea id="zeilen" placeholder="Mia7 XX-AAAAD-QR&#10;Jonas XX-AAABK-MT"></textarea>
       <div class="reihe" style="margin-top:10px">
@@ -123,13 +147,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font
         <button type="button" id="rueck" class="zweit" disabled>Rückgängig</button>
       </div>
       <div id="meldung" class="meldung" role="status"></div>
-    </section>
-    <section class="karte">
-      <h2>3. Klassenliste</h2>
-      <p class="hilfe">Ein Nickname je Zeile. Dann siehst du, wer noch keinen Code geschickt hat.</p>
-      <textarea id="klasse" placeholder="Mia7&#10;Jonas"></textarea>
-    </section>
-  </div>
+  </section>
 
   <section class="karte">
     <h2>4. Übersicht</h2>
@@ -326,15 +344,53 @@ var VORLAGE = '';
   function rueckgaengig(){
     if (!S.rueck) return;
     S.ds = S.rueck.ds; S.klasse = S.rueck.klasse; S.rueck = null;
-    $('rueck').disabled = true; $('klasse').value = S.klasse.join('\n');
-    melde('meldung', 'ok', 'Letzte Übernahme zurückgenommen.');
+    $('rueck').disabled = true; zeigeKlasse();
+    melde('meldung', 'ok', 'Letzter Schritt zurückgenommen.');
     geaendert(); zielAuffrischen(); zeichne();
+  }
+
+  /* ---------- Klassenliste ---------- */
+  function zeigeKlasse(neuK){
+    var h = S.klasse.map(function(n, i){
+      var k = normNick(n);
+      return '<li' + (k === neuK ? ' class="neu"' : '') + '>' + esc(n) + (k !== n ? ' <span class="norm">' + esc(k) + '</span>' : '') +
+        '<button type="button" data-i="' + i + '" aria-label="' + esc(n) + ' entfernen" title="entfernen">×</button></li>'; }).join('');
+    $('namen').innerHTML = h;
+    $('zaehler').textContent = S.klasse.length + ' von ' + XL.klasse;
+  }
+  function nickDazu(text){
+    var teile = String(text).split(/\r?\n|[,;\t]/).map(function(z){ return z.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    if (!teile.length) return;
+    var da = {}, neu = [], doppelt = [], leer = [], voll = [], letzt = '';
+    S.klasse.forEach(function(n){ da[normNick(n)] = n; });
+    teile.forEach(function(n){
+      var k = normNick(n);
+      if (!k) { leer.push(n); return; }
+      if (da[k]) { doppelt.push(n + (da[k] !== n ? ' (schon da als ' + da[k] + ')' : '')); return; }
+      if (S.klasse.length + neu.length >= XL.klasse) { voll.push(n); return; }
+      da[k] = n; neu.push(n); letzt = k;
+    });
+    if (neu.length) { S.rueck = kopie(); $('rueck').disabled = false; S.klasse = S.klasse.concat(neu); geaendert(); }
+    var art = doppelt.length || leer.length || voll.length ? 'warn' : 'ok', h = '';
+    if (neu.length) h += '<b>' + (neu.length === 1 ? esc(neu[0]) + ' eingetragen' : neu.length + ' Nicknames eingetragen') + '.</b>';
+    if (doppelt.length) h += (h ? '<br>' : '') + '⚠ Schon in der Liste: ' + doppelt.map(esc).join(', ') + ' – bitte einen anderen Nickname geben.';
+    if (leer.length) h += (h ? '<br>' : '') + '⚠ Kein gültiger Nickname (nur Buchstaben und Ziffern zählen): ' + leer.map(esc).join(', ');
+    if (voll.length) h += (h ? '<br>' : '') + '⚠ Die Liste ist voll (' + XL.klasse + ' Plätze): ' + voll.map(esc).join(', ') + ' nicht eingetragen.';
+    melde('nick-meldung', art, h);
+    zeigeKlasse(letzt); zeichne();
+  }
+  function nickWeg(i){
+    var n = S.klasse[i]; if (n === undefined) return;
+    S.rueck = kopie(); $('rueck').disabled = false;
+    S.klasse.splice(i, 1); geaendert();
+    melde('nick-meldung', 'ok', esc(n) + ' entfernt. <b>Rückgängig</b> in Schritt 3 holt den Namen zurück.');
+    zeigeKlasse(); zeichne();
   }
 
   /* ---------- Ansicht Klasse ---------- */
   function zeichneKlasse(a){
     var k = a.kinder.slice();
-    if (!k.length) return '<p class="kurz">Noch keine Codes – füge in Schritt 2 die Abgabezeilen ein.</p>';
+    if (!k.length) return '<p class="kurz">Noch keine Codes – füge in Schritt 3 die Abgabezeilen ein.</p>';
     var sort = $('sortiert') && $('sortiert').checked;
     if (sort) k.sort(function(x, y){ return (y.letzt === null ? -1 : pflichtZahl(y.letzt)) - (x.letzt === null ? -1 : pflichtZahl(x.letzt)); });
     var li = k[0].jetztDs, fehlen = k.filter(function(c){ return c.liste && c.jetzt === 'fehlt'; });
@@ -563,7 +619,7 @@ var VORLAGE = '';
     var kl = [];
     for (var k = 0; k < XL.klasse; k++) { var n = au['A' + (XL.klasseAb + k)]; if (n !== undefined && String(n).trim()) kl.push(String(n).trim()); }
     S.dateien = f; S.ds = ds; S.klasse = kl; S.dateiName = datei.name; S.geaendert = false; S.rueck = null;
-    $('rueck').disabled = true; $('klasse').value = kl.join('\n'); $('laden-info').textContent = '';
+    $('rueck').disabled = true; zeigeKlasse(); $('laden-info').textContent = '';
     var zahl = ds.reduce(function(s, x){ return s + x.zeilen.length; }, 0);
     $('datei-info').textContent = datei.name;
     melde('datei-meldung', 'ok', 'Geöffnet: ' + ds.length + ' Doppelstunde(n), ' + zahl + ' Zeilen, ' + kl.length + ' Kinder in der Klassenliste.');
@@ -627,9 +683,16 @@ var VORLAGE = '';
     var v = $('ziel').value;
     if (v !== 'neu' && S.ds[+v]) { S.ds[+v].datum = this.value; geaendert(); zielAuffrischen(); zeichne(); }
   });
-  $('klasse').addEventListener('input', function(){
-    S.klasse = this.value.split(/\r?\n/).map(function(z){ return z.trim(); }).filter(Boolean).slice(0, XL.klasse);
-    geaendert(); zeichne();
+  $('nick').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); nickDazu(this.value); this.value = ''; }
+  });
+  $('nick').addEventListener('paste', function(e){
+    var t = (e.clipboardData || window.clipboardData).getData('text');
+    if (/[\r\n]/.test(t)) { e.preventDefault(); nickDazu(t); this.value = ''; }
+  });
+  $('nick-dazu').addEventListener('click', function(){ nickDazu($('nick').value); $('nick').value = ''; $('nick').focus(); });
+  $('namen').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-i]'); if (b) nickWeg(+b.getAttribute('data-i'));
   });
   $('datei').addEventListener('change', function(){
     var d = this.files[0]; if (!d) return;
@@ -642,8 +705,8 @@ var VORLAGE = '';
   $('laden').addEventListener('click', herunterladen);
   window.addEventListener('beforeunload', function(e){ if (S.geaendert) { e.preventDefault(); e.returnValue = ''; } });
   if (!window.DecompressionStream) melde('datei-meldung', 'warn', 'Dieser Browser kann Excel-Dateien nicht öffnen (zu alt). Einfügen und Herunterladen gehen trotzdem.');
-  zielAuffrischen(); zeichne();
-  window.LWA = { liesZeile:liesZeile, auswerten:auswerten, S:S };      /* für Tests */
+  zielAuffrischen(); zeigeKlasse(); zeichne();
+  window.LWA = { liesZeile:liesZeile, auswerten:auswerten, nickDazu:nickDazu, S:S };      /* für Tests */
 })();
 </script>
 </body>

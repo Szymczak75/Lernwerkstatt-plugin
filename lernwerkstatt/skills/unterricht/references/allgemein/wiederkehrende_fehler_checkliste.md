@@ -73,14 +73,15 @@ gemischt, und zwar **vor** den Klick-Bindungen? Sind `data-ok`/`data-c` wahrheit
 gesetzt (nie invertiert und im Prüf-Code kompensiert)? Hängt keine Auswertung an einem
 festen Index? Bleiben Zuordnungen nach dem Prüfen sichtbar und gesperrt? Werden Dezimalzahl
 und gleichwertiger Bruch akzeptiert, haben gerundete Werte eine Toleranz? Ist keine
-JS-Funktion doppelt definiert? Werden Brüche oder Terme eingegeben – dann wie beim Erstellen
+JS-Funktion doppelt definiert? Zeigt kein `getElementById` ins Leere (Rest eines entfernten
+Elements, `IDTOT`)? Werden Brüche oder Terme eingegeben – dann wie beim Erstellen
 abgefragt (getrennte Felder oder Formeltool) und aus `baustein_formeltool.html`, nicht
 nachgebaut (Anweisung 4.7)? Bei Bruchrechnung Klasse 5–10: kein einfaches Textfeld, in das ein
 Bruch getippt werden kann – nur Formeltool oder getrennte Felder (`FTBRUCH`)?
 
 **5. Feedback, Tipps, Musterlösung**
 Sattes Grün/Rot mit weißer Schrift statt Pastell? Verrät die Rückmeldung nicht sofort die
-Lösung? Ist der Tipp-/Musterlösungs-Block vor dem ersten Prüfen `display:none`? Nehmen die
+Lösung? Ist der Tipp-/Musterlösungs-Block vor dem ersten Prüfen `display:none` (Langtext: vor „Ich bin fertig“)? Nehmen die
 gestuften Tipps die Rechnung nicht vorweg? Gibt es nach einem Fehler einen Leeren-Button –
 bleibt keine Aufgabe dauerhaft gesperrt? Verrät kein Beispiel, kein Platzhalter und kein
 Kontrollbild die Lösung (die vier Varianten, Teil 2 Nr. 14)?
@@ -102,7 +103,11 @@ Aufgabe, ohne Soll-Element im Hintergrund, Musterkonstruktion erst nach dem Prü
 nicht existieren?
 
 **8. Layout & Abschluss**
-Bei 768px kein horizontales Scrollen, keine Überläufe? Flip-Cards mit `min-height` an der
+Bei 768px kein horizontales Scrollen, keine Überläufe? Zusätzlich einmal bei etwa 390px
+(Handy-Vorschau) ansehen: nichts unbedienbar, nichts verdeckt? Layout im echten Browser geprüft
+(Screenshot), nicht nur im Quelltext? Lange Wörter in schmalen Spalten mit `hyphens:auto` **und**
+`overflow-wrap:break-word`? Kein `display:flex` direkt auf `<td>`/`<th>`? `<select>` breit genug
+für die längste Option samt Pfeil? Flip-Cards mit `min-height` an der
 längeren Seite? Zustand in einem Status-Objekt und per `sessionStorage` mit eigenem
 Seitenschlüssel gesichert? Nach Neuladen vollständig wiederhergestellt (inkl.
 MC-Reihenfolge und Timer)? Zugriffe in `try/catch`? Dauer-Speicher (`baustein_dauerspeicher.html`)
@@ -237,8 +242,33 @@ erst Neuladen zeigte sie wieder. Felder deshalb per `readOnly` + Klasse `.zu` sp
 `baustein_ipad_feldsperre.html` im `<head>`; der SFS-Baustein macht es seit v2 selbst.
 `pruefe.py` meldet `disabled`-gesperrte Felder ohne Baustein als `IPADSPERRE`.
 
+### Layout-Fallen aus der Praxis einer anderen Lehrkraft (15.12.2026) – vorbeugend
+
+Anderswo wiederholt aufgetreten, bei uns bisher nur Nr. 30 (tote Verweise auf 18 Seiten der
+Werkstatt beim ersten Lauf von `IDTOT`). Deshalb vorbeugend in Durchgang 4 und 8 und in
+TEIL 7.6 der Anweisung.
+
+**27. Text überlappt oder bricht mitten im Wort** in schmalen Spalten mit langen deutschen
+Wörtern. `hyphens:auto` und `overflow-wrap:break-word` gehören zusammen, und `<html lang="de">`
+muss gesetzt sein – ohne Sprache trennt der Browser nicht. `pruefe.py` meldet `TRENNUNG`.
+
+**28. `display:flex` direkt auf `<td>`/`<th>`** mit `colspan`: Chromium rechnet die Spalten
+falsch. Inneres `<div>` mit flex verwenden. `pruefe.py` meldet `TABFLEX`.
+
+**29. Abgeschnittene Auswahlmenüs.** In schmalen Feldern frisst der Pfeil eines `<select>`
+etwa 30 % der Breite. Breite nach der längsten Option bemessen.
+
+**30. Verweise ins Leere nach dem Entfernen eines Elements.** Ein `getElementById` auf das
+gelöschte Element bleibt stehen; ungeschützt bricht das Skript dort ab, alles danach ist tot.
+Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.py` meldet `IDTOT`.
+
 ### Einzelfälle mit Signalwirkung
 
+- **Seite stürzt in der Handy-Vorschau ab** („A.st.a.indexOf is not a function“, 15.12.2026): Zwei Seiten
+  wurden in derselben App unter gleichem Dateinamen geöffnet, die zweite baute ihre Aufgaben mit dem
+  gespeicherten Stand der ersten. Abhilfe: TEIL 6, „Fremden Stand nie übernehmen“.
+  Schreibwerkstätten mit `sw_ueberfuehren.py --aktualisieren` auf die aktuelle Vorlage bringen.
+  Beim Testen immer auch zwei Seiten nacheinander unter demselben Dateinamen laden.
 - **Externe Bibliothek eingebunden** (GeoGebra `deployggb.js`) und dazu eine `.ggb`-Datei
   referenziert, die neben der HTML gar nicht existiert. Erlaubt ist nur MathJax; Grafiken als eigenes SVG bauen, angesprochen über den Kind-Selektor
   (`.kos > svg`, nie global `svg`, nie `.kos svg`).
@@ -269,6 +299,13 @@ erst Neuladen zeigte sie wieder. Felder deshalb per `readOnly` + Klasse `.zu` sp
   (`brueche_addieren_subtrahieren_ls`, 02.12.2026). Wird Material eingesetzt, wählen die SuS
   am Seitenanfang „mit“ oder „ohne“, und ohne Material ist die Erarbeitung vollständig
   (Darstellung auf der Seite, Skizze im Heft).
+- **Längere Schülertexte ohne Rückmeldung** (bis 15.12.2026): Erklär- und Schreibaufgaben standen als
+  `notiz`-Feld oder als einfaches Textfeld auf den Seiten – ohne Erwartungshorizont, ohne Korrektur. Seitdem:
+  **Form `langtext` aus `baustein_langtext.html`** (Lernseiten-Anweisung TEIL 4.8), ganze Seiten als
+  **Schreibwerkstatt `_sw`** aus `baustein_schreibwerkstatt.html` (TEIL 2.17). Prüfen: `pruefe.py` ohne
+  `LT`/`SW`/`SWENGINE`; Erwartungshorizont fachlich genau (≥ 2 prüfbare Punkte), Musterlösung in Schülersprache
+  und Anrede der Seite; Musterlösung erst nach „Ich bin fertig“; Aufgabe fragt nichts Persönliches; einmal
+  durchspielen: schreiben, fertig, Prompt kopieren, eine KI-Antwort einfügen, Korrektur und PDF ansehen.
 
 ---
 
@@ -625,7 +662,7 @@ Diese Punkte standen offen und sind inzwischen als Regel in
 
 ---
 
-*Stand: 13.12.2026 (Niveaustufen unter den Reitern; erst wählen, dann Aufgaben; Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
+*Stand: 15.12.2026 (Layout-Fallen 27–30: Silbentrennung, flex in Tabellenzellen, schmale Auswahlmenüs, tote Verweise; Handy-Blick bei 390px; 13.12.2026: Niveaustufen unter den Reitern; erst wählen, dann Aufgaben; Zeichenfeld zum Konstruieren, Story-Gerät konstruktion; Formeltool Pflicht bei Bruchrechnung bis Klasse 10; Zielvorgabe, 70-%-Zeitplan, drei Wege, Material, EA/PA eigene Aufträge, Zu-3-Satz; Story-Seiten _story; Formeltool und Rückfrage zur Bruch-/Term-Eingabe; Operatoren nach NRW-Liste; Ablaufplan oben und aufklappbar; Sozialformen/Gruppen-Check; Kernkompetenzen; Seitenart Rückblick KA, Suffix _kavb; Schritt für Schritt; Navigationsleiste, keine Google Fonts) – gepflegt im Wartungs-Projekt „Wartung Unterrichtsprojekte".*
 - **Zweisprachig: Datenschlüssel mitübersetzt** (12.12.2026, Kl. 5 Geometrie): Einzelwörter wie „Würfel“ wurden
   per Glossar überall in `SP()` gesetzt – auch in Schlüsseln (`figgk:`, `ok:[…]`), die mit deutschen Werten
   verglichen oder nachgeschlagen werden → im Englischen „is not a function“ bzw. nie richtig. Schlüssel deutsch
