@@ -39,6 +39,8 @@
   .art b{display:block;font-size:1rem}
   .art small{display:block;color:var(--grau);font-size:.84rem;line-height:1.35;margin-top:2px}
   .art .ikon{font-size:1.2rem;margin-right:4px}
+  .art .bsp{position:absolute;left:12px;bottom:8px;z-index:2;font-size:.82rem;color:var(--tinte)}
+  .art:has(.bsp) label{padding-bottom:30px}
   .art input:checked + label{border-color:var(--tinte);background:var(--tinte-hell);box-shadow:inset 0 0 0 1px var(--tinte)}
   .art input:focus-visible + label{outline:3px solid var(--tinte);outline-offset:2px}
 
@@ -108,6 +110,11 @@
   .rm-knopf{display:inline-block;margin-top:10px;padding:9px 16px;border:2px solid var(--tinte);border-radius:10px;
     color:var(--tinte);background:#fff;font-weight:600;text-decoration:none}
   .rm-knopf:hover,.rm-knopf:focus{background:var(--tinte);color:#fff}
+  /* Rückmeldung schwebend (16.12.2026): immer im Bild, unten rechts */
+  .rm-schwebe{position:fixed;right:14px;bottom:14px;z-index:50;margin:0;padding:10px 16px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(29,58,138,.25);font-size:.95rem}
+  @media (max-width:520px){ .rm-schwebe{right:10px;bottom:10px;padding:9px 13px;font-size:.88rem} .rm-schwebe .rm-lang{display:none} }
+  body{padding-bottom:72px}
 </style>
 </head>
 <body>
@@ -384,8 +391,8 @@
 <footer>
   <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert nichts und schickt nichts
     ins Netz; der Auftrag entsteht nur in deinem Browser. · <a href="impressum.html">Impressum &amp; Datenschutz</a></p>
-  <p><a class="rm-knopf" href="#" data-mail>✉️ Rückmeldung an mich – Fehler, Wünsche, Ideen</a></p>
 </footer>
+<a class="rm-knopf rm-schwebe" href="#" data-mail aria-label="Rückmeldung an mich per E-Mail">✉️ Rückmeldung<span class="rm-lang"> an mich</span></a>
 
 <script>
 {
@@ -404,6 +411,20 @@
     ['stunde','🗓️','Stundenvorbereitung','Ablauf plus Lehrer- und Schülerseite','eine Stundenvorbereitung (Ablaufplan, Lehrerseite und Schülerseite)'],
     ['bonus','⭐','Bonus','Zusatzangebot für Schnelle','eine Bonus-Seite']
   ];
+  const BEISPIEL = {
+    ls: 'mathe/klasse05/rechnen/rechenregeln/rechenregeln_ls.html',
+    ue: 'mathe/klasse05/rechnen/rechengesetze/rechengesetze_ue.html',
+    sfs: 'mathe/klasse06/brueche/brueche_vergleichen/brueche_vergleichen_sfs.html',
+    test: 'mathe/klasse06/brueche/brueche_vergleichen/brueche_vergleichen_test.html',
+    rb: 'mathe/Geogebra_alle_JgSt/EF/geogebra_start_ef_rb.html',
+    kavb: 'mathe/klasse06/brueche/brueche_kavb.html',
+    rbka: 'mathe/klasse06/rechnen/gemischt_brueche_dezimalzahlen/bruch_dezimal_rbka.html',
+    story: 'mathe/klasse06/spiele/bruchurwald_escape_story.html',
+    lw: 'mathe/klasse05/rechnen/lernwelt/rechnen_lw.html',
+    geogebra: 'mathe/Geogebra_alle_JgSt/10_Klasse/geogebra_quadratisch_loesen_kl10_ls.html',
+    bonus: 'mathe/klasse05/rechnen/teilbarkeit_primzahlen/sieb_eratosthenes_bonus.html'
+  };
+  const BSP_BASIS = 'https://szymczak75.github.io/Schule/';
   const FORMATE = {
     html: 'die interaktive Seite als HTML-Datei',
     docx: 'ein Word-Dokument (.docx) zum Weiterbearbeiten',
@@ -425,7 +446,8 @@
   const $ = id => document.getElementById(id);
   const form = $('formular'), out = $('auftrag'), kop = $('kopieren'), oef = $('oeffnen');
   $('arten').innerHTML = ARTEN.map(a => '<div class="art"><input type="radio" name="art" id="art-' + a[0] + '" value="' + a[0] + '">' +
-    '<label for="art-' + a[0] + '"><b><span class="ikon" aria-hidden="true">' + a[1] + '</span>' + a[2] + '</b><small>' + a[3] + '</small></label></div>').join('');
+    '<label for="art-' + a[0] + '"><b><span class="ikon" aria-hidden="true">' + a[1] + '</span>' + a[2] + '</b><small>' + a[3] + '</small></label>' +
+    (BEISPIEL[a[0]] ? '<a class="bsp" href="' + BSP_BASIS + encodeURI(BEISPIEL[a[0]]) + '" target="_blank" rel="noopener">Beispiel ansehen ↗</a>' : '') + '</div>').join('');
 
   const werte = name => [...document.querySelectorAll('input[name=' + name + ']:checked')].map(x => x.value);
   const liste = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];

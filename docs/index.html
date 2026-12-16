@@ -154,6 +154,11 @@
   .rm-knopf{display:inline-block;margin-top:10px;padding:9px 16px;border:2px solid var(--tinte);border-radius:10px;
     color:var(--tinte);background:#fff;font-weight:600;text-decoration:none}
   .rm-knopf:hover,.rm-knopf:focus{background:var(--tinte);color:#fff}
+  /* Rückmeldung schwebend (16.12.2026): immer im Bild, unten rechts */
+  .rm-schwebe{position:fixed;right:14px;bottom:14px;z-index:50;margin:0;padding:10px 16px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(29,58,138,.25);font-size:.95rem}
+  @media (max-width:520px){ .rm-schwebe{right:10px;bottom:10px;padding:9px 13px;font-size:.88rem} .rm-schwebe .rm-lang{display:none} }
+  body{padding-bottom:72px}
 </style>
 </head>
 <body>
@@ -185,12 +190,12 @@
     <p>Claude kann auch ohne Plug-in Unterrichtsseiten bauen. Mit der Lernwerkstatt bekommt es
       Werkzeuge und Regeln dazu, die im echten Unterricht erprobt sind:</p>
     <ul class="mitbringt">
-      <li><b>Geodreieck und Zirkel</b>Ein Zeichenfeld mit drehbarem Geodreieck und Zirkel – Messen und Konstruieren direkt am iPad.</li>
-      <li><b>Formeltool</b>Brüche, Potenzen und Wurzeln eingeben, ohne sich zu vertippen.</li>
+      <li><b>Geodreieck und Zirkel</b>Ein Zeichenfeld mit drehbarem Geodreieck und Zirkel – Messen und Konstruieren direkt am iPad. <a href="https://szymczak75.github.io/Schule/mathe/klasse06/muster_figuren/winkel/winkel_geodreieck_zeichnen_ue.html" target="_blank" rel="noopener">Beispiel ansehen ↗</a></li>
+      <li><b>Formeltool</b>Brüche, Potenzen und Wurzeln eingeben, ohne sich zu vertippen. <a href="https://szymczak75.github.io/Schule/mathe/klasse06/rechnen/brueche_addieren_subtrahieren/brueche_addieren_subtrahieren_ue.html" target="_blank" rel="noopener">Beispiel ansehen ↗</a></li>
       <li><b>Gestufte Tipps</b>Erst ein Hinweis, dann der nächste, erst zum Schluss der Lösungsweg.</li>
       <li><b>Bleibt gespeichert</b>Der Arbeitsstand bleibt 7 Tage auf dem iPad, auch nach einem Neustart.</li>
-      <li><b>Lernwelten</b>Ein ganzes Thema als Expedition über mehrere Doppelstunden: Basislager, Gegenden mit Stufen, Reihenfolge wählen die Kinder selbst.</li>
-      <li><b>Storys und Escape Rooms</b>Rätsel mit Rahmengeschichte, auf Wunsch zweisprachig und mit Bild-Ideen.</li>
+      <li><b>Lernwelten</b>Ein ganzes Thema als Expedition über mehrere Doppelstunden: Basislager, Gegenden mit Stufen, Reihenfolge wählen die Kinder selbst. <a href="https://szymczak75.github.io/Schule/mathe/klasse05/rechnen/lernwelt/rechnen_lw.html" target="_blank" rel="noopener">Beispiel ansehen ↗</a></li>
+      <li><b>Storys und Escape Rooms</b>Rätsel mit Rahmengeschichte, auf Wunsch zweisprachig und mit Bild-Ideen. <a href="https://szymczak75.github.io/Schule/mathe/klasse06/spiele/bruchurwald_escape_story.html" target="_blank" rel="noopener">Beispiel ansehen ↗</a></li>
       <li><b>Schreibaufgaben mit KI-Korrektur</b>Die Lernenden schreiben längere Texte, vergleichen mit der Musterlösung und lassen sich mit der Schul-KI (z. B. fobizz) korrigieren – Fehler markiert, als PDF. <a href="langtext.html">So funktioniert es</a></li>
       <li><b>Geprüft vor der Ausgabe</b>Ein Prüfprogramm und eine Fehler-Checkliste fangen typische Fehler ab, bevor die Seite in die Klasse geht.</li>
       <li><b>Immer gleich bedienbar</b>Jede Seite funktioniert wie die letzte. Die Lernenden finden sich sofort zurecht.</li>
@@ -420,8 +425,8 @@
 <footer>
   <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert deinen Fortschritt nur in
     deinem Browser und setzt keine Cookies. · <a href="impressum.html">Impressum &amp; Datenschutz</a></p>
-  <p><a class="rm-knopf" href="#" data-mail>✉️ Rückmeldung an mich – Fehler, Wünsche, Ideen</a></p>
 </footer>
+<a class="rm-knopf rm-schwebe" href="#" data-mail aria-label="Rückmeldung an mich per E-Mail">✉️ Rückmeldung<span class="rm-lang"> an mich</span></a>
 
 <script>
 (function(){
