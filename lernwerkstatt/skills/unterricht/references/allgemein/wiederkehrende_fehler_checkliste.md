@@ -307,6 +307,9 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
   Prüfen: `pruefe.py` ohne `LSENGINE`/`LS`; keine Engine-Zeile von Hand geändert; jede Aufgabe mit
   fester `id`, `tipps` und `weg`; Ziele auf Karten (`ziel:[…]`) und in der Sicherung; nach dem
   Überführen keine `TODO`- und `ANPASSEN`-Reste; Seite einmal bedienen, neu laden, `?lang=en`.
+  Eigene Erkundungen nur als Block `demo` (seit Seiten-Kern v8): kein eigenes `<script>`, Regler/Umschalter über
+  `api.regler`/`api.wahl`, Zustand über `api.wert`/`api.setze`, Farben nur aus `api.farben`, Texte mit `api.T`.
+  Beim Überführen bekommt jede Lernseite eine Zusatzübung als Profi-Material.
 - **Jede Übung anders gebaut** (bis 14.12.2026): Niveauleisten, Auswertung, Wiederholungskarte, Speicher und
   Neulade-Schutz wurden auf jeder `_ue` neu geschrieben (132 Bestandsseiten, drei Arten von Stufenknöpfen,
   Niveauwahl nur per Nachrüst-Baustein). Seitdem: **jede `_ue` aus `baustein_uebung.html`, nur die

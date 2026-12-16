@@ -150,6 +150,10 @@
   .einweisung dd{margin:2px 0 0}
   .merke{background:var(--marker);padding:10px 14px;border-radius:4px;font-weight:600;margin:14px 0}
   @media (max-width:560px){.wege2{grid-template-columns:1fr}}
+  /* Rückmeldung (16.12.2026) */
+  .rm-knopf{display:inline-block;margin-top:10px;padding:9px 16px;border:2px solid var(--tinte);border-radius:10px;
+    color:var(--tinte);background:#fff;font-weight:600;text-decoration:none}
+  .rm-knopf:hover,.rm-knopf:focus{background:var(--tinte);color:#fff}
 </style>
 </head>
 <body>
@@ -415,7 +419,8 @@
 
 <footer>
   <p>Lernwerkstatt – ein Plug-in für Claude. Diese Seite speichert deinen Fortschritt nur in
-    deinem Browser und setzt keine Cookies.</p>
+    deinem Browser und setzt keine Cookies. · <a href="impressum.html">Impressum &amp; Datenschutz</a></p>
+  <p><a class="rm-knopf" href="#" data-mail>✉️ Rückmeldung an mich – Fehler, Wünsche, Ideen</a></p>
 </footer>
 
 <script>
@@ -468,6 +473,16 @@
   }
 
   aktualisieren();
+})();
+</script>
+<script>
+/* Rückmeldung per Mail – Adresse zerlegt, damit sie nicht als Klartext im Code steht (16.12.2026) */
+(function(){
+  var n = 'a_hoelter', d = 'gmx.de';
+  document.querySelectorAll('[data-mail]').forEach(function(a){
+    if (a.hasAttribute('data-mail-zeigen')) a.textContent = n + '@' + d;
+    a.href = 'mailto:' + n + '@' + d + '?subject=' + encodeURIComponent('Lernwerkstatt – Rückmeldung (' + document.title + ')');
+  });
 })();
 </script>
 </body>

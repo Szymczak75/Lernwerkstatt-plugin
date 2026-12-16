@@ -23,7 +23,13 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 15.12.2026 (2): Hinweise IDTOT (getElementById auf eine Kennung, die die Seite nirgends anlegt),
+Stand: 16.12.2026 (3): LWEINDEUTIG – je Ordner eine Lernwelt; Basislager-Name, schluessel, kurz, salz
+       auf der ganzen Website eindeutig (TEIL 2.14).
+       Davor 16.12.2026 (2): SKERN_VERSION v10 – Form punkte mit rasterY, Regler in der Demo-Steuerspalte.
+       Davor 16.12.2026: SKERN_VERSION v9 – Formen teilerbau, menge; Häkchen-Zelle; Textfeld term:true.
+       Davor 15.12.2026 (3): SKERN_VERSION v8 – Block demo (seiteneigene Erkundung) im Lernseiten-Baukasten, LS prüft id und bau();
+       Formen primfaktoren (soll ergibt n) und faktorbaum (n zusammengesetzt).
+       Davor 15.12.2026 (2): Hinweise IDTOT (getElementById auf eine Kennung, die die Seite nirgends anlegt),
        TABFLEX (display:flex direkt auf <td>/<th>), TRENNUNG (hyphens:auto ohne overflow-wrap bzw. ohne
        <html lang>), TEIL 7.6;
        15.12.2026 (Langtext und Schreibwerkstatt: LT/LTALT – Baustein baustein_langtext.html (Form 'langtext',
@@ -39,6 +45,9 @@ Stand: 15.12.2026 (2): Hinweise IDTOT (getElementById auf eine Kennung, die die 
        META/SPRACHE: Meta-Tags werden ohne HTML-Kommentare gelesen – ein Beispiel-Tag in
        einer Bausteinbeschreibung zählt nicht mehr; TREX: auch die Dino-CSS-Variante „-Block im <head>: -->“
        ohne <style> davor; STYLE: zweites <style> in einem Style-Block, </style> fehlt;
+       16.12.2026: FTALT: Formeltool v2.5 – im Feld 'gem' sind leere Zähler- und Nennerfelder eine ganze Zahl;
+       16.12.2026: LWALT: Lernwelt-Engine v2.2 – Aufgabentyp faerben; FTALT: Formeltool v2.4 – leere Ganze im Feld
+       'gem' zählen als 0 Ganze;
        15.12.2026: SKERN_VERSION v3 / LS_VERSION v2 – Zustand mit Seiten-Kennung (fremder Stand bei gleichem
        Dateinamen wird verworfen, Gruppen-Stand gc|<datei> mit), Stand je Aufgabe an die Form gebunden, Bau von
        Blöcken und Aufgaben abgesichert (kein Abbruch der ganzen Seite).
@@ -203,12 +212,66 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2.1.2'
+LWELT_VERSION = 'v2.2'          # v2.2 (14.12.2026): Aufgabentyp faerben
 LWELT_MARKE = 'BAUSTEIN: Lernwelt-Engine'
 LWELT_CSS_MARKE = 'BAUSTEIN-CSS: Lernwelt'
 LWELT_WELT = re.compile(r'var WELT\s*=\s*\{.*?\n\};', re.S)
 LWELT_ENGINE_BLOCK = re.compile(r'BAUSTEIN: Lernwelt-Engine.*?ENDE BAUSTEIN Lernwelt-Engine', re.S)   # v2.1: Engine selbst nennt FT.feld und typ:'bruch'
 LWELT_MAX_BITS = 45          # Code wächst mit (v1.3): 10 Zeichen zur Basis 23 → 23^10 > 2^45
+LWELT_FELDER = ('basislager', 'schluessel', 'kurz', 'salz')
+_LWELT_KENN = {}
+
+
+def lwelt_kennung(pfad):
+    """Kennung einer Lernwelt-Seite: {basislager, schluessel, kurz, salz} aus var WELT (oder None)."""
+    pfad = os.path.abspath(pfad)
+    if pfad not in _LWELT_KENN:
+        k = None
+        try:
+            m = LWELT_WELT.search(io.open(pfad, encoding='utf-8', errors='replace').read())
+        except (IOError, OSError):
+            m = None
+        if m:
+            k = {}
+            for f in LWELT_FELDER:
+                fm = re.search(r"\b%s\s*:\s*(?:'([^']*)'|(\d+))" % f, m.group(0))
+                k[f] = (fm.group(1) if fm.group(1) is not None else fm.group(2)) if fm else ''
+        _LWELT_KENN[pfad] = k
+    return _LWELT_KENN[pfad]
+
+
+def lwelt_eindeutig(pfad, kenn):
+    """LWEINDEUTIG (seit 16.12.2026, TEIL 2.14): je Ordner eine Lernwelt; Basislager-Name, schluessel, kurz und
+    salz auf der ganzen Website eindeutig (Speicher gilt für die ganze Website, Bilder heißen ohne Präfix)."""
+    funde = []
+    ordner = os.path.dirname(os.path.abspath(pfad))
+    andere = set()
+    for f in glob.glob(os.path.join(ordner, '*.html')):
+        k = lwelt_kennung(f)
+        if k and k['basislager'] and k['basislager'] != kenn['basislager']:
+            andere.add(k['basislager'])
+    for bl in sorted(andere):
+        funde.append('Im Ordner liegt noch eine zweite Lernwelt (Basislager %s) – jede Lernwelt braucht einen eigenen '
+                     'Ordner, sonst überschreiben sich die Bilder (<thema>/lernwelt_<name>/, TEIL 2.14)' % bl)
+    teile = os.path.abspath(pfad).split(os.sep)
+    if 'seiten' not in teile:
+        return funde
+    i = len(teile) - 1 - teile[::-1].index('seiten')
+    wurzel = os.sep.join(teile[:i + 1])
+    for d, ds, fs in os.walk(wurzel):
+        for f in fs:
+            q = os.path.join(d, f)
+            if not f.endswith('_lw.html') or os.path.dirname(q) == ordner:
+                continue
+            k = lwelt_kennung(q)
+            if not k or k['basislager'] != f:          # nur Basislager anderer Lernwelten vergleichen
+                continue
+            for feld in LWELT_FELDER:
+                if kenn[feld] and kenn[feld] == k[feld]:
+                    funde.append('WELT.%s = %s gibt es schon in der Lernwelt %s – auf der ganzen Website eindeutig '
+                                 'wählen (gemeinsamer Speicher bzw. Fortschritts-Code, TEIL 2.14)'
+                                 % (feld, kenn[feld], os.path.relpath(q, wurzel)))
+    return funde
 
 # Langtext (baustein_langtext.html, TEIL 4.8) – steckt in Lernseiten-, Übungs- und Schreibwerkstatt-Baukasten
 LT_VERSION = 'v1'
@@ -218,7 +281,7 @@ ZF_VERSION = 'v3.0'
 ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2.3'
+FT_VERSION = 'v2.5'   # v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -235,7 +298,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v7'
+SKERN_VERSION = 'v10'
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -293,10 +356,11 @@ SW_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'b
               'aufgabe')
 LS_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl', 'mehrfach', 'wf', 'paare', 'kategorien',
              'zuordnen', 'reihenfolge', 'hotspot', 'punkte', 'regler', 'memory', 'selbst', 'notiz', 'konstruktion',
-             'rechenbaum', 'raster', 'dreisatz', 'nullstellen', 'netz', 'zahlengerade', 'langtext')
+             'rechenbaum', 'raster', 'dreisatz', 'nullstellen', 'netz', 'zahlengerade', 'langtext',
+             'primfaktoren', 'faktorbaum', 'teilerbau', 'menge')
 LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
               'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
-              'wermitwem', 'ziele')
+              'wermitwem', 'ziele', 'demo')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
@@ -763,7 +827,7 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     if not isinstance(D.get('version'), int):
         hinweis('LS', 'SEITE.version fehlt (Zahl 1, 2 … für den Speicherschlüssel, TEIL 6)')
     # Blöcke und Aufgaben einsammeln
-    aufgaben, bloecke = [], []
+    aufgaben, bloecke, demo_ids = [], [], []
 
     def geh(liste, karte, frei, check):
         for b in liste or []:
@@ -775,6 +839,13 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
                 fehler('LS', 'Karte %s: unbekannter Block art:\'%s\'' % (karte, art))
             if art == 'aufgabe':
                 aufgaben.append((karte, b, frei, check))
+            if art == 'demo':
+                if b.get('bau') != '[Funktion]':
+                    fehler('LS', 'Karte %s: Block demo ohne bau:function(api){ … } (TEIL 2.15)' % karte)
+                if not b.get('id'):
+                    fehler('LS', 'Karte %s: Block demo ohne id – der Zustand braucht eine feste id (TEIL 6)' % karte)
+                else:
+                    demo_ids.append(b.get('id'))
             geh(b.get('bloecke'), karte, frei or art in ('umweg', 'profi', 'abkuerzung'), check)
             geh(b.get('check'), karte, True, check)
     for k in karten:
@@ -782,7 +853,7 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         geh(k.get('vorher'), k.get('id'), False, False)
         if k.get('art') not in (None, 'normal', 'gruppencheck', 'teampunkte', 'sicherung'):
             fehler('LS', 'Karte %s: unbekannte Kartenart art:\'%s\'' % (k.get('id'), k.get('art')))
-    ids = [b.get('id') for _, b, _, _ in aufgaben]
+    ids = [b.get('id') for _, b, _, _ in aufgaben] + demo_ids
     for x in sorted(set(i for i in ids if i and ids.count(i) > 1)):
         fehler('LS', 'Aufgaben-id „%s“ mehrfach – jede Aufgabe braucht eine eigene id (Zustand, TEIL 6)' % x)
     ohne_id = [b for _, b, _, _ in aufgaben if not b.get('id')]
@@ -921,6 +992,26 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                     fehler(k, '%s: nullstellen – jeder Wert in soll ist eine Zahl oder ein Bruch [Zähler, Nenner]' % wo)
                 elif len(set(round(x, 9) for x in werte)) != len(werte):
                     fehler(k, '%s: nullstellen – ein Wert steht doppelt in soll (doppelte Nullstelle nur einmal)' % wo)
+        if fo == 'primfaktoren':
+            n, soll, basen = b.get('n'), b.get('soll'), b.get('basen') or [2, 3, 5, 7, 11, 13]
+            if not isinstance(n, int) or not isinstance(soll, dict) or not soll:
+                fehler(k, "%s: primfaktoren braucht n (ganze Zahl) und soll, z. B. { 2:2, 3:1, 5:1 }" % wo)
+            else:
+                prod = 1
+                for q, e in soll.items():
+                    if int(q) not in basen:
+                        fehler(k, '%s: primfaktoren – %s steht nicht in basen, dafür gibt es kein Feld' % (wo, q))
+                    prod *= int(q) ** int(e)
+                if prod != n:
+                    fehler(k, '%s: primfaktoren – soll ergibt %d, nicht n = %d' % (wo, prod, n))
+        if fo == 'menge' and not (isinstance(b.get('soll'), list) and b['soll'] and all(isinstance(x, (int, float)) for x in b['soll'])):
+            fehler(k, 'Aufgabe %s (%s): menge braucht soll als Liste von Zahlen' % (b.get('id'), karte))
+        if fo == 'teilerbau' and not (isinstance(b.get('zahl'), int) and 2 <= b['zahl'] <= 100000):
+            fehler(k, 'Aufgabe %s (%s): teilerbau braucht zahl (ganze Zahl ab 2)' % (b.get('id'), karte))
+        if fo == 'faktorbaum':
+            n = b.get('n')
+            if not isinstance(n, int) or n < 4 or all(n % d for d in range(2, int(n ** 0.5) + 1)):
+                fehler(k, '%s: faktorbaum braucht n als zusammengesetzte Zahl (keine Primzahl), z. B. 60' % wo)
         if fo == 'langtext':
             erw = b.get('erwartung') or []
             if len(erw) < 2:
@@ -1105,7 +1196,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
             if not re.match(r'\s*Wiederholung', str(k.get('titel', ''))):
                 hinweis('WIEDERHOLUNG', 'Karte %s: Titel der Wiederholungskarte beginnt nicht mit „Wiederholung“ (2.4)' % kid)
             kern = str(k.get('kern') or '').strip()
-            if kern and kern not in [x.strip() for x in meta.get('kernkompetenzen', '').split(',')]:
+            if kern and kern not in re.findall(r'K\w+-\d+', meta.get('kernkompetenzen', '')):
                 hinweis('KERN', 'Wiederholungskarte %s: Kernkompetenz %s fehlt im Meta-Tag kernkompetenzen (2.4)' % (kid, kern))
         n_vor = len(aufgaben)
         geh(k.get('bloecke'), kid, None)
@@ -2196,6 +2287,12 @@ def pruefe(pfad):
             if not bl:
                 fehler('LW', 'WELT.basislager fehlt')
             elif bl == name:
+                kenn = lwelt_kennung(pfad)
+                for meldung in (lwelt_eindeutig(pfad, kenn) if kenn else []):
+                    fehler('LWEINDEUTIG', meldung)
+                for feld in ('schluessel', 'kurz', 'salz'):
+                    if kenn and not kenn[feld]:
+                        fehler('LWEINDEUTIG', 'WELT.%s fehlt' % feld)
                 if hub:
                     fehler('LW', 'Basislager trägt hubignore – es ist die einzige Seite der Lernwelt auf der Startseite')
                 # Übersicht lernwelten.html (seit 11.12.2026, TEIL 2.14): Voraussetzungen und Umfang im Basislager

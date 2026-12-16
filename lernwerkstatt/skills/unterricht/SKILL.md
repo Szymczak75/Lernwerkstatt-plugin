@@ -33,7 +33,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
      `references/geodreieck/baustein_zeichenfeld.html` (neueste Fassung, bevorzugt) bzw.
      `references/geodreieck/geodreieck_baustein.html`
    - Lernwelt (Thema über mehrere Doppelstunden) → TEIL 2.14, Engine
-     `references/allgemein/baustein_lernwelt.html`, Auswertung mit `lernwelt_auswertung.py`
+     `references/story_lernwelt/baustein_lernwelt.html`, Auswertung mit `references/story_lernwelt/lernwelt_auswertung.py`
    - Längere Schülertexte mit KI-Korrektur → TEIL 4.8, Baustein `references/allgemein/baustein_langtext.html`
      (in selbst gebauten Seiten unverändert in den `<head>`, Feld mit `LT.feld(…)`); eine ganze Seite nur mit
      Schreibaufgaben → Schreibwerkstatt (TEIL 2.17): `python3 references/allgemein/sw_ueberfuehren.py --neu thema_sw.html`

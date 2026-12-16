@@ -113,7 +113,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     der Oberstufe ohne Ausnahme. **„bestimme" heißt nicht „kein Rechenweg"** – das Vorgehen
     ist immer darzustellen; nur der Weg ist frei.
 32. **Escape Room, Adventskalender, Detektivgeschichte, Story → `_story`-Seite (TEIL 2.11,
-    seit 22.11.2026).** Immer aus `baustein_story.html`, nur der Datenblock `ANPASSEN` wird
+    seit 22.11.2026).** Immer aus `story_lernwelt/baustein_story.html`, nur der Datenblock `ANPASSEN` wird
     geschrieben: je Karte Geschichte, Rätsel, **genau zwei Umwege** und ein Codewort. Vorher
     gebündelt fragen: Jahrgangsstufe, Rahmen, Anzahl der Karten, Zeitraum, zusätzliche Inhalte
     und ob Kernkompetenzen dabei sein sollen (Ja / Nein / nur wo sie gut passen, 2.9). **Ablage immer im Ordner `spiele/` der
@@ -172,7 +172,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     gewünschten Stelle).
 42. **Lernwelt → `_lw`-Seiten (TEIL 2.14, seit 10.12.2026).** Ein Thema über mehrere
     Doppelstunden als Expedition: Basislager plus eine Seite je Gegend, Stufen zum Freischalten,
-    Fortschritts-Code statt Server. Immer aus `baustein_lernwelt.html` (Engine unverändert),
+    Fortschritts-Code statt Server. Immer aus `story_lernwelt/baustein_lernwelt.html` (Engine unverändert),
     nur das Basislager auf der Startseite, alle anderen Seiten mit `hubignore`. Vor dem Bau
     gibt es einen eigenen Plan (Gegenden, Stufen, Bit-Reihenfolge). `pruefe.py`: `LW`.
 43. **Prompts für andere KIs nur im Chat, nie in einer Datei (seit 10.12.2026, alle Projekte).**
@@ -793,7 +793,7 @@ Mitmachgeschichte, Story/Storyline. Der Rahmen (`art`) bestimmt nur Icon und Wor
 6. Bei Brüchen oder Termen: **Eingabeart** (4.7) – getrennte Felder oder Formeltool
    (Bruchrechnung Klasse 5–10: `eingabe` immer setzen, nie `linear`).
 
-**Wie – immer aus dem Baustein:** `baustein_story.html` übernehmen und **nur** den Block
+**Wie – immer aus dem Baustein:** `story_lernwelt/baustein_story.html` übernehmen und **nur** den Block
 `ANPASSEN: Daten der Story` sowie die Meta-Tags ersetzen. BAUSTEIN-CSS, Formeltool,
 Schreibhilfen (`f`, `g`, `m`), Story-Engine, MathJax-Notfall-Anzeige und Navigationsleiste
 bleiben unverändert. Die Engine erzeugt selbst: Startkarte (Einleitung, Anleitung, Zeitraum,
@@ -1265,7 +1265,7 @@ kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel). Gedacht für 4–7 Dop
 Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
 Erste Lernwelt und Muster: „Expedition Muster und Figuren“ (Mathe 6).
 
-**Wie – immer aus dem Baustein:** `baustein_lernwelt.html` enthält CSS und Engine; beide Teile
+**Wie – immer aus dem Baustein:** `story_lernwelt/baustein_lernwelt.html` enthält CSS und Engine; beide Teile
 werden **unverändert** übernommen (Anleitung im Kopfkommentar des Bausteins). Eigenes steht nur in
 den Datenblöcken `var WELT = {…}` (auf **allen** Seiten der Lernwelt wortgleich) und
 `var GEGEND = {…}` (je Gegend). Dazu Dauer-Speicher (6.2), Navigationsleiste (3.6), Dino (8.3),
@@ -1273,6 +1273,14 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
 - **Dateien:** eigener Ordner `<thema>/lernwelt/`; Basislager `thema_lw.html`, Gegenden
   `thema_gegend_lw.html`, alle mit `typ="Lernwelt"`, Lernseiten-Farbschema (2.2), Anrede über
   `data-anrede`. Meta-Tag `gruppe` gleich für alle Seiten; `kernkompetenzen` wie üblich (2.9).
+- **Eine Lernwelt je Ordner (seit 16.12.2026):** Die Bilder einer Lernwelt heißen ohne Präfix
+  (`basislager.webp`, `gipfel.webp`, `karte.webp` …) – eine zweite Lernwelt im selben Ordner würde sie
+  überschreiben. Gibt es zu einem Thema eine zweite Lernwelt, bekommt sie den Ordner
+  `<thema>/lernwelt_<name>/` (z. B. `lernwelt_vertiefung/`), ihr `bauen.py` schreibt dorthin.
+  **Auf der ganzen Website eindeutig** sind außerdem: der Name des Basislagers, `WELT.schluessel`
+  (der Speicher gilt für die ganze Website, nicht je Ordner), `WELT.kurz` und `WELT.salz` (sonst gilt ein
+  Code der einen Welt in der Auswertung der anderen). Neue Lernwelt: vorher die vorhandenen Werte
+  nachsehen. `pruefe.py` meldet Verstöße als `LWEINDEUTIG`.
 - **Nickname:** wird nur im Basislager eingegeben und geändert; die Gegend-Seiten zeigen ihn nur an
   (Engine ab v1.1).
 - **Startseite:** Nur das Basislager erscheint dort. Jede andere Seite trägt
@@ -1323,6 +1331,10 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   Überträge stehen freiwillig in gestrichelten Kästchen und werden nicht geprüft; beim Multiplizieren ist
   jedes Kästchen der Teilprodukte beschreibbar.
   Doku im Baustein.
+- **Färben (Engine ab v2.2, seit 14.12.2026, Wunsch der Lehrkraft):** Aufgabentyp `faerben` – Teile einer Figur
+  antippen und färben (Streifen, Kreis, Raster, Kugeln, Schokoladentafel wie auf `bruch_und_anteil_ue`), jede Anordnung
+  zählt, `soll:[Z, N]`, `weiss:true` für den ungefärbten Anteil. Bilder in Lernteil, Tipps und MC mit `LW.faerbHTML(fig, an)`.
+  Erste Lernwelt damit: „Bruch-Steinbrüche“ (Mathe 6, `_wartung/lernwelt/brueche/`).
 - **Station (eine Stufe):** Einstieg im Expeditions-Ton → Lernteil mit vorgemachtem Beispiel →
   Aufgaben mit Prüfen, gestuften Tipps und Leeren → Forscheraufträge 👤/👥/👪 → 📓 Forscherbuch
   (Sicherung im Heft) → 🎤 Expeditionsbericht (höchstens 2 Minuten, drei Leitfragen) →
@@ -1345,7 +1357,7 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   `pruefe.py`, liest den Datenblock WELT; Pflicht-Stufen: `WELT.pflicht`, sonst alle Stufen mit
   Endung `-G`, `-FA`, `-FB`): die Excel-Datei (Blatt Eingabe: je Doppelstunde Datum in Zeile 3,
   darunter bis zu 60 Zeilen; bis zu 10 Doppelstunden) und neben dem Basislager die Seite
-  `thema_auswertung.html` aus `baustein_lernwelt_auswertung.html` (nur für die Lehrkraft,
+  `thema_auswertung.html` aus `story_lernwelt/baustein_lernwelt_auswertung.html` (nur für die Lehrkraft,
   `hubignore`, kein `_lw`): Excel-Datei öffnen, Klassenliste (Schritt 2: Nickname + Enter, doppelte
   Nicknames werden gemeldet; beim ersten Mal nur eintragen und herunterladen – ab Baustein v1.1),
   Abgabezeilen einfügen – alles auf einmal Eingefügte gehört zu einer Doppelstunde, Nachtrag
@@ -1386,7 +1398,11 @@ EA/PA/GA-Aufträge (`auftrag`), Wer-mit-wem bei Think–Pair–Share, drei Wege 
 (`zahl` mit Einheit/Formeltool, `term`, `text`, `luecken`, `tabelle`, `mc`, `mehrfach`, `wf`, `paare`,
 `kategorien`, `reihenfolge`, `hotspot`, `punkte`, `regler`, `memory`, `selbst`, `notiz`, `konstruktion`,
 `rechenbaum`, `raster`, `dreisatz`, `nullstellen` – Lösungsmenge der Größe nach, nicht benötigte Felder leer,
-alle leer = keine Nullstelle, seit Seiten-Kern v2), Prüfen/Leeren, gestufte Tipps mit Lösungsweg erst nach dem Prüfen,
+alle leer = keine Nullstelle, seit Seiten-Kern v2), `primfaktoren` (Hochzahl je Primzahl, leer = kommt nicht vor) und
+`faktorbaum` (Zahl zerlegen, Primzahlen einkreisen; beide seit Seiten-Kern v8), `teilerbau` (Teiler aus den
+Primfaktoren bauen), `menge` (Zahlenmenge wie T₁₆ = {1; 2; 4; 8; 16} eintippen) und die Häkchen-Zelle `art:'haken'` in
+Tabellen (seit Seiten-Kern v9), eigene Erkundungen als Block `demo` (seit Seiten-Kern v8, siehe
+unten), Prüfen/Leeren, gestufte Tipps mit Lösungsweg erst nach dem Prüfen,
 Zustand nach TEIL 6 (Stufe 2, Speicherschlüssel `lw:<datei>:v<version>`, mit Dauer-Speicher), MathJax
 mit Notfall-Anzeige, Anrede aus `<meta name="klasse">` (EF/Q1/Q2 → Sie), Deutsch/Englisch, Weiter-Knopf nur
 mit echtem Ziel, Navigationsleiste und Dino. **Sprachfächer** (`<meta name="fach">` deutsch, englisch …) bleiben
@@ -1404,6 +1420,15 @@ Info, Heft), EA/PA/GA-Aufträge, drei Wege und Grafiken. Interaktive Stellen wer
 stehen als `TODO n` mit den Zeilen des alten Skripts im Datenblock und werden als Aufgaben (`form …`) neu
 geschrieben; `pruefe.py` meldet offene TODOs und ANPASSEN-Reste als FEHLER `LS`. Dabei ändert sich der
 Speicherschlüssel – gespeicherte Stände der SuS beginnen neu.
+
+**Eigene Erkundungen (Block `demo`, seit 15.12.2026):** Was keine feste Form abdeckt – z. B. eine Figur per Regler
+drehen, Bruchteile einfärben, einen Punkt verschieben –, kommt als
+`{ art:'demo', id:'d1', titel, html, bau:function(api){ … } }` in den Datenblock. Die Seite schreibt nur die
+Zeichenfunktion; Bedienelemente (`api.regler`, `api.wahl`), Zustand (`api.wert`/`api.setze`, TEIL 6), Farben
+(`api.farben`, TEIL 2.2) und Texte (`api.T(du, sie, en)`, 3.9) liefert der Kern; das Zeichenfeld (`ZF.feld`) kann in
+`api.box` eingehängt werden. Eine Demo ist nicht bewertet und zählt nicht für ✔ und Weiter – was die SuS entdecken
+sollen, sichert danach eine Aufgabe. Kein eigenes `<script>` neben dem Datenblock. Beim Überführen werden alte Demos
+so übernommen, nicht gestrichen, und jede Seite bekommt eine Zusatzübung als Profi-Material (Wunsch der Lehrkraft 15.12.).
 
 **Fehler in der Engine** werden nur in der Vorlage behoben (Version erhöhen, `LS_VERSION` bzw. `SKERN_VERSION`
 in `pruefe.py`), dann mit `python3 ls_ueberfuehren.py --aktualisieren seite_ls.html …` in alle Seiten
@@ -2109,6 +2134,10 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
 - **Einfache Form (v1):** keine Verschachtelung. In einem Kästchen steht normaler Text; eine
   Hochzahl im Zähler wird dort als `x^2` getippt. Erweiterungen (z. B. Bruch im Bruch) nur im
   Wartungs-Projekt, mit neuer Versionsnummer und `FT_VERSION` in `pruefe.py`.
+- **Gemischte Zahl, leere Ganze (v2.4, seit 16.12.2026):** In den getrennten Feldern (`art:'gem'`) zählt ein leeres Ganze-Feld als
+  0 Ganze – „ 1/3“ ohne Ganze ist also ein gültiger echter Bruch.
+- **Gemischte Zahl, ganze Zahl (v2.5, seit 16.12.2026):** Sind Zähler und Nenner beide leer, gilt die Zahl im
+  Ganze-Feld als ganze Zahl („2“ = 2). Ist nur eines der beiden Bruchfelder leer, ist die Eingabe unvollständig.
 - **Periode (v2.2, seit 13.12.2026):** Taste `periode` – Ziffern unter einem Periodenstrich; „0,8“ + Periode „3“
   liest `fd.zahl()` als 0,83̅. Nicht in der Standard-Leiste, einschalten mit `tasten:[…, 'periode']`.
 - **Tastenleiste (v2, seit 25.11.2026):** Die Tasten stehen dezent **unter** der Eingabezeile und
@@ -2929,7 +2958,7 @@ Pflichtregeln:
   (TEIL 0 Nr. 19). Die Aufgabe nennt das Werkzeug und was zu markieren ist.
 - **Story:** Rätselgerät `konstruktion` (2.11) – derselbe Baustein, die Engine prüft (Punkte mit `tol: 8`).
 - Änderungen nur im Wartungs-Projekt: Versionsnummer im Kopfkommentar und `ZF_VERSION` in `pruefe.py`
-  gemeinsam erhöhen und den Block in `baustein_story.html` mitziehen.
+  gemeinsam erhöhen und den Block in `story_lernwelt/baustein_story.html` mitziehen.
 
 ------------------------------------------------------------------------------
 
