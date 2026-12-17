@@ -10,9 +10,10 @@
 | Position | unten rechts / unten links |
 | Handle („Made by …“) | … |
 | Hinweis „Erstellt mit der Lernwerkstatt“ | an / aus |
-| Startseite (URL) | … (leer = keine Navigationsleiste) |
+| Startseite (URL) | … (leer = kein 🏠-Knopf) |
 | Impressum (URL) | … |
-| Feedback-Adresse | …@… |
+| Feedback-Adresse | …@… (leer = kein Feedback-Knopf) |
+| Zweisprachig (Deutsch/Englisch) | nein / ja |
 
 ## Schule und Fächer
 | | |

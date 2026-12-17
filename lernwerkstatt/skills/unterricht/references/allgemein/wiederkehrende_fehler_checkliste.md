@@ -264,6 +264,11 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
 
 ### Einzelfälle mit Signalwirkung
 
+- **Nach „Leeren und neu versuchen“ ließ sich der Zu-3-Satz nicht mehr prüfen** („Wähle zuerst die Zwischenzahl“,
+  obwohl gewählt; 17.12.2026, mehrere Kinder, nur Neuladen half). Ursache: `leere` legte ein neues Stand-Objekt an,
+  die Knöpfe schrieben weiter ins alte. Regel für Formen im Kern: `leere` leert den Stand **an Ort und Stelle**, wenn
+  `bau` ihn in einer Variablen festhält. Testpflicht: bei jeder neuen Aufgabenform einmal falsch prüfen → Leeren →
+  richtig eingeben → Prüfen muss „richtig“ melden.
 - **Seite stürzt in der Handy-Vorschau ab** („A.st.a.indexOf is not a function“, 15.12.2026): Zwei Seiten
   wurden in derselben App unter gleichem Dateinamen geöffnet, die zweite baute ihre Aufgaben mit dem
   gespeicherten Stand der ersten. Abhilfe: TEIL 6, „Fremden Stand nie übernehmen“.

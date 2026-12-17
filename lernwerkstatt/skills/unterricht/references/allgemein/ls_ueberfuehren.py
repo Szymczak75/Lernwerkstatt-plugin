@@ -122,11 +122,15 @@ def neu(ziel):
         '<meta name="thema" content="ANPASSEN">',
         '<meta name="titel-en" content="ANPASSEN English title">',
         '<meta name="kernkompetenzen" content="ANPASSEN">'])
+    if not pruefe.ZWEISPRACHIG:   # LW_ZWEISPRACHIG=aus: nur Deutsch, kein titel-en, kein en-Teil
+        kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
     seite = {'version': 1, 'titel': 'ANPASSEN Titel', 'untertitel': '', 'stunde': 45,
              'ziele': ['ANPASSEN Ziel 1', 'ANPASSEN Ziel 2'], 'sozialform': None,
              'plan': [], 'karten': [{'id': 'k1', 'titel': 'ANPASSEN', 'kurz': 'Start', 'ziel': [1], 'bloecke': []},
                                     {'id': 'k2', 'titel': 'Das steht am Ende im Heft', 'kurz': 'Hefteintrag', 'art': 'sicherung', 'bloecke': []}],
              'en': {'titel': 'ANPASSEN', 'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
+    if not pruefe.ZWEISPRACHIG:
+        del seite['en']
     t = ersetze_teile(vorlage(), {'Kopfdaten': '\n' + kopf + '\n', 'seiteneigenes CSS': '\n', 'Abbildungen': '\n',
                                   'Daten': daten_block(seite)})
     schreib(ziel, t)
@@ -252,7 +256,7 @@ def ueberfuehren(alt, ziel):
         if n == 'typ':
             c = 'Lernseite'
         kopf.append('<meta name="%s" content="%s">' % (n, c))
-    if 'titel-en' not in gesehen and not pruefe.ls_sprachfach(h):
+    if 'titel-en' not in gesehen and not pruefe.ls_sprachfach(h) and pruefe.ZWEISPRACHIG:
         kopf.append('<meta name="titel-en" content="ANPASSEN English title">')
         bericht.append('Meta-Tag titel-en fehlte – ANPASSEN eingesetzt.')
     # Körper parsen (ohne Skripte, Styles, Bausteine)

@@ -208,7 +208,8 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     **Erwartungshorizont** (mindestens 2 Punkte) und eine **Musterlösung** in Schülersprache. „Ich bin fertig“
     (unter der Mindestlänge erst nach einem Hinweis: „Trotzdem fertig“) gibt Musterlösung und KI-Korrektur frei; der Prompt für die KI und die markierte
     Korrektur samt PDF kommen aus dem Baustein. **Eine ganze Seite nur mit Schreibaufgaben → `_sw`
-    (Schreibwerkstatt, TEIL 2.17)**, immer aus `baustein_schreibwerkstatt.html`. `pruefe.py`: `LT`, `LTALT`,
+    (Schreibwerkstatt, TEIL 2.17)**, immer aus `baustein_schreibwerkstatt.html`. Bei Aufgaben im
+    Sachzusammenhang vorher fragen: **streng oder wohlwollend** (4.8, seit 16.12.2026). `pruefe.py`: `LT`, `LTALT`,
     `SW`, `SWENGINE`, `SWALT`.
 
 ---
@@ -1534,8 +1535,9 @@ Auswertungskarte (es gibt keine Punkte). Schema blau (2.2), Anrede nach 3.7, zwe
 
 **Rückfragen vor einer `_sw`:** Klasse und Fach, Thema, Anzahl der Schreibaufgaben und ihre Operatoren (3.2a),
 Mindestlänge in Wörtern, ob Rechtschreibung/Grammatik mitkorrigiert werden sollen (`sprache:false` sonst),
-Material (Text, Bild) und ob die Lehrkraft Erwartungshorizont oder Musterlösung vorgibt. Kernkompetenzen nach 2.9
-nur, wenn sie zum Schreiben passen.
+Material (Text, Bild) und ob die Lehrkraft Erwartungshorizont oder Musterlösung vorgibt, bei Aufgaben im
+Sachzusammenhang außerdem die **Strenge im Sachzusammenhang** (4.8: streng oder wohlwollend – immer fragen, nie
+selbst festlegen). Kernkompetenzen nach 2.9 nur, wenn sie zum Schreiben passen.
 
 **Ablauf beim Erstellen:** `--neu`, ANPASSEN-Stellen füllen (Erwartungshorizont fachlich genau, je Punkt ein
 prüfbarer Aspekt; Musterlösung in der Sprache der SuS, nicht länger als von ihnen verlangt), `pruefe.py`, jede
@@ -2180,9 +2182,18 @@ gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Kl
    Erwartungshorizont + Musterlösung + Schülertext mit nummerierten Absätzen [A1], [A2] … Der Prompt verlangt
    eine Rückmeldung (✅ gelungen, ⚠️ fehlt, ❌ falsch, 💡 Tipps – keine Neufassung, keine fertige Lösung, Rückfragen
    erlaubt) und zwei feste Blöcke: `===ERWARTUNG===` (je Punkt erfüllt/teilweise/fehlt) und `===KORREKTUR===`
-   (`R|G|Z|F|A | Stelle genau wie im Text → Verbesserung`, `+ | A2 | was in Absatz 2 fehlt`).
+   (`R|G|Z|F|A | Stelle genau wie im Text → Verbesserung`, `E | Stelle → nur die Ergänzung`,
+   `H | Stelle → kurzer Hinweis`, `+ | A2 | was in Absatz 2 fehlt`).
+   **Schlanke Korrektur (seit 17.12.2026, Langtext v2):** Der Prompt verlangt, nur die Fehlerstelle selbst zu
+   markieren (nie einen ganzen Satz neu), Fehlendes als Ergänzung (E), inhaltliche Anmerkungen als Hinweis (H),
+   richtige und gleichwertige Aussagen nie umzuschreiben und Formeln ohne `$`. Die Seite kürzt zusätzlich jede
+   Korrektur auf die geänderten Wörter, zeigt reine Ergänzungen nur grün (ohne Rot) und setzt Formeln in Tabelle,
+   Rückmeldung und PDF mit MathJax (`$…$` der KI wird umgewandelt). Im `ki`-Hinweis der Seite stehen nur noch
+   aufgabenbezogene Punkte (was zwingend genannt sein muss, welche Begriffe gleichwertig sind, was die Klasse
+   noch nicht kennt).
 4. **„Antwort der KI einfügen“ → „Korrektur anzeigen“:** Der eigene Text erscheint korrigiert – Fehler mit rotem
-   Textmarker hinterlegt, Verbesserung grün dahinter, fehlende Aspekte direkt nach dem Absatz –, dazu die
+   Textmarker hinterlegt, Verbesserung grün dahinter, Ergänzungen nur grün an ihrer Stelle, Hinweise 💬 kursiv
+   hinter der unterstrichelten Stelle, fehlende Aspekte direkt nach dem Absatz –, dazu die
    Erwartungs-Tabelle und die Rückmeldung der KI. **„📄 Korrektur als PDF“** druckt das Korrekturblatt (wie im EXAM).
    Fehlen die Blöcke, steht die Rückmeldung als Text da, mit dem Satz, um den die SuS die KI bitten können.
    Mehrere Texte auf einmal: `LT.promptAlle([{ cfg, text }, …])` (TEXT 1, TEXT 2 …, Blöcke mit Nummer) und
@@ -2202,6 +2213,19 @@ Lehrkraft). Aufgabe, Erwartungshorizont und Musterlösung dann in der Fremdsprac
   (2.17); freie Seiten bekommen den Baustein unverändert in den `<head>`. Nicht in EXAM-Tests (dort keine KI).
 - **Musterlösung ab „Ich bin fertig“** – die Ausnahme zu 5.3, weil Freitext nicht automatisch geprüft wird. Vorher
   ist sie nicht sichtbar und nicht anklickbar.
+- **Strenge im Sachzusammenhang (seit 16.12.2026) – beim Erstellen fragen:** Spielt eine Schreibaufgabe in einem
+  Sachzusammenhang (Becken, Wachstum, Kosten …), fragt Claude die Lehrkraft vorher: **streng** oder **wohlwollend**?
+  Nie selbst festlegen, kein Schalter auf der Seite.
+  - **streng:** Die SuS schreiben durchgehend über die Sache, nicht über den Graphen. Formulierungen wie „der Graph
+    steigt“, „der Graph ist negativ“ und innermathematische Begriffe (Nullstelle, Hochpunkt, monoton …) ohne Deutung
+    im selben Satz sind Fehler; die KI merkt jede Stelle an und zeigt die Formulierung im Sachzusammenhang.
+  - **wohlwollend:** Ein Einleitungssatz wie „Das Diagramm zeigt … in Abhängigkeit von der Zeit“ ist ausdrücklich in
+    Ordnung; danach wird im Sachzusammenhang geschrieben, vereinzelte Graphen-Sprache ist ein Hinweis, kein schwerer
+    Fehler. Erwartungshorizont mit wenigen Kernpunkten, gerundete oder abgelesene Werte genügen, die KI zählt keine
+    Kleinigkeiten auf.
+  Die Wahl steht an vier Stellen gleich: in der Checkliste/dem Merk-Kasten über der Aufgabe, im ersten Punkt des
+  Erwartungshorizonts, im `ki`-Hinweis und in der Musterlösung (die sich selbst daran hält). Beispiel
+  (wohlwollend): `funktionen_beschreiben_sw.html` (EF), Karte 2.
 - **Keine Namen:** Der Text geht an eine KI. Der Baustein weist darauf hin; Aufgaben fragen nie nach Persönlichem.
 - **Brüche in Erklärtexten** dürfen als a/b getippt werden – Langtext ist kein Eingabefeld für Ergebnisse (4.7 gilt
   für Antworten, die geprüft werden).

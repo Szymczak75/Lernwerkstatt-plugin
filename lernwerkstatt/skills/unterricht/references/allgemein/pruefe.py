@@ -23,7 +23,12 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 16.12.2026 (3): LWEINDEUTIG – je Ordner eine Lernwelt; Basislager-Name, schluessel, kurz, salz
+Stand: 17.12.2026 (Kollegen-Fassung: einstellungen_anwenden() – Startseite, Impressum, Feedback, Figur und
+       Sprache (LW_IMPRESSUM, LW_FEEDBACK, LW_FIGUR_HTML, LW_ZWEISPRACHIG) setzt lw_einstellungen.py ein; derselbe
+       Schritt läuft beim Vergleich mit der Vorlage (LSENGINE/UEENGINE/SWENGINE). titel-en nur bei LW_ZWEISPRACHIG=an.
+       In der Werkstatt ändert sich nichts.
+       Davor 16.12.2026 (ANREDE: Schreibwerkstatt der Oberstufe – geprüft wird nur der Datenblock, nicht die Engine-Texte;
+       16.12.2026 (3): LWEINDEUTIG – je Ordner eine Lernwelt; Basislager-Name, schluessel, kurz, salz
        auf der ganzen Website eindeutig (TEIL 2.14).
        Davor 16.12.2026 (2): SKERN_VERSION v10 – Form punkte mit rasterY, Regler in der Demo-Steuerspalte.
        Davor 16.12.2026: SKERN_VERSION v9 – Formen teilerbau, menge; Häkchen-Zelle; Textfeld term:true.
@@ -151,6 +156,7 @@ import sys
 import glob
 import json
 import colorsys
+import html
 
 # ---------------------------------------------------------------- Farbschema
 ERLAUBTE_FARBEN = {
@@ -274,7 +280,7 @@ def lwelt_eindeutig(pfad, kenn):
     return funde
 
 # Langtext (baustein_langtext.html, TEIL 4.8) – steckt in Lernseiten-, Übungs- und Schreibwerkstatt-Baukasten
-LT_VERSION = 'v1'
+LT_VERSION = 'v2'
 LT_MARKE = 'BAUSTEIN: Langtext-Engine'
 # Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
 ZF_VERSION = 'v3.0'
@@ -298,7 +304,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v10'
+SKERN_VERSION = 'v11'
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -402,6 +408,76 @@ PLATZHALTER = ('FIGUR_HTML', 'FIGUR_TEXT', 'STARTSEITE_URL', 'IMPRESSUM_URL', 'F
                'FEEDBACK_DOMAIN')
 NAV_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Navigationsleiste.*?ENDE BAUSTEIN Navigationsleiste =+ -->',
                        re.S)
+# Weitere Einstellungen (seit 17.12.2026, lw_einstellungen.py setzt sie in die Seite ein):
+#   LW_IMPRESSUM    Adresse des Impressums; leer = kein Impressum-Link
+#   LW_FEEDBACK     Feedback-Adresse name@domain; leer = kein Feedback-Knopf
+#   LW_FIGUR_HTML   eigene Figur (HTML); leer = Abzeichen 🧩
+#   LW_ZWEISPRACHIG 'an' (Seite folgt der Gerätesprache, TEIL 3.9) oder 'aus' (immer Deutsch, kein Umschalter)
+LW_IMPRESSUM = os.environ.get('LW_IMPRESSUM', '').strip()
+LW_FEEDBACK = os.environ.get('LW_FEEDBACK', '').strip()
+LW_FIGUR_HTML = os.environ.get('LW_FIGUR_HTML', '').strip()
+ZWEISPRACHIG = os.environ.get('LW_ZWEISPRACHIG', 'aus') != 'aus'
+FIGUR_STANDARD = ('<span class="dino-ikon figur-emoji" role="img" aria-label="Lernwerkstatt" style="display:flex!important;'
+                  'align-items:center;justify-content:center;font-size:44px;line-height:1">🧩</span>')
+FIGUR_AUS = '<style>.trex,.trex-text,.dino-fahnen{display:none!important}</style>'
+
+
+def _nav_einstellungen(n):
+    """Navigationsleiste mit den Einstellungen der Lehrkraft (nur wo die Platzhalter stehen)."""
+    if 'STARTSEITE_URL' in n:
+        if NAV_START:
+            n = n.replace('STARTSEITE_URL', NAV_START)
+        else:   # ohne Startseite: kein 🏠 und keine Start-Links; QR und ↺ rücken nach links
+            n = re.sub(r'<a class="dino-home" href="STARTSEITE_URL"[^>]*>.*?</a>\n?', '', n, flags=re.S)
+            n = re.sub(r'\s*<a (?:class="dino-nav-start"|id="dino-nav-klasse") href="STARTSEITE_URL"[^>]*>.*?</a>', '',
+                       n, flags=re.S)
+            n = n.replace("var START = 'STARTSEITE_URL';", "var START = '';")
+            for alt, neu in (('.dino-qr{position:fixed;left:calc(.7rem + 52px);', '.dino-qr{position:fixed;left:.7rem;'),
+                             ('.dino-neu{position:fixed;left:calc(.7rem + 104px);', '.dino-neu{position:fixed;left:calc(.7rem + 52px);'),
+                             ('.dino-sprache{position:fixed;left:calc(.7rem + 156px);',
+                              '.dino-sprache{position:fixed;left:calc(.7rem + 104px);'),
+                             ("'calc(.7rem + 104px)'", "'calc(.7rem + 52px)'")):
+                n = n.replace(alt, neu)
+    if 'IMPRESSUM_URL' in n:
+        if LW_IMPRESSUM:
+            n = n.replace('IMPRESSUM_URL', html.escape(LW_IMPRESSUM, quote=True))
+        else:
+            n = re.sub(r'\s*<a class="dino-nav-impressum" href="IMPRESSUM_URL"[^>]*>.*?</a>', '', n, flags=re.S)
+    if 'FEEDBACK_NAME' in n:
+        name, _, domain = LW_FEEDBACK.partition('@')
+        if name and domain and re.match(r'^[\w.+-]+$', name) and re.match(r'^[\w.-]+\.[a-z]{2,}$', domain, re.I):
+            n = n.replace("'FEEDBACK_NAME'", "'%s'" % name).replace("'FEEDBACK_DOMAIN'", "'%s'" % domain)
+        else:   # ohne Adresse: kein Feedback-Knopf (das Fenster bleibt unsichtbar, das Skript bricht ab)
+            n = re.sub(r'\s*<button type="button" id="dino-nav-fb"[^>]*>.*?</button>', '', n, flags=re.S)
+            n = n.replace("'FEEDBACK_NAME'", "''").replace("'FEEDBACK_DOMAIN'", "''")
+    n = re.sub(r'<nav class="dino-nav"[^>]*>\s*<div class="dino-nav-innen">\s*</div>\s*</nav>\n?', '', n)
+    return n
+
+
+def einstellungen_anwenden(h):
+    """Kollegen-Fassung: setzt die Einstellungen der Lehrkraft (Umgebungsvariablen LW_…) in eine Seite ein –
+    Navigationsleiste, Figur, Sprache. Wirkt nur auf die Platzhalter der Kollegen-Bausteine und, bei
+    LW_ZWEISPRACHIG=aus, auf Sprach-Baustein und Story-Engine. In der Werkstatt ändert sich nichts.
+    Dieselbe Funktion läuft beim Vergleich mit der Vorlage (LSENGINE/UEENGINE/SWENGINE), damit eingesetzte
+    Einstellungen nicht als Änderung an der Engine gelten."""
+    if h is None:
+        return h
+    h = NAV_BLOCK.sub(lambda m: _nav_einstellungen(m.group(0)), h)
+    if 'FIGUR_HTML' in h:
+        h = re.sub(r'\bFIGUR_HTML\b', lambda m: (LW_FIGUR_HTML or FIGUR_STANDARD) if FIGUR_AN else FIGUR_AUS, h)
+    if 'FIGUR_TEXT' in h:
+        h = re.sub(r'\bFIGUR_TEXT\b', lambda m: html.escape(FIGUR_TEXT, quote=True) if FIGUR_AN else '', h)
+    if not ZWEISPRACHIG:
+        def nur_de(m):
+            s = m.group(0)
+            if "sp = 'de';   /* nur Deutsch" not in s:
+                s = s.replace('  try { document.documentElement.lang = sp; } catch (e) {}',
+                              "  sp = 'de';   /* nur Deutsch (Einstellung LW_ZWEISPRACHIG=aus) */\n"
+                              '  try { document.documentElement.lang = sp; } catch (e) {}', 1)
+            return s.replace('mische: mische, setze: setze };', 'mische: mische, setze: null };')
+        h = SP_BLOCK.sub(nur_de, h)
+        h = h.replace('var NUR_DEUTSCH = STORY.umschalter === false ||', 'var NUR_DEUTSCH = true ||')
+    return h
 
 
 def _hex_norm(x):
@@ -786,7 +862,7 @@ def pruefe_lernseite(pfad, h, meta, name, fehler, hinweis):
         gleiche_fassung = all(('%s (%s,' % (mk, ver) in h) == ('%s (%s,' % (mk, ver) in v)
                               for mk, ver in ((LS_MARKE, LS_VERSION), (SKERN_MARKE, SKERN_VERSION)))
         if gleiche_fassung:
-            soll = ls_einsetzen(v, h)
+            soll = einstellungen_anwenden(ls_einsetzen(v, h))
             if soll is None:
                 fehler('LSENGINE', 'Vorlage baustein_lernseite.html hat keine lesbaren ANPASSEN-Stellen')
             elif soll != h:
@@ -1105,7 +1181,7 @@ def pruefe_uebung(pfad, h, meta, name, fehler, hinweis):
         gleiche_fassung = all(('%s (%s,' % (mk, ver) in h) == ('%s (%s,' % (mk, ver) in v)
                               for mk, ver in ((UE_MARKE, UE_VERSION), (SKERN_MARKE, SKERN_VERSION)))
         if gleiche_fassung:
-            soll = ls_einsetzen(v, h, UE_TEILE)
+            soll = einstellungen_anwenden(ls_einsetzen(v, h, UE_TEILE))
             if soll is None:
                 fehler('UEENGINE', 'Vorlage baustein_uebung.html hat keine lesbaren ANPASSEN-Stellen')
             elif soll != h:
@@ -1269,7 +1345,7 @@ def pruefe_schreibwerkstatt(pfad, h, meta, name, fehler, hinweis):
         gleiche_fassung = all(('%s (%s,' % (mk, ver) in h) == ('%s (%s,' % (mk, ver) in v)
                               for mk, ver in ((SW_MARKE, SW_VERSION), (SKERN_MARKE, SKERN_VERSION)))
         if gleiche_fassung:
-            soll = ls_einsetzen(v, h, SW_TEILE)
+            soll = einstellungen_anwenden(ls_einsetzen(v, h, SW_TEILE))
             if soll is None:
                 fehler('SWENGINE', 'Vorlage baustein_schreibwerkstatt.html hat keine lesbaren ANPASSEN-Stellen')
             elif soll != h:
@@ -2425,6 +2501,13 @@ def pruefe(pfad):
             ut = ls_teile(h, UE_TEILE)
             ud = re.sub(r'/\*.*?\*/', ' ', _story_ohne_en(h[ut[3][1]:ut[3][2]])[0], flags=re.S) if ut else ''
             du = _du_formen('', ud, True)
+        elif sw:
+            # Schreibwerkstatt-Engine: Anrede folgt der Klasse (Engine setzt data-anrede); geprüft wird nur der
+            # deutsche Datenblock ohne Kommentare und ohne die Hinweise an die KI (ki: …, an die KI gerichtet)
+            st = ls_teile(h, SW_TEILE)
+            sd = re.sub(r'/\*.*?\*/', ' ', _story_ohne_en(h[st[3][1]:st[3][2]])[0], flags=re.S) if st else ''
+            sd = re.sub(r'"ki"\s*:\s*"(?:[^"\\]|\\.)*"|\bki\s*:\s*\'(?:[^\'\\]|\\.)*\'', ' ', sd)
+            du = _du_formen('', sd, True)
         elif exam:
             du = _du_formen('', exam_inhalt, True)
             if not re.search(r"\banrede:\s*'sie'", exam_inhalt):
@@ -2702,7 +2785,7 @@ def pruefe(pfad):
             fehler('SPRACHE', 'Sprach-Baustein auf einer EXAM-Seite – Tests bleiben deutsch (TEIL 3.9)')
         elif sprachseite:
             hinweis('SPRACHE', 'Sprachfach: Seite bleibt einsprachig – Sprach-Baustein entfernen (TEIL 3.9)')
-        if not ist_exam and not sprachseite and not meta.get('titel-en', '').strip():
+        if ZWEISPRACHIG and not ist_exam and not sprachseite and not meta.get('titel-en', '').strip():
             fehler('SPRACHE', 'Meta-Tag titel-en fehlt – englischer Titel für Tab und Startseite (TEIL 3.9)')
         nde = len(re.findall(r'\bdata-sp="de"', h)); nen = len(re.findall(r'\bdata-sp="en"', h))
         if nde != nen:
@@ -2728,7 +2811,7 @@ def pruefe(pfad):
                             'laufen lassen (8.3)')
         else:
             fehler('TREX', 'Dino fehlt – baustein_dino.html einsetzen (8.3)')
-    elif FIGUR_TEXT and FIGUR_TEXT not in h:
+    elif FIGUR_TEXT and FIGUR_TEXT not in h and html.escape(FIGUR_TEXT, quote=True) not in h:
         fehler('TREX', 'Figur ohne Hinweis „%s“' % FIGUR_TEXT)
     # Zwei Fassungen des Kopierfehlers (13.11.2026): „<style>-Block im <head>: -->“ und – ohne
     # „<style>“ davor – „-Block im <head>: -->“ mit einem zweiten <style> mitten im Style-Block.

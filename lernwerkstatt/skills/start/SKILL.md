@@ -12,7 +12,7 @@ außer sie fragt danach.
 
 Neue Nutzerinnen und Nutzer sollen **sofort etwas Fertiges sehen**. Stelle vor dem ersten
 Ergebnis keine Einstellungsfragen. Gebaut wird mit den Standards (Abzeichen 🧩, „Erstellt mit
-der Lernwerkstatt“, unten rechts, keine Navigationsleiste). Die Einrichtung (Teil 2) kommt
+der Lernwerkstatt“, unten rechts, Leiste ohne 🏠, nur Deutsch). Die Einrichtung (Teil 2) kommt
 **nach der ersten fertigen Seite** – dann weiß man, wofür sie gut ist.
 
 ## 1. Zeigen, was geht (eine Bildschirmseite)
@@ -61,12 +61,13 @@ sofort.
 2. **Position:** unten rechts (Standard) · unten links
 3. **Handle** für „Made by …“ (leer)
 4. **Hinweis „Erstellt mit der Lernwerkstatt“:** an (Standard) · aus
-5. **Startseite (URL)** für den 🏠-Knopf (keine → Seiten ohne Navigationsleiste)
+5. **Startseite (URL)** für den 🏠-Knopf (keine → kein 🏠; QR-Code und ↺ „neu beginnen“ bleiben)
 6. **Impressum (URL)** und **Feedback-Adresse**
 7. **Fächer, Schulform, Bundesland**
+8. **Seiten zweisprachig Deutsch/Englisch?** (nein – Seiten bleiben immer deutsch)
 
-Wie die Antworten in die Seiten kommen, steht in `../unterricht/kollegen/baustein_figur.html`
-und im Skill `unterricht`.
+In die Seiten kommen die Antworten nur über `references/allgemein/lw_einstellungen.py`
+(Skill `unterricht`, „Einstellungen einsetzen“), nie von Hand.
 
 ### Runde 2 – Unterlagen hinterlegen (eine Nachricht)
 

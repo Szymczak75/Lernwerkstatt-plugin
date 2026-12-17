@@ -77,6 +77,8 @@ def neu(ziel):
         '<meta name="thema" content="ANPASSEN">',
         '<meta name="titel-en" content="ANPASSEN English title">',
         '<meta name="kernkompetenzen" content="ANPASSEN">'])
+    if not pruefe.ZWEISPRACHIG:   # LW_ZWEISPRACHIG=aus: nur Deutsch, kein titel-en, kein en-Teil
+        kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
     k = [
         {'id': 'k1', 'titel': 'ANPASSEN Karte 1', 'kurz': 'ANPASSEN', 'bloecke': [], 'stufen': {'g': [], 'f': [], 'p': []}},
         {'id': 'kw', 'art': 'wiederholung', 'titel': 'Wiederholung · ANPASSEN', 'kurz': 'Wiederholung', 'kern': '',
@@ -89,6 +91,8 @@ def neu(ziel):
     zeilen += ['  ],', "  en: { titel: 'ANPASSEN', ueberblick: { ziele: [ 'ANPASSEN' ], bloecke: [ {} ] },",
                "        karten: [ { titel: 'ANPASSEN', kurz: 'ANPASSEN' }, { titel: 'Review · ANPASSEN', kurz: 'Review' } ] }",
                '};', '']
+    if not pruefe.ZWEISPRACHIG:
+        zeilen = zeilen[:zeilen.index('  ],') + 1] + ['};', '']
     t = ersetze_teile(v, {'Kopfdaten': '\n' + kopf + '\n',
                           'seiteneigenes CSS': '\n', 'Abbildungen': '\n',
                           'Daten': daten_kommentar(v) + '\n'.join(zeilen) + DATEN_FUSS})
