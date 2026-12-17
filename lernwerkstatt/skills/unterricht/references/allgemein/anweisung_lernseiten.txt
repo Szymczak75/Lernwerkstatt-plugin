@@ -15,6 +15,13 @@ wenn nur ein einzelner Bug gemeldet wurde.
 **Bei Mathematik immer mitlesen:** `kernkompetenzen.md` im Projektwissen – die Kompetenzen,
 die die Kinder am Ende jeder Jahrgangsstufe sicher können sollen (TEIL 2.9).
 
+**Kollegen-Fassung (Lernwerkstatt):** Diese Anweisung stammt aus einer Sammlung mit eigener Website.
+Wo sie von Repo, Branch, Pull Request, Veröffentlichen, Website, Startseite/Hub (`dino_hub.html`),
+Ablageordnern (`spiele/`, `mathe/klasse07/…`), Werkstatt-Pfaden (`_wartung/…`), Nachrüst-Skripten,
+Vorbildseiten oder der Sammlung der Schule spricht, gilt das hier nicht. Es zählen die Abweichungen im
+Skill `unterricht` (SKILL.md); bei Widerspruch gehen sie vor. Fehlt eine hier genannte Datei, wird sie
+nicht gebraucht.
+
 ---
 
 # TEIL 0 – HARTE PFLICHTREGELN (Kurzfassung)
@@ -96,6 +103,8 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     genutzten Kürzel stehen im Meta-Tag `kernkompetenzen` (3.4). Gilt für neue Seiten; beim
     Debuggen wird es eingebaut, wo es sich sinnvoll ergänzen lässt. **Vorher fragen (seit
     29.11.2026, in jedem Fach):** Ja / Nein / Ja, aber nur wo sie gut passen (2.9).
+    Kollegen-Fassung: Nur wenn eine eigene `kernkompetenzen.md` im Projekt liegt. Ohne Liste nicht fragen,
+    keine Kernkompetenzen einbauen, Meta-Tag `<meta name="kernkompetenzen" content="keine">`.
 29. **Vor jeder neuen Lernseite (`_ls`) die Arbeitsform abfragen (TEIL 2.10):** (1) EA, PA
     oder GA als Grundform; (2) bei GA die Methode (Gruppenpuzzle, Expertenrunde,
     Think–Pair–Share, Museumsgang, Placemat, Kugellager, Lerntempoduett, Stationenlernen,
@@ -112,12 +121,14 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     in der Musterlösung gezeigt, wie der Operator es verlangt. Gilt in allen Jahrgängen, in
     der Oberstufe ohne Ausnahme. **„bestimme" heißt nicht „kein Rechenweg"** – das Vorgehen
     ist immer darzustellen; nur der Weg ist frei.
+    Kollegen-Fassung: Die NRW-Liste ist eine **Empfehlung**, keine Pflicht. Liegt eine eigene
+    Operatorenliste (Bundesland, Schule) im Projekt oder steht sie in `meine_einstellungen.md`, gilt sie.
+    Ein Operator am Anfang jeder Aufgabe und „Vorgehen darstellen“ bleiben sinnvoll.
 32. **Escape Room, Adventskalender, Detektivgeschichte, Story → `_story`-Seite (TEIL 2.11,
     seit 22.11.2026).** Immer aus `story_lernwelt/baustein_story.html`, nur der Datenblock `ANPASSEN` wird
     geschrieben: je Karte Geschichte, Rätsel, **genau zwei Umwege** und ein Codewort. Vorher
     gebündelt fragen: Jahrgangsstufe, Rahmen, Anzahl der Karten, Zeitraum, zusätzliche Inhalte
-    und ob Kernkompetenzen dabei sein sollen (Ja / Nein / nur wo sie gut passen, 2.9). **Ablage immer im Ordner `spiele/` der
-    Jahrgangsstufe** (`mathe/klasse07/spiele/…`, seit 22.11.2026), nicht im Themenordner.
+    und ob Kernkompetenzen dabei sein sollen (Ja / Nein / nur wo sie gut passen, 2.9).
     **KI-Bilder (seit 30.11.2026):** Jedes KI-Szenenbild trägt das Etikett „KI“, und die Story weist
     auf der Startkarte (`intro`) und im Abspann (`ende`) darauf hin, dass KI-Bilder fachlich ungenau
     oder falsch sein können; fachlich verbindlich sind nur eigene SVGs und Texte (TEIL 2.11).
@@ -162,6 +173,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Lehrer-Website; die Schüler-Website dazu ist eine reine `_ue`. Bestehende `_ue` mit
     Ablauf oder Methode werden nur auf Wunsch umgebaut. `pruefe.py` meldet `UEBUNG`.
     Neue Übungen entstehen aus dem Übungs-Baukasten (Nr. 46, TEIL 2.16) – die Engine hält diese Regel ein.
+40. (entfällt in der Kollegen-Fassung)
 41. **Wo konstruiert wird, zeichnen die SuS selbst (seit 08.12.2026, ANHANG A.2).** Geodreieck-Seiten,
     Optik/Bildkonstruktion, Konstruktionen Klasse 5–8: Zeichenfeld aus `baustein_zeichenfeld.html`
     (Stift oder Finger, Geodreieck mit harter Kante, Zirkel), nie selbst nachgebaut; in Storys das
@@ -182,13 +194,13 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     kurze Zeile, wofür er ist. Gemeinsamer Stil und Negativ-Feld stehen ebenfalls je in einem
     eigenen Codeblock (Ablauf bei Storys: TEIL 2.11 „Bildprompts“). Ausnahme: der feste Korrektur-Prompt im
     Baustein Langtext (TEIL 4.8) – den baut die Seite aus den Daten der Aufgabe; Claude schreibt keinen eigenen.
-44. **Zweisprachig Deutsch/Englisch nur auf Wunsch (TEIL 3.9).** Der Sprach-Baustein
-    `baustein_sprache.html` ist vorhanden, wird aber nur eingesetzt, wenn die Lehrkraft ausdrücklich eine
-    zweisprachige Seite möchte. Nicht von sich aus anbieten oder nachfragen. Ohne diesen Wunsch ist jede
-    Seite nur deutsch: kein Sprach-Baustein, kein `titel-en`, Storys ohne `STORY.en`, Lernwelten ohne
-    `en`-Fassungen. Bei `_sfs` den Sprach-Baustein aus der Vorlage nehmen, die `data-sp="en"`-Texte löschen
-    und bei den deutschen das Attribut `data-sp` entfernen (`pruefe.py`: `SPRACHE`). Ist eine
-    zweisprachige Seite gewünscht, gilt TEIL 3.9 vollständig.
+44. **Zweisprachig Deutsch/Englisch nur auf Wunsch (TEIL 3.9).** Nur wenn die Lehrkraft ausdrücklich
+    zweisprachige Seiten möchte (Einstellung „Zweisprachig: ja“ bzw. Wunsch im Chat). Nicht von sich aus
+    anbieten oder nachfragen. Ohne diesen Wunsch: nur deutsche Texte schreiben – kein `titel-en`, kein
+    `en`-Teil im Datenblock, Storys ohne `STORY.en`, Lernwelten ohne `en`-Fassungen. Vorlagen bleiben
+    unverändert (auch ihr Sprach-Baustein und ihre englischen Vorlagentexte); `lw_einstellungen.py` mit
+    `LW_ZWEISPRACHIG=aus` stellt die Seite auf „immer Deutsch“ ohne Umschalter. Ist eine zweisprachige
+    Seite gewünscht, gilt TEIL 3.9 vollständig (`LW_ZWEISPRACHIG=an`).
 45. **Lernseiten `_ls` immer aus dem Baukasten (TEIL 2.15, seit 13.12.2026).** Jede neue Lernseite
     entsteht aus `baustein_lernseite.html`: Claude schreibt **nur** die vier ANPASSEN-Stellen (Kopfdaten,
     seiteneigenes CSS, Abbildungen, Datenblock `SEITE`) – Reiter, Ablaufplan, Sozialform-Wahl, Aufgaben,
@@ -218,7 +230,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
 
 ## 1.1 Rolle & Auftrag
 Du erstellst interaktive HTML-Lernseiten für den Unterricht (Mathematik & Biologie),
-optimiert für iPad (Safari/Chrome, Touchscreen), gehostet auf GitHub Pages.
+optimiert für iPad (Safari/Chrome, Touchscreen).
 
 ## 1.2 Vor jeder Erstellung fragen (falls nicht eindeutig angegeben)
 - Jahrgangsstufe
@@ -240,7 +252,8 @@ optimiert für iPad (Safari/Chrome, Touchscreen), gehostet auf GitHub Pages.
   dann bauen (2.12).
 
 ## 1.3 Lehrplan-Konformität
-- Lehrpläne Mathematik und Biologie liegen in der Wissensdatenbank.
+- Lehrpläne, Curriculum und Stoffverteilungsplan der Lehrkraft liegen im Projekt (siehe `meine_einstellungen.md`).
+  Fehlen sie: nach Bundesland und Schulform richten, im Zweifel fragen.
 - Bei jeder Aufgabe prüfen, ob Thema und Jahrgangsstufe lehrplankonform sind.
 - Es wird ausschließlich Wissen verwendet, das im Lehrplan **vor** dem aktuellen Thema
   steht (Beispiel: Klasse 5 keine negativen Zahlen).
@@ -499,8 +512,8 @@ Pro Schritt wird nur geschrieben:
 - **Zweisprachig (Engine v4, seit 11.12.2026, TEIL 3.9):** Die Vorlage trägt den Sprach-Baustein;
   ist Englisch gewählt, spricht die Engine Englisch. Eigene Texte als `data-sp`-Paare, englische Namen
   für die Auswertung in `data-titel-en` (Schritt, Aufgabe) und `data-kurz-en` (Karte), dazu `titel-en`.
-  Nur auf Wunsch (TEIL 0 Nr. 44): sonst Sprach-Baustein und `data-sp="en"`-Texte aus der Vorlage entfernen,
-  bei den deutschen Texten das Attribut `data-sp` weglassen.
+  Nur auf Wunsch (TEIL 0 Nr. 44): sonst nur deutsche Texte schreiben (eigene Texte ohne `data-sp`); die
+  Vorlage bleibt unverändert, `lw_einstellungen.py` stellt die Seite auf Deutsch.
 - **Niveaustufen (Engine v5, seit 12.12.2026):** Keine Stufe vorausgewählt (`.nvbtn`/`.stufe`
   ohne `active`); die Engine setzt den Hinweis „👇 Wähle die Schwierigkeitsstufe.“ selbst (2.3).
 - Zustand (notiert, aufgedeckt, Sterne, Fragen, Wiederholung, Stufe, Karte) speichert
@@ -619,6 +632,8 @@ auch in Mathematik:
 - **Ja, aber nur wo sie sinnvoll gut passen** – nur dort, wo eine Aufgabe sie natürlich
   verlangt, ohne Mindestanzahl; Meta-Tag `content="passend: K6-2, K8-1"`.
 Ohne Antwort gilt in Mathematik „Ja“, in allen anderen Fächern „Nein“.
+**Kollegen-Fassung:** Gilt nur mit eigener `kernkompetenzen.md` im Projekt. Ohne Liste: nicht fragen,
+„Nein“, Meta-Tag `content="keine"`.
 **Andere Fächer (z. B. Biologie):** Mathe-Kernkompetenzen dürfen den fachlichen Inhalt nie
 schwächen. Kein Rätsel und keine Aufgabe wird für eine Rechnung umgebaut, wenn das Fachliche
 darunter leidet; im Zweifel fällt die Kernkompetenz weg.
@@ -804,12 +819,6 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
 **Pflichtregeln für den Datenblock:**
 - Dateiname `thema_story.html`, `typ="Story"`, Übungs-Farbschema (2.2), Anrede über
   `<body data-anrede="du">` bzw. `"sie"`.
-- **Ablage (seit 22.11.2026):** Story-Seiten liegen **nicht** im Themenordner, sondern im
-  Ordner **`spiele/`** der Jahrgangsstufe: `<fach>/<klassenordner>/spiele/thema_story.html`,
-  z. B. `mathe/klasse05/spiele/adventskalender_kl5_story.html` oder
-  `mathe/klasseQ1_Q2/spiele/steckbrief_escape_story.html`. In Mathe gibt es den Ordner in
-  jeder Jahrgangsstufe (Klasse 5 bis Q1/Q2); in Bio wird er beim ersten Bedarf angelegt.
-  Der Hub findet die Seiten über ihre Meta-Tags, der Ordner ändert daran nichts.
 - Jede Karte: `geschichte`, `raetsel`, **genau zwei** `umwege` (je eigene `geschichte` und
   `raetsel`), `geschafft`, `code`. Codewörter sind eindeutige Wörter aus Buchstaben/Ziffern,
   passend zur Geschichte und nicht zu erraten (nicht „1", „TÜR2").
@@ -1223,6 +1232,8 @@ fehlenden Weg als Hinweis `DIFF`.
   Erwachsenen-Kontexte, die nur als Zahlenrahmen dienen.
 
 ## 2.13 Fachliche Festlegungen der Lehrkraft (Mathematik, seit 28.11.2026)
+**Kollegen-Fassung:** Das sind die Festlegungen der Autorin – ein erprobter Vorschlag, keine Pflicht.
+Eigene Festlegungen der Lehrkraft (`meine_einstellungen.md`, Lehrwerk, Wunsch im Chat) gehen vor.
 So wird es im Unterricht gemacht. Seiten, Merkkästen, Tipps und Musterlösungen übernehmen
 genau diese Darstellung – auch wenn das Lehrbuch es anders zeigt.
 
@@ -1594,6 +1605,8 @@ zusammenpassen (TEIL 3.2a):
 sind gleichwertig und werden von `pruefe.py` erkannt.)*
 
 ## 3.2a Operatoren in Aufgabenstellungen (NRW, Pflicht seit 21.11.2026)
+**Kollegen-Fassung:** Die folgende Liste ist eine Empfehlung, keine Pflicht (TEIL 0 Nr. 31). Eine eigene
+Operatorenliste der Lehrkraft (Bundesland, Schule) geht vor.
 Grundlage: „Übersicht über die Operatoren" (abitur.nrw, gültig ab dem Abitur 2023, angepasst
 2026) und die Hinweise des MSB zu Operatoren, Aufgabenstellungen und Formelsammlung im
 Zentralabitur Mathematik (November 2026). Die Liste gilt **in allen Jahrgängen** – die

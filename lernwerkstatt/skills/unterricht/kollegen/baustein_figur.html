@@ -9,7 +9,7 @@
      | Generator-Hinweis  | AN                                    | LW_FIGUR_TEXT = „Erstellt mit der Lernwerkstatt“ (Standard) |
      | eigenes Handle     | leer                                  | LW_FIGUR_TEXT = „Made by <Handle>“ (Hinweis an: „Made by <Handle> · Lernwerkstatt“) |
      | Figur              | keine → kleines Abzeichen 🧩           | leer = Abzeichen; sonst LW_FIGUR_HTML, siehe 1 b/c) |
-     | Position           | unten rechts                          | CSS aus 2) ins seiteneigene CSS     |
+     | Position           | unten rechts                          | LW_FIGUR_POS=links (setzt das CSS aus 2) |
      | ganz aus           | –                                     | LW_FIGUR=aus (blendet Figur und Sprechblase aus) |
 -->
 
@@ -27,9 +27,10 @@
   .figur-emoji{display:flex!important;align-items:center;justify-content:center;font-size:44px;line-height:1;}
 </style>
 
-<!-- 2) Position (nur wenn nicht unten rechts) – zusätzlich in den <style>-Block:
+<!-- 2) Position unten links – setzt lw_einstellungen.py bei LW_FIGUR_POS=links (nicht von Hand):
      unten links:
-       .trex,.dino-fahnen{right:auto!important;left:.7rem!important}
+       .trex,.dino-fahnen{right:auto!important;left:.7rem!important;bottom:calc(.7rem + 52px)!important}
+       (über den Knöpfen QR und ↺, die unten links liegen)
        .trex .bubble,.trex-text,.dino-ecke>:not(.dino-huelle):not(.dino-ikon){right:auto!important;left:calc(100% + 6px)!important}
      Die Figur schaut dann vom Rand weg; bei einem eigenen Bild ggf. spiegeln:
        .trex .dino-ikon{transform:scaleX(-1)}

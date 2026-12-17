@@ -9,13 +9,14 @@ erwartet; deshalb meldet es danach keinen LSENGINE/UEENGINE/SWENGINE-Fehler.
 
 Aufruf (alle Angaben als Umgebungsvariablen, leer = aus):
   LW_START="<Startseite>" LW_IMPRESSUM="<Impressum>" LW_FEEDBACK="<name@domain>" \\
-  LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Sprechblase>" LW_FIGUR_HTML="<eigene Figur>" \\
+  LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Sprechblase>" LW_FIGUR_HTML="<eigene Figur>" LW_FIGUR_POS="rechts|links" \\
   LW_ZWEISPRACHIG="an|aus" python3 lw_einstellungen.py seite.html [weitere.html …]
 
   LW_START leer      → Leiste ohne 🏠 und Start-Links; QR, ↺ und (falls angegeben) Impressum
                        und Feedback bleiben
   LW_IMPRESSUM leer  → kein Impressum-Link;  LW_FEEDBACK leer → kein Feedback-Knopf
   LW_FIGUR_HTML leer → Abzeichen 🧩;  LW_FIGUR=aus → keine Figur, keine Sprechblase
+  LW_FIGUR_POS=links → Figur und Sprechblase unten links (in jeder Engine gleich)
   LW_ZWEISPRACHIG    → Standard aus: Seite immer Deutsch, kein 🇩🇪/🇬🇧-Umschalter (auch in Storys);
                        an nur, wenn die Lehrkraft zweisprachige Seiten möchte (TEIL 3.9)
 

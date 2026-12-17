@@ -1,6 +1,5 @@
 # Wiederkehrende Fehler auf Lernseiten – Prüf-Ablauf & Checkliste
 
-**Gilt für alle vier Projekte** (Unterrichtsvorbereitung, HTML erzeugen, Debugging, GeoGebra).
 Ergänzt `anweisung_lernseiten.txt` – bei Widerspruch gilt die Anweisung, diese Datei
 ist die Prüf-Brille davor. Das Programm `pruefe.py` prüft die maschinell prüfbaren Punkte
 dieser Liste automatisch (Lernseiten-Anweisung TEIL 11); die übrigen bleiben Handarbeit.
@@ -440,10 +439,6 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Profi-Material, Material und Schülerrealität. `pruefe.py` meldet `ZEIT`, `DIFF`, `SOZIAL`.
   Gruppen-Baustein v3: Namensfelder, Rollen mit Namen, Zeitwächter:in mit eigener
   Phasen-Uhr (`gc-uhr`, Zeiten wie im Ablaufplan, `GCUHR`).
-- **Änderungen kamen als Dateien zum Einspielen statt als Pull Request** (November 2026): Ein
-  Chat ohne Schreibzugriff gab Baustein und `pruefe.py` zum Hochladen ins Wartungs-Projekt
-  heraus. Seitdem gilt TEIL 0 Nr. 26: Repo mit Schreibzugriff anhängen, Branch, Pull Request,
-  dem Nutzer nur den Link geben.
 - **„bestimme" wurde als „kein Rechenweg nötig" erklärt** (bis 21.11.2026). Das war eine
   Hausregel und widerspricht der NRW-Operatorenübersicht: Bei bestimmen/ermitteln/untersuchen
   ist der Weg frei, das **Vorgehen aber darzustellen**; „berechnen" verlangt einen Ansatz,
@@ -459,7 +454,6 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Seit Engine v2 (22.11.2026): Lehrercode `vorschau` öffnet alle Karten ohne Reihenfolge,
   optionaler Testcode `testcode` für SuS-Testgruppen hebt nur die Datumssperre auf; im
   Testmodus heißt jedes Codewort „Codewort + S“ (Wiedereinstieg mit Testmodus).
-  Ablage: Story-Seiten immer in `<fach>/<klassenordner>/spiele/`, nie im Themenordner (TEIL 2.11).
 - **Antwortknöpfe mit langen Formeln überlappen** (22.11.2026, Escape Room Q1): Bei `wahl`-Optionen mit mehreren Bedingungen (z. B. \(f(1)=3;\ f''(1)=0;\ f'(1)=-2\)) ragte die Formel über den Knopf in den Nachbarknopf. Seitdem: mehrere Bedingungen **untereinander** (`m('…') + '<br>' + m('…')`), und das Baustein-CSS hält jede Formel im Knopf (`.optionen button > mjx-container`). Optionen immer mit geladenem MathJax ansehen.
 - **Escape Room mit echten Rätselgeräten** (25.11.2026, Bruchurwald Klasse 6): Gewünscht waren Uhrzeiger, Zahlenschloss und Diamanten am Zahlenstrahl – die Engine kannte nur Felder und Antippen. Seit Story-Engine v3: Antwortarten `uhr`, `schloss`, `steck`, `felder`, `schalter`, dazu `erwischt`/`wegTitel`; seit v4 das Fantasie-Paket (leuchtende Edelsteine, Uhr mit Minutenring und frei wählbaren Rollen, gezeichnete Hebel, einmal korrigieren bei Diamanten und Hebeln). Story-Seiten mit mehr Fantasie bleiben im selben Projekt – Neues kommt in den Baustein, nicht in eine Einzelseite. Geräte nie im Datenblock nachbauen; `pruefe.py` meldet unbekannte Antwortarten und Diamanten, die auf keinem Steckplatz liegen, als `STORY`.
 - **Seite lässt sich nicht neu durchspielen** (08.12.2026): Seit dem Dauer-Speicher (7 Tage) setzt

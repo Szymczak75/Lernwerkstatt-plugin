@@ -23,7 +23,9 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 17.12.2026 (Kollegen-Fassung: einstellungen_anwenden() – Startseite, Impressum, Feedback, Figur und
+Stand: 17.12.2026 (2): Kollegen-Fassung LW_FASSUNG=kollegen – eigene Kernkompetenz-Kürzel ohne KERN_ANZAHL,
+       kein STORYORDNER; LW_FIGUR_POS=links; SPRACHE: data-sp in HTML-Kommentaren zählt nicht.
+       Davor 17.12.2026 (Kollegen-Fassung: einstellungen_anwenden() – Startseite, Impressum, Feedback, Figur und
        Sprache (LW_IMPRESSUM, LW_FEEDBACK, LW_FIGUR_HTML, LW_ZWEISPRACHIG) setzt lw_einstellungen.py ein; derselbe
        Schritt läuft beim Vergleich mit der Vorlage (LSENGINE/UEENGINE/SWENGINE). titel-en nur bei LW_ZWEISPRACHIG=an.
        In der Werkstatt ändert sich nichts.
@@ -417,6 +419,14 @@ LW_IMPRESSUM = os.environ.get('LW_IMPRESSUM', '').strip()
 LW_FEEDBACK = os.environ.get('LW_FEEDBACK', '').strip()
 LW_FIGUR_HTML = os.environ.get('LW_FIGUR_HTML', '').strip()
 ZWEISPRACHIG = os.environ.get('LW_ZWEISPRACHIG', 'aus') != 'aus'
+#   LW_FIGUR_POS    'rechts' (Standard) oder 'links' – Figur unten links
+#   LW_FASSUNG      'werkstatt' oder 'kollegen' (Kollegen-Fassung: eigene Kernkompetenz-Liste statt KERN_ANZAHL,
+#                   keine Ablageregeln der Website wie spiele/); die Freigabe stellt den Standard auf 'kollegen'
+FIGUR_LINKS = os.environ.get('LW_FIGUR_POS', 'rechts') == 'links'
+KOLLEGEN = os.environ.get('LW_FASSUNG', 'kollegen') == 'kollegen'
+FIGUR_LINKS_CSS = ('<style>.trex,.dino-fahnen{right:auto!important;left:.7rem!important;bottom:calc(.7rem + 52px)!important}'
+                   '.trex .bubble,.trex-text,.dino-ecke>:not(.dino-huelle):not(.dino-ikon){right:auto!important;'
+                   'left:calc(100% + 6px)!important}</style>')
 FIGUR_STANDARD = ('<span class="dino-ikon figur-emoji" role="img" aria-label="Lernwerkstatt" style="display:flex!important;'
                   'align-items:center;justify-content:center;font-size:44px;line-height:1">🧩</span>')
 FIGUR_AUS = '<style>.trex,.trex-text,.dino-fahnen{display:none!important}</style>'
@@ -464,7 +474,8 @@ def einstellungen_anwenden(h):
         return h
     h = NAV_BLOCK.sub(lambda m: _nav_einstellungen(m.group(0)), h)
     if 'FIGUR_HTML' in h:
-        h = re.sub(r'\bFIGUR_HTML\b', lambda m: (LW_FIGUR_HTML or FIGUR_STANDARD) if FIGUR_AN else FIGUR_AUS, h)
+        h = re.sub(r'\bFIGUR_HTML\b', lambda m: ((LW_FIGUR_HTML or FIGUR_STANDARD) + (FIGUR_LINKS_CSS if FIGUR_LINKS else ''))
+                   if FIGUR_AN else FIGUR_AUS, h)
     if 'FIGUR_TEXT' in h:
         h = re.sub(r'\bFIGUR_TEXT\b', lambda m: html.escape(FIGUR_TEXT, quote=True) if FIGUR_AN else '', h)
     if not ZWEISPRACHIG:
@@ -1664,8 +1675,8 @@ def pruefe(pfad):
             for k in [x.strip() for x in roh.split(',') if x.strip()]:
                 km = KERN_KUERZEL.match(k)
                 tabelle = KERN_ANZAHL_DEUTSCH if km and km.group(1) == 'D' else KERN_ANZAHL
-                if not km or int(km.group(2)) not in tabelle or \
-                   not 1 <= int(km.group(3)) <= tabelle[int(km.group(2))]:
+                if not km or (not KOLLEGEN and (int(km.group(2)) not in tabelle or
+                              not 1 <= int(km.group(3)) <= tabelle[int(km.group(2))])):
                     fehler('KERN', 'unbekanntes Kürzel im Meta-Tag kernkompetenzen: %s '
                                    '(siehe kernkompetenzen.md)' % k)
                     continue
@@ -1818,7 +1829,7 @@ def pruefe(pfad):
         elif '%s (%s' % (STORY_MARKE, STORY_VERSION) not in h:
             hinweis('STORYALT', 'Story-Engine ist nicht die aktuelle Fassung %s – Baustein ersetzen'
                     % STORY_VERSION)
-        if (not name.startswith('baustein_')
+        if (not name.startswith('baustein_') and not KOLLEGEN
                 and os.path.basename(os.path.dirname(os.path.abspath(pfad))) != 'spiele'):
             hinweis('STORYORDNER', 'Story-Seite liegt nicht im Ordner spiele/ der Jahrgangsstufe '
                     '(<fach>/<klassenordner>/spiele/, TEIL 2.11)')
@@ -2792,7 +2803,7 @@ def pruefe(pfad):
             hinweis('SPRACHE', 'data-sp="de" %d-mal, data-sp="en" %d-mal – jeder deutsche Text braucht sein '
                                'englisches Gegenstück (TEIL 3.9)' % (nde, nen))
     else:
-        if re.search(r'\bdata-sp="(de|en)"', h):
+        if re.search(r'\bdata-sp="(de|en)"', re.sub(r'<!--.*?-->', ' ', h, flags=re.S)):
             fehler('SPRACHE', 'data-sp-Texte ohne Sprach-Baustein – beide Sprachen stehen gleichzeitig da (TEIL 3.9)')
         if re.search(r'(?<![\w.])SP\s*\(', js) or re.search(r'(?<![\w.])SPRACHE\.', js):
             fehler('SPRACHE', 'SP(…) bzw. SPRACHE.… ohne Sprach-Baustein – Seite bricht ab (TEIL 3.9)')

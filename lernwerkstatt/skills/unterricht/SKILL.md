@@ -19,8 +19,9 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    Vorhandene Unterlagen gehen den allgemeinen Annahmen vor: Lehrplan-Check, Reihenfolge,
    Begriffe und Besonderheiten danach richten. Fehlen Lehrplan oder Curriculum, nach der
    ersten fertigen Seite einmal kurz anbieten, sie zu hinterlegen („Unterlagen hinzufügen“).
-2. Lies vollständig: `references/allgemein/anweisung_lernseiten.txt` (mindestens TEIL 0 und
-   die Abschnitte zur Seitenart) und `references/allgemein/wiederkehrende_fehler_checkliste.md`.
+2. Lies `references/allgemein/wiederkehrende_fehler_checkliste.md` und aus
+   `references/allgemein/anweisung_lernseiten.txt` **nur den Lesepfad** (unten) – nicht die ganze Datei.
+   Abschnitte findest du über ihre Überschrift (`## 2.15 …`).
 3. Je nach Aufgabe zusätzlich:
    - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
      und nur Kopfdaten und den Datenblock `SEITE` schreiben
@@ -44,6 +45,28 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
      `lw_einstellungen.py` stellt ihn auf „immer Deutsch“ und blendet den 🇩🇪/🇬🇧-Umschalter aus
      (auch in Storys). Regeln in `references/`, die Englisch als Pflicht nennen, gelten hier nicht.
 
+## Lesepfad in `anweisung_lernseiten.txt`
+
+Immer: **TEIL 0**, 1.2, 1.3, 2.2 (Farben), 3.4 (Meta-Tags), 3.7 (Anrede), 4.4–4.6, TEIL 5 (Feedback,
+Tipps, Musterlösung), 7.1. Oberstufe zusätzlich 3.2 und 3.2a.
+
+| Seitenart | zusätzlich |
+|---|---|
+| Lernseite `_ls` | 2.10, 2.12, 2.13, 2.15, 3.8 |
+| Übung `_ue` | 2.3, 2.4, 2.5, 2.16 |
+| Schritt für Schritt `_sfs` | 2.7 |
+| Story / Escape Room `_story` | 2.11 (Bildprompts nur, wenn KI-Bilder gewünscht) |
+| Rückblick Klassenarbeit `_rbka` | 2.4, 2.8 |
+| Wissenstest | 2.5, 2.6 |
+| Schreibwerkstatt `_sw` | 2.17, 4.8 |
+| Lernwelt `_lw` | 2.14 |
+| Seite ohne Baukasten/Vorlage | TEIL 3, 4, 6, 7 und 8 vollständig |
+| Zeichnen/Konstruieren | ANHANG A.2 |
+
+Je nach Inhalt: Brüche oder Terme werden eingegeben → 4.7; Langtext mit KI-Korrektur → 4.8;
+Kernkompetenzen nur mit eigener `kernkompetenzen.md` → 2.9; zweisprachig gewünscht → 3.9.
+Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Seitenart.
+
 ## Abweichungen für die Kollegen-Fassung
 
 - **Nichts veröffentlichen, nirgendwohin.** Kein Repo, kein Push, kein Pull Request, kein
@@ -53,8 +76,8 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
   veröffentlicht, entscheidet sie selbst.
 - **Figur statt Dino.** Wo die Anweisungen den Dino oder „Made by …“ verlangen, steht in den
   Vorlagen die Figur mit den Platzhaltern `FIGUR_HTML` und `FIGUR_TEXT`. Varianten (Emoji, Bild,
-  Position unten links, ganz aus) beschreibt `kollegen/baustein_figur.html`; die Position kommt als
-  CSS in den Teil „seiteneigenes CSS“ der Seite. Eine Seite ohne Vorlage (selbst gebaut) bekommt
+  unten links, ganz aus) beschreibt `kollegen/baustein_figur.html`; alles davon setzt das Skript
+  (`LW_FIGUR_HTML`, `LW_FIGUR_POS`, `LW_FIGUR`). Eine Seite ohne Vorlage (selbst gebaut) bekommt
   `references/allgemein/baustein_dino.html` (der Figur-Baustein dieser Fassung).
 - **Einstellungen einsetzen – nur mit dem Skript, nie von Hand.** Platzhalter, Navigationsleiste,
   Figur und Sprache setzt `references/allgemein/lw_einstellungen.py` ein (siehe „Prüfen vor der
@@ -67,7 +90,17 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
   `kernkompetenzen.md` der Lehrkraft, gelten die Regeln dazu (TEIL 2.9) mit ihr; sonst
   bleiben sie aus. Konzept und Vorlage: `kollegen/kernkompetenzen_konzept.md`.
 - **Lehrplan:** die hinterlegten Unterlagen nutzen; ohne Unterlagen nach Bundesland und
-  Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen.
+  Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen. Ohne Unterlagen
+  nur Stoff verwenden, der in dieser Jahrgangsstufe sicher schon dran war, und Erweiterungen (z. B.
+  negative Exponenten bei der ersten Potenzregel) nur als ausdrücklich markiertes Profi-Material.
+- **Operatoren:** Die NRW-Operatorenliste (TEIL 0 Nr. 31, 3.2a) ist eine Empfehlung, keine Pflicht.
+  Eine eigene Liste der Lehrkraft geht vor.
+- **Fachliche Festlegungen (2.13)** sind Vorschläge der Autorin; eigene Festlegungen der Lehrkraft
+  gehen vor.
+- **Werkstatt-Bezüge ignorieren:** Repo, Branch, Pull Request, Veröffentlichen, Website/Hub
+  (`dino_hub.html`), Ablageordner (`spiele/`, `mathe/klasse07/…`), `_wartung/…`, Nachrüst-Skripte und
+  Vorbildseiten gibt es hier nicht. Der Dateiname mit Endung (`_ls`, `_ue`, `_story` …) zählt, der
+  Ordner nicht.
 
 ## Weitere Formate
 
@@ -84,7 +117,7 @@ Einstellungen der Lehrkraft einsetzen; das Skript lässt danach `pruefe.py` mit 
 
 ```
 LW_START="<Startseite>" LW_IMPRESSUM="<Impressum>" LW_FEEDBACK="<name@domain>" \
-LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Sprechblase>" LW_FIGUR_HTML="<eigene Figur oder leer>" \
+LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Sprechblase>" LW_FIGUR_HTML="<eigene Figur oder leer>" LW_FIGUR_POS="rechts|links" \
 LW_ZWEISPRACHIG="an|aus" python3 references/allgemein/lw_einstellungen.py seite.html
 ```
 
