@@ -23,7 +23,10 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 18.12.2026 (4): TYPFEHLER – Hinweis bei Rechenaufgaben ohne fehler: [{ soll, text }] (LS/Übung/SW) bzw. ohne
+Stand: 18.12.2026 (5): STANDARDS – Meta-Tag standards mit Kürzeln aus bildungsstandards.md (Leitidee, Kompetenz,
+       Inhaltsfeld; fehlt = Hinweis, unbekannt = FEHLER, Kollegen-Fassung Hinweis); ALLTAG – Meta-Tag alltag je Seite
+       (Kontext oder „keine“), Hinweis mit Ideen aus alltagskontexte.md (TEIL 0 Nr. 50/51).
+       Davor 18.12.2026 (4): TYPFEHLER – Hinweis bei Rechenaufgaben ohne fehler: [{ soll, text }] (LS/Übung/SW) bzw. ohne
        <div class="fehler"> (sfs); falsch gebaute Einträge = FEHLER. Seiten-Kern v12, sfs v6, Story v29, MathJax-Lader
        (KERN_GLEICH), Blöcke hunderterfeld und bruchstreifen.
        Davor 18.12.2026 (3): LWSZENARIO – Lernwelt-Engine v2.3.1: WELT.szenario als Text oder { vorlage, woerter, icons, orte,
@@ -210,7 +213,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v29'   # v29 (18.12.2026): karte.info (Kurz erklärt), MathJax-Lader
+STORY_VERSION = 'v30'   # v30 (18.12.2026): Zahlenräder, 9 neue Rätselgeräte; v29: karte.info, MathJax-Lader
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -223,7 +226,9 @@ STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'suchbild',                                            # v15: Suchbild
                'prisma',                                              # v21: Prismen und Würfel
                'pfeil', 'zeigen',                                     # v23: Pfeil und Bogen, Stelle zeigen
-               'konstruktion')                                        # v27: Konstruktion (Zeichenfeld)
+               'konstruktion',                                        # v27: Konstruktion (Zeichenfeld)
+               'drehschalter', 'tastenfeld', 'kabel', 'sortieren',   # v30: neue Rätselgeräte
+               'tresor', 'waage', 'scheibe', 'rohre', 'zahnrad')
 STORY_KURS_MODUS = ('fahrzeug', 'gruppe', 'wesen', 'wegweiser')          # v28: Wegweiser
 STORY_WEGWEISER_STIL = ('holz', 'schild', 'messing')
 STORY_FAHRZEUGE = ('boot', 'uboot', 'floss', 'schlitten', 'kutsche', 'lore', 'ballon', 'rakete',
@@ -517,6 +522,22 @@ KERN_ANZAHL = {5: 8, 6: 6, 7: 12, 8: 20, 9: 0, 10: 12}
 KERN_ANZAHL_DEUTSCH = {4: 8}
 KERN_TYPEN = ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', 'Rückblick KA', 'Schritt für Schritt', 'Story')
 KERN_KUERZEL = re.compile(r'^([KD])(\d{1,2})-(\d{1,2})$')
+
+# Bildungsstandards (bildungsstandards.md, TEIL 0 Nr. 50, TEIL 1.3, seit 18.12.2026): Kürzel im Meta-Tag standards.
+# Ändert sich bildungsstandards.md, werden diese Tabellen mitgezogen.
+STANDARDS_LEIT_SEK1 = ('L-ZO', 'L-GM', 'L-SF', 'L-RF', 'L-DZ')          # KMK ESA/MSA 2022
+STANDARDS_LEIT_OBER = ('L-AZ', 'L-ME', 'L-RF', 'L-FZ', 'L-DZ')          # KMK AHR 2012
+STANDARDS_PROZESS = ('Arg', 'Kom', 'Pro', 'Mod', 'Dar', 'Ope', 'Med')    # KMK + NRW (prozessbezogen)
+STANDARDS_FELD_SEK1 = ('Ari', 'Fkt', 'Geo', 'Sto')                      # NRW KLP Sek I (G9)
+STANDARDS_FELD_OBER = ('Ana', 'AGLA', 'Sto')                            # NRW KLP Sek II
+STANDARDS_BIO = re.compile(r'^(?:(UF|E|K|B)\d?|IF\d{1,2})$')
+STANDARDS_FAECHER = ('mathe', 'bio')
+
+# Lebensweltbezug (TEIL 0 Nr. 51, TEIL 2.12 Nr. 4, seit 18.12.2026): fragen, vorschlagen, mindestens ein Kontext je
+# Seite – Meta-Tag alltag (content="keine" = bewusst abgewählt). Ideen aus alltagskontexte.md (gleicher Ordner).
+ALLTAG_TYPEN = ('Lernseite', 'Übung', 'Test', 'Schritt für Schritt', 'Rückblick', 'KA-Vorbereitung', 'Schreibwerkstatt')
+ALLTAG_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alltagskontexte.md')
+_ALLTAG_IDEEN = None
 
 # Neulade-Schutz Stufe 1 (baustein_neuladeschutz.html, TEIL 6.1) – nur für Bestandsseiten
 NS2_VERSION = 'v2'
@@ -1040,6 +1061,98 @@ def pruefe_lernseite(pfad, h, meta, name, fehler, hinweis):
         fehler('LS', 'Datenblock SEITE lässt sich nicht auswerten: %s' % err)
         return
     _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis)
+
+
+def _alltag_abschnitte():
+    """Abschnitte aus alltagskontexte.md: Liste (titel, [stichwörter], [ideen]); leer, wenn die Datei fehlt."""
+    global _ALLTAG_IDEEN
+    if _ALLTAG_IDEEN is None:
+        _ALLTAG_IDEEN = []
+        try:
+            txt = io.open(ALLTAG_DATEI, encoding='utf-8').read()
+        except (IOError, OSError):
+            txt = ''
+        for teil in re.split(r'^## ', txt, flags=re.M)[1:]:
+            zeilen = teil.split('\n')
+            sw = re.search(r'^Stichwörter:\s*(.+)$', teil, re.M)
+            ideen = [z[2:].strip() for z in zeilen if z.startswith('- ')]
+            if sw and ideen:
+                _ALLTAG_IDEEN.append((zeilen[0].strip(), [s.strip().lower() for s in sw.group(1).split(',') if s.strip()],
+                                      ideen))
+    return _ALLTAG_IDEEN
+
+
+def alltag_ideen(meta, pfad, n=3):
+    """Bis zu n Ideen aus dem Abschnitt von alltagskontexte.md, der am besten zu Thema, Stichwörtern und Datei passt."""
+    such = ' '.join([meta.get('thema', ''), meta.get('oberthema', ''), meta.get('keywords', ''),
+                     os.path.basename(pfad).replace('_', ' ')]).lower()
+    if meta.get('fach') == 'bio':
+        such += ' bio'
+    best, punkte = None, 0
+    for titel, sw, ideen in _alltag_abschnitte():
+        p = sum(1 for s in sw if s in such)
+        if p > punkte:
+            best, punkte = (titel, ideen), p
+    if not best:
+        return ''
+    return ' Ideen (%s, alltagskontexte.md): %s' % (best[0], ' · '.join(best[1][:n]))
+
+
+def _alltag_noetig(meta):
+    return meta.get('fach') in STANDARDS_FAECHER and meta.get('typ', '') in ALLTAG_TYPEN and \
+        meta.get('oberthema') != 'GeoGebra Suite'
+
+
+def standards_pruefen(meta, fehler, hinweis):
+    """Meta-Tag standards (TEIL 0 Nr. 50, 1.3, 3.4): Kürzel aus bildungsstandards.md."""
+    fach, typ = meta.get('fach', ''), meta.get('typ', '')
+    if fach not in STANDARDS_FAECHER or not typ or typ == 'Bonus':
+        return
+    unbekannt = hinweis if KOLLEGEN else fehler
+    if 'standards' not in meta:
+        hinweis('STANDARDS', 'Meta-Tag standards fehlt – welchen Standard bedient die Seite? Kürzel aus '
+                             'bildungsstandards.md, z. B. content="L-SF; Mod, Ope; Fkt" (TEIL 0 Nr. 50)' +
+                (' – ohne hinterlegten Kernlehrplan nur den KMK-Teil; Lehrplan hinterlegen: Skill start, Runde 2'
+                 if KOLLEGEN else ''))
+        return
+    roh = meta['standards'].strip()
+    marken = [x.strip() for x in re.split(r'[;,]', roh) if x.strip()]
+    if not marken or 'ANPASSEN' in roh:
+        fehler('STANDARDS', 'Meta-Tag standards ist leer bzw. noch nicht ausgefüllt')
+        return
+    if fach == 'bio':
+        for m in marken:
+            if not STANDARDS_BIO.match(m):
+                unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – Biologie: UF, E, K, B (mit '
+                                       'Nummer, z. B. UF2) oder IF1 … (bildungsstandards.md)' % m)
+        return
+    ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
+    leit = STANDARDS_LEIT_OBER if ober else STANDARDS_LEIT_SEK1
+    feld = STANDARDS_FELD_OBER if ober else STANDARDS_FELD_SEK1
+    hat_leit = hat_proz = False
+    for m in marken:
+        if m.startswith('L-'):
+            if m in leit:
+                hat_leit = True
+            elif m in STANDARDS_LEIT_SEK1 + STANDARDS_LEIT_OBER:
+                unbekannt('STANDARDS', 'Leitidee %s gehört zur %s – hier gelten %s (bildungsstandards.md)'
+                          % (m, 'Sek I' if ober else 'Oberstufe', ', '.join(leit)))
+            else:
+                unbekannt('STANDARDS', 'unbekannte Leitidee im Meta-Tag standards: %s (bildungsstandards.md)' % m)
+            continue
+        mm = re.match(r'^([A-Za-z]+)(?:-(\d{1,2}))?$', m)
+        if mm and mm.group(1) in STANDARDS_PROZESS:
+            hat_proz = True
+        elif mm and mm.group(1) in feld:
+            pass
+        else:
+            unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – erlaubt: Leitidee (%s), Kompetenz '
+                                   '(%s), Inhaltsfeld (%s), z. B. Fkt-4 (bildungsstandards.md)'
+                      % (m, ', '.join(leit), ', '.join(STANDARDS_PROZESS), ', '.join(feld)))
+    if not hat_leit:
+        hinweis('STANDARDS', 'Meta-Tag standards ohne Leitidee (%s)' % ', '.join(leit))
+    if not hat_proz:
+        hinweis('STANDARDS', 'Meta-Tag standards ohne prozessbezogene Kompetenz (%s)' % ', '.join(STANDARDS_PROZESS))
 
 
 def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
@@ -1821,6 +1934,13 @@ def pruefe(pfad):
         hinweis('LSBAU', 'Lernseite nicht aus baustein_lernseite.html – beim Überarbeiten mit ls_ueberfuehren.py in den '
                          'Baukasten überführen (TEIL 2.15); neue Lernseiten immer aus dem Baukasten')
         pass
+    # Bildungsstandards und Lebensweltbezug (TEIL 0 Nr. 50/51, seit 18.12.2026)
+    if not name.startswith('baustein_'):
+        standards_pruefen(meta, fehler, hinweis)
+        if _alltag_noetig(meta) and not meta.get('alltag', '').strip():
+            hinweis('ALLTAG', 'Meta-Tag alltag fehlt – nach einem Alltagskontext gefragt und Vorschläge gemacht? '
+                              'Mindestens einer je Seite, oder content="keine", wenn die Lehrkraft verzichtet hat '
+                              '(TEIL 0 Nr. 51, 3.4).%s' % alltag_ideen(meta, pfad))
     # Reiter-Knöpfe; „ka“ = Auswertung auf einigen Klasse-5-Seiten. Nur echte <button>, nicht JS-Selektoren.
     tabs = [re.sub(r'<[^>]+>', ' ', t) for t in
             re.findall(r'<button[^>]*data-ziel="k(?:\d+|a)"[^>]*>(.*?)</button>', h, re.S)]   # zweisprachige Reiter: Text aus allen Spans
@@ -2113,7 +2233,8 @@ def pruefe(pfad):
                          len(re.findall(r'\bziele:\s*\[[^\]]*?\bok:\s*true', t, re.S)) + \
                          len(re.findall(r'\bstellen:\s*\[[^\]]*?\bok:\s*true', t, re.S)) + \
                          len(re.findall(r"\bwort:\s*['\[]", t)) + \
-                         len(re.findall(r"\bsoll:\s*\[\s*\{\s*typ:", t))          # v27: Konstruktion
+                         len(re.findall(r"\bsoll:\s*\[\s*\{\s*typ:", t)) + \
+                         len(re.findall(r"\bart:\s*'(?:kabel|sortieren|tresor|waage|scheibe|rohre|zahnrad)'", t))   # v30
                 # v3: Antwortarten und Rätselgeräte
                 for a in re.findall(r"\bart:\s*'([^']*)'", t):
                     if a not in STORY_ARTEN:
@@ -2123,6 +2244,28 @@ def pruefe(pfad):
                     if kl < 1 or kl > 12 or gr > 60:
                         fehler('STORY', 'Karte %s: Bruch-Uhr kann %s/%s nicht zeigen – ein Wert höchstens 12 '
                                         '(Stunden), der andere höchstens 60 (Minuten)' % (kid, um.group(1), um.group(2)))
+                # v30: neue Rätselgeräte – Pflichtangaben
+                for gm in re.finditer(r"\bart:\s*'(drehschalter|tastenfeld|kabel|sortieren|tresor|waage|scheibe|rohre|zahnrad)'", t):
+                    anf = t.rfind('raetsel:', 0, gm.start())
+                    end = t.find('tipps:', gm.end())
+                    seg = t[anf if anf >= 0 else gm.start():end if end >= 0 else len(t)]
+                    g = gm.group(1)
+                    pflicht = {'drehschalter': r'\b(?:knoepfe|positionen):', 'tastenfeld': r'\bsoll:',
+                               'kabel': r'\bpaare:\s*\[', 'sortieren': r'\bkisten:\s*\[[\s\S]*\bkarten:\s*\[',
+                               'tresor': r'\bsoll:\s*\[', 'waage': r'\blinks:\s*\[[\s\S]*\bgewichte:\s*\[',
+                               'scheibe': r'\bringe:\s*\[\s*\[', 'rohre': r'\bstufen:\s*\[',
+                               'zahnrad': r'\bantrieb:[\s\S]*\braeder:\s*\[[\s\S]*\bsoll:'}[g]
+                    if not re.search(pflicht, seg):
+                        fehler('STORY', "Karte %s: '%s' ohne Pflichtangaben (Lernseiten-Anweisung TEIL 2.11, Doku im "
+                                        "Story-Baustein)" % (kid, g))
+                    if g == 'zahnrad':
+                        zm = re.search(r'\braeder:\s*\[([^\]]*)\][\s\S]*?\bsoll:\s*(\d+)', seg)
+                        if zm and zm.group(2) not in re.findall(r'\d+', zm.group(1)):
+                            fehler('STORY', "Karte %s: 'zahnrad' – soll %s steht nicht in raeder" % (kid, zm.group(2)))
+                    if g == 'rohre':
+                        for so in re.finditer(r'\boptionen:\s*\[(.*?)\]\s*\}', seg, re.S):
+                            if len(re.findall(r'\bok:\s*true', so.group(1))) != 1:
+                                fehler('STORY', "Karte %s: 'rohre' – jede Station braucht genau ein Rohr mit ok: true" % kid)
                 for sm in re.finditer(r"\bstrahl:\s*\{\s*bis:\s*(\d+)\s*,\s*teile:\s*(\d+)\s*\}", t):
                     bis, teile = int(sm.group(1)), int(sm.group(2))
                     rest = t[sm.end():]

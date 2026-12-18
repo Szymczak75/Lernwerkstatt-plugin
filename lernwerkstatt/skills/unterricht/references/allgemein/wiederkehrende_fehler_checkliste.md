@@ -35,7 +35,10 @@ Alle sieben Pflicht-Meta-Tags gesetzt und gefüllt (`description`, `keywords`, `
 zur restlichen Reihe? In Mathematik: Meta-Tag `kernkompetenzen` mit allen genutzten Kürzeln
 aus `kernkompetenzen.md`, keins aus einem späteren Jahrgang? Bei `_story` (jedes Fach):
 `kernkompetenzen` und `voraussetzungen` (was für die Rätsel gebraucht wird, Semikolon),
-bei Adventskalendern auch `jahr` (TEIL 2.11)? MathJax-Block exakt wie vorgeschrieben eingebunden? Keine weitere
+bei Adventskalendern auch `jahr` (TEIL 2.11)? In Mathe und Bio: Meta-Tag `standards` mit Kürzeln
+aus `bildungsstandards.md` (Leitidee, Kompetenz, Inhaltsfeld; nummerierte Kompetenzerwartungen nur aus dem
+vorliegenden Kernlehrplan, TEIL 0 Nr. 50)? Meta-Tag `alltag` mit dem Alltagskontext der Seite – oder `keine`, wenn
+die Lehrkraft nach der Rückfrage verzichtet hat (TEIL 0 Nr. 51)? MathJax-Block exakt wie vorgeschrieben eingebunden? Keine weitere
 externe Ressource außer MathJax – auch kein Google Fonts (Links `<a href>` zählen nicht)?
 
 **2. Farbschema & Typografie**
@@ -181,6 +184,11 @@ Werkstatt sagten bei einem typischen Fehler (Nenner addiert, G und W vertauscht,
 **13b. Thema ohne Abbildung** (didaktischer Vergleich 18.12.2026): Steigung ohne Graph, Verdauung ohne Bild des
 Verdauungssystems, Brüche nur als Zahlen. Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die Seite
 (Anweisung 7.9).
+
+**13c. Kein Bezug zu Standards und Lebenswelt** (didaktischer Vergleich 18.12.2026): Die Seiten nannten keinen
+Kompetenzbereich, und viele Aufgaben waren reine Zahlenaufgaben ohne Situation aus dem Alltag der Kinder. Seitdem
+Meta-Tag `standards` (Anweisung TEIL 0 Nr. 50, `bildungsstandards.md`) und die Rückfrage nach einem Alltagskontext je Seite mit
+Vorschlägen (Nr. 51, `alltagskontexte.md`, BNE-Absprachen); `pruefe.py` meldet `STANDARDS` und `ALLTAG`.
 
 ### Aus der GeoGebra-Reihe (September 2026) – gilt für alle Projekte
 
@@ -477,6 +485,7 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Testmodus heißt jedes Codewort „Codewort + S“ (Wiedereinstieg mit Testmodus).
 - **Antwortknöpfe mit langen Formeln überlappen** (22.11.2026, Escape Room Q1): Bei `wahl`-Optionen mit mehreren Bedingungen (z. B. \(f(1)=3;\ f''(1)=0;\ f'(1)=-2\)) ragte die Formel über den Knopf in den Nachbarknopf. Seitdem: mehrere Bedingungen **untereinander** (`m('…') + '<br>' + m('…')`), und das Baustein-CSS hält jede Formel im Knopf (`.optionen button > mjx-container`). Optionen immer mit geladenem MathJax ansehen.
 - **Escape Room mit echten Rätselgeräten** (25.11.2026, Bruchurwald Klasse 6): Gewünscht waren Uhrzeiger, Zahlenschloss und Diamanten am Zahlenstrahl – die Engine kannte nur Felder und Antippen. Seit Story-Engine v3: Antwortarten `uhr`, `schloss`, `steck`, `felder`, `schalter`, dazu `erwischt`/`wegTitel`; seit v4 das Fantasie-Paket (leuchtende Edelsteine, Uhr mit Minutenring und frei wählbaren Rollen, gezeichnete Hebel, einmal korrigieren bei Diamanten und Hebeln). Story-Seiten mit mehr Fantasie bleiben im selben Projekt – Neues kommt in den Baustein, nicht in eine Einzelseite. Geräte nie im Datenblock nachbauen; `pruefe.py` meldet unbekannte Antwortarten und Diamanten, die auf keinem Steckplatz liegen, als `STORY`.
+- **Zahlenschloss mit ▲/▼-Knöpfen wirkte nicht wie ein Schloss; Artefakt-Vorschau blieb leer** (18.12.2026, Adventskalender): Seit Story-Engine v30 hat `schloss` echte Zahlenräder (Stile `schloss`, `zaehler`, `geschenk`) und es gibt neun weitere Geräte (`drehschalter`, `tastenfeld`, `kabel`, `sortieren`, `tresor`, `waage`, `scheibe`, `rohre`, `zahnrad`). Die leere Vorschau kam von einem Kommentar **vor** `<html>`, der wörtlich die Tags head und body enthielt – der Claude-Artefakt-Viewer setzt seine Laufzeit dann an der falschen Stelle ein und blockiert alle Skripte. In Kommentaren vor `<html>` Tag-Namen nie mit spitzen Klammern schreiben.
 - **Seite lässt sich nicht neu durchspielen** (08.12.2026): Seit dem Dauer-Speicher (7 Tage) setzt
   Fenster-Schließen nichts mehr zurück – auch beim Testen nicht. Lösung: Knopf **↺** neben 🏠/QR
   (Navigationsleiste v7.2) löscht nach Nachfrage alles dieser Seite. Speicherschlüssel deshalb immer

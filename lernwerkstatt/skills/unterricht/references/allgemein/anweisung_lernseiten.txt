@@ -15,6 +15,10 @@ wenn nur ein einzelner Bug gemeldet wurde.
 **Bei Mathematik immer mitlesen:** `kernkompetenzen.md` im Projektwissen – die Kompetenzen,
 die die Kinder am Ende jeder Jahrgangsstufe sicher können sollen (TEIL 2.9).
 
+**Bei jeder Seite mitlesen (seit 18.12.2026):** `bildungsstandards.md` (KMK-Bildungsstandards und
+Kompetenzerwartungen des Kernlehrplans, Kürzel für das Meta-Tag `standards`, TEIL 1.3) und
+`alltagskontexte.md` (Ideenliste für Aufgaben aus der Lebenswelt der Kinder, TEIL 2.12 Nr. 4).
+
 
 **Kollegen-Fassung (Lernwerkstatt):** Diese Anweisung stammt aus einer Sammlung mit eigener Website.
 Wo sie von Repo, Branch, Pull Request, Veröffentlichen, Website, Startseite/Hub (`dino_hub.html`),
@@ -240,6 +244,17 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     oder Modell nahelegt (Graph bei Steigung und Funktionen, Organe und Abläufe in Bio, Bruch als Streifen,
     Prozent im Hunderterfeld), steht es auf der Seite – möglichst bedienbar (`hunderterfeld`, `bruchstreifen`,
     `demo`). Fachgrößen in Mathe mit festen Farben (`gr1`–`gr4`, TEIL 7.10).
+50. **Jede Seite nennt ihren Standard (TEIL 1.3, seit 18.12.2026).** Meta-Tag `standards` mit Leitidee,
+    prozessbezogener Kompetenz und Inhaltsfeld aus `bildungsstandards.md`, z. B.
+    `<meta name="standards" content="L-SF; Mod, Ope; Fkt">`. In der Zielvorgabe (Nr. 34) steht hinter jedem Ziel
+    sein Standard in Klammern. Einzelne Kompetenzerwartungen (`Fkt-4`) nur aus dem vorliegenden Kernlehrplan, nie
+    aus dem Gedächtnis. `pruefe.py`: `STANDARDS`.
+51. **Lebensweltbezug: immer fragen und vorschlagen (TEIL 2.12 Nr. 4, seit 18.12.2026, geändert 18.12.2026).**
+    Vor jeder neuen Seite fragt Claude nach einem Alltagskontext und schlägt **von sich aus** zwei bis drei
+    konkrete vor (Ideen: `alltagskontexte.md`, hinterlegte BNE-Absprachen). Ziel: **mindestens ein Kontext je
+    Seite**, nicht je Karte. Die Lehrkraft kann nach der Rückfrage darauf verzichten – dann kein Zwang. Nachweis
+    im Meta-Tag `<meta name="alltag" content="Handytarif">` bzw. `content="keine"` (bewusst abgewählt).
+    Ausgenommen: Storys, Lernwelten, `_rbka`. `pruefe.py`: `ALLTAG` (Hinweis mit Vorschlägen aus der Ideenliste).
 
 ---
 
@@ -285,6 +300,20 @@ optimiert für iPad (Safari/Chrome, Touchscreen).
 - **Kernkompetenzen sind Wiederholung, kein Vorgriff.** Kürzel aus `kernkompetenzen.md`
   stammen aus früheren Jahrgängen oder aus Themen des laufenden Jahres, die laut
   Stoffverteilungsplan schon behandelt sind (TEIL 2.9).
+
+**Bildungsstandards nennen (TEIL 0 Nr. 50, seit 18.12.2026).** Jede Seite in Mathematik und Biologie
+sagt, welchen Standard sie bedient. Grundlage ist `bildungsstandards.md`:
+- Die **KMK-Bildungsstandards** gelten bundesweit – deren Kürzel (Leitideen, prozessbezogene Kompetenzen) gehen
+  immer. Inhaltsfelder und Kompetenzerwartungen kommen aus dem Kernlehrplan des eigenen Bundeslands, wenn er im
+  Projekt liegt (`meine_einstellungen.md`); NRW-Kürzel nur bei Bundesland NRW, sonst eigene Kürzel aus dem
+  hinterlegten Lehrplan. Fehlt er, steht nur der KMK-Teil im Tag, und nach der Seite kommt die Erinnerung,
+  ihn zu hinterlegen (Skill `unterricht`).
+- **Zielvorgabe (2.12 Nr. 1):** Hinter jedem vorgeschlagenen Ziel steht der Standard in Klammern,
+  z. B. „(L-SF; Arg; Fkt)“. So sieht die Lehrkraft vor dem Bau, wofür die Seite steht.
+- **Auf der Seite:** Meta-Tag `standards` (3.4) mit den Kürzeln aller vereinbarten Ziele.
+- **Kompetenzerwartungen mit Nummer** (`Fkt-4`, `UF2`) nur, wenn der Kernlehrplan im Projekt liegt und
+  nachgesehen wurde. Sonst nur den Bereich (`Fkt`, `UF`).
+- Bei Übungen, Tests und Rückblicken genügt der Standard des Themas; die Wiederholungskarte zählt nicht.
 
 ---
 
@@ -947,7 +976,7 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   Rätselgeräte angeboten, wenn ein Escape Room oder Rätsel gewünscht ist; je Story möglichst
   abwechseln. Felder und Einzelheiten stehen im Kommentar des Datenblocks im Baustein.
 - **Fantasy-Stil (Engine v6, 26.11.2026):** alle 13 Rätselgeräte sehen aus wie Gegenstände aus der
-  Geschichte – rostiges Vorhängeschloss mit Messingwalzen, antike Taschenuhr, Stellwerk-Hebel,
+  Geschichte – rostiges Vorhängeschloss mit Messingwalzen (seit v30: Zahlenräder mit Stahlbügel), antike Taschenuhr, Stellwerk-Hebel,
   geschnitzter Holzbalken, Buntglasfenster, Elfenbeinwürfel, Zauberkarten, Holzabakus mit
   Bernsteinperlen, Alchemisten-Röhre, Pergament-Schatzkarte, Messingkompass, Himmelskarte. Alle
   Edelsteine sind geschliffen (Bergkristall = noch nicht gestellt, Saphir = gestellt, Smaragd =
@@ -1086,6 +1115,23 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   `pruefe.py` meldet unbekannten Modus/Stil, falsche Seitenzahl, `soll` auf keiner Seite, Lücken ≠ Prismen und
   Würfel, mit denen sich das Wort nicht legen lässt, als `STORY`. Beim Erstellen von Storys Prismen anbieten, wo
   ein Satz zu ergänzen, ein Wort zu bilden oder etwas zusammenzusetzen ist.
+- **Zahlenräder und neue Rätselgeräte (Engine v30, 18.12.2026):** Das `schloss` hat jetzt **echte
+  Zahlenräder** (0–9 rundum wie bei einem Kofferschloss): wischen, oben antippen = zurück, unten antippen = weiter,
+  Pfeil- und Zifferntasten; Daten und Bewertung wie bisher. Look je Rätsel `stil: 'schloss'` (Vorgabe: massiver,
+  glänzender Stahlbügel) | `'zaehler'` (Rollenzählwerk ohne Bügel – Kilometerzähler, Waage, Kasse) |
+  `'geschenk'` (Geschenkschachtel mit Schleife – passend für Adventskalender); für die ganze Story `STORY.schlossStil`.
+  Neun neue Geräte (Felder im Kommentar des Datenblocks im Baustein, Abschnitt „v30“):
+  `drehschalter` (1–4 Drehknöpfe mit festen Stellungen: Zahlen 1–12, Himmelsrichtungen `'himmel'` oder Symbole),
+  `tastenfeld` (Ziffern-, Buchstaben- oder Symboltasten mit Anzeige; Stil `'metall' | 'holz' | 'telefon'`),
+  `kabel` (Zuordnen: Kabel von links nach rechts stecken, mit Ablenkern `extra`), `sortieren` (Karten in 2–4 Kisten
+  ziehen oder antippen), `tresor` (Tresor-Drehrad mit 1–4 Zahlen, Einrasten), `waage` (Balkenwaage: Gewichte
+  auflegen, bis sie im Gleichgewicht ist), `scheibe` (Drehscheibe mit 2–3 Ringen, Zusammengehöriges ausrichten),
+  `rohre` (Rohrleitung mit 1–4 nummerierten Stationen; das Wasser fließt durch die gewählten Rohre bis ins Becken)
+  und `zahnrad` (passendes Zahnrad zur gewünschten Drehzahl einsetzen, Kurbel zum Testen). Startstellungen sind
+  gemischt (TEIL 0 Nr. 19); `kabel` und `sortieren` haben eine Korrekturrunde wie `steck`; unvollständige Eingaben
+  geben einen Hinweis und kosten keinen Versuch. `pruefe.py` meldet fehlende Pflichtfelder, bei `zahnrad` ein `soll`,
+  das nicht unter `raeder` steht, und bei `rohre` Stationen ohne genau ein richtiges Rohr als `STORY`. Beim Erstellen
+  von Escape Rooms und Adventskalendern diese Geräte mit anbieten und abwechseln.
 - **Ein Gerät darf die Lösung nicht schon beim Einstellen zeigen (seit 01.12.2026, Engine v22):**
   keine sichtbaren Zielsterne, Zielmarken oder Trefferzähler, an denen man beim Schieben oder Drehen
   ablesen kann, wann es stimmt – sonst wird probiert statt gerechnet. Beim `regler` deshalb
@@ -1225,7 +1271,8 @@ steht bzw. gekonnt wird – mit Darstellung, Verfahren und Fachbegriff, nicht nu
   gezielt – 1 oder eine günstige Zahl (2.13)."
 Jedes vereinbarte Ziel bekommt auf der Seite eine Karte bzw. einen Block, in dem es erarbeitet
 wird, und steht in der Sicherung („Das steht am Ende im Heft", Merkkasten). Im Planungs-Docx
-stehen genau diese Ziele unter „Ziel der Stunde".
+stehen genau diese Ziele unter „Ziel der Stunde". Hinter jedem Ziel steht sein Standard aus
+`bildungsstandards.md` in Klammern (TEIL 0 Nr. 50, 1.3).
 
 **2. Zeitplan mit Luft (TEIL 0 Nr. 35).** Alle Phasen **vor der Präsentation** (Einstieg,
 Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** der Stundenzeit;
@@ -1277,6 +1324,20 @@ fehlenden Weg als Hinweis `DIFF`.
   (Taschengeld, Handyvertrag, Klassenfahrt, Pizza für die Klasse, Bus und Fahrrad,
   Sportverein, Schulkiosk, Spiele und Streaming), mit realistischen, aktuellen Zahlen. Keine
   Erwachsenen-Kontexte, die nur als Zahlenrahmen dienen.
+- **Immer fragen, vorschlagen, nicht zwingen (TEIL 0 Nr. 51, seit 18.12.2026)** – auf Lernseiten, Übungen,
+  Tests, Schritt-für-Schritt-Seiten, Rückblicken und Schreibwerkstätten. In der Rückfrage-Runde fragt Claude
+  **jedes Mal**: „Soll ein Alltagskontext hinein? Vorschläge: …“ – mit zwei bis drei konkreten Ideen aus
+  `alltagskontexte.md`, aus **hinterlegten BNE-Absprachen** der Schule (als Kontextquelle prüfen, z. B. Konsum
+  bei Prozent und Rabatt, Ernährung bei Verdauung) oder neuen, die zur Klasse passen.
+- **Ziel: mindestens ein Kontext je Seite** (nicht je Karte), am besten in einer Aufgabe, deren Frage sich aus der
+  Situation ergibt – nicht nur eine Zahl im Text. Mehr ist willkommen.
+- **Abwählbar:** Sagt die Lehrkraft nach der Rückfrage „ohne“, bleibt die Seite ohne Kontext. Kein Umbau, kein
+  zweites Nachhaken in derselben Seite.
+- Preise, Tarife und Daten vorher nachsehen (Web-Suche). Eigene Kontexte der Lehrkraft (Schulort, Projekte der
+  Klasse) gehen vor. Ein guter neuer Kontext kommt per Pull Request in die Ideenliste.
+- **Nachweis:** Meta-Tag `<meta name="alltag" content="Handytarif">` (3.4) bzw. `content="keine"`, wenn die
+  Lehrkraft verzichtet hat. Ausgenommen: Storys und Lernwelten (dort trägt die Geschichte) und `_rbka`.
+  `pruefe.py` meldet `ALLTAG` als Hinweis, wenn das Tag fehlt, und schlägt passende Ideen vor.
 
 ## 2.13 Fachliche Festlegungen der Lehrkraft (Mathematik, seit 28.11.2026)
 **Kollegen-Fassung:** Das sind die Festlegungen der Autorin – ein erprobter Vorschlag, keine Pflicht.
@@ -1847,6 +1908,20 @@ Stichpunkte mit Semikolon; bei Adventskalendern auch das Jahr:
 ```
 GeoGebra-Bedienungsseiten (`oberthema="GeoGebra Suite"`) setzen es, wenn ihre Fachbeispiele
 eine Kernkompetenz brauchen.
+
+**Pflicht in Mathematik und Biologie – Standards (1.3, TEIL 0 Nr. 50, seit 18.12.2026):**
+```html
+<meta name="standards" content="L-SF; Mod, Ope; Fkt-4">
+```
+Kürzel aus `bildungsstandards.md`: Leitidee (KMK) bzw. Kompetenzbereich (Biologie); die 1–3 prozessbezogenen
+Kompetenzen, die die Seite wirklich übt; Inhaltsfeld, mit Nummer der Kompetenzerwartung nur, wenn der Kernlehrplan
+vorliegt. Gilt für alle Seitenarten außer Bonus; GeoGebra-Bedienungsseiten nehmen `Med`.
+
+**Lebensweltbezug (2.12 Nr. 4, TEIL 0 Nr. 51):**
+```html
+<meta name="alltag" content="Handytarif; Klassenfahrt">
+```
+Die Alltagskontexte der Seite, mit Semikolon; `content="keine"`, wenn die Lehrkraft nach der Rückfrage verzichtet hat.
 
 **Optional – Anzeigename:**
 ```html
@@ -2989,7 +3064,13 @@ Karte und einen Platz in der Sicherung? Bleiben die Phasen bis zur Präsentation
 höchstens 70 % der Stunde (`data-stunde`, `data-min`, `data-rest`), und stimmen die
 Phasen-Uhren damit überein? Gibt es Umweg, Abkürzung und Profi-Material? Wurde Material bzw.
 eine Praxisphase vorgeschlagen und gefragt, was vorhanden ist? Stammen die Kontexte aus der
-Lebenswelt der Kinder? Folgen Dreisatz und Hyperbel den Festlegungen in 2.13?
+Lebenswelt der Kinder – wurde nach einem Kontext gefragt, mit Vorschlägen, und steht er im Meta-Tag `alltag`
+(oder `keine`, TEIL 0 Nr. 51)?
+Folgen Dreisatz und Hyperbel den Festlegungen in 2.13?
+
+**Standards (1.3):** Steht das Meta-Tag `standards` mit Leitidee, Kompetenz und Inhaltsfeld aus
+`bildungsstandards.md`, und passen die Kürzel zu den vereinbarten Zielen? Stammen nummerierte
+Kompetenzerwartungen aus dem vorliegenden Kernlehrplan?
 
 **Kernkompetenzen (Mathematik, 2.9):** Braucht mindestens eine normale Aufgabe eine
 Kernkompetenz als Rechenschritt? Nimmt die Wiederholungskarte eine Kernkompetenz (oder ist

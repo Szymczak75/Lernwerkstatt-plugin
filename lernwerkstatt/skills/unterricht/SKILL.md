@@ -17,9 +17,12 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    bauen (Abzeichen 🧩, „Erstellt mit der Lernwerkstatt“, unten rechts, Leiste ohne 🏠, nur Deutsch)
    und nach der fertigen Seite die Einrichtung aus dem Skill `start` (Teil 2) anbieten.
    Vorhandene Unterlagen gehen den allgemeinen Annahmen vor: Lehrplan-Check, Reihenfolge,
-   Begriffe und Besonderheiten danach richten. Fehlen Lehrplan oder Curriculum, nach der
-   ersten fertigen Seite einmal kurz anbieten, sie zu hinterlegen („Unterlagen hinzufügen“).
-2. Lies `references/allgemein/wiederkehrende_fehler_checkliste.md` und aus
+   Begriffe, Standards und Besonderheiten danach richten.
+   **Fehlen Kernlehrplan, Curriculum oder Bildungsstandards, wird deutlich dazu aufgefordert, sie zu
+   hinterlegen** – siehe „Lehrplan und Standards einfordern“ unten. Das ist keine einmalige Bitte:
+   Die Erinnerung kommt nach jeder Seite wieder, die ohne Lehrplanbezug entstanden ist.
+2. Lies `references/allgemein/wiederkehrende_fehler_checkliste.md`, `references/allgemein/bildungsstandards.md`,
+   `references/allgemein/alltagskontexte.md` (Abschnitt zum Thema) und aus
    `references/allgemein/anweisung_lernseiten.txt` **nur den Lesepfad** (unten) – nicht die ganze Datei.
    Abschnitte findest du über ihre Überschrift (`## 2.15 …`).
 3. Je nach Aufgabe zusätzlich:
@@ -70,7 +73,7 @@ Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Sei
 
 ## Didaktische Pflichten beim Bauen
 
-Diese drei Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
+Diese fünf Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
 
 1. **Rückmeldung auf typische Fehler (5.7).** Für jede Rechenaufgabe 1–2 typische Fehler anlegen: das falsche
    Ergebnis, das bei genau diesem Denkfehler herauskommt, und eine kurze Rückmeldung, die den Denkfehler benennt,
@@ -85,9 +88,41 @@ Diese drei Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
    sonst ein beschriftetes SVG. In Storys gehört das Bild in die Geschichte oder den Infotext.
 3. **Farbcodierung in Mathe (7.10).** Fachgrößen auf der ganzen Seite in derselben Farbe:
    `<span class="gr1">G</span>` (blau), `gr2` (grün), `gr3` (amber), `gr4` (violett) – auch um Formeln.
+4. **Standard nennen (TEIL 0 Nr. 50, 1.3).** Jede Seite sagt, welchen Bildungsstandard bzw. welche
+   Kompetenzerwartung sie bedient: Meta-Tag `standards` mit Kürzeln aus
+   `references/allgemein/bildungsstandards.md` (z. B. `content="L-SF; Mod, Ope; Fkt"`). Die KMK-Kürzel
+   (Leitidee, prozessbezogene Kompetenz) gelten bundesweit und gehen immer; Inhaltsfelder und nummerierte
+   Kompetenzerwartungen nur aus dem hinterlegten Lehrplan des eigenen Bundeslands, nie aus dem Gedächtnis.
+   In der Zielvorgabe steht hinter jedem Ziel sein Standard in Klammern. `pruefe.py` meldet `STANDARDS`.
+5. **Lebensweltbezug – immer fragen und vorschlagen (TEIL 0 Nr. 51, 2.12).** Vor jeder Seite fragst du, ob ein
+   Alltagskontext hinein soll, und schlägst **von dir aus** zwei bis drei konkrete vor (aus
+   `references/allgemein/alltagskontexte.md`, aus hinterlegten Absprachen der Schule wie BNE, oder neue) –
+   mit realistischen, aktuellen Zahlen (vorher nachsehen). Ziel: mindestens einer je Seite, nicht je Karte.
+   Verzichtet die Lehrkraft, bleibt es dabei – nicht zwingen, in derselben Seite nicht noch einmal fragen.
+   Nachweis: Meta-Tag `alltag` (`content="keine"` bei Verzicht). `pruefe.py` meldet `ALLTAG` mit Ideen.
 
 Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
 (aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.
+
+## Lehrplan und Standards einfordern
+
+Seiten werden erst richtig gut, wenn sie zum Lehrplan der Lehrkraft passen. Deshalb:
+
+- **Vor der ersten Seite nicht bremsen** – sofort bauen (siehe „Immer zuerst“), mit den KMK-Standards.
+- **Nach jeder Seite ohne hinterlegte Unterlagen** (kein Kernlehrplan, kein Curriculum bzw.
+  Stoffverteilungsplan im Projekt, oder `pruefe.py` meldet `STANDARDS` mit „ohne hinterlegten Kernlehrplan“)
+  steht am Ende der Antwort ein eigener, gut sichtbarer Absatz, z. B.:
+
+  > 📚 **Diese Seite kennt deinen Lehrplan noch nicht.** Sie richtet sich nach den bundesweiten
+  > KMK-Bildungsstandards. Lade deinen **Kernlehrplan** (PDF deines Landes), dein **schulinternes Curriculum**
+  > bzw. deinen Stoffverteilungsplan und – wenn es sie gibt – die **Kernkompetenzen deiner Fachschaft** ins
+  > Projektwissen hoch. Dann nennt jede Seite die passende Kompetenzerwartung, nutzt nur Stoff, der schon dran
+  > war, und folgt eurer Reihenfolge. Schreib „Unterlagen hinzufügen“, dann zeige ich dir, wie es geht.
+
+  Die Erinnerung kommt **bei jeder solchen Seite wieder**, kurz gehalten, bis Unterlagen da sind oder die
+  Lehrkraft ausdrücklich sagt, dass sie keine hinterlegen will (dann in diesem Chat nicht mehr).
+- **Liegen nur Teile vor** (z. B. Curriculum, aber kein Kernlehrplan), nennt die Erinnerung genau das, was fehlt.
+- **Zielvorgabe und Rückfragen** nennen die Standards ausdrücklich – so sieht die Lehrkraft, wofür die Seite steht.
 
 ## Abweichungen für die Kollegen-Fassung
 
@@ -112,7 +147,9 @@ Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen ku
   `kernkompetenzen.md` der Lehrkraft, gelten die Regeln dazu (TEIL 2.9) mit ihr; sonst
   bleiben sie aus. Konzept und Vorlage: `kollegen/kernkompetenzen_konzept.md`.
 - **Lehrplan:** die hinterlegten Unterlagen nutzen; ohne Unterlagen nach Bundesland und
-  Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen. Ohne Unterlagen
+  Schulform aus `meine_einstellungen.md` richten bzw. fragen, nicht von NRW ausgehen. NRW-Kürzel
+  in `bildungsstandards.md` (Inhaltsfelder `Ari`, `Fkt` …) nur bei Bundesland NRW; sonst stehen im Tag
+  `standards` die KMK-Kürzel und, wenn der eigene Lehrplan vorliegt, dessen Kürzel. Ohne Unterlagen
   nur Stoff verwenden, der in dieser Jahrgangsstufe sicher schon dran war, und Erweiterungen (z. B.
   negative Exponenten bei der ersten Potenzregel) nur als ausdrücklich markiertes Profi-Material.
 - **Operatoren:** Die NRW-Operatorenliste (TEIL 0 Nr. 31, 3.2a) ist eine Empfehlung, keine Pflicht.

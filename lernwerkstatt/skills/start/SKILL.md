@@ -72,7 +72,9 @@ In die Seiten kommen die Antworten nur über `references/allgemein/lw_einstellun
 ### Runde 2 – Unterlagen hinterlegen (eine Nachricht)
 
 Erkläre in zwei Sätzen, warum das hilft: Mit den eigenen Unterlagen passen Themen, Begriffe
-und Anforderungen zur Schule, und Claude prüft jede Seite gegen den Lehrplan. Frage dann,
+und Anforderungen zur Schule, jede Seite nennt die passende Kompetenzerwartung, und Claude prüft
+jede Seite gegen den Lehrplan. Sag offen: **Ohne Unterlagen erinnert die Lernwerkstatt nach jeder
+Seite daran** – sie richtet sich dann nur nach den bundesweiten KMK-Bildungsstandards. Frage dann,
 welche davon sie hat (alles freiwillig, jederzeit nachholbar):
 
 - **Kernlehrplan** bzw. Bildungsplan des Fachs (PDF des Landes)

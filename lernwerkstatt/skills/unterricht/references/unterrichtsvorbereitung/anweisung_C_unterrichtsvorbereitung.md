@@ -243,7 +243,7 @@ Das Word-Dokument ist für die Ablage in **OneNote** optimiert. Aufbau und Optik
 
 | Abschnitt | Inhalt |
 |---|---|
-| **Ziel der Stunde** | Die vereinbarte Zielvorgabe (2–4 konkrete Ziele), mit Kompetenzkürzeln aus dem Kernlehrplan; dazu eine Zeile „Rahmen“ (Zeit, Sozialform, Methode) |
+| **Ziel der Stunde** | Die vereinbarte Zielvorgabe (2–4 konkrete Ziele), mit Kompetenzkürzeln aus dem Kernlehrplan und den KMK-Bildungsstandards (`bildungsstandards.md`, ausgeschrieben); dazu eine Zeile „Rahmen“ (Zeit, Sozialform, Methode) |
 | **Ablauf** | Aufzählung je Phase: **Zeit · Phase** (Sozialform): Inhalt, mit Verweis auf Karte der Lernseite bzw. Buchseite; Puffer nennen. Phasen bis zur Präsentation zusammen ≤ 70 % der Stunde – die Summe steht am Ende („Arbeitsphasen 60 von 90 min“) |
 | **Zentrale Erkenntnisse / neue Techniken** | Definitionen, Vorgehen, Kriterien – ausführlich, Fachbegriffe fett. Platzhalter für Bilder/Grafiken (werden von Lehrkraft ergänzt). |
 | **Benötigte Kenntnisse** | Vorwissen, das SuS mitbringen müssen – in Mathematik mit den Kernkompetenz-Kürzeln (z. B. „K6-1 Brüche kürzen") |
