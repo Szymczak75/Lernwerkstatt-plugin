@@ -68,6 +68,7 @@ Tipps, Musterlösung, **5.7 typische Fehler**), 7.1, **7.9** (Abbildungen und Mo
 | Zeichnen/Konstruieren | ANHANG A.2 |
 
 Je nach Inhalt: Brüche oder Terme werden eingegeben → 4.7; Langtext mit KI-Korrektur → 4.8;
+Rätselgerät aus den Storys (Uhr, Thermometer, Winkel, Abakus, Würfel …) nur, wenn es selbst das Fachmodell ist → 4.9;
 Kernkompetenzen nur mit eigener `kernkompetenzen.md` → 2.9; zweisprachig gewünscht → 3.9.
 Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Seitenart.
 

@@ -255,6 +255,12 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Seite**, nicht je Karte. Die Lehrkraft kann nach der Rückfrage darauf verzichten – dann kein Zwang. Nachweis
     im Meta-Tag `<meta name="alltag" content="Handytarif">` bzw. `content="keine"` (bewusst abgewählt).
     Ausgenommen: Storys, Lernwelten, `_rbka`. `pruefe.py`: `ALLTAG` (Hinweis mit Vorschlägen aus der Ideenliste).
+52. **Rätselgeräte auf Lernseiten und Übungen nur, wenn sie passen (TEIL 4.9, seit 18.12.2026).** Sieben
+    Geräte aus den Storys gibt es als Form `geraet` auch in `_ls`, `_ue` und `_sw`: `felder`, `zeit`, `thermo`,
+    `kompass`, `abakus`, `wuerfel`, `karten`. Claude setzt eines nur ein, wenn das Gerät **selbst das Fachmodell**
+    ist (Anteil am Kreis, Uhrzeit, Thermometer, Winkel, Stellenwerte, Augensumme) und damit mehr zeigt als ein
+    Eingabefeld – nie als Dekoration und nie als Ersatz für Formeltool oder Zahlenfeld. Höchstens zwei je Seite,
+    vorher kurz vorschlagen. `pruefe.py`: `GERAET`, `RG`.
 
 ---
 
@@ -2233,6 +2239,7 @@ sichtbar.
 | **Schritt-für-Schritt aufdecken** | Lösungsweg häppchenweise einblenden (Erarbeitung; Tipps ohne fertige Lösung, siehe 5.2). Nicht verwechseln mit der eigenen Seitenart **Schritt für Schritt** (`_sfs`, 2.7), bei der im Heft gerechnet und selbst eingeschätzt wird. |
 | **Aufdecken zur Selbstkontrolle** | Wo exakte Auto-Prüfung schwer ist: Lösung per Tap aufdecken statt automatisch prüfen. |
 | **Langtext** | Längere Texte (erklären, beschreiben, begründen …): Schreibfeld mit Wortzähler, „Ich bin fertig“, Musterlösung zum Vergleichen; KI-Korrektur (Prompt, markierte Korrektur als PDF) nur auf ausdrücklichen Wunsch, sonst `korrektur:false` (TEIL 0 Nr. 47) – immer aus `baustein_langtext.html` (4.8). |
+| **Rätselgerät** (`form:'geraet'`) | Bedienbares Modell aus den Storys im schlichten Seitenstil: Anteile färben, Uhr, Thermometer, Winkel, Abakus, Würfel, Karten – nur wenn das Gerät das Fachmodell ist (4.9). |
 | **Mini-Timer-Challenge** | Nur Übung, freiwillig (z. B. Kopfrechen-Runde) – startbar/abbrechbar per Tap, kein Zwang. |
 
 **Hinweis zur Auswertung:** Bei allen prüfbaren Formen gilt 4.4 (Prüfen-Button pro Aufgabe
@@ -2450,6 +2457,37 @@ Lehrkraft). Aufgabe, Erwartungshorizont und Musterlösung dann in der Fremdsprac
   überall (TEIL 6).
 - `pruefe.py`: `LT` (Baustein fehlt oder doppelt, Erwartungshorizont < 2, Musterlösung fehlt), `LTALT`, `LTKI` (Hinweis:
   Langtext außerhalb einer `_sw` ohne `korrektur:false` – nur, wenn die Lehrkraft die KI-Korrektur ausdrücklich will).
+
+## 4.9 Rätselgeräte auf Lernseiten und Übungen (seit 18.12.2026)
+
+Die Rätselgeräte der Storys stehen im Baustein `baustein_raetselgeraete.html` (Story-Engine v31, Rätselgeräte v2).
+Der Seiten-Kern (ab v14) zeigt sieben davon als Form `geraet` – im **schlichten Stil** der Seite (Seitenfarben,
+Systemschrift, kein Glanz), nicht im Fantasy-Stil der Storys.
+
+**Regel „nur wenn es passt“:**
+- Das Gerät **ist** das Modell, das die Aufgabe lehrt: `felder` (Anteil an Kreis oder Rechteck färben), `zeit`
+  (Uhrzeit einstellen), `thermo` (Temperatur, negative Zahlen), `kompass` (Winkel einstellen), `abakus`
+  (Stellenwerte legen), `wuerfel` (Augensumme, Wahrscheinlichkeit), `karten` (eine Karte wählen, wenn die Wahl
+  selbst das Denken ist, z. B. Primzahl unter Kärtchen).
+- Nicht: als Schmuck, als Ersatz für ein Zahlen- oder Formelfeld (4.7), in der Oberstufe (Hinweis), mehr als zwei
+  je Seite (Hinweis). Escape-Geräte (Schloss, Tresor, Rohre …) bleiben Storys vorbehalten.
+- Claude schlägt ein Gerät beim Planen kurz vor („Hier könnte die Uhr passen – einbauen?“) und baut es nur mit Zusage.
+
+**Daten** wie in der Story (Kommentar im Datenblock des Bausteins Rätselgeräte), dazu `form:'geraet'`:
+
+```js
+{ art:'aufgabe', id:'g1', titel:'Anteile', frage:'Färbe drei Viertel des Kreises.', form:'geraet',
+  geraet:'felder', figur:{ form:'kreis', teile:8 }, soll:[3, 4], tipps:[ '…' ] }
+{ art:'aufgabe', id:'g2', form:'geraet', geraet:'zeit', minuten:5, soll:'16:25', … }
+{ art:'aufgabe', id:'g7', form:'geraet', geraet:'karten', blatt:[ { t:'21' }, { t:'23', ok:true }, { t:'27' } ], … }
+```
+
+- Prüfen, Tipps, Lösungsweg, Leeren und Speichern laufen wie bei jeder Form (TEIL 5, TEIL 6). Nach dem Prüfen ist das
+  Gerät gesperrt, gelöst bekommt es einen grünen Rand.
+- Der Baustein (rund 360 KB) steht **nur** in Seiten, die `form:'geraet'` nutzen: `ls_/ue_/sw_ueberfuehren.py
+  --neu` bzw. `--aktualisieren` setzt ihn dann vor dem Formeltool ein und lässt ihn sonst weg.
+- `pruefe.py`: `GERAET` (Gerät nicht freigegeben, `soll` fehlt, Karten ohne `ok`; Hinweis bei Oberstufe und mehr
+  als zwei Geräten), `RG` (Form ohne Baustein; Baustein ohne Form), `RGALT`.
 
 ---
 

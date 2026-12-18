@@ -754,3 +754,7 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   englischer Tab-Titel deutsch, Startseite ohne englischen Titel. Seitdem liest `pruefe.py` Meta-Tags ohne
   Kommentare (`SPRACHE`), der Bestand ist mit `nachruesten_titel_en.py` ergänzt. Das Tag gehört in die Kopfdaten
   direkt hinter `thema`.
+- **Rätselgeräte auf Lernseiten nur, wenn sie passen** (18.12.2026, Seiten-Kern v14): Schalter, Würfel und Co. aus den
+  Storys sind auch auf normalen Seiten reizvoll – aber nur, wo das Gerät selbst das Fachmodell ist (Anteil färben, Uhr,
+  Thermometer, Winkel, Abakus, Würfel, Karten). Nie als Deko, höchstens zwei je Seite, vorher vorschlagen (TEIL 4.9).
+  `pruefe.py`: `GERAET`, `RG`.

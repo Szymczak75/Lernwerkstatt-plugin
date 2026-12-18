@@ -27,6 +27,9 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+Stand: 18.12.2026 (8): GERAET – Form 'geraet' (Seiten-Kern v14, TEIL 4.9): nur felder, zeit, thermo, kompass, abakus,
+       wuerfel, karten; soll Pflicht; mehr als 2 je Seite und Oberstufe = Hinweis. RG: Seite nutzt die Form ohne Baustein
+       = FEHLER, Baustein ohne Form = Hinweis (ls_/ue_/sw_ueberfuehren.py --aktualisieren setzt bzw. entfernt ihn); RG v2.
        Davor 18.12.2026 (6): RG/RGALT – Baustein Rätselgeräte (baustein_raetselgeraete.html): Story-Engine v31 braucht ihn
        (RG_BAU), aktuelle Fassung, einmal eingesetzt; Story v31.
        Davor 18.12.2026 (5): STANDARDS – Meta-Tag standards mit Kürzeln aus bildungsstandards.md (Leitidee, Kompetenz,
@@ -438,7 +441,7 @@ LT_MARKE = 'BAUSTEIN: Langtext-Engine'
 ZF_VERSION = 'v3.0'
 ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
 # Rätselgeräte (baustein_raetselgeraete.html) – seit Story-Engine v31 eigener Baustein, steckt im Story-Baustein
-RG_VERSION = 'v1'
+RG_VERSION = 'v2'   # v2 (18.12.2026): stil 'schlicht' für Lernseiten und Übungen
 RG_MARKE = 'BAUSTEIN: Rätselgeräte-Engine'
 RG_BLOCK = re.compile(r'BAUSTEIN: Rätselgeräte-Engine.*?ENDE BAUSTEIN Rätselgeräte-Engine', re.S)
 
@@ -460,7 +463,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v13'   # v13 (18.12.2026): Textalternativen (bild alt/textfassung, demo beschreibung, ansage); v12: fehler:[…], Modelle
+SKERN_VERSION = 'v14'   # v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -520,7 +523,10 @@ SW_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'b
 LS_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl', 'mehrfach', 'wf', 'paare', 'kategorien',
              'zuordnen', 'reihenfolge', 'hotspot', 'punkte', 'regler', 'memory', 'selbst', 'notiz', 'konstruktion',
              'rechenbaum', 'raster', 'dreisatz', 'nullstellen', 'netz', 'zahlengerade', 'langtext',
-             'primfaktoren', 'faktorbaum', 'teilerbau', 'menge')
+             'primfaktoren', 'faktorbaum', 'teilerbau', 'menge', 'geraet')
+# Form 'geraet' (Seiten-Kern v14, TEIL 4.9): freigegebene Rätselgeräte – gleich wie GERAETE_FREI im Seiten-Kern
+LS_GERAETE = ('felder', 'zeit', 'thermo', 'kompass', 'abakus', 'wuerfel', 'karten')
+LS_GERAETE_MAX = 2
 LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
               'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
               'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen')
@@ -934,7 +940,8 @@ def ls_vorlage_fuer(vorlage, seite):
 
 
 def ls_einsetzen(vorlage, seite, teile=None):
-    """Setzt die ANPASSEN-Stellen der Seite in die Vorlage ein (Ergebnis = Seite mit aktueller Vorlage) oder None."""
+    """Setzt die ANPASSEN-Stellen der Seite in die Vorlage ein (Ergebnis = Seite mit aktueller Vorlage) oder None.
+    Nutzt der Datenblock die Form 'geraet', kommt der Baustein Rätselgeräte vor das Formeltool (seit Seiten-Kern v14)."""
     tv, ts = ls_teile(vorlage, teile), ls_teile(seite, teile)
     if not tv or not ts:
         return None
@@ -944,7 +951,42 @@ def ls_einsetzen(vorlage, seite, teile=None):
         out.append(seite[a2:e2])
         pos = e
     out.append(vorlage[pos:])
-    return ''.join(out)
+    erg = ''.join(out)
+    daten = dict((n, (a, e)) for n, a, e in ts).get('Daten')
+    if daten and RG_FORM.search(re.sub(r'/\*.*?\*/', ' ', seite[daten[0]:daten[1]], flags=re.S)) and RG_MARKE not in erg:
+        rg = rg_baustein()
+        i = erg.find(RG_VOR)
+        if rg and i >= 0:
+            i = erg.rfind('<!--', 0, i)
+            erg = erg[:i] + rg + '\n' + erg[i:]
+    return erg
+
+
+RG_FORM = re.compile(r"\bform:\s*['\"]geraet['\"]")
+
+
+def rg_genutzt(h):
+    """True, wenn ein ANPASSEN-Datenblock der Seite (ohne Kommentare) die Form 'geraet' nutzt."""
+    for m in re.finditer(r'\n[ \t]*ANPASSEN: Daten der[^\n]*\n(.*?)ENDE ANPASSEN: Daten der', h, re.S):
+        if RG_FORM.search(re.sub(r'/\*.*?\*/', ' ', m.group(1), flags=re.S)):
+            return True
+    return False
+RG_VOR = '     BAUSTEIN: Formeltool  ('
+_RG_CACHE = []
+
+
+def rg_baustein():
+    """Block des Bausteins Rätselgeräte (vom öffnenden Kommentar bis ENDE BAUSTEIN) aus baustein_raetselgeraete.html."""
+    if not _RG_CACHE:
+        q = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_raetselgeraete.html')
+        blk = None
+        if os.path.exists(q):
+            t = io.open(q, encoding='utf-8').read()
+            a, e = t.find('     BAUSTEIN: Rätselgeräte  ('), t.find('<!-- ============ ENDE BAUSTEIN Rätselgeräte ============ -->')
+            if a >= 0 and e > a:
+                blk = t[t.rfind('<!--', 0, a):e + len('<!-- ============ ENDE BAUSTEIN Rätselgeräte ============ -->')]
+        _RG_CACHE.append(blk)
+    return _RG_CACHE[0]
 
 
 def _ls_block_name(text, i):
@@ -1331,6 +1373,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     bruch = kl.isdigit() and 5 <= int(kl) <= 10 and re.search(r'br[uü]ch', thema_txt)
     ohne_tipp = 0
     ohne_fehler = 0
+    n_geraet = 0
     for karte, b, frei, check in aufgaben:
         fo, aid = b.get('form'), b.get('id') or '?'
         wo = 'Aufgabe %s (Karte %s)' % (aid, karte)
@@ -1356,6 +1399,18 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 fehler(k, '%s: mc braucht genau eine Option mit ok:true (gefunden %d) – mehrere: form \'mehrfach\'' % (wo, n_ok))
             if len(b.get('optionen') or []) < 3:
                 hinweis(k, '%s: mc mit weniger als drei Optionen' % wo)
+        if fo == 'geraet':                                # Seiten-Kern v14, TEIL 4.9: nur wenn es passt
+            n_geraet += 1
+            g = b.get('geraet')
+            if g not in LS_GERAETE:
+                fehler('GERAET', '%s: geraet:\'%s\' ist auf Lernseiten und Übungen nicht freigegeben – erlaubt: %s; Kurs, Pfeil, '
+                                 'Fangspiel, Hebel, Prismen usw. bleiben in Storys (TEIL 4.9)' % (wo, g, ', '.join(LS_GERAETE)))
+            elif g == 'karten' and not any(o.get('ok') for o in b.get('blatt') or []):
+                fehler('GERAET', '%s: karten ohne Karte mit ok:true' % wo)
+            elif g != 'karten' and b.get('soll') in (None, '', []):
+                fehler('GERAET', '%s: geraet:\'%s\' ohne soll' % (wo, g))
+            if ober:
+                hinweis('GERAET', '%s: Rätselgerät in der Oberstufe – nur, wenn die Bedienung fachlich nötig ist (TEIL 4.9)' % wo)
         if fo == 'mehrfach' and not any(o.get('ok') for o in b.get('optionen') or []):
             fehler(k, '%s: mehrfach ohne richtige Option' % wo)
         if fo == 'wf' and any(not isinstance(x.get('ok'), bool) for x in b.get('aussagen') or []):
@@ -1444,6 +1499,9 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 hinweis('FTBRUCH', '%s: Bruch-Feld ohne eingabe (TEIL 4.7)' % wo)
     if ohne_tipp:
         hinweis('TIPPS', '%d prüfbare Aufgabe(n) ohne tipps und weg – gestufte Tipps und Lösungsweg (TEIL 5.2, 5.3)' % ohne_tipp)
+    if n_geraet > LS_GERAETE_MAX:
+        hinweis('GERAET', '%d Rätselgeräte auf der Seite – höchstens %d; sonst die normale Form nehmen (TEIL 4.9)'
+                % (n_geraet, LS_GERAETE_MAX))
     if ohne_fehler:
         hinweis('TYPFEHLER', '%d Rechenaufgabe(n) ohne fehler:[…] – je Rechenaufgabe 1–2 typische Fehler mit gezielter '
                              'Rückmeldung anlegen (TEIL 5.7)' % ohne_fehler)
@@ -1902,6 +1960,8 @@ def pruefe(pfad):
     # ---------------------------------------------------- 2 Farben & Typografie
     # Story-Engine v6: der Fantasy-Stil der Rätselgeräte (Messing, Holz, Pergament …) hat eigene Töne
     css_farben = re.sub(r'/\* v6: Fantasy-Stil der Rätselgeräte \*/.*?(?=@media \(prefers-reduced-motion)', '', css, flags=re.S)
+    # Rätselgeräte v2 (schlicht): Attribut-Selektoren nennen die Fantasy-Töne nur, um sie zu überschreiben
+    css_farben = re.sub(r'\[(?:fill|stroke)="#[0-9a-fA-F]{3,6}"\]', '', css_farben)
     for hexw in set(re.findall(r'#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b', css_farben)):
         nh = _hex_norm(hexw)
         if nh in BEKANNT_FALSCH:
@@ -2863,7 +2923,14 @@ def pruefe(pfad):
                              '(baustein_raetselgeraete.html)' % RG_VERSION)
         if h.count(RG_MARKE) != 1:
             fehler('RG', 'Rätselgeräte-Baustein mehrfach eingesetzt – einmal unverändert in den <head>')
-    elif re.search(r'\bRG_BAU\(', js):
+    if RG_MARKE in h and not rg_genutzt(h) and 'BAUSTEIN: Story-Engine' not in h \
+            and not os.path.basename(pfad).startswith('baustein_'):
+        hinweis('RG', 'Baustein Rätselgeräte steht in der Seite, aber keine Aufgabe nutzt form:\'geraet\' – rund 360 KB umsonst; '
+                      'ls_/ue_ueberfuehren.py --aktualisieren entfernt ihn')
+    if RG_MARKE not in h and rg_genutzt(h) and not os.path.basename(pfad).startswith('baustein_'):
+        fehler('RG', 'form:\'geraet\' ohne Baustein Rätselgeräte – ls_ueberfuehren.py bzw. ue_/sw_ueberfuehren.py '
+                     '--aktualisieren setzt ihn ein (TEIL 4.9)')
+    elif RG_MARKE not in h and re.search(r'\bvar\s+RG\s*=\s*RG_BAU\(', js):
         fehler('RG', 'Rätselgeräte genutzt (RG_BAU), aber baustein_raetselgeraete.html fehlt – Block unverändert in den '
                      '<head> setzen (Story: nachruesten_vorlage.py --story)')
 
