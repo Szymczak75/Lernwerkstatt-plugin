@@ -13,7 +13,8 @@ Stand: 18.12.2026. Quellen:
 - NRW: Kernlehrplan Mathematik, Gymnasium Sekundarstufe I (G9, 2019) und Kernlehrplan Mathematik
   Sekundarstufe II (gültig bis 31.07.2027; der neue Kernlehrplan vom 07.08.2026 gilt ab 01.08.2027, beginnend
   mit der EF) – https://lehrplannavigator.nrw.de
-- NRW: Kernlehrplan Biologie, Gymnasium Sekundarstufe I (G9, 2019)
+- NRW: Kernlehrplan Biologie, Gymnasium Sekundarstufe I (G9, 2019) und Kernlehrplan Biologie Sekundarstufe II
+  (2026, gilt ab 01.08.2027, beginnend mit der EF; PDF in den Projektdateien unter `standards/`)
 
 **Einzelne Kompetenzerwartungen (z. B. `Fkt-4`) nur aus dem Kernlehrplan selbst nehmen**, nie aus dem
 Gedächtnis. Liegt der Kernlehrplan nicht als Upload im Projekt, steht im Tag nur der Bereich (`Fkt`).
@@ -132,6 +133,22 @@ Nummern der Kompetenzerwartungen nur aus dem vorliegenden Kernlehrplan, mit Kurs
 
 Mit Nummer der Teilkompetenz aus dem Kernlehrplan (`UF2`, `E4`, `K1`, `B3`), sonst nur der Bereich.
 Inhaltsfelder als `IF1`, `IF2` … nach der Nummerierung im Kernlehrplan.
+
+---
+
+## Biologie Sekundarstufe II (EF, Q1, Q2; Kernlehrplan 2026)
+
+| Kürzel | Kompetenzbereich (NRW SII 2026) | Nummern |
+|---|---|---|
+| `S` | Sachkompetenz | `S1` … `S8` (EF: `S1` … `S7`) |
+| `E` | Erkenntnisgewinnungskompetenz | `E1` … `E17` |
+| `K` | Kommunikationskompetenz | `K1` … `K14` |
+| `B` | Bewertungskompetenz | `B1` … `B12` |
+
+Inhaltsfelder: `IF1` Zellbiologie (EF), `IF2` Neurobiologie, `IF3` Stoffwechselphysiologie, `IF4` Ökologie,
+`IF5` Genetik und Evolution. Die Nummern der übergeordneten Kompetenzerwartungen stehen hinter den
+konkretisierten Kompetenzerwartungen in Klammern, z. B. „(S5, E7, E8, E13, K10)“. Beispiel:
+`content="S, E, K; S5, E7, E8, E13, K10; IF1"`.
 
 ---
 

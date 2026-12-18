@@ -546,7 +546,7 @@ STANDARDS_LEIT_OBER = ('L-AZ', 'L-ME', 'L-RF', 'L-FZ', 'L-DZ')          # KMK AH
 STANDARDS_PROZESS = ('Arg', 'Kom', 'Pro', 'Mod', 'Dar', 'Ope', 'Med')    # KMK + NRW (prozessbezogen)
 STANDARDS_FELD_SEK1 = ('Ari', 'Fkt', 'Geo', 'Sto')                      # NRW KLP Sek I (G9)
 STANDARDS_FELD_OBER = ('Ana', 'AGLA', 'Sto')                            # NRW KLP Sek II
-STANDARDS_BIO = re.compile(r'^(?:(UF|E|K|B)\d?|IF\d{1,2})$')
+STANDARDS_BIO = re.compile(r'^(?:(UF|E|K|B)\d?|(S|E|K|B)\d{0,2}|IF\d{1,2})$')   # Sek I (UF1 …) und KLP SII 2026 (S1–S8, E1–E17, K1–K14, B1–B12)
 STANDARDS_FAECHER = ('mathe', 'bio')
 
 # Lebensweltbezug (TEIL 0 Nr. 51, TEIL 2.12 Nr. 4, seit 18.12.2026): fragen, vorschlagen, mindestens ein Kontext je
@@ -1176,7 +1176,7 @@ def standards_pruefen(meta, fehler, hinweis):
         for m in marken:
             if not STANDARDS_BIO.match(m):
                 unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – Biologie: UF, E, K, B (mit '
-                                       'Nummer, z. B. UF2) oder IF1 … (bildungsstandards.md)' % m)
+                                       'Nummer, z. B. UF2), Sek II S, E, K, B (z. B. S5, E13) oder IF1 … (bildungsstandards.md)' % m)
         return
     ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
     leit = STANDARDS_LEIT_OBER if ober else STANDARDS_LEIT_SEK1
