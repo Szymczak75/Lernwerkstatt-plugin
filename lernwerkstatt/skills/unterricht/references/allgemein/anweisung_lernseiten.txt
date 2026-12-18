@@ -552,6 +552,7 @@ Pro Schritt wird nur geschrieben:
   <h3><span class="snr">2</span>Bedingungen aufstellen</h3>
   <div class="heft"><p>📝 <b>Im Heft:</b> Auftrag …</p></div>
   <div class="loesung">vollständige Lösung dieses Schritts</div>
+  <div class="fehler">häufiger Fehler bei genau diesem Schritt</div>
 </div>
 ```
 
@@ -572,6 +573,12 @@ Pro Schritt wird nur geschrieben:
   verborgene Einträge direkt in der `.task`: `<div class="fehler" data-soll="7">gezielte Rückmeldung</div>`
   (Zahl bzw. gleichwertiger Term bei Formeltool-Termfeldern; `data-feld="0"` = nur dieses Feld) bzw. bei MC
   `<div class="fehler" data-opt="2">…</div>` (Nummer der Option im HTML, ab 1). Zweisprachig mit `data-sp`.
+- **Häufiger Fehler je Heft-Schritt (Engine v7, seit 18.12.2026, TEIL 5.7):** Jeder Rechenschritt bekommt nach der
+  `.loesung` ein `<div class="fehler">…</div>` mit dem häufigsten Fehler genau dieses Schritts (mehrere Fehler: je ein
+  `<p>`). Die Engine zeigt ihn erst nach dem Aufdecken, aufklappbar unter der Lösung („⚠️ Häufiger Fehler – prüfe dein
+  Heft“). So vergleichen die SuS ihre Heftnotiz nicht nur mit der Lösung, sondern suchen gezielt nach dem typischen
+  Denkfehler. Benennt den Fehler und warum er falsch ist; zweisprachig mit `data-sp`. Reine Schreib- oder
+  Begründungsschritte ohne typischen Fehler dürfen ohne bleiben (`pruefe.py` `TYPFEHLER` meldet nur einen Hinweis).
 - **Bewertungsraster (Engine v6):** Die fünf Kriterien stehen einmal oben in der Anleitungsbox; je Schritt
   zeigt die Engine nur die Sterne (Raster aufklappbar). Nichts davon im Seitentext wiederholen.
 - Alternative Lösungswege (z. B. hinreichende Bedingung per Vorzeichenwechsel oder per
@@ -880,9 +887,11 @@ Mitmachgeschichte, Story/Storyline. Der Rahmen (`art`) bestimmt nur Icon und Wor
    (Bruchrechnung Klasse 5–10: `eingabe` immer setzen, nie `linear`).
 
 **Wie – immer aus dem Baustein:** `story_lernwelt/baustein_story.html` übernehmen und **nur** den Block
-`ANPASSEN: Daten der Story` sowie die Meta-Tags ersetzen. BAUSTEIN-CSS, Formeltool,
+`ANPASSEN: Daten der Story` sowie die Meta-Tags ersetzen. BAUSTEIN-CSS, Rätselgeräte, Formeltool,
 Schreibhilfen (`f`, `g`, `m`), Story-Engine, MathJax-Notfall-Anzeige und Navigationsleiste
-bleiben unverändert. Die Engine erzeugt selbst: Startkarte (Einleitung, Anleitung, Zeitraum,
+bleiben unverändert. Die Rätselgeräte stehen seit Story-Engine v31 (18.12.2026) im eigenen Baustein
+`allgemein/baustein_raetselgeraete.html` (im `<head>` der Story); Daten und Bewertung wie bisher.
+Die Engine erzeugt selbst: Startkarte (Einleitung, Anleitung, Zeitraum,
 Einstieg per Codewort), die Karten mit Reitern (🔒 bei gesperrten), Prüfen/Leeren/Hinweise,
 Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
 
@@ -1132,6 +1141,12 @@ Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
   geben einen Hinweis und kosten keinen Versuch. `pruefe.py` meldet fehlende Pflichtfelder, bei `zahnrad` ein `soll`,
   das nicht unter `raeder` steht, und bei `rohre` Stationen ohne genau ein richtiges Rohr als `STORY`. Beim Erstellen
   von Escape Rooms und Adventskalendern diese Geräte mit anbieten und abwechseln.
+  **Waage verdeckt (18.12.2026):** Der Balken bleibt beim Auflegen waagerecht und neigt sich erst beim Prüfen –
+  sonst ließe sich das Gleichgewicht ausprobieren statt berechnen (wie beim `regler`). `verdeckt: false` nur bewusst.
+  Bei `rohre` die Einheit in die Stationsfrage schreiben („1 Laterne kostet (Taler)“) und die Rohr-Aufschriften kurz
+  halten (bis etwa 8 Zeichen); lange Aufschriften werden automatisch kleiner. Erste Umstellungen in allen Storys am
+  18.12.2026 (Waage für Gleichungen, Tresor für x und y, Rohre für Rechnungen in Schritten, Kabel und Drehscheibe für
+  Zuordnungen, Tastenfeld für Dezimal- und Minuszahlen, Geschenk-Stil in den Adventskalendern).
 - **Ein Gerät darf die Lösung nicht schon beim Einstellen zeigen (seit 01.12.2026, Engine v22):**
   keine sichtbaren Zielsterne, Zielmarken oder Trefferzähler, an denen man beim Schieben oder Drehen
   ablesen kann, wann es stimmt – sonst wird probiert statt gerechnet. Beim `regler` deshalb
@@ -1603,6 +1618,12 @@ grundwert:80 }` (Regler färbt Kästchen; Bruch, Dezimalzahl, Prozent; mit `grun
 Farben aus 7.10) und `{ art:'bruchstreifen', id, titel, html, zaehler:3, nenner:4, max:12, modus:'frei'|'erweitern',
 vergleich:[2,3] }` (Zähler/Nenner per Regler; `erweitern` teilt den Streifen nur feiner; `vergleich` zeichnet einen
 zweiten Streifen). Beide wie `demo`: nicht bewertet, Zustand und Sprache vom Kern. Auch in `_ue` und `_sw`.
+
+**Textalternativen (Seiten-Kern v13, seit 18.12.2026, TEIL 7.11):** Jede `demo` trägt `beschreibung:'ein Satz, was
+das Modell zeigt und was der Regler tut'` (steht unter dem Modell und ist zugleich die Beschriftung des SVG für
+Bildschirmleser) und meldet einen neuen Stand mit `api.ansage('Gefärbt: 3 Achtel')`. Jedes `bild` trägt
+`alt:'ein Satz'`, eine beschriftete Abbildung (Plan, Schema, Ablauf) zusätzlich `textfassung:['Mund', 'Speiseröhre', …]`
+(aufklappbar „📄 Als Text lesen“). `hunderterfeld` und `bruchstreifen` beschreiben sich selbst.
 
 **Fehler in der Engine** werden nur in der Vorlage behoben (Version erhöhen, `LS_VERSION` bzw. `SKERN_VERSION`
 in `pruefe.py`), dann mit `python3 ls_ueberfuehren.py --aktualisieren seite_ls.html …` in alle Seiten
@@ -2554,7 +2575,8 @@ gezielten Rückmeldung. Trifft die Eingabe einen Eintrag, zeigt die Engine desse
   Lesereihenfolge), sonst gilt jedes falsch ausgefüllte Feld. Bei „Neue Zahlen“ liefert `gen` auch `fehler`.
   Englisch: `en` mit `fehler:[{ text }]` Eintrag für Eintrag (bei Text-Antworten auch englisches `soll`).
 - **Schritt für Schritt (`_sfs`, Engine v6):** verborgene `<div class="fehler" data-soll="…">` bzw. `data-opt="…"` in
-  der Wiederholungsaufgabe (2.7).
+  der Wiederholungsaufgabe (2.7). **Seit Engine v7 auch in jedem Heft-Schritt:** `<div class="fehler">` nach der
+  `.loesung` – aufklappbar „⚠️ Häufiger Fehler“ unter der aufgedeckten Lösung (2.7).
 - **So klingt die Rückmeldung:** Sie benennt den Denkfehler („Du hast auch die Nenner addiert.“, „Du hast von links
   nach rechts gerechnet – Punkt vor Strich!“, „Vorzeichenfehler beim Umstellen.“) und gibt die Richtung vor, nennt
   aber nie das richtige Ergebnis (5.2). Kurz, in der Anrede der Seite (3.7).
@@ -2876,6 +2898,7 @@ Schrägbild; Experimentaufbau in Physik.
 - **Statisch, wenn das reicht:** SVG als Abbildung (`<template id="bild-…">`, Block `bild`), beschriftet, Farben aus
   2.2, Brüche mit waagerechtem Strich (7.2). In Storys und Lernwelten als Teil der Geschichte oder im Infotext (2.11).
 - Ein Bild ersetzt keine Aufgabe und verrät keine Lösung (3.5). Bildprompts für andere KIs nur im Chat (TEIL 0 Nr. 43).
+- Jedes Bild und jedes Modell hat eine Textalternative (7.11).
 
 ## 7.10 Farbcodierung von Fachgrößen (Mathe, seit 18.12.2026)
 Feste Farben für dieselbe Größe auf der ganzen Seite – im Merkkasten, in Beispielen, Aufgabentexten und Modellen.
@@ -2891,6 +2914,25 @@ Die Klassen stehen im Seiten-Kern und in der `_sfs`-Vorlage:
 - Schreibweise: `<span class="gr1">G</span>`, auch um Formeln: `<span class="gr2">\(W\)</span>` (MathJax übernimmt
   die Schriftfarbe). **Nie `\color{…}`** (7.5).
 - Farbe ist Zusatz, nie einziger Träger: Buchstabe bzw. Wort steht immer dabei (Farbsehschwäche).
+
+## 7.11 Textalternativen zu Abbildungen und Modellen (Pflicht seit 18.12.2026)
+Wer das Bild nicht sieht (Bildschirmleser, Sehbehinderung, Bild lädt nicht), bekommt denselben Inhalt als Text.
+Anlass: LORI-Bewertung im didaktischen Vergleich (18.12.2026), Kriterium Barrierefreiheit nur 3 von 5.
+- **Kurzbeschreibung – immer:** ein Satz, was zu sehen ist bzw. was das Modell zeigt (nicht „Bild 1“, nicht die
+  Lösung). SVG: `role="img"` mit `aria-label="…"`; `<img>`: `alt="…"`; reiner Schmuck: `aria-hidden="true"` bzw. `alt=""`.
+- **Beschriftete Abbildungen** (Organplan, Blutkreislauf, Zelle, Experimentaufbau, Ablaufschema): zusätzlich alle
+  Beschriftungen als Liste, in der Reihenfolge des Ablaufs (Verdauung: Mund, Speiseröhre, Magen, Dünndarm, Dickdarm,
+  Enddarm; Leber daneben) – im Baukasten `textfassung:[…]`, sonst als `<details>` „📄 Als Text lesen“ mit `<ul>` unter
+  dem Bild, in Storys im Infotext unter dem Plan.
+- **Bedienbare Modelle:** ein Satz unter dem Modell, was es zeigt und was der Regler verändert; das Ergebnis des
+  Reglers steht als Text daneben und wird angesagt (`aria-live`). Baukasten: `demo` mit `beschreibung` und
+  `api.ansage(…)`; `hunderterfeld` und `bruchstreifen` machen das selbst.
+- **Rätsel mit Bild** (Story `zeigen`, `suchbild`): `alt` beschreibt das Bild, ohne die gesuchte Stelle zu verraten.
+- **Ausnahme:** Ein Rätsel, bei dem gerade das Erkennen im Bild gefragt ist, bekommt keine Liste der Lösungen –
+  die Kurzbeschreibung genügt.
+- `pruefe.py` `ALTTEXT` (Hinweis bei `demo` ohne `beschreibung`, `bild`
+  ohne `alt`, beschrifteter Abbildung ohne `textfassung`, `<img>` ohne `alt`, SVG mit `role="img"` ohne `aria-label`,
+  Story-Rätsel `zeigen`/`suchbild` ohne `alt`).
 
 ---
 

@@ -169,8 +169,10 @@ html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:no
 <!-- ============ ENDE BAUSTEIN Sprache ============ -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- =============================================================================
-     VORLAGE: Schritt-für-Schritt-Seite (_sfs)  ·  baustein_schritt_fuer_schritt.html (v4, 11.12.2026)
+     VORLAGE: Schritt-für-Schritt-Seite (_sfs)  ·  baustein_schritt_fuer_schritt.html (v5, 18.12.2026)
      Lernseiten-Anweisung TEIL 2.7. Gepflegt im Wartungs-Projekt.
+     v5: „Häufiger Fehler“ je Heft-Schritt (Engine v7, TEIL 2.7/5.7): <div class="fehler">…</div> im .schritt
+         nach der .loesung; die Engine zeigt ihn nach dem Aufdecken aufklappbar unter der Lösung.
      v4: zweisprachig Deutsch/Englisch (TEIL 3.9). Sprach-Baustein steht im <head>, die Engine spricht
          mit. Eigene Texte als data-sp-Paare (<span data-sp="de">…</span><span data-sp="en">…</span>),
          englische Namen für die Auswertung in data-titel-en (Schritt, Aufgabe) und data-kurz-en (Karte),
@@ -195,6 +197,7 @@ html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:no
             <h3><span class="snr">1</span>Kurzname</h3>
             <div class="heft"><p>📝 <b>Im Heft:</b> Auftrag …</p></div>
             <div class="loesung"> vollständige Lösung des Schritts </div>
+            <div class="fehler"> häufiger Fehler bei genau diesem Schritt (v5, 1 je Rechenschritt) </div>
           </div>
         Knöpfe (notiert / aufdecken), Sterne-Raster, Reflexion, Fragen-Knopf,
         Anleitungsbox, Hinweisfenster und die ganze Auswertung erzeugt die Engine.
@@ -269,7 +272,8 @@ html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:no
 /* ============ ENDE BAUSTEIN MathJax-Lader ============ */
 </script>
 <style>
-/* ===== BAUSTEIN-CSS: Schritt für Schritt (v4, 18.12.2026) – unverändert übernehmen =====
+/* ===== BAUSTEIN-CSS: Schritt für Schritt (v5, 18.12.2026) – unverändert übernehmen =====
+   v5: „Häufiger Fehler“ je Heft-Schritt (.schritt > .fehler verborgen, die Engine zeigt ihn aufklappbar unter der Lösung).
    v4: typische Fehler (.task .fehler bleibt verborgen, die Engine zeigt den Text), Raster einmal in der Anleitung
        (je Schritt nur aufklappbar), Farbcodierung von Fachgrößen gr1–gr4 (TEIL 7.10).
    v3: .ftfeld (Formeltool) mit Rahmenfarbe nach dem Prüfen
@@ -423,7 +427,11 @@ table.ausw th{background:var(--blue-light)}
 .trex .tt{display:none;position:absolute;right:0;bottom:46px;white-space:nowrap;background:var(--ink);color:#fff;font-size:1rem;padding:4px 10px;border-radius:8px}
 .trex:hover .tt,.trex.show .tt{display:block}
 @media (max-width:600px){.karte{padding:16px 14px 20px}.kopf h1{font-size:1.6rem}}
-.task .fehler{display:none}
+.task .fehler,.schritt > .fehler{display:none}
+details.haeufig{margin:10px 0 0;border:2px solid var(--red);border-radius:10px;background:#fff;padding:0 12px}
+details.haeufig > summary{cursor:pointer;font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center}
+details.haeufig > div{margin:0 0 10px}
+details.haeufig p{margin:6px 0}
 .sfs-anleitung .raster{margin-bottom:0}
 details.raster-auf{margin:4px 0 8px}
 details.raster-auf summary{cursor:pointer;font-weight:700;color:var(--blue-dark);min-height:44px;display:flex;align-items:center}
@@ -1067,12 +1075,14 @@ return {
     <h3><span class="snr">1</span><span data-sp="de">Ableitung und Steigung</span><span data-sp="en">Derivative and gradient</span></h3>
     <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Bilden Sie die erste Ableitung von \(f\) und berechnen Sie damit die Steigung der Tangente an der Stelle \(x_0=1\).</span><span data-sp="en">Find the first derivative of \(f\) and use it to calculate the gradient of the tangent at \(x_0=1\).</span></p></div>
     <div class="loesung"><p><span class="lbl"><span data-sp="de">Ableitung</span><span data-sp="en">Derivative</span></span>\(f'(x)=3x^2-2\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(m=f'(1)=3-2=1\)</p></div>
+    <div class="fehler"><p><span data-sp="de">\(f'(x)=3x^2-2x\)? Beim Ableiten von \(-2x\) fällt das \(x\) weg: \((-2x)'=-2\).</span><span data-sp="en">\(f'(x)=3x^2-2x\)? When you differentiate \(-2x\), the \(x\) disappears: \((-2x)'=-2\).</span></p><p><span data-sp="de">Steigung \(m=f(1)\) statt \(f'(1)\)? Die Steigung liefert die Ableitung, nicht der Funktionswert.</span><span data-sp="en">Gradient \(m=f(1)\) instead of \(f'(1)\)? The gradient comes from the derivative, not the function value.</span></p></div>
   </div>
 
   <div class="schritt" data-step="t2" data-titel="Berührpunkt" data-titel-en="Point of contact">
     <h3><span class="snr">2</span><span data-sp="de">Berührpunkt</span><span data-sp="en">Point of contact</span></h3>
     <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Berechnen Sie den Funktionswert an der Stelle \(x_0=1\) und geben Sie den Berührpunkt an.</span><span data-sp="en">Calculate the function value at \(x_0=1\) and state the point of contact.</span></p></div>
     <div class="loesung"><p>\(f(1)=1-2=-1\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(B(1|-1)\)</p></div>
+    <div class="fehler"><span data-sp="de">Berührpunkt mit \(f'(1)\) statt \(f(1)\) berechnet? Die y-Koordinate ist der Funktionswert.</span><span data-sp="en">Point of contact calculated with \(f'(1)\) instead of \(f(1)\)? The y-coordinate is the function value.</span></div>
   </div>
 
   <div class="weg"><div data-sp="de"><p class="weg-titel">Schritt 3 – wählen Sie einen der beiden Wege</p><p>Beide führen zum selben Ziel. Bewerten Sie den Weg, den Sie gerechnet haben.</p></div><div data-sp="en"><p class="weg-titel">Step 3 – choose one of the two methods</p><p>Both lead to the same result. Rate the method you used.</p></div></div>
@@ -1081,12 +1091,14 @@ return {
     <h3><span class="snr">3a</span><span data-sp="de">Tangentengleichung (Punkt-Steigungs-Form)</span><span data-sp="en">Tangent equation (point-gradient form)</span></h3>
     <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Setzen Sie Ihre Steigung aus Schritt 1 und Ihren Berührpunkt aus Schritt 2 in \(t(x)=m\cdot(x-x_0)+f(x_0)\) ein und vereinfachen Sie.</span><span data-sp="en">Substitute your gradient from step 1 and your point of contact from step 2 into \(t(x)=m\cdot(x-x_0)+f(x_0)\) and simplify.</span></p></div>
     <div class="loesung"><p>\(t(x)=1\cdot(x-1)+(-1)\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(t(x)=x-2\)</p></div>
+    <div class="fehler"><span data-sp="de">Vorzeichen beim Einsetzen: Aus \(f(x_0)=-1\) wird \(+(-1)\), also \(-1\) – nicht \(+1\).</span><span data-sp="en">Sign when substituting: \(f(x_0)=-1\) becomes \(+(-1)\), i.e. \(-1\) – not \(+1\).</span></div>
   </div>
 
   <div class="schritt" data-step="t3b" data-wahl="gleichung" data-titel="Tangentengleichung (Ansatz y = mx + b)" data-titel-en="Tangent equation (y = mx + b)">
     <h3><span class="snr">3b</span><span data-sp="de">Tangentengleichung (Ansatz y = mx + b)</span><span data-sp="en">Tangent equation (y = mx + b)</span></h3>
     <div class="heft"><p>📝 <b><span data-sp="de">Im Heft:</span><span data-sp="en">In your book:</span></b> <span data-sp="de">Setzen Sie Ihre Steigung aus Schritt 1 in den Ansatz \(t(x)=mx+b\) ein. Bestimmen Sie \(b\) mit einer Punktprobe am Berührpunkt.</span><span data-sp="en">Substitute your gradient from step 1 into \(t(x)=mx+b\). Determine \(b\) using the point of contact.</span></p></div>
     <div class="loesung"><p>\(t(x)=1\cdot x+b\). <span data-sp="de">Punktprobe mit</span><span data-sp="en">Using</span> \(B(1|-1)\): \(-1=1+b\) ⇒ \(b=-2\)</p><p><span class="lbl"><span data-sp="de">Ergebnis</span><span data-sp="en">Result</span></span>\(t(x)=x-2\)</p></div>
+    <div class="fehler"><span data-sp="de">Vorzeichen beim Auflösen: Aus \(-1=1+b\) folgt \(b=-1-1\), nicht \(b=-1+1=0\).</span><span data-sp="en">Sign when solving: from \(-1=1+b\) it follows that \(b=-1-1\), not \(b=-1+1=0\).</span></div>
   </div>
 </section>
 
@@ -1156,12 +1168,12 @@ return {
 
 <script>
 /* =============================================================================
-   BAUSTEIN: Schritt-für-Schritt-Engine  (v6, 18.12.2026)
+   BAUSTEIN: Schritt-für-Schritt-Engine  (v7, 18.12.2026)
    Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_schritt_fuer_schritt.html).
    UNVERÄNDERT übernehmen – Seiteninhalte stehen nur im HTML, nie hier.
    Erwartet im HTML:
      - Reiter  .tab[data-ziel="kN"]  und Karten  section.karte[id="kN"]
-     - Schritte  .schritt[data-step][data-titel]  mit  .heft  und  .loesung
+     - Schritte  .schritt[data-step][data-titel]  mit  .heft  und  .loesung  (v7: optional .fehler)
        (optional data-wahl="name": alternative Wege, gezählt wird der besser bewertete)
      - Wiederholung  .niveau > .nvbtn[data-stufe]  +  .stufe[data-stufe]
        .task[data-id][data-type="mc"|"num"][data-titel]  mit  .hilfe (.tip … , .muster)
@@ -1178,6 +1190,9 @@ return {
        bei Formeltool-Termfeldern ist data-soll ein gleichwertiger Term) bzw.  <div class="fehler" data-opt="2">…</div>
        (mc: Nummer der Option in der Reihenfolge im HTML, ab 1). Trifft die Antwort, steht der Text statt „falsch“.
        Bewertungsraster nur einmal oben in der Anleitung; je Schritt nur die Sterne (Raster aufklappbar).
+   v7: „Häufiger Fehler“ auch in den Heft-Schritten (TEIL 2.7/5.7): <div class="fehler">…</div> im .schritt (nach der
+       .loesung, zweisprachig mit data-sp). Nach dem Aufdecken steht unter der Lösung ein aufklappbarer Kasten
+       „⚠️ Häufiger Fehler – prüfe dein Heft“ (mehrere Einträge: „Häufige Fehler“); offen/zu wird gespeichert.
    Zustand: ein Status-Objekt, gespeichert in sessionStorage unter
    lw:<dateiname>:<version>; jeder Zugriff in try/catch (TEIL 6).
    ============================================================================= */
@@ -1313,6 +1328,17 @@ liste(document.querySelectorAll('.schritt')).forEach(function(s){
   lo.parentNode.insertBefore(bN, lo);
   lo.parentNode.insertBefore(rv, lo);
   rv.appendChild(bR); rv.appendChild(lo);
+  /* v7: häufige Fehler des Schritts – aufklappbar unter der Lösung, erst nach dem Aufdecken sichtbar */
+  var hf = liste(s.querySelectorAll('.fehler')), hfBox = null;
+  if (hf.length) {
+    hfBox = neu('details', 'haeufig', '<summary>⚠️ ' + (hf.length > 1 ? L('Häufige Fehler', 'Common mistakes') : L('Häufiger Fehler', 'Common mistake')) +
+      ' – ' + (DU || EN ? L('prüfe dein Heft', 'check your book') : 'prüfen Sie Ihr Heft') + '</summary>');
+    var hfIn = neu('div', '');
+    hf.forEach(function(x){ var d = neu('div', '', x.innerHTML); hfIn.appendChild(d); x.parentNode.removeChild(x); });
+    hfBox.appendChild(hfIn); rv.appendChild(hfBox);
+    if (z.hf) hfBox.open = true;
+    hfBox.addEventListener('toggle', function(){ z.hf = hfBox.open ? 1 : 0; sichern(); if (hfBox.open) setzeFormel(hfBox); });
+  }
   var knoepfe = '<button class="null" data-n="0">' + L('0 Sterne', '0 stars') + '</button>';
   for (var i = 1; i <= 5; i++) knoepfe += '<button class="stern" data-n="' + i + '" aria-label="' + i + (i === 1 ? L(' Stern', ' star') : L(' Sterne', ' stars')) + '">★</button>';
   var sel = neu('div', 'selbst', '<p>' + TX.bewerten + '</p><details class="raster-auf"><summary>' + L('Raster anzeigen', 'Show the criteria') + '</summary>' + RASTER + '</details><div class="sterne">' + knoepfe + '</div><div class="sterntext"></div>' +
@@ -1325,6 +1351,7 @@ liste(document.querySelectorAll('.schritt')).forEach(function(s){
     bN.style.display = z.n ? 'none' : '';
     rv.style.display = z.n ? 'block' : 'none';
     lo.classList.toggle('offen', !!z.o);
+    if (hfBox) hfBox.style.display = z.o ? '' : 'none';   /* v7 */
     bR.textContent = z.o ? L('▼ Lösung zudecken', '▼ Hide solution') : L('▶ Lösung aufdecken', '▶ Show solution');
     sel.style.display = z.a ? 'block' : 'none';
     var n = (typeof z.s === 'number') ? z.s : -1;

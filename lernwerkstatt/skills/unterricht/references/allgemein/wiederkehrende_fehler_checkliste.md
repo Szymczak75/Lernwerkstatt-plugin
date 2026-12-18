@@ -107,7 +107,8 @@ Aufgabe, ohne Soll-Element im Hintergrund, Musterkonstruktion erst nach dem Prü
 nicht existieren? **Fehlt ein naheliegendes Bild oder Modell?** Graph bei Steigung und Funktionen, Organe und
 Abläufe in Bio, Bruch als Streifen, Prozent im Hunderterfeld – möglichst bedienbar (`hunderterfeld`,
 `bruchstreifen`, `demo`; Anweisung 7.9). Mathe: Sind Fachgrößen wie G, W, p % überall in derselben Farbe
-(`gr1`–`gr4`, Anweisung 7.10)?
+(`gr1`–`gr4`, Anweisung 7.10)? Hat jedes Bild und jedes Modell eine Textalternative – ein Satz (`alt`, `aria-label`,
+`beschreibung`), bei beschrifteten Plänen die Beschriftungen als Liste (`textfassung`, Anweisung 7.11, `ALTTEXT`)?
 
 **8. Layout & Abschluss**
 Bei 768px kein horizontales Scrollen, keine Überläufe? Zusätzlich einmal bei etwa 390px
@@ -179,11 +180,13 @@ bleiben ungerendert.
 **13a. Nur „falsch“ statt gezielter Rückmeldung** (didaktischer Vergleich 18.12.2026): Seiten aus Plug-in und
 Werkstatt sagten bei einem typischen Fehler (Nenner addiert, G und W vertauscht, Exponent nicht verringert) nur
 „Das stimmt noch nicht“; ein Chat ohne Vorgaben erkannte den Fehler und erklärte ihn. Seitdem je Rechenaufgabe
-1–2 `fehler`-Einträge (Anweisung 5.7, `pruefe.py` `TYPFEHLER`).
+1–2 `fehler`-Einträge (Anweisung 5.7, `pruefe.py` `TYPFEHLER`). Nachtrag 18.12.2026 (LORI): Auf den `_sfs`-Seiten
+gab es in den Heft-Schritten nur die Lösung zum Vergleich – seit Engine v7 je Schritt ein „Häufiger Fehler“ (2.7).
 
 **13b. Thema ohne Abbildung** (didaktischer Vergleich 18.12.2026): Steigung ohne Graph, Verdauung ohne Bild des
 Verdauungssystems, Brüche nur als Zahlen. Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die Seite
-(Anweisung 7.9).
+(Anweisung 7.9). Nachtrag 18.12.2026 (LORI): Die Modelle und der Organplan hatten keine Textalternative –
+seitdem Anweisung 7.11 und `ALTTEXT`.
 
 **13c. Kein Bezug zu Standards und Lebenswelt** (didaktischer Vergleich 18.12.2026): Die Seiten nannten keinen
 Kompetenzbereich, und viele Aufgaben waren reine Zahlenaufgaben ohne Situation aus dem Alltag der Kinder. Seitdem

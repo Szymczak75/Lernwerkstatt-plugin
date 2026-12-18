@@ -23,7 +23,13 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 18.12.2026 (5): STANDARDS – Meta-Tag standards mit Kürzeln aus bildungsstandards.md (Leitidee, Kompetenz,
+Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block demo ohne beschreibung, bild ohne alt
+       (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
+       Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
+       der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+       Davor 18.12.2026 (6): RG/RGALT – Baustein Rätselgeräte (baustein_raetselgeraete.html): Story-Engine v31 braucht ihn
+       (RG_BAU), aktuelle Fassung, einmal eingesetzt; Story v31.
+       Davor 18.12.2026 (5): STANDARDS – Meta-Tag standards mit Kürzeln aus bildungsstandards.md (Leitidee, Kompetenz,
        Inhaltsfeld; fehlt = Hinweis, unbekannt = FEHLER, Kollegen-Fassung Hinweis); ALLTAG – Meta-Tag alltag je Seite
        (Kontext oder „keine“), Hinweis mit Ideen aus alltagskontexte.md (TEIL 0 Nr. 50/51).
        Davor 18.12.2026 (4): TYPFEHLER – Hinweis bei Rechenaufgaben ohne fehler: [{ soll, text }] (LS/Übung/SW) bzw. ohne
@@ -203,7 +209,7 @@ ERLAUBTE_HOSTS = ('cdn.jsdelivr.net/npm/mathjax',)   # Google Fonts seit 16.10.2
 # Niveau-Knöpfe aller bekannten Bauarten (Vorlagen und Bestand), TEIL 2.3
 NV_KNOPF = r'nvbtn|stufenbtn|stufbtn|niveau-btn|stufe-btn|lvbtn|lvl-btn'
 SFS_TYP = 'Schritt für Schritt'
-SFS_VERSION = 'v6'   # v6 (18.12.2026): .fehler je Wiederholungsaufgabe, Raster einmal oben, Farben gr1–gr4
+SFS_VERSION = 'v7'   # v7 (18.12.2026): „Häufiger Fehler“ je Heft-Schritt; v6: .fehler je Wiederholungsaufgabe, Raster einmal oben
 SFS_MARKE = 'BAUSTEIN: Schritt-für-Schritt-Engine'
 
 # Rückblick-KA-Engine (baustein_rueckblick_klassenarbeit.html, TEIL 2.8)
@@ -213,7 +219,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v30'   # v30 (18.12.2026): Zahlenräder, 9 neue Rätselgeräte; v29: karte.info, MathJax-Lader
+STORY_VERSION = 'v31'   # v31 (18.12.2026): Rätselgeräte im eigenen Baustein (RG); v30: Zahlenräder, 9 neue Geräte
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -431,6 +437,10 @@ LT_MARKE = 'BAUSTEIN: Langtext-Engine'
 # Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
 ZF_VERSION = 'v3.0'
 ZF_MARKE = 'BAUSTEIN: Zeichenfeld-Engine'
+# Rätselgeräte (baustein_raetselgeraete.html) – seit Story-Engine v31 eigener Baustein, steckt im Story-Baustein
+RG_VERSION = 'v1'
+RG_MARKE = 'BAUSTEIN: Rätselgeräte-Engine'
+RG_BLOCK = re.compile(r'BAUSTEIN: Rätselgeräte-Engine.*?ENDE BAUSTEIN Rätselgeräte-Engine', re.S)
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
 FT_VERSION = 'v2.5'   # v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
@@ -450,7 +460,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v12'   # v12 (18.12.2026): fehler:[…] je Aufgabe, Blöcke hunderterfeld/bruchstreifen, Farben gr1–gr4
+SKERN_VERSION = 'v13'   # v13 (18.12.2026): Textalternativen (bild alt/textfassung, demo beschreibung, ansage); v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -1266,10 +1276,51 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         hinweis('GC', 'Gruppen-Check ohne Teampunkte-Karte (art:\'teampunkte\')')
     # Aufgaben
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis)
+    _alttext_pruefen(D, h, hinweis)
     # Weiter (TEIL 3.3)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'SEITE')
     # Zweisprachig (TEIL 3.9)
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'SEITE')
+
+
+def _alttext_pruefen(D, h, hinweis):
+    """Seiten-Kern v13 (TEIL 7.11): Textalternativen zu Abbildungen und Modellen eines Baukasten-Datenblocks."""
+    vorlagen = dict(re.findall(r'<template[^>]*\bid="([^"]+)"[^>]*>(.*?)</template>', h, re.S))
+    funde = []
+
+    def geh(x, wo):
+        if isinstance(x, list):
+            for y in x:
+                geh(y, wo)
+            return
+        if not isinstance(x, dict):
+            return
+        art = x.get('art')
+        name = x.get('id') or x.get('vorlage') or x.get('titel') or ('Abbildung auf Karte %s' % wo)
+        name = _ls_ohne_html(name)[:40]
+        if art == 'demo' and not str(x.get('beschreibung') or '').strip():
+            funde.append('demo „%s“ ohne beschreibung' % name)
+        if art == 'bild':
+            svg = x.get('svg') or vorlagen.get(x.get('vorlage') or '', '')
+            gelabelt = re.search(r'<(?:svg|img)\b[^>]*\b(?:aria-label|alt)="[^"]+"', svg or '') or \
+                re.search(r'<svg\b[^>]*>\s*<title>', svg or '')
+            if not str(x.get('alt') or '').strip() and not gelabelt:
+                funde.append('bild „%s“ ohne alt' % name)
+            # Beschriftungen = Wörter (keine Skalenzahlen, keine einzelnen Buchstaben wie Achsen- oder Punktnamen)
+            worte = [w for w in re.findall(r'<text\b[^>]*>([^<]*)</text>', svg or '')
+                     if len(re.sub(r'[^A-Za-zÄÖÜäöüß]', '', w)) >= 3]
+            if len(worte) >= 5 and not x.get('textfassung'):
+                funde.append('beschriftete Abbildung „%s“ ohne textfassung' % name)
+        for k, v in x.items():
+            if k != 'en' and isinstance(v, (list, dict)):
+                geh(v, wo)
+    for k in D.get('karten') or []:
+        geh(k, k.get('id') or '?')
+    geh((D.get('ueberblick') or {}).get('bloecke'), 'Überblick')
+    if funde:
+        hinweis('ALTTEXT', '%s – Textalternative ergänzen: bild mit alt:\'ein Satz\' (bei Beschriftungen auch '
+                           'textfassung:[…]), demo mit beschreibung:\'ein Satz\' (TEIL 7.11)'
+                % ('; '.join(funde[:4]) + (' …' if len(funde) > 4 else '')))
 
 
 def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
@@ -1646,6 +1697,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     if ohne_id:
         fehler('UE', '%d Aufgabe(n) ohne id – in der Übung braucht jede Aufgabe eine feste id (Zustand, Neue Zahlen)' % len(ohne_id))
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, 'UE')
+    _alttext_pruefen(D, h, hinweis)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'UEBUNG')
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'UEBUNG')
 
@@ -1745,6 +1797,7 @@ def pruefe_schreibwerkstatt(pfad, h, meta, name, fehler, hinweis):
     if any(not b.get('id') for _, b, _, _ in aufgaben):
         fehler('SW', 'Aufgabe ohne id – jede Aufgabe braucht eine feste id (Zustand, TEIL 6)')
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, 'SW')
+    _alttext_pruefen(D, h, hinweis)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'WERKSTATT')
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'WERKSTATT')
 
@@ -2051,6 +2104,14 @@ def pruefe(pfad):
         if ohne:
             hinweis('TYPFEHLER', '%d Rechenaufgabe(n) der Wiederholung ohne <div class="fehler" data-soll="…"> – '
                                  '1–2 typische Fehler mit gezielter Rückmeldung anlegen (TEIL 2.7, 5.7)' % ohne)
+        # v7 (18.12.2026): „Häufiger Fehler“ je Heft-Schritt (TEIL 2.7, 5.7)
+        schritte = [re.split(r'<div class="task"|<section\b|<div class="weg"', x)[0]
+                    for x in re.split(r'<div class="schritt"', ohne_kommentar)[1:]]
+        ohne_s = len([x for x in schritte if 'class="fehler"' not in x])
+        if schritte and ohne_s:
+            hinweis('TYPFEHLER', '%d von %d Heft-Schritten ohne <div class="fehler"> – je Rechenschritt den häufigsten Fehler '
+                                 'nennen, die Engine zeigt ihn nach dem Aufdecken als „⚠️ Häufiger Fehler“ (TEIL 2.7, 5.7)'
+                    % (ohne_s, len(schritte)))
     elif SFS_MARKE in h:
         fehler('TYP', 'Seite nutzt die Schritt-für-Schritt-Engine, trägt aber typ="%s" – '
                       'richtig ist typ="%s" und Suffix _sfs' % (typ, SFS_TYP))
@@ -2176,10 +2237,10 @@ def pruefe(pfad):
                 fehler('VORAUS', 'Adventskalender ohne Meta-Tag jahr (z. B. content="2027") – '
                                  'die Übersicht adventskalender.html sortiert danach (TEIL 2.11)')
         # KI-Bilder (seit 30.11.2026, TEIL 2.11): Etikett „KI“ + fachlicher Warnhinweis in intro und ende
-        anp = re.search(r'ANPASSEN: Daten der Story(.*?)ENDE ANPASSEN', h, re.S)
+        anp = re.search(r'\n[ \t]*ANPASSEN: Daten der Story(.*?)ENDE ANPASSEN', h, re.S)   # ab Zeilenanfang (Story v31: nicht ab dem Kopfkommentar)
         anp = re.sub(r'[A-Za-z0-9+/=]{300,}', '', anp.group(1)) if anp else ''
         anp, anp_en = _story_ohne_en(anp)
-        roh = re.search(r'ANPASSEN: Daten der Story(.*?)ENDE ANPASSEN', h, re.S)
+        roh = re.search(r'\n[ \t]*ANPASSEN: Daten der Story(.*?)ENDE ANPASSEN', h, re.S)   # ab Zeilenanfang (Story v31: nicht ab dem Kopfkommentar)
         raster = roh and re.search(r'data:image/(?:webp|png|jpe?g|gif)|[\'"](?:UklGR|iVBORw0KGgo|/9j/)', roh.group(1))
         if raster and not name.startswith('baustein_') and 'KEINE KI-BILDER' not in anp:
             warn = r'KI.{0,400}?fachlich|fachlich.{0,400}?\bKI\b'
@@ -2414,6 +2475,13 @@ def pruefe(pfad):
                             fehler('STORY', "Karte %s: '%s' braucht genau eine richtige Antwort (ok: true)" % (kid, am))
                         if am == 'zeigen' and not re.search(r'\bbild:', seg):
                             fehler('STORY', "Karte %s: 'zeigen' ohne bild" % kid)
+                        if am == 'zeigen' and not re.search(r'\balt:', seg):
+                            hinweis('ALTTEXT', "Karte %s: 'zeigen' ohne alt – ein Satz, was auf dem Bild zu sehen ist (TEIL 7.11)" % kid)
+                for gm in re.finditer(r"\bart:\s*'suchbild'", t):
+                    anf = t.rfind('raetsel:', 0, gm.start()); end = t.find('tipps:', gm.end())
+                    seg = t[anf if anf >= 0 else gm.start():end if end >= 0 else len(t)]
+                    if not re.search(r'\balt:', seg):
+                        hinweis('ALTTEXT', "Karte %s: 'suchbild' ohne alt – ein Satz, was auf dem Bild zu sehen ist (TEIL 7.11)" % kid)
                 # v21: Prismen und Würfel – Modus, Stil, 3 bis 8 Seiten, Lösung muss einstellbar sein
                 for pm in re.finditer(r"\bart:\s*'prisma'", t):
                     anf = t.rfind('raetsel:', 0, pm.start())
@@ -2783,9 +2851,21 @@ def pruefe(pfad):
             hinweis('ZFALT', 'Zeichenfeld ist nicht die aktuelle Fassung %s – Baustein ersetzen (ANHANG A.2)' % ZF_VERSION)
         if h.count(ZF_MARKE) != 1:
             fehler('ZF', 'Zeichenfeld-Baustein mehrfach eingesetzt – einmal unverändert in den <head> (ANHANG A.2)')
-    elif re.search(r'\bZF\.feld\(|\bmountZeichenfeld\(', js) or re.search(r"\bart:\s*'konstruktion'", h):
+    elif (re.search(r'\bZF\.feld\(|\bmountZeichenfeld\(', RG_BLOCK.sub(' ', js))   # Rätselgeräte: ZF nur bei 'konstruktion'
+          or re.search(r"\bart:\s*'konstruktion'", h)):
         fehler('ZF', 'Zeichenfeld genutzt, aber baustein_zeichenfeld.html fehlt – Block unverändert in den <head> setzen '
                      '(ANHANG A.2; Story: Engine v27)')
+
+    # Rätselgeräte (seit Story-Engine v31): nur aus dem Baustein, aktuelle Fassung, einmal
+    if RG_MARKE in h:
+        if '%s (%s' % (RG_MARKE, RG_VERSION) not in h:
+            hinweis('RGALT', 'Rätselgeräte sind nicht die aktuelle Fassung %s – Baustein ersetzen '
+                             '(baustein_raetselgeraete.html)' % RG_VERSION)
+        if h.count(RG_MARKE) != 1:
+            fehler('RG', 'Rätselgeräte-Baustein mehrfach eingesetzt – einmal unverändert in den <head>')
+    elif re.search(r'\bRG_BAU\(', js):
+        fehler('RG', 'Rätselgeräte genutzt (RG_BAU), aber baustein_raetselgeraete.html fehlt – Block unverändert in den '
+                     '<head> setzen (Story: nachruesten_vorlage.py --story)')
 
     # Formeltool (TEIL 4.7): nur aus dem Baustein, aktuelle Fassung
     if FT_MARKE in h:
@@ -3040,6 +3120,17 @@ def pruefe(pfad):
     for m in re.finditer(r'<svg(?![^>]*(?:role=|aria-hidden=))', h):   # aria-hidden: nur Schmuck (v26)
         hinweis('SVGLABEL', 'SVG ohne role="img"/aria-label')
         break
+    # Textalternativen (18.12.2026, TEIL 7.11): festes <img> ohne alt, SVG-Abbildung ohne Beschriftung
+    h_ohne_k = re.sub(r'<!--.*?-->', ' ', h, flags=re.S)
+    ohne_alt = len(re.findall(r'<img\b(?![^>]*\balt=)[^>]*>', h_ohne_k))
+    ohne_lab = len([1 for m in re.finditer(r'<svg\b[^>]*\brole="img"[^>]*>', h_ohne_k)
+                    if not re.search(r'\baria-label(?:ledby)?=', m.group(0))
+                    and not re.match(r'\s*<title>', h_ohne_k[m.end():m.end() + 40])])
+    if ohne_alt or ohne_lab:
+        hinweis('ALTTEXT', '%s – je Abbildung ein Satz, was zu sehen ist (alt bzw. aria-label), bei beschrifteten Plänen '
+                           'zusätzlich die Beschriftungen als Liste (TEIL 7.11)'
+                % ', '.join(x for x in ('%d <img> ohne alt' % ohne_alt if ohne_alt else '',
+                                        '%d SVG mit role="img" ohne aria-label' % ohne_lab if ohne_lab else '') if x))
 
     # ---------------------------------------------------- 8 Layout & Abschluss
     # Tabellen und Silbentrennung (15.12.2026, TEIL 7.6)
