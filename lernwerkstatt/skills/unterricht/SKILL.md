@@ -48,7 +48,8 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
 ## Lesepfad in `anweisung_lernseiten.txt`
 
 Immer: **TEIL 0**, 1.2, 1.3, 2.2 (Farben), 3.4 (Meta-Tags), 3.7 (Anrede), 4.4–4.6, TEIL 5 (Feedback,
-Tipps, Musterlösung), 7.1. Oberstufe zusätzlich 3.2 und 3.2a.
+Tipps, Musterlösung, **5.7 typische Fehler**), 7.1, **7.9** (Abbildungen und Modelle). Mathe zusätzlich **7.10**
+(Farbcodierung). Oberstufe zusätzlich 3.2 und 3.2a.
 
 | Seitenart | zusätzlich |
 |---|---|
@@ -66,6 +67,27 @@ Tipps, Musterlösung), 7.1. Oberstufe zusätzlich 3.2 und 3.2a.
 Je nach Inhalt: Brüche oder Terme werden eingegeben → 4.7; Langtext mit KI-Korrektur → 4.8;
 Kernkompetenzen nur mit eigener `kernkompetenzen.md` → 2.9; zweisprachig gewünscht → 3.9.
 Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Seitenart.
+
+## Didaktische Pflichten beim Bauen
+
+Diese drei Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
+
+1. **Rückmeldung auf typische Fehler (5.7).** Für jede Rechenaufgabe 1–2 typische Fehler anlegen: das falsche
+   Ergebnis, das bei genau diesem Denkfehler herauskommt, und eine kurze Rückmeldung, die den Denkfehler benennt,
+   ohne die Lösung zu verraten. Im Baukasten `fehler:[{ soll, text }]` an der Aufgabe (bei `mc` ist `soll` der
+   Text der Option, bei Lücken und Tabellen optional `feld`), in `_sfs` ein verborgenes
+   `<div class="fehler" data-soll="…">` in der Wiederholungsaufgabe. Beispiele: Nenner mitaddiert, Grundwert und
+   Prozentwert vertauscht, Exponent nicht verringert, Konstante nicht weggelassen, Punkt vor Strich missachtet.
+   `pruefe.py` meldet `TYPFEHLER`, solange eine Rechenaufgabe keinen Eintrag hat.
+2. **Fachliche Abbildungen und Modelle (7.9).** Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die
+   Seite: Graph bei Steigung und Funktionen, Organe und Abläufe in Biologie, Bruch als Streifen, Prozent im
+   Hunderterfeld. Möglichst bedienbar: `{ art:'hunderterfeld' … }`, `{ art:'bruchstreifen' … }` oder `demo`,
+   sonst ein beschriftetes SVG. In Storys gehört das Bild in die Geschichte oder den Infotext.
+3. **Farbcodierung in Mathe (7.10).** Fachgrößen auf der ganzen Seite in derselben Farbe:
+   `<span class="gr1">G</span>` (blau), `gr2` (grün), `gr3` (amber), `gr4` (violett) – auch um Formeln.
+
+Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
+(aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.
 
 ## Abweichungen für die Kollegen-Fassung
 

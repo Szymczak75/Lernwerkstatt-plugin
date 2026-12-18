@@ -23,7 +23,18 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
-Stand: 17.12.2026 (2): Kollegen-Fassung LW_FASSUNG=kollegen – eigene Kernkompetenz-Kürzel ohne KERN_ANZAHL,
+Stand: 18.12.2026 (4): TYPFEHLER – Hinweis bei Rechenaufgaben ohne fehler: [{ soll, text }] (LS/Übung/SW) bzw. ohne
+       <div class="fehler"> (sfs); falsch gebaute Einträge = FEHLER. Seiten-Kern v12, sfs v6, Story v29, MathJax-Lader
+       (KERN_GLEICH), Blöcke hunderterfeld und bruchstreifen.
+       Davor 18.12.2026 (3): LWSZENARIO – Lernwelt-Engine v2.3.1: WELT.szenario als Text oder { vorlage, woerter, icons, orte,
+       farbe } – unbekannte Vorlage, Begriffe, Icons, Orte, Farben und Hex-Werte = FEHLER; WELT.farbe gehört ins Szenario;
+       eigene Regeln für --lw-akz/--orange auf Lernwelt-Seiten = FEHLER.
+       Davor 18.12.2026 (2): LTKI – Hinweis bei langtext ohne korrektur:false außerhalb von _sw: KI-Korrektur nur,
+       wenn ausdrücklich gewünscht (TEIL 0 Nr. 47).
+       Davor 18.12.2026: LWSZENARIO – Lernwelt-Engine v2.3: WELT.szenario (expedition, inselstamm, burg, sonnensystem,
+       urwaldvoegel) und WELT.farbe nur aus den festen Akzentfarben; eigene Regeln für --orange auf Lernwelt-Seiten = FEHLER;
+       Akzentfarben der Szenarien in ERLAUBTE_FARBEN (TEIL 2.2/2.14).
+       Davor 17.12.2026 (2): Kollegen-Fassung LW_FASSUNG=kollegen – eigene Kernkompetenz-Kürzel ohne KERN_ANZAHL,
        kein STORYORDNER; LW_FIGUR_POS=links; SPRACHE: data-sp in HTML-Kommentaren zählt nicht.
        Davor 17.12.2026 (Kollegen-Fassung: einstellungen_anwenden() – Startseite, Impressum, Feedback, Figur und
        Sprache (LW_IMPRESSUM, LW_FEEDBACK, LW_FIGUR_HTML, LW_ZWEISPRACHIG) setzt lw_einstellungen.py ein; derselbe
@@ -168,6 +179,12 @@ ERLAUBTE_FARBEN = {
     '#2f5fa6', '#1f4680', '#e6eefb', '#f6f8fb', '#dbe3ee',
     '#6b7686', '#eef0f3', '#f7f8fa', '#e2e6ec',
     '#f7c6c9',   # roter Textmarker: Korrekturblatt (Langtext, EXAM-Auswertung), seit 15.12.2026
+    # Akzentfarben der Lernwelt-Szenarien (Engine v2.3, seit 18.12.2026, TEIL 2.2) – stehen nur im Engine-CSS
+    '#1d7f7e', '#135f5e', '#ddf1f0',   # tuerkis
+    '#a8384b', '#7f2536', '#f8e4e8',   # bordeaux
+    '#3d4f9e', '#2a3878', '#e7eaf7',   # nachtblau
+    '#6a7a1c', '#4e5b12', '#eff2da',   # oliv
+    '#7a4fa8', '#5a3684', '#f0e8f8',   # violett
 }
 BEKANNT_FALSCH = {'#e07b1a', '#d98324', '#e8943c', '#1565c0', '#1976d2'}
 
@@ -183,7 +200,7 @@ ERLAUBTE_HOSTS = ('cdn.jsdelivr.net/npm/mathjax',)   # Google Fonts seit 16.10.2
 # Niveau-Knöpfe aller bekannten Bauarten (Vorlagen und Bestand), TEIL 2.3
 NV_KNOPF = r'nvbtn|stufenbtn|stufbtn|niveau-btn|stufe-btn|lvbtn|lvl-btn'
 SFS_TYP = 'Schritt für Schritt'
-SFS_VERSION = 'v5'
+SFS_VERSION = 'v6'   # v6 (18.12.2026): .fehler je Wiederholungsaufgabe, Raster einmal oben, Farben gr1–gr4
 SFS_MARKE = 'BAUSTEIN: Schritt-für-Schritt-Engine'
 
 # Rückblick-KA-Engine (baustein_rueckblick_klassenarbeit.html, TEIL 2.8)
@@ -193,7 +210,7 @@ RBKA_MARKE = 'BAUSTEIN: Rückblick-KA-Engine'
 
 # Story-Engine (baustein_story.html, TEIL 2.11)
 STORY_TYP = 'Story'
-STORY_VERSION = 'v28.4'
+STORY_VERSION = 'v29'   # v29 (18.12.2026): karte.info (Kurz erklärt), MathJax-Lader
 STORY_MARKE = 'BAUSTEIN: Story-Engine'
 STORY_ARTEN = ('zahl', 'bruch', 'term', 'text', 'wahl',                 # v1/v2
                'uhr', 'schloss', 'steck', 'felder', 'schalter',      # v3: Rätselgeräte
@@ -220,7 +237,129 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2.2'          # v2.2 (14.12.2026): Aufgabentyp faerben
+LWELT_VERSION = 'v2.3.1'        # v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
+# v2.3: Szenarien und feste Akzentfarben – gleich wie SZENARIEN und FARBEN in baustein_lernwelt.html
+LWELT_SZENARIEN = ('expedition', 'inselstamm', 'burg', 'sonnensystem', 'urwaldvoegel')
+LWELT_FARBEN = ('orange', 'tuerkis', 'bordeaux', 'nachtblau', 'oliv', 'violett')
+# v2.3.1: erlaubte Abweichungen in WELT.szenario = { vorlage, woerter, icons, orte, farbe }
+LWELT_SZ_FELDER = ('vorlage', 'woerter', 'icons', 'orte', 'farbe')
+LWELT_WOERTER = ('im', 'lager', 'zurueck', 'hin', 'name', 'keinName', 'code', 'buch', 'inBuch', 'auftrag', 'bericht',
+                 'mehr', 'bibo', 'bereich', 'bereiche')
+LWELT_ICONS = ('figur', 'lager', 'code', 'auftrag', 'buch', 'bericht', 'bibo', 'grundlage', 'fortgeschritten', 'profi')
+LWELT_ORTE = ('training', 'atelier', 'experten', 'gipfel')
+LWELT_ORT_FELDER = ('icon', 'name', 'artikel')
+
+
+def _lw_block(t, i):
+    """Text der Klammer ({…} oder […]) ab Position i, Zeichenketten beachtet."""
+    auf = t[i]; zu = '}' if auf == '{' else ']'
+    tiefe, q, j = 0, None, i
+    while j < len(t):
+        c = t[j]
+        if q:
+            if c == '\\':
+                j += 1
+            elif c == q:
+                q = None
+        elif c in '\'"':
+            q = c
+        elif c in '{[':
+            tiefe += 1
+        elif c in '}]':
+            tiefe -= 1
+            if tiefe == 0:
+                return t[i:j + 1]
+        j += 1
+    return t[i:]
+
+
+def _lw_felder(blk):
+    """Oberste Felder eines JS-Objekts {…}: {name: wert-text}."""
+    felder, tiefe, q, j = {}, 0, None, 0
+    while j < len(blk):
+        c = blk[j]
+        if q:
+            if c == '\\':
+                j += 1
+            elif c == q:
+                q = None
+            j += 1
+            continue
+        if c in '\'"':
+            q = c
+        elif c in '{[':
+            tiefe += 1
+        elif c in '}]':
+            tiefe -= 1
+        elif tiefe == 1:
+            m = re.match(r"['\"]?([A-Za-z_]\w*)['\"]?\s*:\s*", blk[j:])
+            if m and re.search(r'[{,]\s*$', blk[:j]):
+                k = j + m.end()
+                if k < len(blk) and blk[k] in '{[':
+                    wert = _lw_block(blk, k)
+                else:
+                    wm = re.match(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"|[^,}\]]*", blk[k:])
+                    wert = wm.group(0)
+                felder[m.group(1)] = wert.strip()
+                j = k + len(wert)
+                continue
+        j += 1
+    return felder
+
+
+def lwelt_szenario_funde(welt):
+    """LWSZENARIO (Engine v2.3.1, TEIL 2.14): WELT.szenario als Text oder { vorlage, woerter, icons, orte, farbe }."""
+    funde = []
+    a = welt.find('{')
+    oben = _lw_felder(_lw_block(welt, a)) if a >= 0 else {}
+    if 'farbe' in oben:
+        funde.append("WELT.farbe gibt es seit Engine v2.3.1 nicht mehr – die Farbe steht in WELT.szenario: "
+                     "{ vorlage:'…', farbe:'…' } (TEIL 2.14)")
+    werte = [oben.get('szenario')]
+    en = oben.get('en', '')
+    if en.startswith('{'):
+        werte.append(_lw_felder(en).get('szenario'))
+    for wert in werte:
+        if not wert:
+            continue
+        if re.search(r'#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(', wert):
+            funde.append('WELT.szenario enthält einen eigenen Farbwert – nur die festen Akzentfarben %s (TEIL 2.2)'
+                         % ', '.join(LWELT_FARBEN))
+        if wert[0] in '\'"':
+            if wert.strip('\'"') not in LWELT_SZENARIEN:
+                funde.append("WELT.szenario '%s' gibt es nicht – erlaubt: %s (ohne Angabe: expedition)"
+                             % (wert.strip('\'"'), ', '.join(LWELT_SZENARIEN)))
+            continue
+        if not wert.startswith('{'):
+            funde.append("WELT.szenario muss Text sein ('burg') oder ein Objekt { vorlage:'burg', … }")
+            continue
+        f = _lw_felder(wert)
+        for k in f:
+            if k not in LWELT_SZ_FELDER:
+                funde.append('WELT.szenario.%s gibt es nicht – erlaubt: %s' % (k, ', '.join(LWELT_SZ_FELDER)))
+        if 'vorlage' in f and f['vorlage'].strip('\'"') not in LWELT_SZENARIEN:
+            funde.append("WELT.szenario.vorlage '%s' gibt es nicht – erlaubt: %s"
+                         % (f['vorlage'].strip('\'"'), ', '.join(LWELT_SZENARIEN)))
+        if 'farbe' in f and f['farbe'].strip('\'"') not in LWELT_FARBEN:
+            funde.append("WELT.szenario.farbe '%s' ist keine der festen Akzentfarben %s (TEIL 2.2)"
+                         % (f['farbe'].strip('\'"'), ', '.join(LWELT_FARBEN)))
+        for feld, erlaubt in (('woerter', LWELT_WOERTER), ('icons', LWELT_ICONS), ('orte', LWELT_ORTE)):
+            if feld not in f:
+                continue
+            if not f[feld].startswith('{'):
+                funde.append('WELT.szenario.%s muss ein Objekt {…} sein' % feld)
+                continue
+            sub = _lw_felder(f[feld])
+            for k in sub:
+                if k not in erlaubt:
+                    funde.append('WELT.szenario.%s.%s gibt es nicht – erlaubt: %s' % (feld, k, ', '.join(erlaubt)))
+                elif feld == 'orte':
+                    for o in (_lw_felder(sub[k]) if sub[k].startswith('{') else {'?': ''}):
+                        if o not in LWELT_ORT_FELDER:
+                            funde.append('WELT.szenario.orte.%s.%s gibt es nicht – erlaubt: %s'
+                                         % (k, o, ', '.join(LWELT_ORT_FELDER)))
+    return funde
+LWELT_CSS_BLOCK = re.compile(r'BAUSTEIN-CSS: Lernwelt.*?ENDE BAUSTEIN-CSS: Lernwelt', re.S)
 LWELT_MARKE = 'BAUSTEIN: Lernwelt-Engine'
 LWELT_CSS_MARKE = 'BAUSTEIN-CSS: Lernwelt'
 LWELT_WELT = re.compile(r'var WELT\s*=\s*\{.*?\n\};', re.S)
@@ -282,7 +421,7 @@ def lwelt_eindeutig(pfad, kenn):
     return funde
 
 # Langtext (baustein_langtext.html, TEIL 4.8) – steckt in Lernseiten-, Übungs- und Schreibwerkstatt-Baukasten
-LT_VERSION = 'v2'
+LT_VERSION = 'v3'
 LT_MARKE = 'BAUSTEIN: Langtext-Engine'
 # Zeichenfeld (_wartung/geodreieck/baustein_zeichenfeld.html, ANHANG A.2) – steckt auch im Story-Baustein
 ZF_VERSION = 'v3.0'
@@ -306,7 +445,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v11'
+SKERN_VERSION = 'v12'   # v12 (18.12.2026): fehler:[…] je Aufgabe, Blöcke hunderterfeld/bruchstreifen, Farben gr1–gr4
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -331,7 +470,7 @@ UE_TEILE = [
     ('Daten', '\n   ANPASSEN: Daten der Übung', '/* ============ ENDE ANPASSEN: Daten der Übung ============ */'),
 ]
 UE_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'bild', 'link', 'aufdecken', 'karteikarten',
-              'aufgabe', 'challenge')
+              'aufgabe', 'challenge', 'hunderterfeld', 'bruchstreifen')
 # Gemeinsame Bausteine von Lernseiten- und Übungs-Baukasten: (Name, Anfang, Ende) – Ende gehört dazu.
 KERN_GLEICH = [
     ('Dauer-Speicher', '     BAUSTEIN: Dauer-Speicher  (', '<!-- ============ ENDE BAUSTEIN Dauer-Speicher ============ -->'),
@@ -343,6 +482,7 @@ KERN_GLEICH = [
     ('Langtext', '     BAUSTEIN: Langtext  (', '<!-- ============ ENDE BAUSTEIN Langtext ============ -->'),
     ('Schreibhilfen', '   BAUSTEIN: Lernseiten-Schreibhilfen (', '/* ============ ENDE BAUSTEIN Schreibhilfen ============ */'),
     ('Seiten-Kern', '   BAUSTEIN: Seiten-Kern (', '/* ============ ENDE BAUSTEIN Seiten-Kern ============ */'),
+    ('MathJax-Lader', '   BAUSTEIN: MathJax-Lader  (', '/* ============ ENDE BAUSTEIN MathJax-Lader ============ */'),
     ('MathJax-Notfall', '   BAUSTEIN: MathJax-Notfall-Anzeige', "window.addEventListener('load', function(){ setTimeout(mathNotfall, 3500); });"),
     ('Navigationsleiste', '     BAUSTEIN: Navigationsleiste  (', '<!-- ============ ENDE BAUSTEIN Navigationsleiste ============ -->'),
     ('Dino', '<div class="trex" id="trex">', '</html>'),
@@ -361,14 +501,14 @@ SW_TEILE = [
     ('Daten', '\n   ANPASSEN: Daten der Schreibwerkstatt', '/* ============ ENDE ANPASSEN: Daten der Schreibwerkstatt ============ */'),
 ]
 SW_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'bild', 'link', 'aufdecken', 'karteikarten',
-              'aufgabe')
+              'aufgabe', 'hunderterfeld', 'bruchstreifen')
 LS_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl', 'mehrfach', 'wf', 'paare', 'kategorien',
              'zuordnen', 'reihenfolge', 'hotspot', 'punkte', 'regler', 'memory', 'selbst', 'notiz', 'konstruktion',
              'rechenbaum', 'raster', 'dreisatz', 'nullstellen', 'netz', 'zahlengerade', 'langtext',
              'primfaktoren', 'faktorbaum', 'teilerbau', 'menge')
 LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
               'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
-              'wermitwem', 'ziele', 'demo')
+              'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
@@ -1026,6 +1166,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     thema_txt = ' '.join([meta.get('oberthema', ''), meta.get('thema', ''), pfad]).lower()
     bruch = kl.isdigit() and 5 <= int(kl) <= 10 and re.search(r'br[uü]ch', thema_txt)
     ohne_tipp = 0
+    ohne_fehler = 0
     for karte, b, frei, check in aufgaben:
         fo, aid = b.get('form'), b.get('id') or '?'
         wo = 'Aufgabe %s (Karte %s)' % (aid, karte)
@@ -1039,6 +1180,12 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
         pruefbar = fo not in ('memory', 'selbst', 'notiz', 'langtext') and not (fo == 'regler' and not b.get('soll'))
         if pruefbar and not b.get('tipps') and not b.get('weg'):
             ohne_tipp += 1
+        bm = dict(b)
+        if isinstance(b.get('_probe'), dict):            # Übung: gen liefert Felder (auch fehler), erste Probe zählt
+            bm.update(b['_probe'])
+        _typfehler_pruefen(bm, fo, wo, k, fehler, hinweis)
+        if _rechenaufgabe(bm, fo) and not bm.get('fehler'):
+            ohne_fehler += 1
         if fo in ('mc', 'wahl'):
             n_ok = len([o for o in b.get('optionen') or [] if o.get('ok')])
             if n_ok != 1:
@@ -1101,8 +1248,15 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 fehler(k, '%s: faktorbaum braucht n als zusammengesetzte Zahl (keine Primzahl), z. B. 60' % wo)
         if fo == 'langtext':
             erw = b.get('erwartung') or []
-            if len(erw) < 2:
-                fehler(k, '%s: langtext braucht erwartung:[…] mit mindestens 2 Punkten (Erwartungshorizont, TEIL 4.8)' % wo)
+            mit_ki = b.get('korrektur') is not False
+            if b.get('korrektur') is False and str(pfad).endswith('_sw.html'):
+                fehler(k, '%s: korrektur:false in einer Schreibwerkstatt – dort gehört die KI-Korrektur immer dazu (TEIL 2.17)' % wo)
+            if mit_ki and not str(pfad).endswith('_sw.html'):
+                hinweis('LTKI', '%s: langtext ohne korrektur:false – KI-Korrektur nur, wenn ausdrücklich gewünscht (TEIL 0 Nr. 47)' % wo)
+            if mit_ki and len(erw) < 2:
+                fehler(k, '%s: langtext mit KI-Korrektur braucht erwartung:[…] mit mindestens 2 Punkten (Erwartungshorizont, TEIL 4.8)' % wo)
+            if b.get('check') is not None and not (isinstance(b['check'], list) and len(b['check']) >= 2 and all(isinstance(x, str) and x.strip() for x in b['check'])):
+                fehler(k, '%s: langtext check ist die Selbstcheck-Liste – mindestens 2 kurze Texte (TEIL 4.8)' % wo)
             if not _ls_ohne_html(b.get('muster')):
                 fehler(k, '%s: langtext ohne muster (Musterlösung in Schülersprache, TEIL 4.8)' % wo)
             if b.get('min') is not None and (not isinstance(b.get('min'), (int, float)) or b['min'] < 10):
@@ -1126,6 +1280,58 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 hinweis('FTBRUCH', '%s: Bruch-Feld ohne eingabe (TEIL 4.7)' % wo)
     if ohne_tipp:
         hinweis('TIPPS', '%d prüfbare Aufgabe(n) ohne tipps und weg – gestufte Tipps und Lösungsweg (TEIL 5.2, 5.3)' % ohne_tipp)
+    if ohne_fehler:
+        hinweis('TYPFEHLER', '%d Rechenaufgabe(n) ohne fehler:[…] – je Rechenaufgabe 1–2 typische Fehler mit gezielter '
+                             'Rückmeldung anlegen (TEIL 5.7)' % ohne_fehler)
+
+
+# Seiten-Kern v12 (18.12.2026): Rückmeldung auf typische Fehler – fehler:[{ soll, text }] je Aufgabe (TEIL 5.7)
+TYPFEHLER_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl')
+
+
+def _zahlfeld(f):
+    """Feld einer luecken-/tabelle-Aufgabe, in das eine Zahl gerechnet wird."""
+    if not isinstance(f, dict) or f.get('optionen') or f.get('art') in ('text', 'auswahl', 'haken'):
+        return False
+    return f.get('art') in ('zahl', 'ft') or isinstance(f.get('soll'), (int, float, list))
+
+
+def _rechenaufgabe(b, fo):
+    """Rechenaufgabe im Sinne von TEIL 5.7: zahl, term oder Lücken/Tabelle mit Zahlenfeldern."""
+    if fo in ('zahl', 'term'):
+        return True
+    if fo == 'luecken':
+        return any(_zahlfeld(f) for f in b.get('felder') or [])
+    if fo == 'tabelle':
+        return any(_zahlfeld(z) for zeile in b.get('zeilen') or [] for z in zeile)
+    return False
+
+
+def _typfehler_pruefen(b, fo, wo, k, fehler, hinweis):
+    fl = b.get('fehler')
+    if fl is None:
+        return
+    if not isinstance(fl, list) or not all(isinstance(e, dict) and 'soll' in e and _ls_ohne_html(e.get('text')) for e in fl):
+        fehler(k, "%s: fehler ist eine Liste [{ soll, text }] – soll = typische falsche Antwort, text = Rückmeldung (TEIL 5.7)" % wo)
+        return
+    if fo not in TYPFEHLER_FORMEN:
+        hinweis(k, '%s: fehler wirkt nur bei zahl, term, text, luecken, tabelle und mc – hier ohne Wirkung' % wo)
+        return
+    for e in fl:
+        s = e.get('soll')
+        if fo in ('zahl', 'text') and (s == b.get('soll') or (isinstance(b.get('soll'), list) and fo == 'text' and s in b['soll'])):
+            fehler(k, '%s: fehler-Eintrag mit der richtigen Lösung als soll – er greift nie' % wo)
+        if fo in ('mc', 'wahl'):
+            texte = [o.get('t') for o in b.get('optionen') or []]
+            if s not in texte:
+                fehler(k, '%s: fehler-Eintrag – soll ist bei mc der Text einer Option, genau wie in t' % wo)
+            elif any(o.get('ok') and o.get('t') == s for o in b.get('optionen') or []):
+                fehler(k, '%s: fehler-Eintrag nennt die richtige Option' % wo)
+        if fo in ('luecken', 'tabelle') and 'feld' in e:
+            n = len(b.get('felder') or []) if fo == 'luecken' else \
+                len([z for zeile in b.get('zeilen') or [] for z in zeile if isinstance(z, dict)])
+            if not isinstance(e['feld'], int) or not 0 <= e['feld'] < n:
+                fehler(k, '%s: fehler-Eintrag mit feld:%s – es gibt die Felder 0 bis %d' % (wo, e['feld'], n - 1))
 
 
 def _weiter_pruefen(D, kids, pfad, fehler, hinweis, var):
@@ -1719,6 +1925,12 @@ def pruefe(pfad):
             fehler('SFS', 'data-step="%s" mehrfach vergeben – Stände überschreiben sich' % d)
         if 'data-auswertung' not in ohne_kommentar:
             fehler('SFS', 'Auswertungskarte ohne data-auswertung – die Engine füllt sie nicht')
+        # v6 (18.12.2026): Rechenaufgaben der Wiederholung mit typischen Fehlern (TEIL 5.7)
+        tasks = re.split(r'<div class="task"', ohne_kommentar)[1:]
+        ohne = len([x for x in tasks if re.match(r'[^>]*data-type="num"', x) and 'class="fehler"' not in x.split('<div class="task"')[0]])
+        if ohne:
+            hinweis('TYPFEHLER', '%d Rechenaufgabe(n) der Wiederholung ohne <div class="fehler" data-soll="…"> – '
+                                 '1–2 typische Fehler mit gezielter Rückmeldung anlegen (TEIL 2.7, 5.7)' % ohne)
     elif SFS_MARKE in h:
         fehler('TYP', 'Seite nutzt die Schritt-für-Schritt-Engine, trägt aber typ="%s" – '
                       'richtig ist typ="%s" und Suffix _sfs' % (typ, SFS_TYP))
@@ -2405,6 +2617,13 @@ def pruefe(pfad):
             for s in re.findall(r"\bseite\s*:\s*'([^']+)'", welt):
                 if not os.path.isfile(os.path.join(ordner, s)):
                     hinweis('LW', 'WELT verweist auf %s – Datei fehlt im Ordner der Lernwelt' % s)
+            # v2.3/v2.3.1 (seit 18.12.2026, TEIL 2.14): Szenario nur aus den festen Vorlagen, Abweichungen nur bekannte Felder
+            for meldung in lwelt_szenario_funde(welt):
+                fehler('LWSZENARIO', meldung)
+        if re.search(r'--(?:orange|lw-akz)(?:-dark|-light|-dunkel|-hell)?\s*:', LWELT_CSS_BLOCK.sub(' ', css)) or \
+                re.search(r"setProperty\(\s*['\"]--(?:orange|lw-akz)|data-lw-farbe", LWELT_ENGINE_BLOCK.sub(' ', js)):
+            fehler('LWSZENARIO', 'Lernwelt-Seite setzt Farben der Engine selbst (--lw-akz, --orange …) – der Akzent kommt nur '
+                                 'aus WELT.szenario (Engine v2.3.1, TEIL 2.2/2.14)')
         if 'sessionStorage' not in h or re.search(r'\blocalStorage\b', _js_ohne_kommentare(js)):
             fehler('LW', 'Lernwelt speichert nicht nur im sessionStorage (TEIL 6)')
         # Engine v2.1: Aufgabentyp bruch braucht das Formeltool (TEIL 4.7)

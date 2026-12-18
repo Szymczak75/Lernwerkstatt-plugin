@@ -211,9 +211,54 @@ html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:no
     svg: { fontCache: 'global' }
   };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script>
+/* =============================================================================
+   BAUSTEIN: MathJax-Lader  (v1, 18.12.2026)
+   Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_mathjax_lader.html).
+   Ersetzt in den Vorlagen das feste Laden von tex-svg.js (script-Element mit src). Steht direkt nach der
+   MathJax-Konfiguration (MathJax = { tex:{ inlineMath … } }) im <head>, UNVERÄNDERT übernehmen.
+   MathJax wird nur geladen, wenn die Seite eine Formel enthält: \( … \), \[ … \], $$ … $$ oder $ … $
+   im sichtbaren Text – beim Laden und in allem, was die Engine später einhängt (Karten, Tipps,
+   Rückmeldungen). Seiten ohne Formeln (Bio, viele Storys) laden nichts aus dem Netz und laufen offline.
+   Fehlt das Netz, greift wie bisher die MathJax-Notfall-Anzeige.
+   ========================================================================== */
+(function(){
+  var URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js', geladen = false, beob = null;
+  var FORMEL = /\\\(|\\\[|\$\$|\$[^$\s][^$\n]*\$/;
+  function laden(){
+    if (geladen) return; geladen = true;
+    if (beob) { try { beob.disconnect(); } catch (e) {} }
+    var s = document.createElement('script'); s.src = URL; s.async = true; s.id = 'MathJax-script';
+    document.head.appendChild(s);
+  }
+  function hatFormel(wurzel){
+    if (!wurzel) return false;
+    if (wurzel.nodeType === 3) return FORMEL.test(wurzel.nodeValue);
+    if (wurzel.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|TEXTAREA)$/.test(wurzel.nodeName)) return false;
+    var lauf = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, { acceptNode:function(n){
+      var e = n.parentNode; return e && /^(SCRIPT|STYLE|TEXTAREA)$/.test(e.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    var n; while ((n = lauf.nextNode())) if (FORMEL.test(n.nodeValue)) return true;
+    return false;
+  }
+  window.mathJaxLaden = laden;
+  function start(){
+    if (hatFormel(document.body)) { laden(); return; }
+    if (!window.MutationObserver) return;
+    beob = new MutationObserver(function(liste){
+      for (var i = 0; i < liste.length && !geladen; i++) {
+        var m = liste[i];
+        if (m.type === 'characterData' ? hatFormel(m.target) : Array.prototype.some.call(m.addedNodes, hatFormel)) laden();
+      }
+    });
+    beob.observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ============ ENDE BAUSTEIN MathJax-Lader ============ */
+</script>
 <style>
-/* ===== BAUSTEIN-CSS: Seiten-Kern (v3, 15.12.2026) – unverändert übernehmen =====
+/* ===== BAUSTEIN-CSS: Seiten-Kern (v4, 18.12.2026) – unverändert übernehmen =====
+   v4: Farbcodierung von Fachgrößen (gr1–gr4) und Modelle (Hunderterfeld, Bruchstreifen).
    Gemeinsam für Lernseite (_ls) und später Übung (_ue). Farben nur aus TEIL 2.2:
    orange (Erarbeitung) als Vorgabe, body.schema-blau für Übungen. */
 :root{
@@ -456,6 +501,16 @@ table.lk-tb td{height:52px;}
 .lk-demo-wahl{display:flex;flex-wrap:wrap;gap:6px;}
 .lk-demo-wahl .btn.sek.aktiv{background:var(--hd);color:#fff;}
 .lk-demo-steuer{display:flex;flex-direction:column;gap:10px;flex:1 1 240px;min-width:220px;}
+/* v4: Farbcodierung von Fachgrößen (TEIL 7.10) – feste Farben, auch um \(…\) (MathJax übernimmt die Schriftfarbe):
+   Prozent/Zins: gr1 Grundwert/Kapital (blau), gr2 Prozentwert/Zinsen (grün), gr3 Prozentsatz/Zinssatz (amber), gr4 Zeit (violett) */
+.gr1,.gr2,.gr3,.gr4{font-weight:700;}
+.gr1{color:var(--blue);}
+.gr2{color:var(--green);}
+.gr3{color:var(--amber-dark);}
+.gr4{color:#7a4fa8;}
+.lk-demo-buehne > svg.lk-modell{max-width:440px;}
+.lk-modell-text p{margin:6px 0;font-size:1.1rem;}
+.lk-modell-text .lk-legende{font-size:1rem;}
 .lk-demo-steuer > .lk-demo-regler{flex:0 0 auto;}   /* v10: in der Spalte keine 220 px Höhe */
 .lk-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:8px 0;}
 .flip-card{perspective:900px;min-height:170px;border:0;background:transparent;padding:0;width:100%;}
@@ -2040,7 +2095,7 @@ function mountZeichenfeld(container, optionen){ return ZF.feld(container, option
 </script>
 <!-- ============ ENDE BAUSTEIN Zeichenfeld ============ -->
 <!-- =============================================================================
-     BAUSTEIN: Langtext  (v2, 17.12.2026)
+     BAUSTEIN: Langtext  (v3, 17.12.2026)
      Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_langtext.html). Lernseiten-Anweisung
      TEIL 4.8 (Langtext mit KI-Korrektur) und TEIL 2.17 (Schreibwerkstatt _sw).
      Einfügen: UNVERÄNDERT in den <head> (vom Kommentar BAUSTEIN bis ENDE BAUSTEIN). Steckt in
@@ -2068,6 +2123,9 @@ function mountZeichenfeld(container, optionen){ return ZF.feld(container, option
           v2 (17.12.2026): schlanke Korrektur – nur die Fehlerstelle selbst, nie ganze Sätze neu; Ergänzung (E)
           und Hinweis (H) statt Umschreiben; richtige Aussagen nie „verbessern“; Formeln ohne $ (wird sonst
           umgewandelt); Erwartungshorizont und Korrektur werden mit MathJax gesetzt.
+          v3 (17.12.2026): KI-Korrektur nur auf Wunsch – korrektur:false lässt Prompt, Antwortfeld und Korrekturblatt
+          weg (dann ist kein Erwartungshorizont nötig); check:[…] = fakultative Selbstcheck-Liste zum Abhaken nach
+          „Ich bin fertig“. Beides fragt Claude beim Erstellen ab (TEIL 0 Nr. 47).
        4. Die SuS fügen die ganze KI-Antwort in „Antwort der KI einfügen“ ein. Die Seite zeigt ihren
           eigenen Text korrigiert: Fehler mit rotem Textmarker hinterlegt, Verbesserung grün dahinter,
           fehlende Aspekte direkt nach dem Absatz; dazu die Erwartungs-Tabelle und die Rückmeldung.
@@ -2081,7 +2139,13 @@ function mountZeichenfeld(container, optionen){ return ZF.feld(container, option
          titel     Überschrift (optional; in den Baukästen setzt sie der Seiten-Kern)
          frage     Aufgabenstellung, vollständig, Operator zuerst (TEIL 3.2a) – HTML
          kontext   Material/Ausgangstext, den die KI kennen muss (HTML; optional)
-         erwartung ['…', '…'] oder [{ t:'…', punkte:2 }] – Erwartungshorizont, mindestens 2 Punkte (Pflicht)
+         korrektur true (Vorgabe): mit KI-Korrektur (Prompt, Antwort einfügen, markierte Korrektur, PDF);
+                   false: ohne – nur Wortzähler, „Ich bin fertig“, Musterlösung (und ggf. Selbstcheck). Nur auf Wunsch
+                   der Lehrkraft mit KI-Korrektur (TEIL 0 Nr. 47); in der Schreibwerkstatt immer true.
+         erwartung ['…', '…'] oder [{ t:'…', punkte:2 }] – Erwartungshorizont, mindestens 2 Punkte (Pflicht bei
+                   KI-Korrektur; ohne Korrektur optional – wird dann bei der Musterlösung gezeigt)
+         check     ['…', '…'] fakultative Selbstcheck-Liste zum Abhaken nach „Ich bin fertig“ (kurze Fragen, z. B.
+                   'Habe ich den Fachbegriff Scheitel benutzt?'); nur wenn die Lehrkraft sie wünscht
          muster    Musterlösung in Schülersprache (HTML, Pflicht)
          min       gewünschte Mindestzahl Wörter (Vorgabe 30) – darunter erst ein Hinweis, dann „Trotzdem fertig“
          sprache   true (Vorgabe): Rechtschreibung, Grammatik, Zeichensetzung mitkorrigieren; false: nur Inhalt
@@ -2152,7 +2216,12 @@ function mountZeichenfeld(container, optionen){ return ZF.feld(container, option
 mark.lt-f{background:#f7c6c9;color:var(--ink,#22303f);padding:1px 2px;border-radius:3px;}
 .lt-r{color:var(--green,#1e7d32);font-weight:700;}
 .lt-hw{border-bottom:2px dotted var(--amber-dark,#96690a);}
-.lt-hinweis{color:var(--amber-dark,#96690a);font-style:italic;}
+.lt-hwt{color:var(--amber-dark,#96690a);font-style:italic;}
+.lt-ck{display:none;border:2px solid var(--green,#1e7d32);border-radius:12px;background:#fff;margin:12px 0 0;padding:8px 14px 10px;}
+.lt-ck.frei{display:block;}
+.lt-ck h4{margin:2px 0 6px;font-size:1.05rem;color:var(--green,#1e7d32);}
+.lt-ck label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;cursor:pointer;font-size:1rem;}
+.lt-ck input{width:22px;height:22px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--green,#1e7d32);}
 .lt-fehlt{border-left:5px solid var(--green,#1e7d32);background:#fff;padding:4px 10px;margin:-4px 0 12px;color:var(--green,#1e7d32);font-weight:600;}
 .lt-tab{border-collapse:collapse;width:100%;margin:4px 0;}
 .lt-tab th,.lt-tab td{border:1px solid var(--line,#dbe3ee);padding:6px 8px;text-align:left;vertical-align:top;font-size:1rem;}
@@ -2185,13 +2254,13 @@ mark.lt-f{background:#f7c6c9;color:var(--ink,#22303f);padding:1px 2px;border-rad
 </style>
 <script>
 /* ============================================================
-   BAUSTEIN: Langtext-Engine (v2, 17.12.2026) – unverändert übernehmen
+   BAUSTEIN: Langtext-Engine (v3, 17.12.2026) – unverändert übernehmen
    window.LT = { feld, prompt, promptAlle([{ cfg, text }]), zerlege(antwort, n), lies, anwenden, nurText, drucke(element),
    version }  (Aufbau und Daten: Kommentar oben)
    ============================================================ */
 var LT = (function(){
   "use strict";
-  var VERSION = 'v2';
+  var VERSION = 'v3';
   function $el(tag, cls, html){ var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function $knopf(cls, html){ var b = $el('button', cls, html); b.type = 'button'; return b; }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
@@ -2504,7 +2573,7 @@ var LT = (function(){
     opt = opt || {}; cfg = cfg || {};
     var T = opt.T || eigenesT();
     var en = T('d', null, 'e') === 'e', sie = T('d', 's', null) === 's';
-    var min = cfg.min != null ? +cfg.min : 30;
+    var min = cfg.min != null ? +cfg.min : 30, mitKI = cfg.korrektur !== false, CK = Array.isArray(cfg.check) ? cfg.check : [];
     /* Zustand: von außen (Baukasten) oder eigener sessionStorage-Eintrag (TEIL 6) */
     var KEY = null, st = opt.zustand;
     if (!st) {
@@ -2541,15 +2610,29 @@ var LT = (function(){
     var ml = $el('details', 'lt-ml');
     ml.appendChild($el('summary', '', '&#128214; ' + T('Mit der Musterlösung vergleichen', null, 'Compare with the model answer')));
     var mlin = $el('div', 'lt-mlin'), erw = erwartungListe(cfg);
-    mlin.appendChild($el('h4', '', T('Darauf kommt es an (Erwartungshorizont)', null, 'What counts (marking scheme)')));
-    var ol = $el('ol'); erw.forEach(function(x){ ol.appendChild($el('li', '', x.t + (x.punkte ? ' <i>(' + x.punkte + T(' P.', null, ' pts') + ')</i>' : ''))); });
-    mlin.appendChild(ol);
+    if (erw.length) {
+      mlin.appendChild($el('h4', '', T('Darauf kommt es an (Erwartungshorizont)', null, 'What counts (marking scheme)')));
+      var ol = $el('ol'); erw.forEach(function(x){ ol.appendChild($el('li', '', x.t + (x.punkte ? ' <i>(' + x.punkte + T(' P.', null, ' pts') + ')</i>' : ''))); });
+      mlin.appendChild(ol);
+    }
     mlin.appendChild($el('h4', '', T('Musterlösung', null, 'Model answer')));
     mlin.appendChild($el('div', '', cfg.muster || ''));
     mlin.appendChild($el('p', 'lt-hinweis', T('Vergleiche: Was hast du auch? Was fehlt dir noch? Eigene Worte sind erlaubt.',
       'Vergleichen Sie: Was haben Sie auch? Was fehlt Ihnen noch? Eigene Worte sind erlaubt.', 'Compare: What do you have as well? What is still missing? Your own words are fine.')));
     ml.appendChild(mlin);
     ml.addEventListener('toggle', function(){ if (ml.open) { st.ml = 1; merke(); tex(mlin); } });
+    /* 2a. Selbstcheck zum Abhaken (fakultativ, cfg.check) – vor der Musterlösung */
+    var ck = $el('div', 'lt-ck'), boxen = [];
+    if (CK.length) {
+      ck.appendChild($el('h4', '', '&#9745;&#65039; ' + T('Selbstcheck: Hake ab, was in deinem Text steht', 'Selbstcheck: Haken Sie ab, was in Ihrem Text steht', 'Self-check: tick what is in your text')));
+      CK.forEach(function(t, i){
+        var lb = $el('label'), cb = $el('input'); cb.type = 'checkbox';
+        cb.checked = Array.isArray(st.ck) && st.ck.indexOf(i) >= 0;
+        cb.addEventListener('change', function(){ st.ck = boxen.map(function(b, j){ return b.checked ? j : -1; }).filter(function(j){ return j >= 0; }); merke(); });
+        lb.appendChild(cb); lb.appendChild($el('span', '', t)); ck.appendChild(lb); boxen.push(cb);
+      });
+      box.appendChild(ck);
+    }
     box.appendChild(ml);
 
     /* 3. KI-Korrektur */
@@ -2587,7 +2670,7 @@ var LT = (function(){
     var meld2 = $el('p', 'lt-meld'); s2.appendChild(meld2);
     ki.appendChild(s2);
     var blatt = $el('div', 'lt-blatt'); blatt.hidden = true; ki.appendChild(blatt);
-    box.appendChild(ki);
+    if (mitKI) box.appendChild(ki);
     host.appendChild(box);
 
     /* ---------- Anzeige ---------- */
@@ -2605,9 +2688,11 @@ var LT = (function(){
       bFertig.innerHTML = '&#10004; ' + (kurz ? T('Trotzdem fertig', null, 'Done anyway') : T('Ich bin fertig', null, 'I am done'));
       bWeiter.hidden = !f; bLeer.hidden = !String(ta.value).trim();
       okz.hidden = !f;
-      okz.innerHTML = '&#10004; ' + T('Fertig! Vergleiche jetzt mit der Musterlösung oder hol dir eine KI-Korrektur.',
-        'Fertig! Vergleichen Sie jetzt mit der Musterlösung oder holen Sie sich eine KI-Korrektur.', 'Done! Now compare with the model answer or get an AI correction.');
-      ml.classList.toggle('frei', f); ki.classList.toggle('frei', f);
+      okz.innerHTML = '&#10004; ' + (mitKI
+        ? T('Fertig! Vergleiche jetzt mit der Musterlösung oder hol dir eine KI-Korrektur.', 'Fertig! Vergleichen Sie jetzt mit der Musterlösung oder holen Sie sich eine KI-Korrektur.', 'Done! Now compare with the model answer or get an AI correction.')
+        : CK.length ? T('Fertig! Hake den Selbstcheck ab und vergleiche dann mit der Musterlösung.', 'Fertig! Haken Sie den Selbstcheck ab und vergleichen Sie dann mit der Musterlösung.', 'Done! Tick the self-check, then compare with the model answer.')
+        : T('Fertig! Vergleiche jetzt mit der Musterlösung.', 'Fertig! Vergleichen Sie jetzt mit der Musterlösung.', 'Done! Now compare with the model answer.'));
+      ml.classList.toggle('frei', f); ki.classList.toggle('frei', f); ck.classList.toggle('frei', f);
       if (!f) ml.open = false; else if (st.ml && !ml.open) { ml.open = true; }
     }
     ta.addEventListener('input', function(){ st.a = ta.value; WARN = false; merke(); zeig(); });
@@ -2624,13 +2709,14 @@ var LT = (function(){
     });
     bLeer.addEventListener('click', function(){
       if (st.fertig || st.ki) {
-        var w = T('Wirklich alles löschen – deinen Text und die KI-Korrektur?', 'Wirklich alles löschen – Ihren Text und die KI-Korrektur?', 'Really delete everything – your text and the AI correction?');
+        var w = !mitKI ? T('Wirklich deinen Text löschen?', 'Wirklich Ihren Text löschen?', 'Really delete your text?') : T('Wirklich alles löschen – deinen Text und die KI-Korrektur?', 'Wirklich alles löschen – Ihren Text und die KI-Korrektur?', 'Really delete everything – your text and the AI correction?');
         if (!bLeer.classList.contains('lt-sicher')) { bLeer.classList.add('lt-sicher'); bLeer.innerHTML = '&#8634; ' + w; setTimeout(function(){ bLeer.classList.remove('lt-sicher'); bLeer.innerHTML = '&#8634; ' + T('Leeren und neu schreiben', null, 'Clear and start again'); }, 4000); return; }
       }
       leeren(); try { ta.focus(); } catch (e) {}
     });
     function leeren(){
-      for (var k in st) if (Object.prototype.hasOwnProperty.call(st, k) && /^(a|fertig|ml|ki|p)$/.test(k)) delete st[k];
+      for (var k in st) if (Object.prototype.hasOwnProperty.call(st, k) && /^(a|fertig|ml|ki|p|ck)$/.test(k)) delete st[k];
+      boxen.forEach(function(b){ b.checked = false; });
       ta.value = ''; ata.value = ''; blatt.hidden = true; blatt.innerHTML = ''; meld1.textContent = ''; meld2.textContent = '';
       bLeer.classList.remove('lt-sicher'); bLeer.innerHTML = '&#8634; ' + T('Leeren und neu schreiben', null, 'Clear and start again');
       merke(); zeig();
@@ -2693,7 +2779,7 @@ var LT = (function(){
       var anz = {}; r.korrektur.forEach(function(k){ anz[k.typ] = (anz[k.typ] || 0) + 1; });
       var leg = Object.keys(anz).map(function(t){ return (TYP[t] ? TYP[t][en ? 1 : 0] : t) + ' ' + anz[t]; });
       if (r.fehlt.length) leg.push(T('fehlt', null, 'missing') + ' ' + r.fehlt.length);
-      ziel.appendChild($el('p', 'lt-legende', '<mark class="lt-f">' + T('rot hinterlegt', null, 'red marker') + '</mark> = ' + T('Fehler', null, 'error') + ', <span class="lt-r">' + T('grün', null, 'green') + '</span> = ' + T('so ist es richtig bzw. ergänzt', null, 'correct version or addition') + ', <span class="lt-hinweis">&#128172;</span> = ' + T('Hinweis', null, 'note') + (leg.length ? ' · ' + leg.join(' · ') : '')));
+      ziel.appendChild($el('p', 'lt-legende', '<mark class="lt-f">' + T('rot hinterlegt', null, 'red marker') + '</mark> = ' + T('Fehler', null, 'error') + ', <span class="lt-r">' + T('grün', null, 'green') + '</span> = ' + T('so ist es richtig bzw. ergänzt', null, 'correct version or addition') + ', <span class="lt-hwt">&#128172;</span> = ' + T('Hinweis', null, 'note') + (leg.length ? ' · ' + leg.join(' · ') : '')));
       var ap = anwenden(basis, r.korrektur), txt = $el('div', 'lt-text');
       /* Absätze mit Markierungen */
       var zeilen = basis.replace(/\r/g, '').split('\n'), pos = 0, nr = 0;
@@ -2711,7 +2797,7 @@ var LT = (function(){
             var g = '<span class="lt-r" title="' + tit + '">' + esc(m.gruen) + '</span>';
             html += m.vor ? g + (m.dicht ? '' : ' ') : ((m.dicht || /^[,.;:!?)]/.test(m.gruen)) ? '' : ' ') + g;
           } else if (m.k.typ === 'H') {
-            html += '<span class="lt-hw">' + esc(basis.slice(m.a, me)) + '</span> <span class="lt-hinweis">&#128172; ' + esc(m.k.richtig) + '</span>';
+            html += '<span class="lt-hw">' + esc(basis.slice(m.a, me)) + '</span> <span class="lt-hwt">&#128172; ' + esc(m.k.richtig) + '</span>';
           } else {
             html += '<mark class="lt-f" title="' + tit + '">' + esc(basis.slice(m.a, me)) + '</mark>';
             if (m.gruen) html += ' <span class="lt-r">' + esc(m.gruen) + '</span>';
@@ -2859,6 +2945,8 @@ function m(t){
      { art:'umweg', titel, bloecke } / { art:'profi', titel, bloecke }   🪜 / 🚀 (TEIL 2.12)
      { art:'abkuerzung', titel, check:[aufgaben], sprung:'k3' }   ⏩ Eingangs-Check, danach Sprung
      { art:'link', href, text }       Link (z. B. Video, TEIL 8.2)
+     { art:'hunderterfeld', id:'hf1', titel, html, start:25, grundwert:80 }   bedienbares Hunderterfeld (TEIL 7.9)
+     { art:'bruchstreifen', id:'bs1', titel, html, zaehler:3, nenner:4, max:12, modus:'frei'|'erweitern', vergleich:[2,3] }
      { art:'demo', id:'d1', titel, html, bau:function(api){ … } }   eigene Erkundung (Regler, Umschalter, SVG),
                                       nicht bewertet; Zustand über api.wert/api.setze, Bedienelemente api.regler/api.wahl,
                                       Farben nur aus api.farben, Texte mit api.T(du, sie, en) – Schnittstelle im Seiten-Kern
@@ -2866,7 +2954,10 @@ function m(t){
 
    AUFGABEN { art:'aufgabe', id:'a1' (eindeutig, bleibt), titel, frage (vollständig formuliert, Operator zuerst,
               TEIL 3.2a), form, tipps:['Idee','Vorgehen'], weg:'Lösungsweg (letzte Stufe)', hinweis, lob,
-              tags:['ohne Hilfsmittel','rechnerisch'] (Pflicht ab EF, TEIL 3.2) }
+              tags:['ohne Hilfsmittel','rechnerisch'] (Pflicht ab EF, TEIL 3.2),
+              fehler:[{ soll, text }] typische Fehler (TEIL 5.7): soll = falsche Antwort (zahl/text), gleichwertiger Term
+              (term), Text der Option (mc); luecken/tabelle zusätzlich feld:Nummer (ab 0). Je Rechenaufgabe 1–2 Einträge. }
+   Farbcodierung (TEIL 7.10): <span class="gr1">G</span> blau · gr2 grün · gr3 amber · gr4 violett – auch um \(…\)
      form 'zahl'        soll:17.25 | [69,4], tol:0.01, vor:'x =', nach:'cm', einheit:{ soll:'cm²', liste:[…] },
                         eingabe:'getrennt'|'gemischt'|'formel' (Formeltool, TEIL 4.7), gekuerzt:true
      form 'term'        soll:'5x-8', ohne:['('], formHinweis:'…', vor:'T(x) ='      (immer Formeltool)
@@ -2940,6 +3031,7 @@ var SEITE = {
       { art: 'aufgabe', id: 'a1', titel: 'Deine Vermutung', frage: 'Notiere, wie viel der Pizza die beiden zusammen gegessen haben, und warum.', form: 'notiz', danach: 'Die Achtel werden gezählt: 1 Achtel und 2 Achtel sind 3 Achtel.' },
       { art: 'aufgabe', id: 'a2', titel: 'Welche Rechnung passt?', frage: 'Wähle die Rechnung aus, die zur Pizza passt.', form: 'mc',
         optionen: [ { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 8), ok: true }, { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 16) }, { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(2, 64) } ],
+        fehler: [ { soll: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 16), text: 'Du hast auch die Nenner addiert. Die Stücke bleiben aber Achtel – nur ihre Anzahl ändert sich.' } ],
         tipps: [ 'Zähle die Achtel: Wie viele Stücke sind es zusammen?', 'Die Stücke werden nicht kleiner, wenn man sie zusammenzählt.' ], weg: 'Ein Achtel und zwei Achtel sind drei Achtel: ' + f(3, 8) + '.' }
     ] },
     { id: 'k2', titel: 'Gleichnamige Brüche addieren', kurz: 'Addieren', ziel: [ 1 ], bloecke: [
@@ -2954,9 +3046,11 @@ var SEITE = {
         { art: 'aufgabe', id: 'a3', titel: 'Lücken füllen', frage: 'Fülle die Lücken aus.', form: 'luecken',
           text: f(3, 7) + ' + ' + f(2, 7) + ' = [[0]] Siebtel. Der Nenner [[1]].',
           felder: [ { soll: 5 }, { art: 'auswahl', optionen: [ 'bleibt gleich', 'wird addiert', 'wird halbiert' ], soll: 'bleibt gleich' } ],
+          fehler: [ { feld: 1, soll: 'wird addiert', text: 'Dann wären es Vierzehntel – die Stücke würden kleiner. Der Nenner sagt nur, wie groß die Stücke sind.' } ],
           tipps: [ 'Zähle die Siebtel zusammen.', 'Siebtel bleiben Siebtel.' ], weg: '3 Siebtel + 2 Siebtel = 5 Siebtel; der Nenner bleibt gleich.' },
         { art: 'aufgabe', id: 'a4', titel: 'Wertetabelle', frage: 'Ergänze die Tabelle: Zu jedem Zähler gehört die Summe mit ' + f(1, 5) + '.', form: 'tabelle',
           kopf: [ 'Bruch', '+ ' + f(1, 5) + ' (Zähler)' ], zeilen: [ [ f(1, 5), { soll: 2 } ], [ f(2, 5), { soll: 3 } ], [ f(3, 5), { soll: 4 } ] ],
+          fehler: [ { soll: 10, text: 'Du hast die Nenner addiert. In diese Spalte gehört nur der neue Zähler – Fünftel bleiben Fünftel.' } ],
           tipps: [ 'Nur der Zähler ändert sich.' ], weg: '1 + 1 = 2, 2 + 1 = 3, 3 + 1 = 4.' }
       ] },
       { art: 'phase', titel: 'Pair', sf: 'pa', plan: 'p3', bloecke: [
@@ -2974,10 +3068,10 @@ var SEITE = {
       ] },
       { art: 'umweg', titel: 'Umweg: Ich verstehe nicht, warum der Nenner bleibt', bloecke: [
         { art: 'text', html: '<p>Stell dir Stücke vor: 3 Siebtel-Stücke und 2 Siebtel-Stücke sind 5 Siebtel-Stücke. Die Stücke bleiben gleich groß.</p>' },
-        { art: 'aufgabe', id: 'u1', frage: 'Berechne ' + f(1, 4) + ' + ' + f(2, 4) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 3, 4 ], tipps: [ 'Zähle die Viertel.' ], weg: f(3, 4) + '.' }
+        { art: 'aufgabe', id: 'u1', frage: 'Berechne ' + f(1, 4) + ' + ' + f(2, 4) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 3, 4 ], fehler: [ { soll: [ 3, 8 ], text: 'Du hast auch die Nenner addiert. Viertel bleiben Viertel.' } ], tipps: [ 'Zähle die Viertel.' ], weg: f(3, 4) + '.' }
       ] },
       { art: 'abkuerzung', titel: 'Abkürzung: Ich kann das schon', sprung: 'k3', check: [
-        { art: 'aufgabe', id: 'ab1', frage: 'Berechne ' + f(4, 11) + ' + ' + f(5, 11) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 9, 11 ], tipps: [ 'Zähler addieren.' ], weg: f(9, 11) + '.' }
+        { art: 'aufgabe', id: 'ab1', frage: 'Berechne ' + f(4, 11) + ' + ' + f(5, 11) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 9, 11 ], fehler: [ { soll: [ 9, 22 ], text: 'Du hast auch die Nenner addiert. Elftel bleiben Elftel.' } ], tipps: [ 'Zähler addieren.' ], weg: f(9, 11) + '.' }
       ] },
       { art: 'profi', titel: 'Profi-Material: Zu-3-Satz', bloecke: [
         { art: 'aufgabe', id: 'pr1', titel: 'Äpfel', frage: '4 kg Äpfel kosten 10 €. Berechne, wie viel 6 kg kosten.', form: 'dreisatz',
@@ -3019,14 +3113,19 @@ var SEITE = {
           }
           api.regler({ name: 'z', label: api.T('Zähler', null, 'Numerator'), min: 0, max: 8, start: 3, ziel: st, aendern: male });
           st.appendChild(info); male(api.wert('z', 3));
-        } }
+        } },
+      { art: 'bruchstreifen', id: 'bs1', titel: '&#128269; Erkunde: Erweitern teilt nur feiner', html: '<p>Erweitere ' + f(3, 4) + ' und beobachte den gefärbten Teil.</p>', zaehler: 3, nenner: 4, modus: 'erweitern', max: 12 },
+      { art: 'bruchstreifen', id: 'bs2', titel: '&#128269; Erkunde: Welcher Bruch ist größer?', html: '<p>Stelle einen Bruch ein und vergleiche ihn mit ' + f(2, 3) + '.</p>', zaehler: 1, nenner: 2, max: 12, vergleich: [ 2, 3 ] },
+      { art: 'merk', html: '<p><span class="gr3">p %</span> von <span class="gr1">G</span> ist <span class="gr2">W</span>: <span class="gr2">W</span> = <span class="gr1">G</span> · <span class="gr3">p %</span></p>' },
+      { art: 'hunderterfeld', id: 'hf1', titel: '&#128269; Erkunde: Prozent im Hunderterfeld', html: '<p>Färbe Kästchen und lies ab: Wie viel Prozent sind es, und wie viel ist das von 80 €?</p>', start: 25, grundwert: 80 }
     ] },
     { id: 'k4', titel: 'Rechnen', kurz: 'Rechnen', sf: 'ea', ziel: [ 2 ], plan: 'p5', bloecke: [
       { art: 'aufgabe', id: 'a12', titel: 'Rechenbaum', frage: 'Trage im Rechenbaum zu 3 · 4 + 5 die Zwischenergebnisse ein.', form: 'rechenbaum',
         baum: { op: '+', l: { op: '·', l: 3, r: 4 }, r: 5 }, tipps: [ 'Punkt vor Strich: zuerst 3 · 4.' ], weg: '3 · 4 = 12; 12 + 5 = 17.' },
       { art: 'aufgabe', id: 'a13', titel: 'Schriftlich addieren', frage: 'Addiere schriftlich: 473 + 258.', form: 'raster',
         zeilen: [ '  473', '+ 258', '-', ' {1}{1} ', ' [7][3][1]' ], tipps: [ 'Beginne rechts bei den Einern: 3 + 8.', 'Den Übertrag schreibst du klein in die nächste Spalte.' ], weg: '3 + 8 = 11, schreibe 1, Übertrag 1; 7 + 5 + 1 = 13, schreibe 3, Übertrag 1; 4 + 2 + 1 = 7. Ergebnis 731.' },
-      { art: 'aufgabe', id: 'a14', titel: 'Term vereinfachen', frage: 'Fasse zusammen: 3 · x + 2 · x + 4.', form: 'term', soll: '5x+4', vor: 'T =', tipps: [ 'Fasse die x-Glieder zusammen.' ], weg: '3x + 2x = 5x, also 5x + 4.' },
+      { art: 'aufgabe', id: 'a14', titel: 'Term vereinfachen', frage: 'Fasse zusammen: 3 · x + 2 · x + 4.', form: 'term', soll: '5x+4', vor: 'T =',
+        fehler: [ { soll: '9x', text: 'Die 4 ist kein x-Glied – sie bleibt einzeln stehen.' }, { soll: '5x', text: 'Die x-Glieder stimmen, aber die 4 fehlt.' } ], tipps: [ 'Fasse die x-Glieder zusammen.' ], weg: '3x + 2x = 5x, also 5x + 4.' },
       { art: 'aufgabe', id: 'a15', titel: 'Fachbegriff', frage: 'Gib an, wie die Zahl unter dem Bruchstrich heißt.', form: 'text', soll: [ 'Nenner', 'der Nenner' ], tipps: [ 'Sie nennt, in wie viele Teile das Ganze geteilt ist.' ], weg: 'Nenner.' },
       { art: 'aufgabe', id: 'a16', titel: 'Stimmt das?', frage: 'Entscheide bei jeder Aussage.', form: 'wf',
         aussagen: [ { t: f(1, 2) + ' + ' + f(1, 2) + ' = 1', ok: true }, { t: f(1, 3) + ' + ' + f(1, 3) + ' = ' + f(2, 6), ok: false }, { t: 'Punkt- geht vor Strichrechnung.', ok: true } ],
@@ -3035,12 +3134,12 @@ var SEITE = {
         optionen: [ { t: f(2, 4), ok: true }, { t: f(3, 6), ok: true }, { t: f(2, 3) }, { t: f(4, 6) } ], tipps: [ 'Kürze jeden Bruch.' ], weg: f(2, 4) + ' und ' + f(3, 6) + '.' },
       { art: 'aufgabe', id: 'a18', titel: 'Memory', frage: 'Finde die Paare aus Aufgabe und Ergebnis.', form: 'memory', paare: [ [ '3 · 4', '12' ], [ '2 + 3 · 2', '8' ], [ '(2 + 3) · 2', '10' ] ] },
       { art: 'aufgabe', id: 'a19', titel: 'Fläche', frage: 'Berechne den Flächeninhalt eines Rechtecks mit 4 cm und 2,5 cm. Wähle die Einheit.', form: 'zahl', soll: 10,
-        einheit: { soll: 'cm²', liste: [ 'cm', 'cm²', 'm²', 'dm²' ] }, tipps: [ 'Länge mal Breite.' ], weg: '4 · 2,5 = 10, also 10 cm².' },
+        einheit: { soll: 'cm²', liste: [ 'cm', 'cm²', 'm²', 'dm²' ] }, fehler: [ { soll: 13, text: 'Das ist der Umfang (2 · 4 + 2 · 2,5 = 13). Für den Flächeninhalt rechnest du Länge mal Breite.' } ], tipps: [ 'Länge mal Breite.' ], weg: '4 · 2,5 = 10, also 10 cm².' },
       { art: 'aufgabe', id: 'a20', titel: 'Im Heft', frage: 'Berechne im Heft 2 · (3 + 4) − 5 und decke dann auf.', form: 'selbst', loesung: '2 · 7 − 5 = 14 − 5 = 9.' }
     ] },
     { id: 'k5', titel: 'Gruppen-Check', kurz: 'Gruppen-Check', sf: 'ea', art: 'gruppencheck', plan: 'p6', bloecke: [
-      { art: 'aufgabe', id: 'g1', frage: 'Berechne ' + f(2, 9) + ' + ' + f(5, 9) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 7, 9 ], tipps: [ 'Zähler addieren.' ], weg: f(7, 9) + '.' },
-      { art: 'aufgabe', id: 'g2', frage: 'Berechne 2 + 3 · 4.', form: 'zahl', soll: 14, tipps: [ 'Punkt vor Strich.' ], weg: '3 · 4 = 12; 2 + 12 = 14.' }
+      { art: 'aufgabe', id: 'g1', frage: 'Berechne ' + f(2, 9) + ' + ' + f(5, 9) + '.', form: 'zahl', eingabe: 'getrennt', soll: [ 7, 9 ], fehler: [ { soll: [ 7, 18 ], text: 'Du hast auch die Nenner addiert. Neuntel bleiben Neuntel.' } ], tipps: [ 'Zähler addieren.' ], weg: f(7, 9) + '.' },
+      { art: 'aufgabe', id: 'g2', frage: 'Berechne 2 + 3 · 4.', form: 'zahl', soll: 14, fehler: [ { soll: 20, text: 'Du hast von links nach rechts gerechnet (2 + 3 = 5, 5 · 4 = 20). Punkt vor Strich!' } ], tipps: [ 'Punkt vor Strich.' ], weg: '3 · 4 = 12; 2 + 12 = 14.' }
     ] },
     { id: 'k6', titel: 'Teampunkte', kurz: 'Teampunkte', sf: 'ga', art: 'teampunkte', plan: 'p7' },
     { id: 'k7', titel: 'Das steht am Ende im Heft', kurz: 'Hefteintrag', art: 'sicherung', plan: 'p8', bloecke: [
@@ -3060,7 +3159,7 @@ var SEITE = {
       { titel: 'Start: what happens when you add?', kurz: 'Start', bloecke: [
         { html: '<p>Mia eats ' + f(1, 8) + ' of a pizza, Ben eats ' + f(2, 8) + '.</p>' },
         { titel: 'Your guess', frage: 'Write down how much of the pizza they ate together, and why.', danach: 'The eighths are counted: 1 eighth and 2 eighths are 3 eighths.' },
-        { titel: 'Which calculation fits?', frage: 'Choose the calculation that matches the pizza.', tipps: [ 'Count the eighths: how many pieces are there together?', 'The pieces do not get smaller when you count them together.' ], weg: 'One eighth and two eighths are three eighths: ' + f(3, 8) + '.' }
+        { titel: 'Which calculation fits?', frage: 'Choose the calculation that matches the pizza.', fehler: [ { text: 'You added the denominators as well. The pieces are still eighths – only their number changes.' } ], tipps: [ 'Count the eighths: how many pieces are there together?', 'The pieces do not get smaller when you count them together.' ], weg: 'One eighth and two eighths are three eighths: ' + f(3, 8) + '.' }
       ] },
       { titel: 'Adding fractions with the same denominator', kurz: 'Adding', bloecke: [
         { html: 'On card 1 you saw that eighths and eighths can be counted.' },
@@ -3070,8 +3169,8 @@ var SEITE = {
           { html: '<p>Calculate ' + f(2, 9) + ' + ' + f(4, 9) + '.</p>', schritte: [ 'The denominators are the same: ninths.', 'Add the numerators: 2 + 4 = 6.', 'Result: ' + f(6, 9) + ' = ' + f(2, 3) + '.' ] },
           { liste: [ 'fraction discs: eighths and ninths', 'a sheet of paper as a base' ] },
           { titel: 'Fill the gaps', frage: 'Fill in the gaps.', text: f(3, 7) + ' + ' + f(2, 7) + ' = [[0]] sevenths. The denominator [[1]].',
-            felder: [ {}, { optionen: [ 'stays the same', 'is added', 'is halved' ], soll: 'stays the same' } ], tipps: [ 'Count the sevenths together.', 'Sevenths stay sevenths.' ], weg: '3 sevenths + 2 sevenths = 5 sevenths; the denominator stays the same.' },
-          { titel: 'Table', frage: 'Complete the table: each fraction plus ' + f(1, 5) + '.', kopf: [ 'Fraction', '+ ' + f(1, 5) + ' (numerator)' ], tipps: [ 'Only the numerator changes.' ], weg: '1 + 1 = 2, 2 + 1 = 3, 3 + 1 = 4.' }
+            felder: [ {}, { optionen: [ 'stays the same', 'is added', 'is halved' ], soll: 'stays the same' } ], fehler: [ { soll: 'is added', text: 'Then they would be fourteenths – the pieces would get smaller. The denominator only tells you how big the pieces are.' } ], tipps: [ 'Count the sevenths together.', 'Sevenths stay sevenths.' ], weg: '3 sevenths + 2 sevenths = 5 sevenths; the denominator stays the same.' },
+          { titel: 'Table', frage: 'Complete the table: each fraction plus ' + f(1, 5) + '.', kopf: [ 'Fraction', '+ ' + f(1, 5) + ' (numerator)' ], fehler: [ { text: 'You added the denominators. Only the new numerator goes in this column – fifths stay fifths.' } ], tipps: [ 'Only the numerator changes.' ], weg: '1 + 1 = 2, 2 + 1 = 3, 3 + 1 = 4.' }
         ] },
         { bloecke: [
           {},
@@ -3082,9 +3181,9 @@ var SEITE = {
         ] },
         { titel: 'Detour: I don’t understand why the denominator stays', bloecke: [
           { html: '<p>Imagine pieces: 3 seventh-pieces and 2 seventh-pieces are 5 seventh-pieces. The pieces stay the same size.</p>' },
-          { frage: 'Calculate ' + f(1, 4) + ' + ' + f(2, 4) + '.', tipps: [ 'Count the quarters.' ] }
+          { frage: 'Calculate ' + f(1, 4) + ' + ' + f(2, 4) + '.', fehler: [ { text: 'You added the denominators as well. Quarters stay quarters.' } ], tipps: [ 'Count the quarters.' ] }
         ] },
-        { titel: 'Shortcut: I can already do this', check: [ { frage: 'Calculate ' + f(4, 11) + ' + ' + f(5, 11) + '.', tipps: [ 'Add the numerators.' ] } ] },
+        { titel: 'Shortcut: I can already do this', check: [ { frage: 'Calculate ' + f(4, 11) + ' + ' + f(5, 11) + '.', fehler: [ { text: 'You added the denominators as well. Elevenths stay elevenths.' } ], tipps: [ 'Add the numerators.' ] } ] },
         { titel: 'Expert material: the rule of three', bloecke: [
           { titel: 'Apples', frage: '4 kg of apples cost €10. Calculate how much 6 kg cost.', tipps: [ 'Choose an in-between number from which you can easily get to 4 and to 6.', 'On the right you do the same as on the left.' ], weg: '4 kg ≙ €10 → (: 2) 2 kg ≙ €5 → (· 3) 6 kg ≙ €15.' }
         ] },
@@ -3099,20 +3198,24 @@ var SEITE = {
         { titel: 'Find the pieces', frage: 'Tap the pizza slices that together make ' + f(3, 8) + ' of the pizza – they are the darker ones.', punkte: [ { name: 'slice 1' }, { name: 'slice 2' }, { name: 'slice 3' }, { name: 'slice 4' } ], tipps: [ 'The dark slices are meant.' ], weg: 'The three dark slices at the top right.' },
         { titel: 'Construct', frage: 'Draw the line segment from P to Q with the set square.', soll: [ { name: 'segment PQ' } ], tipps: [ 'Place the edge of the set square on P and Q.' ], weg: 'Put the edge on P and Q and draw along it with the pen.' },
         { karten: [ { vorne: 'same denominator', hinten: 'fractions with the same number below the line' }, { vorne: 'numerator', hinten: 'the number above the fraction line' } ] },
-        { titel: '&#128269; Explore: how much of the pizza is coloured?', html: '<p>Change the numerator and watch the pizza.</p>' }
+        { titel: '&#128269; Explore: how much of the pizza is coloured?', html: '<p>Change the numerator and watch the pizza.</p>' },
+        { titel: '&#128269; Explore: expanding only divides more finely', html: '<p>Expand ' + f(3, 4) + ' and watch the coloured part.</p>' },
+        { titel: '&#128269; Explore: which fraction is bigger?', html: '<p>Set a fraction and compare it with ' + f(2, 3) + '.</p>' },
+        { html: '<p><span class="gr3">p %</span> of <span class="gr1">G</span> is <span class="gr2">W</span>: <span class="gr2">W</span> = <span class="gr1">G</span> · <span class="gr3">p %</span></p>' },
+        { titel: '&#128269; Explore: percent in the hundred square', html: '<p>Colour squares and read off: what percentage is it, and how much is that of €80?</p>' }
       ] },
       { titel: 'Calculating', kurz: 'Calculating', bloecke: [
         { titel: 'Calculation tree', frage: 'Fill in the intermediate results in the tree for 3 · 4 + 5.', tipps: [ 'Multiplication before addition: first 3 · 4.' ], weg: '3 · 4 = 12; 12 + 5 = 17.' },
         { titel: 'Written addition', frage: 'Add in columns: 473 + 258.', tipps: [ 'Start on the right with the ones: 3 + 8.', 'Write the carry small in the next column.' ], weg: '3 + 8 = 11, write 1, carry 1; 7 + 5 + 1 = 13, write 3, carry 1; 4 + 2 + 1 = 7. Result 731.' },
-        { titel: 'Simplify the term', frage: 'Simplify: 3 · x + 2 · x + 4.', tipps: [ 'Combine the x terms.' ], weg: '3x + 2x = 5x, so 5x + 4.' },
+        { titel: 'Simplify the term', frage: 'Simplify: 3 · x + 2 · x + 4.', fehler: [ { text: 'The 4 is not an x term – it stays on its own.' }, { text: 'The x terms are right, but the 4 is missing.' } ], tipps: [ 'Combine the x terms.' ], weg: '3x + 2x = 5x, so 5x + 4.' },
         { titel: 'Key word', frage: 'Give the name of the number below the fraction line.', soll: [ 'denominator', 'the denominator' ], tipps: [ 'It tells you into how many parts the whole is divided.' ], weg: 'denominator.' },
         { titel: 'True or false?', frage: 'Decide for every statement.', aussagen: [ {}, {}, { t: 'Multiplication comes before addition.' } ], tipps: [ 'Work out each statement.' ], weg: 'true, false (it is ' + f(2, 3) + '), true.' },
         { titel: 'More than one is right', frage: 'Choose all fractions that are equal to ' + f(1, 2) + '.', tipps: [ 'Simplify each fraction.' ], weg: f(2, 4) + ' and ' + f(3, 6) + '.' },
         { titel: 'Memory', frage: 'Find the pairs of task and result.' },
-        { titel: 'Area', frage: 'Calculate the area of a rectangle measuring 4 cm by 2.5 cm. Choose the unit.', tipps: [ 'Length times width.' ], weg: '4 · 2.5 = 10, so 10 cm².' },
+        { titel: 'Area', frage: 'Calculate the area of a rectangle measuring 4 cm by 2.5 cm. Choose the unit.', fehler: [ { text: 'That is the perimeter (2 · 4 + 2 · 2.5 = 13). For the area, multiply length by width.' } ], tipps: [ 'Length times width.' ], weg: '4 · 2.5 = 10, so 10 cm².' },
         { titel: 'In your book', frage: 'Work out 2 · (3 + 4) − 5 in your exercise book, then reveal the answer.', loesung: '2 · 7 − 5 = 14 − 5 = 9.' }
       ] },
-      { titel: 'Group check', kurz: 'Group check', bloecke: [ { frage: 'Calculate ' + f(2, 9) + ' + ' + f(5, 9) + '.', tipps: [ 'Add the numerators.' ] }, { frage: 'Calculate 2 + 3 · 4.', tipps: [ 'Multiplication before addition.' ] } ] },
+      { titel: 'Group check', kurz: 'Group check', bloecke: [ { frage: 'Calculate ' + f(2, 9) + ' + ' + f(5, 9) + '.', fehler: [ { text: 'You added the denominators as well. Ninths stay ninths.' } ], tipps: [ 'Add the numerators.' ] }, { frage: 'Calculate 2 + 3 · 4.', fehler: [ { text: 'You worked from left to right (2 + 3 = 5, 5 · 4 = 20). Multiplication comes first!' } ], tipps: [ 'Multiplication before addition.' ] } ] },
       { titel: 'Team points', kurz: 'Team points' },
       { titel: 'What goes in your book', kurz: 'Notes', bloecke: [
         { html: '<p><b>Adding fractions with the same denominator:</b> add the numerators, keep the denominator. Example: ' + f(2, 9) + ' + ' + f(4, 9) + ' = ' + f(6, 9) + ' = ' + f(2, 3) + '.</p><p><b>Order of operations:</b> brackets before multiplication before addition.</p>' }
@@ -3125,7 +3228,11 @@ var SEITE = {
 
 <script>
 /* ============================================================
-   BAUSTEIN: Seiten-Kern (v11, 17.12.2026) – unverändert übernehmen
+   BAUSTEIN: Seiten-Kern (v12, 18.12.2026) – unverändert übernehmen
+   v12: Rückmeldung auf typische Fehler – jede Aufgabe darf fehler:[{ soll, text }] tragen (zahl, term, text, luecken,
+        tabelle mit feld:Nummer, mc mit soll = Text der Option). Trifft die Eingabe einen Eintrag, steht dessen text statt
+        „Das stimmt noch nicht“. Blöcke 'hunderterfeld' und 'bruchstreifen' (bedienbare Modelle, nicht bewertet).
+        Farbcodierung von Fachgrößen: <span class="gr1">G</span> … gr4 (feste Farben, auch um \(…\)).
    v11: Zu-3-Satz – „Leeren und neu versuchen“ leert den Stand an Ort und Stelle. Vorher wurde ein neues Objekt angelegt,
         die Knöpfe und Felder schrieben aber weiter in das alte: Nach dem Leeren hieß es beim Prüfen immer
         „Wähle zuerst die Zwischenzahl“, obwohl sie gewählt war (nur Neuladen half).
@@ -3176,7 +3283,7 @@ var LK = (function(){
     if (/^-?\d+(\.\d+)?$/.test(t)) return { v:parseFloat(t), w:null, gek:true };
     return null;
   }
-  function sollWert(soll){ return Array.isArray(soll) ? soll[0] / soll[1] : +soll; }
+  function sollWert(soll){ if (typeof soll === 'string') { var z = liesZahl(soll); return z ? z.v : NaN; } return Array.isArray(soll) ? soll[0] / soll[1] : +soll; }
   function gleich(v, soll, tol){ var w = sollWert(soll); return Math.abs(v - w) <= (tol != null ? +tol : 1e-9 * Math.max(1, Math.abs(w))); }
 
   /* ---------- Zustand (TEIL 6): ein Status-Objekt, nur Daten, sessionStorage mit try/catch ---------- */
@@ -3390,6 +3497,80 @@ var LK = (function(){
     return e;
   };
 
+  /* v12: bedienbare Modelle (TEIL 7.9) – fertige Erkundungen auf Grundlage von 'demo', nicht bewertet.
+       { art:'hunderterfeld', id:'hf1', titel, html, start:25, grundwert:80 }
+         Regler färbt Kästchen; zeigt Anteil als Bruch (gekürzt), Dezimalzahl und Prozent. Mit grundwert: ganzes Feld
+         = Grundwert (blau umrandet), gefärbte Kästchen = Prozentwert (grün), Prozentsatz amber (Farbcodierung gr1–gr3).
+       { art:'bruchstreifen', id:'bs1', titel, html, zaehler:3, nenner:4, max:12, modus:'frei'|'erweitern', vergleich:[2,3] }
+         'frei': Regler für Zähler und Nenner. 'erweitern': fester Bruch, Regler „erweitern mit“ teilt nur feiner –
+         der gefärbte Teil bleibt gleich lang. vergleich:[Z, N] zeichnet einen festen zweiten Streifen darunter. */
+  function bruchHtml(z, n){ return '<span class="frac"><span>' + z + '</span><span>' + n + '</span></span>'; }
+  BLOECKE.hunderterfeld = function(b, c){
+    var G = b.grundwert != null ? +b.grundwert : null;
+    return BLOECKE.demo({ id:b.id || neueId('hf'), titel:b.titel || '&#128269; ' + T('Hunderterfeld', null, 'Hundred square'), html:b.html, bau:function(api){
+      var F = api.farben, svg = api.svg(220, 220), steuer = api.steuer(), felder = [];
+      svg.classList.add('lk-modell');
+      for (var i = 0; i < 100; i++) felder.push(svg.appendChild(api.s('rect', { x:10 + (i % 10) * 20, y:10 + Math.floor(i / 10) * 20, width:20, height:20, fill:'#fff', stroke:F.linie, 'stroke-width':1 })));
+      svg.appendChild(api.s('rect', { x:10, y:10, width:200, height:200, fill:'none', stroke:G != null ? F.blau : F.ink, 'stroke-width':G != null ? 4 : 2 }));
+      svg.appendChild(api.s('line', { x1:110, y1:10, x2:110, y2:210, stroke:F.ink, 'stroke-width':1.5 }));
+      svg.appendChild(api.s('line', { x1:10, y1:110, x2:210, y2:110, stroke:F.ink, 'stroke-width':1.5 }));
+      var text = api.el('div', 'lk-modell-text');
+      function zeig(n){
+        n = Math.max(0, Math.min(100, Math.round(n)));
+        felder.forEach(function(r, i){ r.setAttribute('fill', i < n ? (G != null ? F.gruen : F.blau) : '#fff'); });
+        var g = ggt(n, 100), h = '<p>' + n + T(' von 100 Kästchen', null, ' of 100 squares') + ' = ' + bruchHtml(n, 100);
+        if (g > 1 && n) h += ' = ' + bruchHtml(n / g, 100 / g);
+        h += ' = ' + zahlText(n / 100) + ' = <span class="gr3">' + n + ' %</span></p>';
+        if (G != null) h += '<p><span class="gr3">' + n + ' %</span> ' + T('von', null, 'of') + ' <span class="gr1">' + zahlText(G) + '</span> = <span class="gr2">' + zahlText(G * n / 100) + '</span></p>' +
+          '<p class="lk-legende"><span class="gr1">' + T('Grundwert', null, 'base value') + '</span> · <span class="gr2">' + T('Prozentwert', null, 'percentage value') + '</span> · <span class="gr3">' + T('Prozentsatz', null, 'percentage') + '</span></p>';
+        text.innerHTML = h;
+      }
+      var start = b.start != null ? b.start : 25;
+      api.regler({ name:'n', label:T('Gefärbte Kästchen', null, 'Coloured squares'), min:0, max:100, schritt:1, start:start, ziel:steuer, aendern:zeig });
+      steuer.appendChild(text); zeig(api.wert('n', start));
+    } }, c);
+  };
+  BLOECKE.bruchstreifen = function(b, c){
+    var Z0 = b.zaehler != null ? +b.zaehler : 3, N0 = b.nenner != null ? +b.nenner : 4, MAX = +b.max || 12, ERW = b.modus === 'erweitern';
+    return BLOECKE.demo({ id:b.id || neueId('bs'), titel:b.titel || '&#128269; ' + T('Bruchstreifen', null, 'Fraction strip'), html:b.html, bau:function(api){
+      var F = api.farben, V = Array.isArray(b.vergleich) ? b.vergleich : null, hoch = V ? 150 : 80;
+      var svg = api.svg(420, hoch), steuer = api.steuer(), g1 = api.s('g'), g2 = api.s('g');
+      svg.classList.add('lk-modell'); svg.appendChild(g1); svg.appendChild(g2);
+      var text = api.el('div', 'lk-modell-text');
+      function streifen(g, y, z, n, farbe, fein){
+        while (g.firstChild) g.removeChild(g.firstChild);
+        var w = 400 / n;
+        for (var i = 0; i < n; i++) g.appendChild(api.s('rect', { x:10 + i * w, y:y, width:w, height:50, fill:i < z ? farbe : '#fff', stroke:F.ink, 'stroke-width':fein && i % fein ? 0.8 : 2 }));
+        g.appendChild(api.s('rect', { x:10, y:y, width:400, height:50, fill:'none', stroke:F.ink, 'stroke-width':2.5 }));
+      }
+      var rz = null, rn = null;
+      function zeig(){
+        var z, n, k = 1;
+        if (ERW) { k = Math.max(1, Math.round(api.wert('k', 1))); z = Z0 * k; n = N0 * k; }
+        else { n = Math.max(1, Math.round(api.wert('n', N0))); z = Math.min(n, Math.max(0, Math.round(api.wert('z', Z0)))); if (rz) { rz.el.max = n; if (+rz.el.value > n) { rz.el.value = n; rz.el.dispatchEvent(new Event('input')); return; } } }
+        streifen(g1, 15, z, n, F.blau, ERW && k > 1 ? k : 0);
+        var h = '<p>' + bruchHtml(z, n);
+        if (ERW && k > 1) h = '<p>' + bruchHtml(Z0, N0) + ' = ' + bruchHtml(Z0 + ' · ' + k, N0 + ' · ' + k) + ' = ' + bruchHtml(z, n);
+        else if (!ERW && z && ggt(z, n) > 1) h += ' = ' + bruchHtml(z / ggt(z, n), n / ggt(z, n));
+        var q = z / n * 1000;
+        h += (Math.abs(q - Math.round(q)) > 1e-9 ? ' ≈ ' : ' = ') + zahlText(Math.round(q) / 1000) + '</p>';
+        if (V) {
+          streifen(g2, 85, V[0], V[1], F.orange, 0);
+          var a = z * V[1], bb = V[0] * n;
+          h += '<p>' + bruchHtml(z, n) + (a === bb ? ' = ' : a < bb ? ' &lt; ' : ' &gt; ') + bruchHtml(V[0], V[1]) + '</p>';
+        }
+        if (ERW) h += '<p>' + T('Der gefärbte Teil bleibt gleich groß – er ist nur feiner eingeteilt.', null, 'The coloured part stays the same size – it is just divided more finely.') + '</p>';
+        text.innerHTML = h;
+      }
+      if (ERW) api.regler({ name:'k', label:T('Erweitern mit', null, 'Expand by'), min:1, max:Math.max(2, Math.floor(MAX / N0)), schritt:1, start:1, ziel:steuer, aendern:zeig });
+      else {
+        rn = api.regler({ name:'n', label:T('Nenner (Teile)', null, 'Denominator (parts)'), min:1, max:MAX, schritt:1, start:N0, ziel:steuer, aendern:zeig });
+        rz = api.regler({ name:'z', label:T('Zähler (gefärbt)', null, 'Numerator (coloured)'), min:0, max:MAX, schritt:1, start:Z0, ziel:steuer, aendern:zeig });
+      }
+      steuer.appendChild(text); zeig();
+    } }, c);
+  };
+
   BLOECKE.aufgabe = function(b, c){ return aufgabe(b, c); };
 
   /* ================================================================
@@ -3457,6 +3638,13 @@ var LK = (function(){
   }
   function nachAenderung(A, neu){ try { HAKEN.nachPruefen(A, neu); } catch (e) {} fertigZeig(); }
   function fbSetze(A, klasse, html){ A.fb.className = 'fb ' + klasse; A.fb.innerHTML = html; tex(A.fb); }
+  /* v12: typischer Fehler – erster Eintrag aus cfg.fehler, den die Eingabe trifft (Form braucht trifft(A, e)) */
+  function fehlerText(A){
+    var l = A.cfg.fehler;
+    if (!Array.isArray(l) || !A.F.trifft) return null;
+    for (var i = 0; i < l.length; i++) { var e = l[i]; try { if (e && e.text && A.F.trifft(A, e)) return e.text; } catch (x) {} }
+    return null;
+  }
   function pruefe(A, neu){
     if (A.gesperrt) return;
     var F = A.F;
@@ -3468,9 +3656,10 @@ var LK = (function(){
     A.st.g = true; A.st.ok = !!r.ok;
     if (r.ok) { fbSetze(A, 'ok', '&#10004; ' + (r.g > 1 ? T('Alles richtig!', null, 'All correct!') : T('Richtig!', null, 'Correct!')) + (r.lob || A.cfg.lob ? ' ' + (r.lob || A.cfg.lob) : '')); A.bl.classList.remove('zeig'); }
     else {
-      var t = '&#10007; ' + (r.g > 1 ? r.r + T(' von ', null, ' of ') + r.g + T(' richtig. ', null, ' correct. ') : T('Das stimmt noch nicht. ', null, 'Not quite right yet. '));
-      t += r.hinweis || A.cfg.hinweis || T('Schau dir die Tipps an und versuche es noch einmal.', 'Sehen Sie sich die Tipps an und versuchen Sie es noch einmal.', 'Look at the hints and try again.');
-      fbSetze(A, 'bad', t); A.bl.classList.add('zeig');
+      var ft = fehlerText(A);
+      var t = '&#10007; ' + (r.g > 1 ? r.r + T(' von ', null, ' of ') + r.g + T(' richtig. ', null, ' correct. ') : (ft ? '' : T('Das stimmt noch nicht. ', null, 'Not quite right yet. ')));
+      t += ft || r.hinweis || A.cfg.hinweis || T('Schau dir die Tipps an und versuche es noch einmal.', 'Sehen Sie sich die Tipps an und versuchen Sie es noch einmal.', 'Look at the hints and try again.');
+      fbSetze(A, ft ? 'bad fb-fehler' : 'bad', t); A.bl.classList.add('zeig');
     }
     tippZeig(A);
     if (neu && erster && A.ctx.check && window.GC) { try { GC.melde(A.id, !!r.ok); } catch (e) {} }
@@ -3531,17 +3720,17 @@ var LK = (function(){
       s.addEventListener('change', beiAenderung);
       o.wert = function(){ return s.value; }; o.setze = function(v){ s.value = v || ''; };
       o.leer = function(){ return !s.value; };
-      o.pruefe = function(){ return s.value !== '' && f.optionen[+s.value] === f.soll; };
+      o.pruefe = function(w){ return s.value !== '' && f.optionen[+s.value] === (w === undefined ? f.soll : w); };
     } else if (f.eingabe === 'getrennt' || f.eingabe === 'gemischt' || f.eingabe === 'formel') {
       var h = el('span', 'lk-ft'); o.e = h; o.felder = [];
       o.fd = FT.feld(h, { art:f.eingabe === 'getrennt' ? 'bruch' : f.eingabe === 'gemischt' ? 'gem' : 'frei', label:label, aendern:beiAenderung, tasten:f.tasten });
       o.wert = function(){ return o.fd.zustand(); }; o.setze = function(v){ if (v) o.fd.setze(v); else o.fd.leeren(); };
       o.leer = function(){ return o.fd.leer(); };
       o.sperreFt = function(an){ o.fd.sperre(an); };
-      o.pruefe = function(){
+      o.pruefe = function(w){                            /* v12: w = anderer Vergleichswert (fehler), ohne Kürzen-Prüfung */
         var p = o.fd.zahl(); if (!p) return false;
-        if (!gleich(p.w[0] / p.w[1], f.soll, f.tol)) return false;
-        return f.gekuerzt ? !!p.gek : true;
+        if (!gleich(p.w[0] / p.w[1], w === undefined ? f.soll : w, f.tol)) return false;
+        return f.gekuerzt && w === undefined ? !!p.gek : true;
       };
     } else {
       var i = feld(A, { zahl:art === 'zahl', label:label, cls:f.breite === 'breit' ? 'lk-breit' : f.breite === 'kurz' ? 'lk-kurz' : '' });
@@ -3549,9 +3738,10 @@ var LK = (function(){
       i.addEventListener('input', beiAenderung);
       o.wert = function(){ return i.value; }; o.setze = function(v){ i.value = v == null ? '' : v; };
       o.leer = function(){ return !i.value.trim(); };
-      o.pruefe = function(){
-        if (art === 'zahl') { var z = liesZahl(i.value); return !!z && gleich(z.v, f.soll, f.tol); }
-        return textGleich(i.value, f.soll, f.gross);
+      o.pruefe = function(w){
+        if (w === undefined) w = f.soll;
+        if (art === 'zahl') { var z = liesZahl(i.value); return !!z && gleich(z.v, w, f.tol); }
+        return textGleich(i.value, w, f.gross);
       };
     }
     o.sperre = function(an){ sperreFelder(o.felder, an); if (o.sperreFt) o.sperreFt(an); };
@@ -3596,6 +3786,7 @@ var LK = (function(){
       else if (!zOk && A.cfg.gekuerzt && A.f.fd) { var p = A.f.fd.zahl(); if (p && gleich(p.w[0] / p.w[1], A.cfg.soll)) h = T('Der Wert stimmt – kürze noch vollständig.', 'Der Wert stimmt – kürzen Sie noch vollständig.', 'The value is right – now simplify it fully.'); }
       return { ok:zOk && eOk, r:(zOk ? 1 : 0) + (eOk ? 1 : 0), g:A.ein ? 2 : 1, hinweis:h };
     },
+    trifft:function(A, e){ return A.f.pruefe(e.soll); },
     sperre:function(A, an){ A.f.sperre(an); if (A.ein) sperreFelder([A.ein], an); },
     zeige:function(A, r){ A.f.markiere(r ? A.f.pruefe() : null); if (A.ein) markiere(A.ein, r ? einheitOk(A) : null); },
     leere:function(A){ A.f.setze(null); if (A.ein) A.ein.value = ''; A.st.a = null; A.st.e = null; }
@@ -3617,6 +3808,7 @@ var LK = (function(){
       if (ok && !form) return { ok:false, r:0, g:1, hinweis:A.cfg.formHinweis || T('Der Term ist gleichwertig, hat aber noch nicht die verlangte Form.', null, 'The term is equivalent, but not yet in the required form.') };
       return { ok:ok, r:ok ? 1 : 0, g:1 };
     },
+    trifft:function(A, e){ return FT.gleichwertig(A.fd.linear(), String(e.soll)); },
     sperre:function(A, an){ A.fd.sperre(an); },
     leere:function(A){ A.fd.leeren(); A.st.a = null; }
   };
@@ -3631,10 +3823,16 @@ var LK = (function(){
     },
     fehlt:function(A){ return A.f.leer() ? T('Schreibe zuerst deine Antwort.', 'Schreiben Sie zuerst Ihre Antwort.', 'Write your answer first.') : null; },
     pruefe:function(A){ var ok = A.f.pruefe(); return { ok:ok, r:ok ? 1 : 0, g:1 }; },
+    trifft:function(A, e){ return A.f.pruefe(e.soll); },
     sperre:function(A, an){ A.f.sperre(an); },
     zeige:function(A, r){ A.f.markiere(r ? A.f.pruefe() : null); },
     leere:function(A){ A.f.setze(''); A.st.a = null; }
   };
+  /* v12: typischer Fehler in Lücken/Tabelle – feld:Nummer (ab 0, in Lesereihenfolge) oder irgendein falsches Feld */
+  function feldTrifft(A, e){
+    if (typeof e.feld === 'number') { var o = A.fs[e.feld]; return !!o && !o.pruefe() && o.pruefe(e.soll); }
+    return A.fs.some(function(o){ return o && !o.pruefe() && o.pruefe(e.soll); });
+  }
   /* luecken – Text mit Lücken [[0]], [[1]] …; felder:[{ soll, art:'zahl'|'text'|'auswahl', optionen, tol, eingabe }] */
   FORMEN.luecken = {
     bau:function(A){
@@ -3653,6 +3851,7 @@ var LK = (function(){
     },
     fehlt:function(A){ return A.fs.some(function(o){ return o && o.leer(); }) ? T('Fülle zuerst alle Lücken aus.', 'Füllen Sie zuerst alle Lücken aus.', 'Fill in all the gaps first.') : null; },
     pruefe:function(A){ var r = 0; A.fs.forEach(function(o){ if (o.pruefe()) r++; }); return { ok:r === A.fs.length, r:r, g:A.fs.length }; },
+    trifft:feldTrifft,
     sperre:function(A, an){ A.fs.forEach(function(o){ o.sperre(an); }); },
     zeige:function(A, r){ A.fs.forEach(function(o){ o.markiere(r ? o.pruefe() : null); }); },
     leere:function(A){ A.fs.forEach(function(o){ o.setze(null); }); A.st.a = []; }
@@ -3860,6 +4059,7 @@ var LK = (function(){
       w.appendChild(t); A.koerper.appendChild(w);
     },
     fehlt:FORMEN.luecken.fehlt, pruefe:FORMEN.luecken.pruefe, sperre:FORMEN.luecken.sperre, zeige:FORMEN.luecken.zeige,
+    trifft:feldTrifft,
     leere:function(A){ A.fs.forEach(function(o){ o.setze(null); }); A.st.a = {}; }
   };
   /* mc / mehrfach – optionen:[{ t:'…', ok:true }, { t:'…' }]; einmal gemischt (4.3), Reihenfolge bleibt im Zustand */
@@ -3895,6 +4095,7 @@ var LK = (function(){
         if (!mehr) return { ok:ok, r:ok ? 1 : 0, g:1 };
         return { ok:ok, r:r, g:g, hinweis:ok ? null : T('Prüfe jede Antwort einzeln: Stimmt sie oder nicht?', 'Prüfen Sie jede Antwort einzeln: Stimmt sie oder nicht?', 'Check every answer on its own: is it true or not?') };
       },
+      trifft:function(A, e){ return !mehr && A.st.a.length === 1 && A.cfg.optionen[A.st.a[0]].t === e.soll; },   /* v12: soll = Text der Option */
       sperre:function(A, an){ A.knoepfe.forEach(function(b){ b.setAttribute('aria-disabled', an ? 'true' : 'false'); }); },
       zeige:function(A, r){
         A.knoepfe.forEach(function(b){
@@ -4365,6 +4566,7 @@ var LK = (function(){
       w.insertBefore(s, w.firstChild); hl.appendChild(w); A.koerper.appendChild(hl);
     },
     fehlt:FORMEN.luecken.fehlt, pruefe:FORMEN.luecken.pruefe, sperre:FORMEN.luecken.sperre, zeige:FORMEN.luecken.zeige,
+    trifft:feldTrifft,
     leere:function(A){ A.fs.forEach(function(o){ o.setze(null); }); A.st.a = {}; }
   };
   /* netz – Würfelnetze auf Kästchen (v4): bauen:true → 6 Felder antippen, faltbar? (ohneReihe4:true → keine gerade

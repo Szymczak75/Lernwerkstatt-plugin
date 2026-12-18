@@ -137,7 +137,51 @@
     svg: { fontCache: 'global' }
   };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script>
+/* =============================================================================
+   BAUSTEIN: MathJax-Lader  (v1, 18.12.2026)
+   Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_mathjax_lader.html).
+   Ersetzt in den Vorlagen das feste Laden von tex-svg.js (script-Element mit src). Steht direkt nach der
+   MathJax-Konfiguration (MathJax = { tex:{ inlineMath … } }) im <head>, UNVERÄNDERT übernehmen.
+   MathJax wird nur geladen, wenn die Seite eine Formel enthält: \( … \), \[ … \], $$ … $$ oder $ … $
+   im sichtbaren Text – beim Laden und in allem, was die Engine später einhängt (Karten, Tipps,
+   Rückmeldungen). Seiten ohne Formeln (Bio, viele Storys) laden nichts aus dem Netz und laufen offline.
+   Fehlt das Netz, greift wie bisher die MathJax-Notfall-Anzeige.
+   ========================================================================== */
+(function(){
+  var URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js', geladen = false, beob = null;
+  var FORMEL = /\\\(|\\\[|\$\$|\$[^$\s][^$\n]*\$/;
+  function laden(){
+    if (geladen) return; geladen = true;
+    if (beob) { try { beob.disconnect(); } catch (e) {} }
+    var s = document.createElement('script'); s.src = URL; s.async = true; s.id = 'MathJax-script';
+    document.head.appendChild(s);
+  }
+  function hatFormel(wurzel){
+    if (!wurzel) return false;
+    if (wurzel.nodeType === 3) return FORMEL.test(wurzel.nodeValue);
+    if (wurzel.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|TEXTAREA)$/.test(wurzel.nodeName)) return false;
+    var lauf = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, { acceptNode:function(n){
+      var e = n.parentNode; return e && /^(SCRIPT|STYLE|TEXTAREA)$/.test(e.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    var n; while ((n = lauf.nextNode())) if (FORMEL.test(n.nodeValue)) return true;
+    return false;
+  }
+  window.mathJaxLaden = laden;
+  function start(){
+    if (hatFormel(document.body)) { laden(); return; }
+    if (!window.MutationObserver) return;
+    beob = new MutationObserver(function(liste){
+      for (var i = 0; i < liste.length && !geladen; i++) {
+        var m = liste[i];
+        if (m.type === 'characterData' ? hatFormel(m.target) : Array.prototype.some.call(m.addedNodes, hatFormel)) laden();
+      }
+    });
+    beob.observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ============ ENDE BAUSTEIN MathJax-Lader ============ */
+</script>
 <style>
 /* ===== BAUSTEIN-CSS: Rückblick Klassenarbeit (v6, 22.11.2026) – unverändert übernehmen ===== */
 :root{

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- =====================================================================
-     BAUSTEIN: Story (_story)  v28.4, 14.12.2026
+     BAUSTEIN: Story (_story)  v29, 18.12.2026
      Escape Room, Adventskalender, Detektivgeschichte oder freie Story: eine Geschichte
      in mehreren Karten, jede Karte endet mit einem Rätsel.
      Richtig → weiter zur nächsten Karte (mit Codewort zum späteren Wiedereinstieg).
@@ -165,6 +165,10 @@
         Schieberegler ('regler') schrieben Dezimalzahlen immer mit Komma – auch in der englischen Fassung („1,5“, „Set: 1,6 m“).
         Jetzt mit Dezimalpunkt, wenn die Seite englisch angezeigt wird UND die Story eine englische Fassung (STORY.en) hat;
         ohne STORY.en bleibt das Komma, weil die Rätseltexte dann deutsch sind. Abwärtskompatibel, Datenblock unverändert.
+     v29 (Infotext und Offline, 18.12.2026, Wartung nach dem didaktischen Vergleich): karte.info (und umwege[].info) –
+        aufklappbarer Kurztext „📖 Kurz erklärt“ zwischen Geschichte und Rätsel für schwächere Gruppen (Titel:
+        STORY.infoTitel); bleibt nach dem Prüfen offen. MathJax lädt nur, wenn die Story eine Formel enthält
+        (Baustein MathJax-Lader) – Storys ohne Formeln laufen offline. Abwärtskompatibel, Datenblock unverändert.
      ===================================================================== -->
 <html lang="de">
 <head>
@@ -274,9 +278,53 @@
     svg: { fontCache: 'global' }
   };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script>
+/* =============================================================================
+   BAUSTEIN: MathJax-Lader  (v1, 18.12.2026)
+   Gepflegt im Wartungs-Projekt (_wartung/allgemein/baustein_mathjax_lader.html).
+   Ersetzt in den Vorlagen das feste Laden von tex-svg.js (script-Element mit src). Steht direkt nach der
+   MathJax-Konfiguration (MathJax = { tex:{ inlineMath … } }) im <head>, UNVERÄNDERT übernehmen.
+   MathJax wird nur geladen, wenn die Seite eine Formel enthält: \( … \), \[ … \], $$ … $$ oder $ … $
+   im sichtbaren Text – beim Laden und in allem, was die Engine später einhängt (Karten, Tipps,
+   Rückmeldungen). Seiten ohne Formeln (Bio, viele Storys) laden nichts aus dem Netz und laufen offline.
+   Fehlt das Netz, greift wie bisher die MathJax-Notfall-Anzeige.
+   ========================================================================== */
+(function(){
+  var URL = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js', geladen = false, beob = null;
+  var FORMEL = /\\\(|\\\[|\$\$|\$[^$\s][^$\n]*\$/;
+  function laden(){
+    if (geladen) return; geladen = true;
+    if (beob) { try { beob.disconnect(); } catch (e) {} }
+    var s = document.createElement('script'); s.src = URL; s.async = true; s.id = 'MathJax-script';
+    document.head.appendChild(s);
+  }
+  function hatFormel(wurzel){
+    if (!wurzel) return false;
+    if (wurzel.nodeType === 3) return FORMEL.test(wurzel.nodeValue);
+    if (wurzel.nodeType !== 1 || /^(SCRIPT|STYLE|TEMPLATE|TEXTAREA)$/.test(wurzel.nodeName)) return false;
+    var lauf = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, { acceptNode:function(n){
+      var e = n.parentNode; return e && /^(SCRIPT|STYLE|TEXTAREA)$/.test(e.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    var n; while ((n = lauf.nextNode())) if (FORMEL.test(n.nodeValue)) return true;
+    return false;
+  }
+  window.mathJaxLaden = laden;
+  function start(){
+    if (hatFormel(document.body)) { laden(); return; }
+    if (!window.MutationObserver) return;
+    beob = new MutationObserver(function(liste){
+      for (var i = 0; i < liste.length && !geladen; i++) {
+        var m = liste[i];
+        if (m.type === 'characterData' ? hatFormel(m.target) : Array.prototype.some.call(m.addedNodes, hatFormel)) laden();
+      }
+    });
+    beob.observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* ============ ENDE BAUSTEIN MathJax-Lader ============ */
+</script>
 <style>
-/* ===== BAUSTEIN-CSS: Story (v28.4, 14.12.2026) – unverändert übernehmen ===== */
+/* ===== BAUSTEIN-CSS: Story (v29, 18.12.2026) – unverändert übernehmen ===== */
 :root{
   --ink:#22303f; --card:#ffffff; --green:#1e7d32; --red:#c1272d;
   --amber:#b8860b; --amber-light:#fdf3d9; --amber-dark:#96690a;
@@ -323,6 +371,10 @@ main{max-width:860px;margin:0 auto;padding:1rem .75rem 2rem;}
   padding:.8rem 1rem;margin:.8rem 0;}
 .geschichte p:first-child{margin-top:0;}
 .geschichte p:last-child{margin-bottom:0;}
+/* v29: aufklappbarer Infotext vor dem Rätsel */
+details.st-info{border:2px solid var(--amber);background:var(--amber-light);border-radius:.6rem;padding:.1rem 1rem;margin:.8rem 0;}
+details.st-info summary{cursor:pointer;font-weight:700;color:var(--amber-dark);min-height:44px;display:flex;align-items:center;}
+details.st-info[open]{padding-bottom:.7rem;}
 .raetsel{border:2px solid var(--blue);border-radius:.8rem;padding:.9rem 1rem;margin:.9rem 0;background:#fff;}
 .raetsel h3::before{content:"🧩 ";}
 /* v9: falsch gelöstes Rätsel bleibt sichtbar; Umweg deutlich angekündigt und abgesetzt */
@@ -2384,6 +2436,9 @@ function w(wort, de, sprich){
      titel       Kartentitel
      ab          optional: eigener Freischalttag 'JJJJ-MM-TT'
      geschichte  Erzähltext vor dem Rätsel
+     info        optional (v29): kurzer Sachtext, aufklappbar „📖 Kurz erklärt“ zwischen Geschichte und Rätsel –
+                 trägt schwächere Gruppen (TEIL 2.11); verrät die Lösung nicht. Auch je Umweg: umwege[].info.
+                 Überschrift für alle Karten: STORY.infoTitel
      raetsel     Haupträtsel (Format unten)
      umwege[]    GENAU ZWEI: { geschichte: 'Abzweig der Geschichte', raetsel: { … } }
                  – dieselbe Kompetenz wie das Haupträtsel, andere Zahlen, gern etwas leichter
@@ -2567,7 +2622,7 @@ function w(wort, de, sprich){
                     „🇩🇪 Auf Deutsch anzeigen“ (und zurück); die Wahl übersteht das Neuladen
    STORY.en         v26, Pflicht bei neuen Storys außer in Sprachfächern: englische Fassung aller Texte. Gleicher
                     Aufbau wie STORY, aber NUR Texte: titel, untertitel, intro, ende, erwischt, wegTitel, partyText
-                    und je Karte (in derselben Reihenfolge) titel, geschichte, geschafft, erwischt, raetsel { frage,
+                    und je Karte (in derselben Reihenfolge) titel, geschichte, info, geschafft, erwischt, raetsel { frage,
                     tipps, weg, optionen: [{ t }], … } und umwege: [{ geschichte, raetsel: { … } }, { … }].
                     Objekte werden Feld für Feld übernommen, Listen mit Objekten Eintrag für Eintrag (optionen: nur
                     t angeben, ok bleibt aus STORY), Listen ohne Objekte (tipps, soll) werden ganz ersetzt.
@@ -2660,6 +2715,8 @@ var STORY = {
     geschichte: '<p>In der Lebkuchenmühle duftet es nach Zimt. Oma Frieda backt – und Lumi entdeckt das zweite Stück '
               + 'der Liste: Es klemmt in der großen Mehldose! Doch die Dose hat ein Zahlenschloss. '
               + '„Das öffnet sich nur, wenn du mir sagst, wie viel Mehl heute im Teig ist“, lacht Oma Frieda.</p>',
+    info: '<p>Brüche mit verschiedenen Nennern addiert man, indem man sie zuerst <b>gleichnamig</b> macht: Beide Brüche '
+        + 'bekommen denselben Nenner (zum Beispiel das kleinste gemeinsame Vielfache der Nenner). Dann addiert man die Zähler.</p>',
     raetsel: { frage: 'Oma Frieda nimmt ' + f(1,4) + ' kg Weizenmehl und ' + f(2,3) + ' kg Dinkelmehl. '
                     + 'Berechne, wie viel Kilogramm Mehl das zusammen sind. Gib das Ergebnis vollständig gekürzt an.',
                kk: 'K6-3', art: 'bruch', eingabe: 'formel', soll: [11,12],
@@ -2721,7 +2778,7 @@ var STORY = {
 
 <script>
 /* ============================================================
-   BAUSTEIN: Story-Engine (v28.4, 14.12.2026) – unverändert übernehmen
+   BAUSTEIN: Story-Engine (v29, 18.12.2026) – unverändert übernehmen
    Baut aus dem Objekt STORY: Startkarte (Einleitung, Anleitung, Zeitraum, Einstieg per
    Codewort) → je Karte Geschichte + Rätsel → Endkarte mit Auswertung.
    Ablauf einer Karte:  Haupträtsel richtig → geschafft (direkter Weg).
@@ -6184,6 +6241,18 @@ function zeigeStart(){
 function anyFertig(){ for (var i = 0; i < K.length; i++) if (fertig(i)) return true; return false; }
 function naechste(){ for (var i = 0; i < K.length; i++) if (!fertig(i)) return 'k' + i; return 'ende'; }
 
+/* v29: aufklappbarer Kurztext vor dem Rätsel (karte.info, umwege[].info); offen bleibt offen (z.info[s]) */
+function infoKasten(b, html, z, s){
+  if (!html) return;
+  var d = document.createElement('details'); d.className = 'st-info';
+  z.info = z.info || {};
+  if (z.info[s]) d.open = true;
+  d.appendChild(neu('summary', '', '📖 ' + (STORY.infoTitel || LS('Kurz erklärt', 'In short'))));
+  d.appendChild(neu('div', '', html));
+  d.addEventListener('toggle', function(){ z.info[s] = d.open ? 1 : 0; sichern(); if (d.open) setzeFormel(d); });
+  b.appendChild(d);
+}
+
 /* ---------- Eine Story-Karte ---------- */
 function zeigeKarteInhalt(i){
   var k = K[i], c = $('karte-k' + i); c.innerHTML = '';
@@ -6197,6 +6266,7 @@ function zeigeKarteInhalt(i){
   if (grund && !fertig(i)) { b.appendChild(neu('div', 'gesperrt-box', '🔒 ' + grund)); return; }
   var z = zk(i);
   b.appendChild(neu('div', 'geschichte', k.geschichte));
+  infoKasten(b, k.info, z, 0);   /* v29 */
   if (z.st === 'code') {
     b.appendChild(neu('div', 'geschafft', '<p>✅ ' + LS('Per Codewort freigeschaltet.', 'Unlocked with a code word.') + '</p>' + k.geschafft));
     abschluss(b, i); return;
@@ -6208,6 +6278,7 @@ function zeigeKarteInhalt(i){
         + T('Das Rätsel oben war nicht richtig und ist jetzt gesperrt. Über diesen Umweg kommst du weiter.',
             'Das Rätsel oben war nicht richtig und ist jetzt gesperrt. Über diesen Umweg kommen Sie weiter.', 'The puzzle above was not right and is now locked. This detour takes you on.') + '</span>'));
       b.appendChild(neu('div', 'geschichte', k.umwege[s - 1].geschichte));
+      infoKasten(b, k.umwege[s - 1].info, z, s);   /* v29 */
     }
     b.appendChild(raetselBlock(i, s));   /* v9: auch falsch gelöste Rätsel bleiben vollständig stehen */
   }

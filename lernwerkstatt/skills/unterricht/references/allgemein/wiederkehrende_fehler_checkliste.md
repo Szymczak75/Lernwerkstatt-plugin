@@ -83,7 +83,9 @@ Sattes Grün/Rot mit weißer Schrift statt Pastell? Verrät die Rückmeldung nic
 Lösung? Ist der Tipp-/Musterlösungs-Block vor dem ersten Prüfen `display:none` (Langtext: vor „Ich bin fertig“)? Nehmen die
 gestuften Tipps die Rechnung nicht vorweg? Gibt es nach einem Fehler einen Leeren-Button –
 bleibt keine Aufgabe dauerhaft gesperrt? Verrät kein Beispiel, kein Platzhalter und kein
-Kontrollbild die Lösung (die vier Varianten, Teil 2 Nr. 14)?
+Kontrollbild die Lösung (die vier Varianten, Teil 2 Nr. 14)? Hat jede Rechenaufgabe 1–2 typische Fehler mit
+gezielter Rückmeldung (`fehler:[{ soll, text }]`, in `_sfs` `<div class="fehler">`), die den Denkfehler benennt,
+ohne die Lösung zu verraten (Anweisung 5.7, `TYPFEHLER`)?
 
 **6. Formeln & Rendering**
 Wird Feedback mit Formeln per `innerHTML` **plus** `MathJax.typesetPromise()` gesetzt (nie
@@ -99,7 +101,10 @@ Ist jede Grafik ein eigenes SVG, angesprochen über den Kind-Selektor (`.kos > s
 Achse und Pfeilspitzen? Wird konstruiert (Lot, Spiegelbild, Zirkel): zeichnen die SuS selbst im
 Zeichenfeld aus `baustein_zeichenfeld.html` (Anweisung ANHANG A.2) – mit `speicher`-Schlüssel je
 Aufgabe, ohne Soll-Element im Hintergrund, Musterkonstruktion erst nach dem Prüfen? Werden keine externen Dateien referenziert, die neben der HTML gar
-nicht existieren?
+nicht existieren? **Fehlt ein naheliegendes Bild oder Modell?** Graph bei Steigung und Funktionen, Organe und
+Abläufe in Bio, Bruch als Streifen, Prozent im Hunderterfeld – möglichst bedienbar (`hunderterfeld`,
+`bruchstreifen`, `demo`; Anweisung 7.9). Mathe: Sind Fachgrößen wie G, W, p % überall in derselben Farbe
+(`gr1`–`gr4`, Anweisung 7.10)?
 
 **8. Layout & Abschluss**
 Bei 768px kein horizontales Scrollen, keine Überläufe? Zusätzlich einmal bei etwa 390px
@@ -167,6 +172,15 @@ außerhalb des Mathe-Modus und erscheinen als Text.
 
 **13. Feedback per `textContent`** statt `innerHTML` + `MathJax.typesetPromise` – Formeln
 bleiben ungerendert.
+
+**13a. Nur „falsch“ statt gezielter Rückmeldung** (didaktischer Vergleich 18.12.2026): Seiten aus Plug-in und
+Werkstatt sagten bei einem typischen Fehler (Nenner addiert, G und W vertauscht, Exponent nicht verringert) nur
+„Das stimmt noch nicht“; ein Chat ohne Vorgaben erkannte den Fehler und erklärte ihn. Seitdem je Rechenaufgabe
+1–2 `fehler`-Einträge (Anweisung 5.7, `pruefe.py` `TYPFEHLER`).
+
+**13b. Thema ohne Abbildung** (didaktischer Vergleich 18.12.2026): Steigung ohne Graph, Verdauung ohne Bild des
+Verdauungssystems, Brüche nur als Zahlen. Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die Seite
+(Anweisung 7.9).
 
 ### Aus der GeoGebra-Reihe (September 2026) – gilt für alle Projekte
 
@@ -328,7 +342,14 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
   **Schreibwerkstatt `_sw`** aus `baustein_schreibwerkstatt.html` (TEIL 2.17). Prüfen: `pruefe.py` ohne
   `LT`/`SW`/`SWENGINE`; Erwartungshorizont fachlich genau (≥ 2 prüfbare Punkte), Musterlösung in Schülersprache
   und Anrede der Seite; Musterlösung erst nach „Ich bin fertig“; Aufgabe fragt nichts Persönliches; einmal
-  durchspielen: schreiben, fertig, Prompt kopieren, eine KI-Antwort einfügen, Korrektur und PDF ansehen.
+  durchspielen: schreiben, fertig, Musterlösung ansehen; nur mit gewünschter KI-Korrektur auch Prompt kopieren,
+  eine KI-Antwort einfügen, Korrektur und PDF ansehen.
+- **KI-Korrektur ohne Auftrag eingebaut** (18.12.2026, Genetik Kl. 10, ES 3): Claude hat zu einer selbst
+  vorgeschlagenen Schreibaufgabe eine KI-Korrektur eingebaut und sie in Seite und Planungs-Docx erwähnt. Niemand
+  hatte danach gefragt. Seitdem: **KI-Korrektur nie ungefragt** (Lernseiten-Anweisung TEIL 0 Nr. 47, TEIL 4.8).
+  Prüfen: Steht in irgendeinem `langtext` `korrektur` nicht auf `false` (`pruefe.py`-Hinweis `LTKI`), muss die
+  Lehrkraft das in diesem Chat ausdrücklich verlangt haben (oder es ist eine `_sw`). Sonst: `korrektur:false`, und
+  in Aufgabentext, Ablaufplan und Docx kommen weder KI noch Prompt vor.
 
 ---
 

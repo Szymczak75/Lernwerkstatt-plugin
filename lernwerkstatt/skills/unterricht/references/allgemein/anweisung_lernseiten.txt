@@ -15,6 +15,7 @@ wenn nur ein einzelner Bug gemeldet wurde.
 **Bei Mathematik immer mitlesen:** `kernkompetenzen.md` im Projektwissen – die Kompetenzen,
 die die Kinder am Ende jeder Jahrgangsstufe sicher können sollen (TEIL 2.9).
 
+
 **Kollegen-Fassung (Lernwerkstatt):** Diese Anweisung stammt aus einer Sammlung mit eigener Website.
 Wo sie von Repo, Branch, Pull Request, Veröffentlichen, Website, Startseite/Hub (`dino_hub.html`),
 Ablageordnern (`spiele/`, `mathe/klasse07/…`), Werkstatt-Pfaden (`_wartung/…`), Nachrüst-Skripten,
@@ -186,7 +187,10 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Doppelstunden als Expedition: Basislager plus eine Seite je Gegend, Stufen zum Freischalten,
     Fortschritts-Code statt Server. Immer aus `story_lernwelt/baustein_lernwelt.html` (Engine unverändert),
     nur das Basislager auf der Startseite, alle anderen Seiten mit `hubignore`. Vor dem Bau
-    gibt es einen eigenen Plan (Gegenden, Stufen, Bit-Reihenfolge). `pruefe.py`: `LW`.
+    gibt es einen eigenen Plan (Gegenden, Stufen, Bit-Reihenfolge, **Szenario**). Seit 18.12.2026 (Engine v2.3.1)
+    wählt `WELT.szenario` die Optik: Expedition (Standard), Inselstamm, Burg, Sonnensystem oder Urwaldvögel –
+    Begriffe, Icons, Orte und Akzent kommen aus der Vorlage, einzelne Abweichungen gehen über
+    `szenario:{ vorlage, woerter, icons, orte, farbe }`; der Aufbau bleibt gleich. `pruefe.py`: `LW`, `LWSZENARIO`.
 43. **Prompts für andere KIs nur im Chat, nie in einer Datei (seit 10.12.2026, alle Projekte).**
     Prompts für andere KIs (Bilder, Videos, Musik, Texte, z. B. Gemini) schreibe ich nie in eine
     Datei – weder ins Repo noch in eine Seite, ein Dokument oder einen Plan. Ich gebe sie immer
@@ -214,15 +218,28 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Engine. Sie nutzt denselben Seiten-Kern wie der Lernseiten-Baukasten. **Nie nachbauen**, nie die Engine
     ändern. Bestandsübungen werden beim Überarbeiten überführt. `pruefe.py`: `UEENGINE`, `UE`, `UEALT`,
     `UEBAU`, `KERNGLEICH`.
-47. **Längere Schülertexte → Langtext mit KI-Korrektur (TEIL 4.8, seit 15.12.2026).** Sollen die SuS einen
+47. **Längere Schülertexte → Langtext (TEIL 4.8, seit 15.12.2026).** Sollen die SuS einen
     längeren Text schreiben (erklären, beschreiben, begründen, erörtern …), ist das **immer** die Form
-    `langtext` aus `baustein_langtext.html` – nie ein selbst gebautes Textfeld. Jede Langtext-Aufgabe hat einen
-    **Erwartungshorizont** (mindestens 2 Punkte) und eine **Musterlösung** in Schülersprache. „Ich bin fertig“
+    `langtext` aus `baustein_langtext.html` – nie ein selbst gebautes Textfeld. **KI-Korrektur nie ungefragt (seit
+    18.12.2026):** Außerhalb einer Schreibwerkstatt baut Claude eine KI-Korrektur nur ein, wenn die Lehrkraft sie
+    ausdrücklich verlangt. Hält Claude sie für sinnvoll, fragt Claude vorher nach. Das gilt auch, wenn Claude selbst
+    eine Schreibaufgabe vorschlägt. Erst nach einem klaren Ja wird gebaut. Ohne Ja: `korrektur:false`. Dann gibt es
+    keinen Prompt, kein Antwortfeld und keinen Hinweis auf KI in Aufgabentext, Plan oder Planungs-Docx. Ein
+    Selbstcheck kommt ebenfalls nur auf Wunsch. Eine Schreibwerkstatt hat weiterhin immer KI-Korrektur. Jede Langtext-Aufgabe hat eine **Musterlösung** in Schülersprache; mit KI-Korrektur
+    außerdem einen **Erwartungshorizont** (mindestens 2 Punkte). „Ich bin fertig“
     (unter der Mindestlänge erst nach einem Hinweis: „Trotzdem fertig“) gibt Musterlösung und KI-Korrektur frei; der Prompt für die KI und die markierte
     Korrektur samt PDF kommen aus dem Baustein. **Eine ganze Seite nur mit Schreibaufgaben → `_sw`
     (Schreibwerkstatt, TEIL 2.17)**, immer aus `baustein_schreibwerkstatt.html`. Bei Aufgaben im
     Sachzusammenhang vorher fragen: **streng oder wohlwollend** (4.8, seit 16.12.2026). `pruefe.py`: `LT`, `LTALT`,
-    `SW`, `SWENGINE`, `SWALT`.
+    `LTKI`, `SW`, `SWENGINE`, `SWALT`.
+48. **Rückmeldung auf typische Fehler (TEIL 5.7, seit 18.12.2026).** Jede Rechenaufgabe bekommt 1–2 typische Fehler
+    mit gezielter Rückmeldung: im Baukasten `fehler:[{ soll, text }]`, in `_sfs` ein verborgenes
+    `<div class="fehler" data-soll="…">`. Trifft die Eingabe, steht dieser Text statt „Das stimmt noch nicht“.
+    Die Rückmeldung benennt den Denkfehler, verrät aber nicht die richtige Lösung (5.2). `pruefe.py`: `TYPFEHLER`.
+49. **Fachliche Abbildungen und Modelle gehören auf die Seite (TEIL 7.9, seit 18.12.2026).** Wo das Thema ein Bild
+    oder Modell nahelegt (Graph bei Steigung und Funktionen, Organe und Abläufe in Bio, Bruch als Streifen,
+    Prozent im Hunderterfeld), steht es auf der Seite – möglichst bedienbar (`hunderterfeld`, `bruchstreifen`,
+    `demo`). Fachgrößen in Mathe mit festen Farben (`gr1`–`gr4`, TEIL 7.10).
 
 ---
 
@@ -353,6 +370,24 @@ Hilfe auf jeder Seite gleich aussieht.
 **Schritt für Schritt (`_sfs`)**, **Story (`_story`)** und **Schreibwerkstatt (`_sw`)** nutzen das
 Übungs-Schema (blau), **Klassenarbeit** das Test-Schema, **Bonus** das Erarbeitungs-Schema.
 
+**Lernwelt-Szenarien (`_lw`, seit 18.12.2026, Engine v2.3.1):** Eine Lernwelt nutzt das Erarbeitungs-Schema. Ihr
+Szenario (TEIL 2.14) färbt **nur die Lernwelt-Elemente** in einem eigenen Akzent: Kopf (`.lw-kopf`, `h1`), Erzähltext
+(`.lw-erzaehl`), Stufen-Reiter (`.lw-tabs`), Ort-Überschriften (`.lw-ortkopf`) sowie Karte und Wegweiser im Basislager.
+Dafür hat die Engine eigene Variablen `--lw-akz`, `--lw-akz-dunkel`, `--lw-akz-hell`. Knöpfe, Karten, Tipps,
+Merkkästen und Rückmeldungen bleiben im Erarbeitungs-Orange (`--orange` wird nie ausgetauscht). Nur diese festen
+Farben, Kontrast ≥ 4,5 : 1 (weiße Schrift auf `--lw-akz`, `--lw-akz-dunkel` auf `--lw-akz-hell`); einzige Ausnahme ist
+das bisherige Orange der Expedition (3,3 : 1 – bleibt, damit die bestehenden Lernwelten gleich aussehen). Die Regeln
+stehen im Engine-CSS; die Seite setzt keine eigenen.
+```
+           --lw-akz  -dunkel  -hell
+orange     #c97a2e  #a5611e  #fbeee0   /* expedition (Standard) */
+tuerkis    #1d7f7e  #135f5e  #ddf1f0   /* inselstamm      4,8 : 1 */
+bordeaux   #a8384b  #7f2536  #f8e4e8   /* burg            6,3 : 1 */
+nachtblau  #3d4f9e  #2a3878  #e7eaf7   /* sonnensystem    7,5 : 1 */
+oliv       #6a7a1c  #4e5b12  #eff2da   /* urwaldvoegel    4,8 : 1 */
+violett    #7a4fa8  #5a3684  #f0e8f8   /* nur über szenario.farbe  6,0 : 1 */
+```
+
 **Roter Textmarker für Korrekturen (seit 15.12.2026):** `#f7c6c9` hinterlegt Fehler im Schülertext auf
 Korrekturblättern (Langtext 4.8, EXAM-Auswertung); die Verbesserung steht grün (`--green`) dahinter. Nur dafür.
 
@@ -474,6 +509,867 @@ nur, wenn ausdrücklich eine Erarbeitung gemeint ist, die etwas schrittweise *er
 dafür bleibt das Format „Schritt-für-Schritt aufdecken" innerhalb einer Lernseite (4.2).
 Gilt nicht für GeoGebra-Bedienungsseiten (ANHANG B): Dort beschreibt „Schritt für Schritt"
 nur die Bedienung.
+
+**Wie – immer aus dem Baustein:** `baustein_schritt_fuer_schritt.html` (Projektwissen) ist
+eine vollständige Vorlage. Datei übernehmen und **nur** die mit `ANPASSEN` markierten Teile
+ersetzen. BAUSTEIN-CSS, die **Schritt-für-Schritt-Engine**, die MathJax-Notfall-Anzeige und
+die Navigationsleiste bleiben unverändert. Die Engine erzeugt selbst: Anleitungsbox,
+„Habe ich im Heft notiert", „Lösung aufdecken", Sterne-Raster, Reflexion, Fragen-Knopf mit
+Hinweisfenster, Prüfen/Leeren/gestufte Hilfe der Wiederholung und die ganze Auswertung.
+Pro Schritt wird nur geschrieben:
+
+```html
+<div class="schritt" data-step="a1s2" data-titel="Bedingungen aufstellen">
+  <h3><span class="snr">2</span>Bedingungen aufstellen</h3>
+  <div class="heft"><p>📝 <b>Im Heft:</b> Auftrag …</p></div>
+  <div class="loesung">vollständige Lösung dieses Schritts</div>
+</div>
+```
+
+**Pflichtregeln:**
+- Dateiname `thema_sfs.html`, `typ="Schritt für Schritt"`, Übungs-Farbschema (blau).
+- Aufbau: Aufgabenkarte(n) → **Wiederholungskarte** (vorletzte, mit Niveaustufen,
+  wie 2.4) → **Auswertungskarte** (letzte, `data-auswertung`, Inhalt von der Engine).
+- Jeder Schritt hat **genau einen** Heft-Auftrag und **eine** Lösung; `data-step` ist auf
+  der Seite eindeutig. Die Schritte selbst sind einstufig (2.3, geführte Karten).
+- Die Lösung eines Schritts ist hier ausdrücklich erlaubt – sie erscheint erst nach
+  „Habe ich im Heft notiert" und dient der Selbstkontrolle. **Der Heft-Auftrag** verrät
+  dagegen nie etwas: Er nennt weder das Ergebnis des eigenen noch das eines früheren
+  Schritts („setze deine erste Ableitung aus Schritt 1 gleich null", nicht „löse
+  \(3x^2-6x=0\)") – sonst ist der frühere Schritt verraten (3.5, 5.2).
+- Wiederholung mit Brüchen oder Termen (ab Engine v3): statt `input.in` ein
+  `<span class="ftfeld" …>` mit getrennten Feldern oder Formeltool (4.7).
+- **Typische Fehler (Engine v6, seit 18.12.2026, TEIL 5.7):** Jede Rechenaufgabe der Wiederholung bekommt 1–2
+  verborgene Einträge direkt in der `.task`: `<div class="fehler" data-soll="7">gezielte Rückmeldung</div>`
+  (Zahl bzw. gleichwertiger Term bei Formeltool-Termfeldern; `data-feld="0"` = nur dieses Feld) bzw. bei MC
+  `<div class="fehler" data-opt="2">…</div>` (Nummer der Option im HTML, ab 1). Zweisprachig mit `data-sp`.
+- **Bewertungsraster (Engine v6):** Die fünf Kriterien stehen einmal oben in der Anleitungsbox; je Schritt
+  zeigt die Engine nur die Sterne (Raster aufklappbar). Nichts davon im Seitentext wiederholen.
+- Alternative Lösungswege (z. B. hinreichende Bedingung per Vorzeichenwechsel oder per
+  zweiter Ableitung): beide Schritte mit gleichem `data-wahl="…"`, davor ein `.weg`-Kasten
+  „wähle einen der beiden Wege". Gezählt wird der besser bewertete Weg.
+- Anrede über `<body data-anrede="du">` (Sek I) bzw. `"sie"` (Oberstufe) – alle
+  Engine-Texte folgen automatisch; der eigene Seitentext muss dazu passen (3.7).
+- **Zweisprachig (Engine v4, seit 11.12.2026, TEIL 3.9):** Die Vorlage trägt den Sprach-Baustein;
+  ist Englisch gewählt, spricht die Engine Englisch. Eigene Texte als `data-sp`-Paare, englische Namen
+  für die Auswertung in `data-titel-en` (Schritt, Aufgabe) und `data-kurz-en` (Karte), dazu `titel-en`.
+  Nur auf Wunsch (TEIL 0 Nr. 44): sonst nur deutsche Texte schreiben (eigene Texte ohne `data-sp`); die
+  Vorlage bleibt unverändert, `lw_einstellungen.py` stellt die Seite auf Deutsch.
+- **Niveaustufen (Engine v5, seit 12.12.2026):** Keine Stufe vorausgewählt (`.nvbtn`/`.stufe`
+  ohne `active`); die Engine setzt den Hinweis „👇 Wähle die Schwierigkeitsstufe.“ selbst (2.3).
+- Zustand (notiert, aufgedeckt, Sterne, Fragen, Wiederholung, Stufe, Karte) speichert
+  die Engine nach TEIL 6; bei geändertem Aufbau einer veröffentlichten Seite
+  `data-version` am `<body>` erhöhen.
+- Oberstufe: `.op-tags` unter jedem Aufgabentitel (3.2); gilt ein Schritt mit anderem
+  Hilfsmittel, bekommt er eine eigene `.op-tags`-Zeile.
+
+
+## 2.8 Rückblick Klassenarbeit (`_rbka`) – Nacharbeit statt Berichtigung
+Die SuS bekommen ihre Klassenarbeit zurück. Statt einer Berichtigung arbeiten sie jede
+Teilaufgabe, in der sie Fehler hatten, auf der Seite nach: Sie sehen den vollständigen
+Lösungsweg der KA-Aufgabe und rechnen danach **zwei ähnliche Aufgaben** mit Rückmeldung.
+Referenz ist `mathe/klasse06/rechnen/gemischt_brueche_dezimalzahlen/bruch_dezimal_rbka.html`.
+
+**Wann:** Die Lehrkraft lädt eine Klassenarbeit hoch (docx/pdf) und bittet um einen Rückblick
+bzw. eine Nacharbeit. Ohne weitere Angaben wird **jede** Teilaufgabe der KA umgesetzt.
+Vorbereitung **vor** einer Arbeit ist keine `_rbka`-, sondern eine `_kavb`-Seite (TEIL 9).
+
+**Wie – immer aus dem Baustein:** `baustein_rueckblick_klassenarbeit.html` übernehmen und **nur** den
+Block `ANPASSEN: Daten der Klassenarbeit` sowie die Meta-Tags ersetzen. BAUSTEIN-CSS,
+Schreibhilfen (`f`, `g`, `m`), Rückblick-KA-Engine, MathJax-Notfall-Anzeige und
+Navigationsleiste bleiben unverändert. Die Engine erzeugt selbst:
+1. **„Meine Fehler"** (erste Karte): alle Teilaufgaben der KA als Antipp-Knöpfe, nach Aufgaben
+   gruppiert. Die SuS tippen an, wo sie Punkte verloren haben; nur diese Karten erscheinen als
+   Reiter.
+2. **Eine Karte je Teilaufgabe** (`1a`, `1b` …): Originalaufgabe → vollständiger Lösungsweg
+   (offen sichtbar – die Arbeit ist bewertet) → typischer Fehler → „Jetzt du": genau zwei
+   ähnliche Aufgaben, je mit Prüfen, Leeren, zwei Tipps und dem Lösungsweg als letzter
+   Hilfestufe.
+3. **„Meine Korrektur"** (letzte Karte): Stand aller gewählten Teilaufgaben; geschafft, wenn
+   beide ähnlichen Aufgaben richtig sind. Die SuS zeigen diese Karte der Lehrkraft.
+
+4. **„🧠 Fit bleiben"** (vorletzte Karte, ab Engine v4): Kernkompetenz-Aufgaben aus
+   `KA.kern` (2.9) – für **alle** SuS sichtbar, unabhängig von der Auswahl auf der Startkarte.
+   „Meine Korrektur" zählt sie mit.
+
+Keine Wiederholungskarte, keine Niveaustufen, kein Weiter-Knopf: Die ganze Seite ist
+Wiederholung, die Differenzierung entsteht durch die Auswahl auf der Startkarte. Die Rolle
+der Wiederholungskarte übernimmt „Fit bleiben".
+
+**Pflichtregeln für den Datenblock:**
+- Dateiname `thema_rbka.html`, `typ="Rückblick KA"`, Übungs-Farbschema (2.2).
+- **Kartentitel beschreiben den Rechentyp** („Bruch mal Kehrbruch", „Mit Nullen
+  weiterteilen", „Prozentanteil rückwärts") – nie nur „Aufgabe 1b". Der Reiter zeigt
+  `1b · Bruch mal Kehrbruch`.
+- Teilaufgaben-Nummern genau wie in der KA; `term` gibt die Teilaufgabe wörtlich wieder. Bei
+  Sachaufgaben steht der gemeinsame Sachtext in `kontext`, ein kurzer `knopf`-Text beschriftet
+  den Knopf auf der Startkarte.
+- Die ähnlichen Aufgaben üben **denselben Rechentyp und dieselbe Falle** wie die KA-Aufgabe
+  (gemischte Zahl bleibt gemischte Zahl, Periode bleibt Periode) – mit anderen Zahlen und nie
+  mit demselben Ergebnis wie die KA-Aufgabe.
+- Ab Engine v6 je Übung `eingabe: 'getrennt' | 'gemischt' | 'formel'` (Rückfrage 4.7; ohne
+  Angabe einfaches Textfeld – bei Bruchrechnung Klasse 5–10 deshalb immer angeben) und Antwortart `term` (`soll: '5x-8'`, optional `ohne: ['(']`,
+  `formHinweis`), immer mit Formeltool.
+- `art`: `bruch` (Wert + vollständig gekürzt), `zahl` (Wert in beliebiger Form),
+  `groesse` (Zahl + Einheit im Dropdown, 4.5) oder `zeichen` (Vergleichszeichen <, >, = aus
+  einem Dropdown, `soll: '<'`). Bei Zahlen ist `soll` das exakte Ergebnis als
+  `[Zähler, Nenner]`; **negative Ergebnisse** bekommen das Minus in den Zähler
+  (−2,6 → `[-13,5]`). Die Engine akzeptiert Dezimalzahl, Bruch, gemischte Zahl und Periode
+  gleichwertig (4.6), jeweils auch mit −, - oder in Klammern, und meldet gezielt: nicht
+  gekürzt, Komma verrutscht, Vorzeichen falsch, falscher Bruch umgedreht, gerundet statt
+  exakt, Einheit passt nicht. Kommt irgendwo ein negativer `soll`-Wert vor, zeigt die Seite
+  **überall** die Texttastatur (die iPad-Zifferntastatur hat kein Minus, und die Tastatur darf
+  das Vorzeichen nicht verraten).
+- Eigene Grafiken im Datenblock (z. B. eine Zahlengerade) sind erlaubt: als Hilfsfunktion
+  **im** Datenblock, die ein SVG mit `role="img"` und `aria-label` erzeugt, Farben aus 2.2,
+  Achsen/Einteilung wie in der KA (7.3).
+- Tipps nach 5.2: Tipp 1 = Idee, Tipp 2 = Vorgehen, beide ohne Zwischenergebnis; erst die
+  dritte Stufe „Lösungsweg" nennt das Ergebnis.
+- Baut eine Teilaufgabe auf einer früheren auf (z. B. 6c auf 6a), bekommt sie `stand`
+  („Wo wir gerade stehen", 3.5).
+- **Jeder `soll`-Wert wird vor der Abgabe nachgerechnet** (Python `fractions`), und die
+  fertige Seite wird einmal so durchgeklickt, dass jede Übung mit ihrer richtigen Antwort
+  „Richtig" zeigt.
+- Oberstufe: `.op-tags` gehören dann in die `term`-Zeile bzw. den Auftrag (3.2).
+- **`KA.kern`** (Pflicht bei neuen Seiten): **2 bis 4** Kernkompetenzen, je ein Eintrag
+  `{ kk: 'K6-1', name: 'Brüche kürzen', merke: 'kurze Erinnerung an das Vorgehen', ueb: [ … ] }`
+  mit **einer oder zwei** Aufgaben im selben Format wie oben (`frage`, `art`, `soll`, zwei
+  `tipps`, `weg`). Auswahl: Kernkompetenzen, die in der Klassenarbeit gebraucht wurden oder
+  im nächsten Thema gebraucht werden (2.9). `merke` erinnert an das Vorgehen, ohne eine der
+  Aufgaben vorzurechnen (5.2). Die Kürzel stehen auch im Meta-Tag `kernkompetenzen`.
+
+**Oberstufe (ab Engine v5):** `<body data-anrede="sie" data-version="1">` – alle Engine-Texte
+werden gesiezt (3.7), der Datenblock ebenso. Die Hilfsmittel-/Lösungsart-Kennzeichnung (3.2)
+steht als `<span class="op-tags"><span class="op-tag">…</span>…</span>` am Anfang von `term`;
+dann braucht jede Teilaufgabe einen `knopf`, sonst landen die Kennzeichnungen auf der Startkarte.
+
+**Parallelkurse (ab Engine v5):** Schreiben zwei Kurse dieselbe Arbeit mit anderen Zahlen bzw.
+Sachaufgaben, entsteht **eine** Seite mit Kurswahl auf der Startkarte:
+- `KA.kurse = ['9', '11']` (Kursnamen wie von der Lehrkraft angegeben). Ohne Wahl zeigt die Seite
+  nur die Kurswahl; ein Wechsel löscht den Bearbeitungsstand.
+- Unterschiede im Datenblock mit `jeKurs({'9': …, '11': …})` (Auftrag, Sachtext, `term`, `weg`,
+  `fehler`, Abbildungen). Die ähnlichen Aufgaben (`ueb`) sind für beide Kurse gleich und dürfen
+  mit **keinem** der beiden KA-Ergebnisse übereinstimmen.
+- Gibt es eine Teilaufgabe nur in einem Kurs: `kurs: '11'`. Verschiebt sich dadurch die
+  Nummerierung, bekommt die Teilaufgabe die Nummer des einen Kurses als `id` und die des anderen
+  in `idKurs: {'9': '6e'}` – jede `id` bleibt im Datenblock eindeutig.
+- Referenz: `mathe/klasseEF/analysis/potenzfunktionen/klausur1_ef_funktionen_rbka.html`.
+
+**Debugging:** Ein inhaltlicher Fehler (falscher `soll`-Wert, verratender Tipp) wird nur im
+Datenblock der betroffenen Seite korrigiert. Ein Fehler in CSS oder Engine wird per Pull
+Request (TEIL 0 Nr. 26) im Baustein
+behoben (Versionsnummer in beiden Kopfkommentaren **und** `RBKA_VERSION` in `pruefe.py`
+erhöhen) und danach in alle `_rbka`-Seiten übertragen.
+
+## 2.9 Kernkompetenzen (Mathematik, Pflicht seit 12.11.2026)
+`kernkompetenzen.md` (Projektwissen) listet je Jahrgang die Kompetenzen, die die Kinder am
+Ende der Jahrgangsstufe sicher können sollen – mit Kürzel (`K6-3`). Sie werden auf drei Wegen
+**verstärkt wiederholt**:
+
+**Abfrage vor dem Bau (seit 29.11.2026).** Vor jeder neuen Seite wird gefragt – in jedem Fach,
+auch in Mathematik:
+- **Ja** – die Regeln unten gelten vollständig (Mindestanzahlen, Wiederholungskarte, `kk`).
+- **Nein** – keine Kernkompetenzen; Meta-Tag `<meta name="kernkompetenzen" content="keine">`.
+- **Ja, aber nur wo sie sinnvoll gut passen** – nur dort, wo eine Aufgabe sie natürlich
+  verlangt, ohne Mindestanzahl; Meta-Tag `content="passend: K6-2, K8-1"`.
+Ohne Antwort gilt in Mathematik „Ja“, in allen anderen Fächern „Nein“.
+**Kollegen-Fassung:** Gilt nur mit eigener `kernkompetenzen.md` im Projekt. Ohne Liste: nicht fragen,
+„Nein“, Meta-Tag `content="keine"`.
+**Andere Fächer (z. B. Biologie):** Mathe-Kernkompetenzen dürfen den fachlichen Inhalt nie
+schwächen. Kein Rätsel und keine Aufgabe wird für eine Rechnung umgebaut, wenn das Fachliche
+darunter leidet; im Zweifel fällt die Kernkompetenz weg.
+
+**1. In den normalen Aufgaben mitbenutzen.** Jede Übung, jeder Wissenstest und jede
+`_sfs`-Seite enthält **mindestens eine Aufgabe**, in der eine passende Kernkompetenz als
+Rechenschritt gebraucht wird – nicht als Fremdkörper, sondern weil die Aufgabe sie natürlich
+verlangt. Beispiele: Steigung als Bruch kürzen (K6-1) bei linearen Funktionen; Ergebnis in
+Prozent angeben (K6-2, K7-5) in einer Wahrscheinlichkeitsaufgabe; Gleichung umformen (K7-8)
+beim Schnittpunkt; Flächeninhalt (K5-7, K8-14) in einer Strahlensatz-Sachaufgabe; negative
+Zahlen (K7-1/K7-2) beim Einsetzen in Funktionsterme.
+- Gut geeignet sind die Stufen **Fortgeschritten** und **Profi** und Sachaufgaben. Die Stufe
+  Grundlagen darf beim neuen Thema bleiben.
+- Auf Lernseiten (Erarbeitung) empfohlen, wo das Beispiel es hergibt – kein Pflichtteil.
+- Der Lösungsweg bzw. die Musterlösung zeigt den Kernkompetenz-Schritt ausdrücklich, ein
+  Tipp darf an ihn erinnern („Kürze den Bruch – wie in Klasse 6"), ohne ihn vorzurechnen
+  (5.2).
+
+**2. Wiederholungskarte.** Bevorzugt eine Kernkompetenz (2.4), am besten eine, die das
+aktuelle Thema braucht oder die im nächsten Thema gebraucht wird. Niveaustufen wie bisher.
+
+**3. Rückblicke.**
+- `_rb` (Themenwiederholung) und `_kavb` (KA-Vorbereitung): Die Wiederholungskarte heißt
+  „Wiederholung · Kernkompetenzen" und mischt **mindestens drei** Kernkompetenzen aus
+  früheren Jahrgängen (keine GeoGebra-Ausnahme). Bei `_kavb` bevorzugt die, die in der
+  anstehenden Arbeit als Rechenschritt gebraucht werden.
+- `_rbka` (Nacharbeit): Karte „🧠 Fit bleiben" aus `KA.kern` (2.8).
+- `_story`: Die Kernkompetenzen stecken in den Rätseln – bei „Ja“ mindestens ein Drittel der
+  Haupträtsel, mindestens zwei (2.11); bei „nur wo sie gut passen“ ohne Mindestanzahl.
+- **Jahresrückblick:** Auf Wunsch eine `_rb`-Seite „Kernkompetenzen Klasse X" über die ganze
+  Liste eines Jahrgangs – je Themenblock eine Karte, dann Wiederholung und Auswertung.
+
+**Welche Kürzel:** frühere Jahrgänge, im laufenden Jahr nur schon behandelte Themen,
+Oberstufe alle aus Klasse 5–10, nie ein späterer Jahrgang. Schwerpunkt auf den direkt
+vorangegangenen Jahrgängen; über eine Reihe möglichst viele verschiedene Kürzel. Für
+Klasse 9 gibt es noch keine eigene Liste: Klasse-9-Seiten wiederholen K5–K8, Klasse-10-Seiten
+ebenso (dazu bereits behandelte K10-Themen).
+
+**Nachweis:** Meta-Tag `kernkompetenzen` mit allen auf der Seite genutzten Kürzeln (3.4).
+`pruefe.py` meldet ein fehlendes Tag als Hinweis und Kürzel aus späteren Jahrgängen als
+FEHLER.
+
+**Beim Debuggen:** Fehlt einer bestehenden Seite das Tag, wird nachgesehen, welche
+Kernkompetenzen sie schon nutzt, und das Tag gesetzt. Lässt sich mit wenig Eingriff eine
+Kernkompetenz sinnvoll ergänzen (Zahlen einer Profi-Aufgabe, Wiederholungskarte mit einem
+beliebigen Altthema), wird sie eingebaut und in der Änderungsliste genannt. Funktionierende
+Teile werden dafür nicht umgebaut.
+
+## 2.10 Sozialformen und Gruppenarbeit auf Lernseiten (Pflicht seit 13.11.2026)
+
+**Rückfragen beim Erstellen (TEIL 0 Nr. 29).** Vor jeder neuen Lernseite fragt Claude –
+gebündelt in einer Frage-Runde, nicht auf der Seite selbst:
+1. **Grundform:** Einzelarbeit (EA), Partnerarbeit (PA) oder Gruppenarbeit (GA)?
+2. **Bei GA: Methode** (eine oder mehrere, je Karte verschieden möglich):
+
+| Methode | So wird sie auf der Seite umgesetzt |
+|---|---|
+| Gruppenpuzzle | Stammgruppe verteilt Buchstaben A–F nach Gruppengröße; Expertenkarte mit Buchstaben-Wahl und Erklär-Auftrag; zurück in die Stammgruppe; Los „Wer stellt vor?" (nie der Experte). |
+| Expertenrunde | Jede Gruppe wird Experte für **ein** Thema und stellt es der Klasse vor; Thema per Wahl oder Los; Vortrags-Checkliste. |
+| Think–Pair–Share | Drei getrennte Phasen mit Phasen-Uhr (Think allein, Pair zu zweit, Share in der Gruppe). **Pair bei ungerader Gruppengröße (seit 02.12.2026):** Die Pair-Phase beginnt mit dem Kasten „Wer arbeitet mit wem?“, der je Gruppengröße (Body-Klasse `gr-3` … `gr-7`) genau eine Einteilung zeigt: 3 → ein Trio, 4 → zwei Paare, 5 → ein Paar und ein Trio, 6 → drei Paare, 7 → zwei Paare und ein Trio. Jeder Pair-Auftrag nennt Person A und B; für das Trio gibt es einen eigenen Hinweis (nur bei `gr-3`, `gr-5`, `gr-7` sichtbar) mit einer **echten dritten Rolle** (z. B. Prüfer:in: kontrolliert jede Entscheidung, fragt „Woran siehst du das?“, trägt das Ergebnis ein; Rollen reihum tauschen). Nie „wer übrig bleibt, schließt sich an“. |
+| Museumsgang | Gruppe erstellt ein Plakat nach Checkliste; Rundgang-Karte mit Beobachtungsauftrag je Station; Rückmeldung an die Plakat-Gruppe. |
+| Placemat | Erst jede:r allein im eigenen Feld (mit Uhr), dann Vergleich, dann gemeinsames Ergebnis in der Mitte; Felderzahl = Gruppengröße. |
+| Kugellager | Gesprächsrunden mit Wechsel: je Runde eine Frage-Karte, Innenkreis erklärt, Außenkreis fragt nach, dann rücken; Rollen wechseln. |
+| Lerntempoduett | Aufgabe allein, dann „Fertig"-Hinweis: mit der nächsten fertigen Person vergleichen; danach Folgeaufgabe. |
+| Stationenlernen | Stationen als einzeln aufrufbare Karten mit Laufzettel (abhaken); Pflicht- und Wahlstationen. |
+| Expertenstart (seit 28.11.2026) | Alternative zum Gruppenpuzzle **ohne Stammgruppen-Phase**: Jede Gruppe ist von Anfang an Expertengruppe für **ein** Teilthema; die Teilthemen ergänzen sich zum Ganzen. Erarbeiten mit Auftrag (gern mit Material), Vorstellung nach Vortrags-Checkliste vorbereiten (wer was sagt), der Klasse vorstellen. Die Zuhörenden füllen ein Mitschreib-Raster aus und beantworten je Vortrag eine Kontrollfrage. Spart die Rückkehr in die Stammgruppe. |
+
+3. **Gruppen-Check mit Gruppenergebnis am Ende?** Wird **immer gefragt** und nie von selbst
+   eingebaut – die Lehrkraft antwortet Ja oder Nein (bewährt vor allem in Klasse 5–10).
+   Ja → Gruppen-Check-Karte (Einzelarbeit,
+   erster Versuch zählt, Code) und Teampunkte-Karte aus **`baustein_gruppencheck.html`**.
+   Nein → keine Codes, keine Teampunkte. Die Zeit für den Gruppen-Check zählt zur
+   Arbeitszeit vor der Präsentation (70-%-Regel, 2.12).
+Übungen, Tests und Rückblicke werden nicht abgefragt; dort bleibt es bei den Regeln aus 2.4.
+
+**Sozialform-Wahl auf der Seite.** Seiten mit GA (als Grundform oder auf einzelnen Karten)
+beginnen mit TEIL A von `baustein_gruppencheck.html`: EA / PA / GA, bei GA **Pflicht** die
+Gruppengröße **3 bis 7**. EA und PA sind **immer** wählbar – es kann sein, dass Kinder
+allein oder zu zweit sind. Jeder GA-Auftrag hat deshalb einen Ersatz für EA und PA
+(`.gc-nur-ea`, `.gc-nur-pa`); was es allein gar nicht gibt (Los, Teampunkte), wird bei EA
+ausgeblendet (`.gc-nicht-ea`). Die gewählte Gruppengröße steuert die Seite (Body-Klasse
+`gr-5`, `GC.groesse()`, Ereignis `gc-sozialform`): Rollenverteilung, Experten-Buchstaben,
+Placemat-Felder, Los und Gruppenrechner. Reine EA/PA-Seiten brauchen die Wahl nicht.
+
+**EA, PA und GA laufen unterschiedlich (TEIL 0 Nr. 38, seit 28.11.2026).** Bei gleicher
+Zielvorgabe ist der Ersatz ein **eigener Auftrag**, kein ausgeblendeter GA-Auftrag:
+- **EA** (`.gc-nur-ea`): ein Weg für eine Person – kleinere Portionen, Selbstkontrolle nach
+  jedem Schritt, eine eigene Merksatz-Formulierung statt Gruppenergebnis. Expertenthemen
+  werden nacheinander und gekürzt bearbeitet (nur das, was für die Ziele nötig ist).
+- **PA** (`.gc-nur-pa`): Rollen **A und B mit Wechsel** – A erklärt, B prüft und fragt nach,
+  dann tauschen; dazu Partnerinterview oder gegenseitige Kontrolle. Expertenthemen werden
+  auf zwei Hälften verteilt („Expertenhälften").
+- **GA** passt sich der gewählten Gruppengröße an (Body-Klasse `gr-n`, `GC.groesse()`): Zahl
+  der Expertenthemen bzw. Placemat-Felder = Gruppengröße, Rollen nach Größe, bei großen
+  Gruppen doppelt besetzte Themen oder ein Zusatzthema statt Leerlauf. Der Text auf der
+  Karte nennt, was bei dieser Größe gilt – nicht nur die Felderzahl ändert sich.
+`pruefe.py` meldet `SOZIAL`, wenn eine Seite mit Sozialform-Wahl keinen EA- oder PA-Ersatz hat.
+
+**Namen, Rollen, Zeitwächter:in (ab Baustein v3, seit 28.11.2026).** Nach der Wahl PA/GA tragen
+die SuS ihre Vornamen ein (nur auf dem eigenen iPad, nach 7 Tagen gelöscht – TEIL 6.2). Bei GA verteilt die Engine die
+Rollen aus `GRUPPE.rollen` – ⏱️ Zeitwächter:in, 🎤 Sprecher:in, ✏️ Schreiber:in, ✅ Prüfer:in,
+bei Material zusätzlich 📦 Materialwart:in – mit „auslosen" und „weitergeben" je neuer Karte;
+bei `GRUPPE.experten` bekommt jede:r einen Expertenbuchstaben mit Namen. Auf den Karten stehen
+Namen statt Rollen über `<span class="gc-name" data-rolle="sprecher">`, `data-experte="B"`,
+`data-person="A"`. **Phasen-Uhren** nur aus dem Baustein (TEIL D: `<div class="gc-uhr"
+data-uhr="…" data-min="…" data-titel="…">`): eingeklappt, die Kopfzeile nennt die
+Zeitwächter:in – nur sie öffnet die Uhr. `data-min` = Dauer der Phase im Ablaufplan (3.8);
+`pruefe.py` meldet Abweichungen als `GCUHR`. Seiten mit eigener Uhr werden beim nächsten
+Überarbeiten umgestellt.
+
+**Karten dürfen unterschiedlich arbeiten.** Die Grundform ist nur der Rahmen. Jede Karte
+und jeder Block trägt sein eigenes Sozialform-Etikett (`<span class="sf">👤 allein</span>`,
+`👥 zu zweit`, `👪 in der Gruppe`) – z. B. Karte 1 erst allein erkunden, dann zu zweit
+vergleichen; Karte 2 Gruppenpuzzle; Karte 3 Placemat. Auch bei Grundform GA darf eine Karte
+EA oder PA anleiten. Wechsel innerhalb einer Karte stehen als eigene Blöcke mit Etikett.
+
+**Gruppen-Check und Gruppenergebnis.** Nur aus `baustein_gruppencheck.html`, nie frei
+nachgebaut (Vorbild: `mathe/klasse07/zuordnungen/zuordnungen_darstellen/zuordnungen_tabelle_term_ls.html`):
+- Gruppen-Check = eigene Karte, **👤 allein**, 4–6 Aufgaben aus allen Gruppenthemen,
+  **erster Versuch zählt** (die Aufgaben-Engine ruft `GC.melde(id, richtig)` beim ersten
+  Prüfen), danach Weiterüben mit Tipps erlaubt. Gruppenschlüssel → persönlicher Code.
+- Teampunkte-Karte mit Gruppenrechner: Teamwert = (Summe + wenigste Sterne) : (n + 1),
+  +1 „Alle dabei", +0…+2 Präsentation (abschaltbar).
+- **Höchstpunktzahl immer mit angeben**, damit die SuS ihr Ergebnis einschätzen lernen:
+  Teamwert „von höchstens …", Boni „+1 von 1", gesamt „x von max möglichen" mit Balken
+  und Prozent.
+- **Keine Einzelergebnisse im Gruppenrechner:** keine Sterne einzelner Mitglieder und keine
+  Rechnung mit den „wenigsten Sternen" – sonst ist die Gruppe auf eine Person sauer. Je Code
+  nur „gültig" oder der Fehlerhinweis. Die eigenen Sterne sieht jede:r nur auf dem eigenen
+  iPad (Check-Karte). Auch selbst gebaute Gruppenergebnisse
+  (ältere Seiten) zeigen das; `pruefe.py` meldet sonst `GRUPPE`.
+- Bei EA zeigt die Check-Karte nur die Sterne „x von max" (kein Code).
+
+**Beim Debuggen:** Seiten mit eigenem Gruppenrechner bleiben, wie sie sind, bekommen aber den
+Vergleich mit der Höchstpunktzahl. Auf den Baustein umgestellt wird nur auf Wunsch.
+
+## 2.11 Story (`_story`) – Escape Room, Adventskalender, Detektivgeschichte (seit 22.11.2026)
+Eine Geschichte in mehreren Karten; jede Karte endet mit einem Rätsel. **Richtig gelöst** →
+weiter zur nächsten Karte. **Falsch gelöst** → das Rätsel bleibt vollständig sichtbar (Frage,
+Gerät bzw. Eingabe, eigene Antwort), wird rot umrandet und gesperrt (kein zweiter Versuch, die
+richtige Lösung wird nicht verraten); ein Banner „Neues Rätsel – Umweg 1 von 2“ kündigt das
+orange abgesetzte **Umweg-Rätsel** an, das zurück in die Geschichte führt (seit Engine v9). Nach dem zweiten
+falschen Umweg zeigt die Seite den Lösungsweg, und es geht trotzdem weiter – langsam, aber
+sicher kommt jedes Kind ans Ziel. Referenz ist das Beispiel im Baustein (Adventskalender,
+Klasse 7, drei Türchen).
+
+**Wann:** Die Anfrage nennt Escape Room, Adventskalender, Detektivgeschichte, Rätsel- oder
+Mitmachgeschichte, Story/Storyline. Der Rahmen (`art`) bestimmt nur Icon und Wortwahl
+(Türchen / Raum / Spur / Kapitel); ein Escape Room heißt auf der Seite auch so.
+
+**Rückfragen beim Erstellen** (gebündelt in einer Frage-Runde, nicht auf der Seite):
+1. **Jahrgangsstufe** (daraus folgt die Anrede, 3.7).
+2. **Rahmen:** Adventskalender, Escape Room, Detektivgeschichte oder freie Story – und ob es
+   schon eine Idee für die Geschichte gibt.
+3. **Anzahl der Karten.**
+4. **Zeitliche Sperre – immer ausdrücklich fragen, Vorgabe: keine.** Zuerst die Frage „Soll die
+   Story zeitlich gesperrt sein (z. B. ein Türchen pro Tag) oder sofort ganz spielbar?“ – als
+   eigene Frage mit „ohne Sperre“ als erster Option, nie stillschweigend einen Zeitraum annehmen,
+   auch nicht beim Adventskalender. Ohne Zeitraum ist die Story immer spielbar (kein
+   `zeitraum`, kein Testcode nötig – der Lehrercode `STORY.vorschau` ist trotzdem Pflicht, s. u.). **Nur wenn gesperrt:** von/bis; je Tag
+   eine neue Karte (Türchen) oder alle ab dem Startdatum; einzelne Karten an bestimmten Tagen
+   (z. B. nur Schultage); nach dem Ende sperren, offen lassen oder **jährlich wiederholen**; ob
+   neben dem Lehrercode ein Testcode für SuS gebraucht wird.
+   **Adventskalender mit Sperre (seit 08.12.2026, Engine v28.2): Vorgabe ist jährlich** –
+   `zeitraum: { von: 'JJJJ-12-01', bis: 'JJJJ-12-24', proTag: true, nachEnde: 'jaehrlich',
+   offenBis: '01-10' }`. Jedes Jahr wieder ein Türchen pro Tag ab dem 1.12., offen bis zum
+   10.01. (Ende der Weihnachtsferien), dazwischen gesperrt mit „Der Adventskalender öffnet
+   wieder am …“. Lehrer- und Testcode öffnen ihn jederzeit. `pruefe.py`: `ADVENTJAHR`.
+5. **Inhalte:** Kernkompetenzen – Ja / Nein / Ja, aber nur wo sie gut passen (2.9; in anderen
+   Fächern als Mathematik nie auf Kosten des Fachinhalts). Zusätzlich (Mehrfachwahl):
+   Kompetenzen bestimmter Jahrgangsstufen, Inhalte bestimmter Jahrgangsstufen, das aktuelle
+   Thema bzw. aktuelle Inhalte. Nie später als die gewählte Jahrgangsstufe (1.3).
+6. Bei Brüchen oder Termen: **Eingabeart** (4.7) – getrennte Felder oder Formeltool
+   (Bruchrechnung Klasse 5–10: `eingabe` immer setzen, nie `linear`).
+
+**Wie – immer aus dem Baustein:** `story_lernwelt/baustein_story.html` übernehmen und **nur** den Block
+`ANPASSEN: Daten der Story` sowie die Meta-Tags ersetzen. BAUSTEIN-CSS, Formeltool,
+Schreibhilfen (`f`, `g`, `m`), Story-Engine, MathJax-Notfall-Anzeige und Navigationsleiste
+bleiben unverändert. Die Engine erzeugt selbst: Startkarte (Einleitung, Anleitung, Zeitraum,
+Einstieg per Codewort), die Karten mit Reitern (🔒 bei gesperrten), Prüfen/Leeren/Hinweise,
+Umwege, Lösungsweg, Codewort-Box, Weiter-Knopf und die Endkarte mit Auswertung.
+
+**Pflichtregeln für den Datenblock:**
+- Dateiname `thema_story.html`, `typ="Story"`, Übungs-Farbschema (2.2), Anrede über
+  `<body data-anrede="du">` bzw. `"sie"`.
+- Jede Karte: `geschichte`, `raetsel`, **genau zwei** `umwege` (je eigene `geschichte` und
+  `raetsel`), `geschafft`, `code`. Codewörter sind eindeutige Wörter aus Buchstaben/Ziffern,
+  passend zur Geschichte und nicht zu erraten (nicht „1", „TÜR2").
+- **`STORY.en` nur auf Wunsch:** Ohne ausdrücklichen Wunsch der Lehrkraft keine englische Fassung
+  schreiben und nicht anbieten (TEIL 0 Nr. 44). Der folgende Punkt gilt nur für gewünschte zweisprachige Storys.
+- **Englische Fassung `STORY.en` (seit Engine v26, 05.12.2026) – Pflicht für jede neue Story, außer in
+  Sprachfächern** (Englisch, Deutsch, Französisch, Latein, Spanisch …). Ziel: Die Storys sollen auch
+  Interessierte erreichen, die kein Deutsch sprechen (Instagram u. a.). Oben im Kopf sitzt ein Umschalter
+  (Flagge halb 🇩🇪, halb 🇬🇧); die Seite startet in der Gerätesprache (nicht Deutsch → Englisch),
+  `?lang=en` bzw. `?lang=de` in der Adresse erzwingt eine Sprache (z. B. für Links in sozialen Netzwerken),
+  die Wahl gilt im Tab für alle Storys. Die **Bedienung** (Knöpfe, Hinweise, Anleitung, Auswertung, Geräte)
+  übersetzt die Engine selbst. Die **Inhalte** stehen in `STORY.en`: gleicher Aufbau wie `STORY`, aber nur die
+  Texte – `titel`, `untertitel`, `intro`, `ende` (ggf. `erwischt`, `wegTitel`, `partyText`) und je Karte in
+  derselben Reihenfolge `titel`, `geschichte`, `geschafft`, `raetsel` (`frage`, `tipps`, `weg`, `optionen: [{ t }]`
+  …) und `umwege` (je `geschichte` und `raetsel`). Zahlen, `ok`, `kk`, `code`, `id` und Gerätedaten nicht
+  wiederholen. Text-Antworten (`text`, `luecken`) brauchen englische `soll`-Werte; eigene SVGs mit englischer
+  Beschriftung. KI-Hinweis auch auf Englisch („AI pictures … can be inaccurate or wrong“). Englisch einfach und
+  klar (A2–B1), Fachbegriffe britisch (numerator, denominator, simplify). Mit `STORY.en` hält der Dino zwei
+  Fähnchen. **Sprachfächer:** kein `STORY.en` – dort schaltet nur die Bedienung um, der Inhalt bleibt in der
+  Zielsprache (`STORY.sprachfach: true/false` überstimmt den Meta-Tag `fach`). **Fach Deutsch (seit Engine v28.1, 09.12.2026):** kein
+  Umschalter, die Bedienung bleibt immer deutsch (der Dino hält dann auch keine Fähnchen); `STORY.umschalter: false`
+  schaltet den Umschalter in jeder anderen Story ebenfalls ab. Bestehende Storys werden nach und
+  nach ausgewählt nachgerüstet. `pruefe.py` meldet fehlende oder unvollständige Fassungen als Hinweis `STORYEN`.
+- **Die Geschichte trägt.** Die Rätsel ergeben sich aus der Handlung, die Umweg-Texte erzählen
+  den Abzweig, `geschafft` leitet zur nächsten Karte über (roter Faden, 3.5). Nüchtern genug für
+  den Unterricht, kindgerecht, keine Markenfiguren (Weihnachtsmann, Wichtel, Detektiv – ja;
+  bekannte Film- oder Buchfiguren – nein).
+- **Umwege** üben dieselbe Kompetenz wie das Haupträtsel mit anderen Zahlen, auf gleichem oder
+  leichterem Niveau, und haben nie dasselbe Ergebnis wie das Haupträtsel. Ein Umweg darf eine
+  andere Antwortart nutzen (z. B. Antippen statt Eingabe).
+- **Kernkompetenzen** (2.9, je nach Abfrage): bei „Ja“ mindestens ein Drittel der Haupträtsel,
+  mindestens zwei, mit `kk`; bei „nur wo sie gut passen“ ohne Mindestanzahl; bei „Nein“ keine;
+  über die Story möglichst verschiedene Kürzel; Umwege übernehmen das `kk` ihres Haupträtsels.
+  Alle Kürzel ins Meta-Tag `kernkompetenzen`, ihre Namen in `STORY.kern`. **Den SuS wird nicht
+  angezeigt**, welche Kompetenz ein Rätsel übt – weder am Rätsel noch in der Auswertung. Sie
+  sollen einfach ein schönes Rätsel lösen.
+- **Meta-Tag `kernkompetenzen` ist bei JEDER Story Pflicht** (seit 01.12.2026, alle Fächer):
+  Kürzel, `passend: …` oder `keine`. Die Startseite zeigt die Kürzel samt Namen im Mouseover der
+  Kachel und in der Suche (auch die Namen sind suchbar, z. B. „Dreisatz“); die
+  Ordner-Übersichten zeigen sie beim Darüberfahren. So sieht die Lehrkraft vor dem Öffnen,
+  was z. B. ein Adventskalender übt. Auf der Story-Seite selbst bleibt es verborgen (siehe oben).
+- **Meta-Tag `voraussetzungen` ist bei JEDER Story Pflicht** (seit 03.12.2026, alle Fächer):
+  was die Kinder für die Rätsel können bzw. wissen müssen – kurze Stichpunkte in
+  Schülersprache, getrennt durch Semikolon, aus den tatsächlichen Haupträtseln abgeleitet
+  (nicht aus dem Titel), z. B.
+  `<meta name="voraussetzungen" content="Brüche kürzen und erweitern; Dreisatz; Winkelarten">`.
+  Gilt auch bei `kernkompetenzen="keine"` (Bio, Englisch, Klasse 1–4 …). Die Übersicht
+  `storys.html` zeigt es aufklappbar („🧩 Das wird gebraucht“, zugeklappt; Kernkompetenzen dort
+  nicht), die Startseiten-Suche und das Filterfeld finden es.
+- **Adventskalender: Meta-Tag `jahr` Pflicht** (seit 03.12.2026), z. B.
+  `<meta name="jahr" content="2027">`. Die Übersicht `adventskalender.html` sortiert danach
+  (neuestes Jahr oben, darin Klasse 5 → 10); auf `storys.html` stehen die Adventskalender je
+  Klasse zuerst, ebenfalls neuestes Jahr oben, und jede Kachel zeigt das Jahr (📅 2026).
+  Auf der Kalenderseite selbst hängt die Engine (ab v28.2) das Jahr an den Untertitel an (… · 2026).
+  Ein neuer Kalender für ein neues Jahr ist eine neue Story in einer neuen Datei mit dem Jahr im
+  Namen (`adventskalender_kl5_2027_story.html`); der alte bleibt stehen und läuft jährlich weiter
+  (`nachEnde: 'jaehrlich'`), beide sind nebeneinander spielbar.
+  Erkannt wird ein Adventskalender an `oberthema="Adventskalender"` bzw. am Dateinamen.
+- **Nicht auf den Übersichten:** `<meta name="uebersicht" content="nein">` blendet eine Story
+  auf `storys.html`/`adventskalender.html` aus (z. B. Schul-Funken, läuft nur über die
+  Schulhomepage). Auf der Startseite bleibt sie, solange kein `hubignore` gesetzt ist.
+- **`description` nennt den Fachinhalt**, wenn er nicht schon aus dem Titel hervorgeht
+  („Die Zwerge vom Kristallberg“ sagt nichts, „Flucht aus dem Bruchurwald“ schon etwas) – vor
+  allem bei `keine` (andere Fächer, Klasse 1–4), denn dann ist die Beschreibung der einzige
+  Hinweis. `pruefe.py`: `KERN` (Meta-Tag fehlt bei einer Story = FEHLER).
+- Rätsel mit Operator (3.2a), vollständig formuliert; `tipps` nach 5.2 (Idee, dann Vorgehen,
+  ohne Zwischenergebnis); `weg` ist der vollständige Lösungsweg.
+- Antwortarten: `zahl`, `bruch` (gekürzt), `term` (Zahlenprobe, Formvorgabe per `ohne`),
+  `text` (Wort/Zahlenfolge), `wahl` (Antippen, wird gemischt, 4.3). Bei Zahlen ist `soll` das
+  exakte Ergebnis als `[Zähler, Nenner]`, negativ mit Minus im Zähler.
+- **Rätselgeräte (seit Engine v3/v4, 25.11.2026)** – für Escape-Room-Gefühl statt Eingabefeld:
+  `uhr` (Bruch-Uhr mit Stunden- und Minutenzeiger), `schloss`
+  (Zahlenschloss mit Rädern: `schloss: 'bruch' | 'gemischt' | 'zahl'`, `stellen`, `vorne: 'nenner'`
+  für ein „verdrehtes“ Schloss, `einheit`), `steck` (Diamanten an den Zahlenstrahl stecken:
+  `strahl: { bis, teile }`, `steine: [{ t, w:[Z,N] }]`), `felder` (Teile von Kreis oder Rechteck
+  einfärben, jede Anordnung zählt) und `schalter` (Kippschalter: genau die passenden umlegen,
+  gemischt). **Fantasie-Paket (v4):** antippbare Teile sind Edelsteine, die aufleuchten
+  (Felder-Form `steine`, Diamanten, Hebel-Knauf, Zeigerspitzen); gelöste Geräte leuchten grün.
+  Die Uhr hat Stunden (1–12) und einen Minutenring (1–60) – das Kind legt selbst fest, welcher
+  Zeiger Zähler und welcher Nenner ist; damit sind Nenner bis 60 möglich. Bei `steck` und
+  `schalter` darf nach dem ersten falschen Prüfen einmal korrigiert werden (richtige Diamanten
+  leuchten grün und bleiben stecken; bei Hebeln nur die Anzahl richtiger, sonst wäre die Lösung
+  verraten). Bei `uhr`/`schloss` regelt `form` die Darstellung: `'gekuerzt'` (Vorgabe),
+  `'genau'` (z. B. Erweitern auf einen bestimmten Nenner) oder `'wert'`. Beim Erstellen werden
+  Rätselgeräte angeboten, wenn ein Escape Room oder Rätsel gewünscht ist; je Story möglichst
+  abwechseln. Felder und Einzelheiten stehen im Kommentar des Datenblocks im Baustein.
+- **Fantasy-Stil (Engine v6, 26.11.2026):** alle 13 Rätselgeräte sehen aus wie Gegenstände aus der
+  Geschichte – rostiges Vorhängeschloss mit Messingwalzen, antike Taschenuhr, Stellwerk-Hebel,
+  geschnitzter Holzbalken, Buntglasfenster, Elfenbeinwürfel, Zauberkarten, Holzabakus mit
+  Bernsteinperlen, Alchemisten-Röhre, Pergament-Schatzkarte, Messingkompass, Himmelskarte. Alle
+  Edelsteine sind geschliffen (Bergkristall = noch nicht gestellt, Saphir = gestellt, Smaragd =
+  richtig, Rubin = falsch). Nur das Aussehen hat sich geändert – Daten und Bewertung wie in v5.
+- **Wegwahl (Engine v7, 26.11.2026):** Rätsel mit **genau einer** richtigen Antwort möglichst als
+  `kurs` statt `wahl` – die Gruppe wählt in der Geschichte einen Weg. `modus: 'fahrzeug'` (Fahrzeug von
+  oben mit nummerierten Kurslinien und Steuerrad; `fahrzeug`: boot, uboot, floss, schlitten, kutsche,
+  lore, ballon, rakete, **kanu** und **haengebruecke** (seit v28.3, 14.12.2026: die Seilschaft steht am
+  Schluchtrand, jede Kurslinie ist eine Hängebrücke aus Planken); `gelaende` optional (wasser, tiefsee,
+  zelle, schnee, land, himmel, weltall, schlucht); `einsteigen: true` lässt die Gruppe erst einsteigen),
+  `modus: 'gruppe'` (Personen machen Vorschläge in Sprechblasen; Namen und Frisur über `gruppe`)
+  oder `modus: 'wesen'` (Eule, Fuchs, Drache, Roboter, Geist, Zwerg, Golem, Fee, Troll, Organell
+  machen Vorschläge). **Seit v16 (29.11.2026) ohne Wegkarte:** Wege mit Weggabelung ergeben nur Sinn,
+  wo man eine Richtung einschlägt – dann mit Fahrzeug und Steuerrad (`fahrzeug`). 2 bis 5 Optionen, gemischt und nummeriert (4.3). Fahrzeug, Gelände bzw. Wesen
+  passen zur Geschichte; Optionen mit mehreren richtigen Antworten bleiben `schalter` oder `karten`.
+- **Symbolwand (Engine v8, 27.11.2026):** zum **Sortieren** nach Typ `wand` statt mehrerer
+  `schalter`-Runden – jedes Zeichen (Graph, Term, Tabelle, Situation …) liegt als Steintafel mit einer
+  Rune bereit, die Rune kommt in die passende Nische einer Steinwand (Tafel antippen, dann Nische).
+  `nischen`: 2 bis 4 Namen (lange Wörter mit `&shy;` trennen), `zeichen`: 3 bis 12 Einträge
+  `{ rune, t, graph, n }` mit `n` = Index der richtigen Nische; Runen: sonne, mond, stern, auge,
+  spirale, welle, blitz, schluessel, krone, blatt, dreieck, raute (je Rätsel verschieden). Graphen
+  zeichnet die Engine (`graph: { f, von, bis, xmax, ymax, punkte, alt }`). Nach dem ersten falschen
+  Prüfen leuchten richtig gesetzte Runen grün und bleiben fest, die anderen dürfen einmal umziehen.
+  Typische Inhalte: proportional / antiproportional / weder noch, Bruch – Dezimalzahl – Prozent,
+  Dreiecksarten, Funktionstypen. Graphen, Terme und Situationen gemischt anbieten.
+- **Steinweg und Lückenfelder (Engine v12, 27.11.2026):** `reihe` zum **Ordnen** – Teile (Wörter,
+  Satzglieder, Arbeitsschritte, Ereignisse) liegen gemischt als Trittsteine (`stil: 'stein'`) oder Holzplanken
+  (`stil: 'holz'`) neben dem Weg und werden in der richtigen Reihenfolge angetippt. `teile`: 2 bis 14 Einträge,
+  `soll`: **alle** sprachlich bzw. fachlich richtigen Reihenfolgen als Text (verglichen ohne Leerzeichen,
+  Satzzeichen, Groß/klein) – bei Sätzen jede richtige Wortstellung aufnehmen (Vorfeld, Mittelfeld, Satzklammer).
+  `pruefe.py` meldet Lösungen, die nicht genau aus den Teilen bestehen. Nach dem ersten falschen Prüfen bleibt
+  der richtige Anfang grün liegen. **Sätze legen (seit Engine v28.1, 09.12.2026):** Teile so schreiben, wie sie
+  mitten im Satz stehen (`'in der Nacht'`, `'bringt'`; Nomen und Namen groß), und `satzanfang: true` setzen – die
+  Engine schreibt das Teil auf Platz 1 groß. Sonst verrät der Großbuchstabe den Satzanfang, und ein großes Teil
+  mitten im Satz ist falsch geschrieben. `satzzeichen: '.' | '?' | '!'` zeigt das Satzzeichen hinter dem fertigen
+  Satz. `pruefe.py` gibt einen Hinweis `STORY`, wenn nur das Anfangsteil großgeschrieben ist. `luecken` für **mehrere Eingaben** in einem Rätsel (z. B. drei Zahlwörter):
+  `zeilen: [{ vor, soll, nach }]`, 2 bis 6 Zeilen, jede wie `text` verglichen (seit v20 mit Groß-/Kleinschreibung); nach dem ersten falschen Prüfen
+  werden richtige Felder grün und fest.
+- **Umwege abwechslungsreich gestalten:** Umweg-Rätsel nutzen dasselbe Gerät wie das Haupträtsel oder ein
+  anderes passendes Gerät (`karten`, `kurs`, `wand`, `reihe`, `schalter` …) – schlichte `wahl`-Knöpfe nur, wenn
+  kein Gerät passt.
+- **Antwort am Wegende (Engine v13, 27.11.2026, ersetzt die Zielschilder aus v10):** Bei `kurs` mit
+  `modus: 'fahrzeug'` steht jede Antwort als Schild **direkt am Ende ihrer Kurslinie** (auch mit Formeln) – keine
+  Antworttafel darunter und keine ◀ ▶-Knöpfe: gewählt wird **nur durch Drehen am Steuerrad** (Pfeiltasten bleiben
+  für die Tastatur). `ziele: true` ist damit überflüssig. Antworten fürs Fahrzeug kurz halten (Ort, Zahl, Term,
+  wenige Wörter); ganze Sätze als Vorschläge gehören zu `modus: 'gruppe'` oder `'wesen'` (`pruefe.py` gibt einen
+  Hinweis bei Antworten über 60 Zeichen).
+- **Fangspiel (Engine v14, 28.11.2026):** `fang` – ein Antippspiel: Teilchen mit Begriffen tauchen im Spielfeld auf und
+  verschwinden nach kurzer Zeit wieder; gefangen werden nur die mit `ok: true`, jedes andere Antippen ist ein Fehlgriff.
+  Geschafft mit mindestens `ziel` Treffern (3–30, Vorgabe 10) in `zeit` Sekunden (15–90, Vorgabe 30) und höchstens
+  `fehler` Fehlgriffen (Vorgabe 2); `tempo: 'ruhig' | 'normal' | 'schnell'`, `anteil` (Anteil der richtigen Teilchen,
+  Vorgabe 0.6). `teilchen`: 2 bis 6 Sorten `{ t, ok, farbe }` mit `farbe` violett, gruen, blau, rot, gold, grau oder orange.
+  **Wissen statt Reaktion:** Die Frage nennt das Kriterium (z. B. „nur die Teilchen, die die Rezeptoren blockieren“),
+  nicht die Sorte – die Kinder müssen wissen, welche Begriffe passen. Vor dem Prüfen darf beliebig oft gespielt werden;
+  nach dem ersten falschen Prüfen gibt es genau ein weiteres Spiel (Korrekturrunde), danach den Umweg. Umwege eines
+  Fangspiels sind Fangspiele mit ruhigerem Tempo, kleinerem Ziel oder anderer Auswahl. Antippspiele sind damit
+  ausdrücklich erlaubt – aber nur über das Gerät im Baustein, nie im Datenblock nachgebaut.
+  **Seit v18 (29.11.2026) mit Formen:** `form: 'stern' | 'kreis' | 'dreieck' | 'quadrat' | 'raute' | 'sechseck' | 'ypsilon'`
+  → gleich große, gefärbte Formen ohne Beschriftung; entschieden wird über Form und Farbe. Die Legende mit den Namen
+  steht nur vor dem Start (Einprägen!), `legende: 'immer'` lässt sie stehen. `muell: true` → die Teilchen werden in einen
+  Mülleimer gezogen statt angetippt (sie bleiben dann länger sichtbar). Neue Fangspiele bitte mit Formen bauen; jede
+  Kombination aus Form und Farbe nur einmal.
+  **Seit v19:** Über dem Spielfeld gibt es den Knopf „Vollbild“ – echtes Vollbild, wo der Browser es erlaubt, sonst
+  über die ganze Seite; am Spielende geht es automatisch zurück zum Prüfen-Knopf. Nichts einzustellen.
+- **Fremdsprachen-Storys (Engine v20, 30.11.2026, Englisch Klasse 5 „Christmas at The Citadel“):**
+  - **Wörter antippen:** Schreibhilfe `w('castle', 'Burg')` markiert ein Wort gepunktet. Antippen zeigt eine Sprechblase
+    mit Übersetzung und – wo das Gerät es kann – 🔊 Vorlesen über die Sprachausgabe des Geräts (kein fremder Dienst).
+    `STORY.sprache` legt die Vorlese-Sprache fest (Vorgabe `'en-GB'`), optional drittes Argument von `w` als
+    Aussprache-Text. Erlaubt in `geschichte`, `frage`, `tipps`, `weg`, `geschafft`, `intro`, `ende`, `erwischt` –
+    **nicht** in Antwortknöpfen (`optionen`, `blatt`, `schalter`, `zeichen`, `teile`), dort wählt Antippen die Antwort
+    (`pruefe.py` gibt einen Hinweis). Die Startkarte erklärt das Antippen automatisch.
+  - **Anleitung auf Englisch:** `anleitung: 'en'` im STORY-Objekt → „How it works“, Codewort-Einstieg und Startknopf
+    auf Englisch, mit Knopf „🇩🇪 Auf Deutsch anzeigen“ (und zurück). Die Übersetzung steht fest im Baustein –
+    **kein** Übersetzungsdienst (8.1). Seit v26 schaltet der Umschalter 🇩🇪/🇬🇧 im Kopf die ganze Bedienung um
+    (auch Prüfen, Hinweise, Umwege); der Inhalt einer Fremdsprachen-Story bleibt in der Zielsprache, kein `STORY.en`.
+  - Geschichte und Aufgaben in der Fremdsprache auf dem Niveau der Klasse (Kl. 5: A1, kurze Sätze); Hinweise und
+    Lösungswege auf Deutsch. Aufgaben beginnen mit dem englischen Operator (Complete, Choose, Sort, Put … in order).
+- **Groß-/Kleinschreibung zählt (Engine v20, 30.11.2026, Vorgabe der Lehrkraft „generell“):** Getippte Antworten
+  (`text`, `luecken`) werden **mit** Groß-/Kleinschreibung verglichen; Leerzeichen und Satzzeichen (auch der Apostroph,
+  `doesnt` = `doesn’t`) zählen weiter nicht. Eingabefelder schalten die automatische Großschreibung des iPads ab.
+  `soll` deshalb genau so schreiben, wie es an der Stelle im Satz richtig ist, Varianten als weitere Einträge
+  (`['doesn’t', 'does not']`). Codewörter und Lehrercode bleiben ohne Groß/klein; `reihe` vergleicht weiter ohne
+  Groß/klein (die Teile sind vorgegeben). **Beim Umstellen älterer Seiten auf v20** Lösungen in Großbuchstaben prüfen
+  (z. B. Schul-Escape-Room: `FREUND`, `SCHULE` …) – Variante ergänzen oder im Rätsel Großbuchstaben verlangen.
+- **Codewort nur mit Lösung (Engine v17, 29.11.2026):** `codeNurMitLoesung: true` im STORY-Objekt – wer eine
+  Karte nur mit dem Lösungsweg beendet, bekommt kein Codewort und keinen geschafft-Text (Buchstaben fürs
+  Lösungswort stehen deshalb in `geschafft`); die nächste Karte bleibt zu, „Noch einmal versuchen“ mischt neu.
+  Sinnvoll bei Escape Rooms mit Lösungswort und unterrichtsbegleitenden Stories. Vorgabe: aus.
+- **Suchbild (Engine v15, 28.11.2026):** `suchbild` – versteckte Dinge im Szenenbild antippen (z. B. Logos auf dem Schulhof).
+  `bild` (data-URI aus `BILD`), `alt`, `punkte: [{ x, y, r, t }]` (1–12; Mitte in Prozent der Bildbreite/-höhe, `r` =
+  Trefferradius in Prozent der Bildbreite, Vorgabe 5, für Kinderfinger eher 5–7). Gefundene Stellen bekommen einen grünen
+  Ring mit Nummer. Geschafft, wenn alle gefunden sind; Daneben-Tippen kostet nichts – außer `fehltipps` ist gesetzt.
+  Positionen immer am echten Bild abmessen und mit eingezeichneten Kreisen kontrollieren. Ohne `fehltipps` erreicht
+  niemand die Umwege – sie werden trotzdem geschrieben (Pflicht), am besten als Suchbild in einem anderen Bild.
+- **Party-Ende (Engine v11, 27.11.2026):** `STORY.party: true` zeigt auf der Endkarte, sobald alles geschafft ist,
+  ein großes Banner (`STORY.partyText`, Vorgabe „🎉 TOLL – du hast es geschafft! 🎉") mit Konfetti.
+  `STORY.auswertung: false` blendet Liste und Fazit aus – nur für Kennenlern- und Werbeseiten ohne
+  Lernziel (Absprache mit der Lehrkraft); bei Lern-Storys bleibt die Auswertung Pflicht (2.5).
+  `STORY.endeNachLetzter: true` (Engine v12) zeigt Schluss und Party schon, sobald die letzte Karte geschafft ist –
+  für Escape Rooms, deren letzte Karte das Lösungswort aus allen Räumen verlangt.
+- **Spielzeug-Paket (Engine v5, 25.11.2026):** acht weitere Rätselgeräte, damit möglichst wenig
+  Zahlen eingetippt werden müssen – `wuerfel` (1–3 Würfel drehen; `ziel` Summe, Augen oder Zahl),
+  `karten` (verdeckter Kartenfächer: aufdecken, wählen; `blatt`, `mehr`), `abakus` (Perlen auf
+  Stellenwert-Stangen; große natürliche Zahlen), `thermo` (senkrechte Skala, auch negativ und mit
+  Dezimalschritten: Temperaturen, Pegel, Höhen), `zeit` (echte Uhr mit ☀️/🌙 statt „16:25“ tippen),
+  `gitter` (Schatzkarte: Gitterpunkt setzen, optional mit Geraden/Parabeln – Koordinaten,
+  Schnittpunkte, Scheitelpunkte), `kompass` (Himmelsrichtung oder Winkel einstellen) und `regler`
+  (Gerade oder Parabel per Schieberegler durch Sterne legen; seit v22 immer mit `verdeckt: true`, s. u.).
+  **Beim Erstellen von Storys gilt:**
+  wo ein Gerät sinnvoll passt, wird es statt eines Eingabefelds benutzt und passend zur Geschichte
+  eingebettet; Eingabefelder bleiben für Terme und Werte, die kein Gerät darstellen kann.
+  Felder und Einzelheiten stehen im Kommentar des Datenblocks im Baustein.
+- **Prismen und Würfel (Engine v21, 30.11.2026):** `prisma` – drehbare 3-D-Prismen mit 3 bis 8 Seiten,
+  gedreht per Wischen (hoch/runter), Antippen oder ▲/▼; nach dem Einrasten funkelt es. Die Körper stehen ohne
+  Rahmen direkt auf der Karte (Seitenflächen, Endkappen, Licht von oben); Wischen auf einem Prisma scrollt die Seite nicht. Drei Varianten:
+  `modus: 'luecke'` – Prismen sitzen im Lückensatz (`satz` mit `{}` je Prisma), ihre Seiten sind die
+  Antwortmöglichkeiten (`prismen: [{ seiten: [...], soll: '…' }]`); `modus: 'wort'` – Cryptex: Prismen
+  nebeneinander, vorne muss die Lösung stehen; Kurzform `wort: 'ERBSE'` (jedes Prisma trägt alle Buchstaben des
+  Worts, `extra: 'AT'` fügt Ablenker hinzu, unter 6 Buchstaben füllt die Engine auf 6 Seiten auf) – ideal für „aus Buchstaben ein Wort bilden“; mit `prismen` auch
+  Zahlencodes (`seiten: ['3','5','7']`); `modus: 'wuerfel'` – Würfel ordnen (zwei antippen = tauschen, seitlich
+  wischen) **und** drehen, `prismen` mit den Seiten jedes Würfels, `wort` (oder Array, je Würfel ein Wert) gibt an,
+  was vorne stehen soll. `wort` als Array erlaubt Wörter oder Zahlen je Prisma, `auch` weitere richtige Lösungen.
+  Look je Rätsel `stil: 'kristall'` (glitzerndes Edelstein-Glas, Vorgabe) | `'messing'` | `'stein'`, für die ganze
+  Story `STORY.prismaStil`. Gezeichnet im **Schrägbild** (Tiefe nach hinten oben, Vorgabe 25°, verkürzt auf 0,4;
+  `blick: { winkel, tiefe }` bzw. `STORY.prismaBlick`), Kanten leicht abgerundet. **Benachbarte Prismen** (Cryptex,
+  Würfelreihe) haben **gleich viele Seiten** und werden gleich lang gezeichnet – keine Endstücke am Rand.
+  **Würfel in zwei Richtungen** (`drehen: 2`, genau 6 Seiten: vorne, unten, hinten, oben, links, rechts) nur, wenn
+  das Rätsel es braucht (z. B. sechs verschiedene Dinge je Würfel); `aufrecht: true` verlangt zusätzlich, dass jede
+  vordere Seite gerade steht (sonst zählt die Seite egal wie herum) – schief gestellte richtige Seiten kosten keinen
+  Versuch, es kommt ein Hinweis. Sonst reicht die eine Drehrichtung (4 Seiten, wie ein rollender Würfel).
+  **Flipkarten (30.11.2026):** Stehen nur **zwei** Antworten zur Wahl, wird das Prisma automatisch eine Karte mit je
+  einer Antwort auf Vorder- und Rückseite; Antippen (oder Wischen) dreht sie in 3-D um. Im Lückensatz und in Reihen
+  (`'wort'`), nicht bei Würfeln. Beispiel: `prismen: [{ seiten: ['dominant', 'rezessiv'], soll: 'dominant' }]`. Die Startstellung ist gemischt, kein Prisma zeigt schon seine Lösung (TEIL 0 Nr. 19).
+  Korrekturrunde wie bei den Lückenfeldern (richtige Prismen leuchten grün und werden fest; `korrektur: false`
+  schaltet sie ab). Höchstens 8 Seiten je Prisma – bei der Kurzform also höchstens 8 verschiedene Buchstaben.
+  `pruefe.py` meldet unbekannten Modus/Stil, falsche Seitenzahl, `soll` auf keiner Seite, Lücken ≠ Prismen und
+  Würfel, mit denen sich das Wort nicht legen lässt, als `STORY`. Beim Erstellen von Storys Prismen anbieten, wo
+  ein Satz zu ergänzen, ein Wort zu bilden oder etwas zusammenzusetzen ist.
+- **Ein Gerät darf die Lösung nicht schon beim Einstellen zeigen (seit 01.12.2026, Engine v22):**
+  keine sichtbaren Zielsterne, Zielmarken oder Trefferzähler, an denen man beim Schieben oder Drehen
+  ablesen kann, wann es stimmt – sonst wird probiert statt gerechnet. Beim `regler` deshalb
+  `verdeckt: true`: Vor dem Prüfen sind Koordinatensystem, Kurve und die eingestellten Werte zu sehen,
+  aber keine Sterne; die Punkte stehen in der Frage. Nach dem Prüfen erscheinen die Sterne (getroffene
+  leuchten grün, verfehlte sind rot umrandet). `verdeckt: false` nur bewusst, wenn das Rätsel gerade das
+  Ausprobieren üben soll. `pruefe.py` meldet `regler` ohne Angabe als Hinweis `STORY`.
+- **Wegweiser (Engine v28, 08.12.2026):** `kurs` mit `modus: 'wegweiser'` – ein Wegweiser mit 2 bis 4 Armen
+  (abwechselnd nach links und rechts), auf jedem Arm eine Antwort; die Kinder tippen den Arm an, dem sie folgen. Genau
+  eine Option ist richtig (wie jede Wegwahl), gemischt wird einmal. `stil: 'holz'` (Vorgabe) | `'schild'` (weißes
+  Wegschild) | `'messing'` – passend zur Story wählen. Armaufschriften kurz (bis etwa 50 Zeichen, Formeln mit `m()`
+  gehen). Gut für Richtungs- und Ortsfragen („Wohin wandert das Licht?“, „Welcher Stoff schwimmt oben?“).
+  `pruefe.py` meldet mehr als 4 Arme und unbekannte Stile als `STORY`, lange Aufschriften als Hinweis.
+  Eine **Weggabelung, die die Geschichte verzweigt**, gibt es noch nicht (geplant).
+- **Konstruktion (Engine v27, 08.12.2026; nach Zeichenfeld v2.3 am 09.12.2026 wieder freigegeben):** In Storys für
+  Punkte `tol: 8` (4 mm) setzen – am 08.12. kostete ein knapp verfehlter Bildpunkt den Versuch; seit v2.3 lassen sich
+  Punkte mit ✋ Verschieben zurechtziehen. `konstruktion` – die Kinder konstruieren selbst im Zeichenfeld
+  (Baustein `baustein_zeichenfeld.html`, steckt unverändert im Story-Baustein; ANHANG A.2): ✏️ Stift (am Geodreieck rastet
+  der Strich auf die Kante ein), ✕ Punkt (rastet auf Schnitt- und Endpunkte ein), 🧽 Radierer, ↶ Rückgängig, ✋ Geodreieck
+  bewegen, 🧭 Zirkel. Mit dem Apple Pencil zeichnet nur noch der Stift (Hand darf aufliegen). Daten: `hintergrund` (eigenes
+  SVG in Feldkoordinaten: Spiegel, Gerade g, Gegenstand – Farben 2.2), `punkte: [{ x, y, name }]` (Geodreieck und
+  Zirkel sind seit Zeichenfeld v3 immer da; `werkzeuge` wird ignoriert), `soll: [{ typ, … }]` mit den Typen `punkt`, `strecke`, `gerade`, `lot`, `parallele`, `kreis`,
+  `bogen` (Felder im Kommentar des Datenblocks; Maßstab 20 Einheiten = 1 cm, Feld 600 × 400). Richtig, wenn **alle**
+  Soll-Elemente da sind (Toleranz 3 mm bzw. 2°); Hilfslinien stören nicht. Fehlt jeder gesetzte Punkt, kommt ein Hinweis
+  ohne Versuch. Die Frage nennt das Werkzeug und was markiert werden soll („Markiere G′ mit ✕“); kein Soll-Element steht
+  schon im Hintergrund (TEIL 0 Nr. 19). **Umwege** sind dieselbe Konstruktion mit anderer Lage (anderer Gegenstand,
+  anderer Abstand). Einsatz: Bildkonstruktion am ebenen Spiegel, Lot und Parallele, Abtragen mit dem Zirkel, Dreiecke,
+  Mittelsenkrechte. `pruefe.py` meldet unbekannte Soll-Typen und fehlende Werkzeuge (Kreis ohne Zirkel, Linie ohne
+  Geodreieck) als `STORY`, fehlenden Baustein als `ZF`.
+- **Szenenbilder (v4):** Bilder zur Geschichte (z. B. selbst generiert) kommen als WebP-data-URI
+  (ca. 960 px breit, je ≤ 80 KB) in ein Objekt `BILD` im Datenblock und werden mit
+  `szene(BILD.r1, 'Alt-Text')` in `geschichte`, `erwischt` oder `ende` gesetzt – nie als Datei
+  neben die Seite (8.1). Auf den Bildern keine Zahlen oder Brüche, die stehen im Text.
+- **Bildprompts nur direkt im Chat (seit 01.12.2026, verschärft 10.12.2026, TEIL 0 Nr. 43):**
+  Sobald für eine Story Bilder gebraucht werden (Szenenbilder, Porträts, Figurenblätter,
+  Urkunde …), gebe ich die Prompts automatisch direkt im Chat aus – nie in einer Datei:
+  1. Zuerst ein Codeblock mit dem **gemeinsamen Stil** (gilt für alle Bilder der Story).
+  2. Danach ein Codeblock mit dem **Negativ-Feld**.
+  3. Dann **jeder Prompt in einem eigenen Codeblock**, davor eine kurze Zeile mit Kennung und
+     Verwendung (z. B. „`BILD.r1` – Karte 1, Geschichte“), damit sich jeder einzeln kopieren lässt.
+  Jeder Prompt nennt jede Figur einzeln mit ihren Merkmalen und schließt fremde Wesen aus
+  („No other creatures, each appearing only once“); keine echten Namen und keine Begriffe, die an
+  bekannte Film- oder Buchfiguren erinnern (Checkliste, Story-Engine v12 Nr. 7).
+- **KI-Bilder: fachlicher Warnhinweis ist Pflicht (seit 30.11.2026, Vorbild Escape Room
+  „Das Erbe des Lindenhofs“, Bio Klasse 10, Vererbung).** KI-Bildgeneratoren kennen kein Fach:
+  Chromosomen, Zellen, DNA, Organe, Diagramme, Karten oder Anzahlen sehen dort oft falsch aus.
+  Sobald eine Story KI-Bilder (Szenenbilder, Porträts, Urkunde …) enthält, gilt:
+  1. **Kennzeichnung an jedem Bild:** kleines Etikett „KI“ in der Bildecke mit
+     `title="KI-Bild – nur zur Geschichte, kann fachlich ungenau sein"`, Alt-Text endet auf
+     „(KI-Bild)“. Fertige Hilfsfunktion `szene(bild, alt)` im Kommentar des Datenblocks im Baustein.
+  2. **Hinweis auf der Startkarte (`intro`)** – in der Stimme der Geschichte (Zettel, Figur), kurz und
+     fachbezogen: Die Bilder hat eine KI gemalt; sie können fachlich falsch sein (Beispiel aus dem
+     Fach nennen); verbindlich sind die eigenen Zeichnungen und Texte; erkennbar am „KI“ in der Ecke.
+  3. **Abspann auf der Endkarte (`ende`)**, nüchtern: „Alle Illustrationen wurden mit KI erzeugt und
+     dienen nur der Geschichte. Sie können fachlich ungenau oder falsch sein. Fachlich verbindlich
+     sind die Zeichnungen und Texte in den Rätseln.“
+  4. **Fachinhalt nie (nur) im KI-Bild:** Alles, was zum Lösen gebraucht wird oder fachlich stimmen
+     muss, ist ein eigenes SVG (TEIL 7.7) oder steht im Text. Ein KI-Bild darf nie Grundlage einer
+     Lösung sein – Ausnahme: ein Rätsel, in dem der Fachfehler im KI-Bild gefunden werden soll.
+  5. **Fehler-finden-Rätsel anbieten:** Beim Erstellen einer Story mit KI-Bildern der Lehrkraft
+     vorschlagen, einen echten Fachfehler eines KI-Bilds als Rätsel oder Umweg zu nutzen
+     (Lindenhof: „Jede Sprosse ist ein einziges Stück“ am DNA-Modell) – nur nach OK.
+  6. **Vor der Ausgabe jedes KI-Bild fachlich ansehen:** grobe Fehler, die verwirren, neu
+     generieren oder weglassen; Zahlen und Dinge aus dem Text im Bild nachzählen (Checkliste, v20).
+  Gilt für alle Fächer, auch wenn ein Bild „nur Kulisse“ ist. Ausnahme nur für Seiten ganz ohne
+  KI-Bilder (eigene Fotos): dann im Datenblock `/* KEINE KI-BILDER */` vermerken. `pruefe.py`
+  meldet fehlende Kennzeichnung oder fehlende Hinweise als FEHLER `STORYKI`.
+- **Figur, die die Kinder einholt (v3):** `STORY.erwischt` bzw. `karte.erwischt` erzählt vor dem
+  Lösungsweg (nach dem zweiten falschen Umweg), `STORY.wegTitel` ersetzt „Lösungsweg:“ –
+  z. B. ein Verfolger, der erklärt und die Kinder dann laufen lässt.
+- **Jeder `soll`-Wert wird nachgerechnet** (Python `fractions`, Terme mit Zahlenprobe), und die
+  Seite wird mit dem Freischaltcode durchgespielt: jede Karte einmal richtig, eine Karte bis
+  zum Lösungsweg, Einstieg mit einem Codewort.
+
+**Bewusste Abweichungen von der Übung:** keine Niveaustufen und keine Wiederholungskarte (die
+Kernkompetenzen stecken in den Rätseln; die Umwege differenzieren); Hinweise gibt es schon
+**vor** dem Antworten (sie werden in der Auswertung gezählt); ein falsch gelöstes Rätsel wird
+nicht geleert, sondern bleibt gesperrt stehen und der Umweg folgt darunter – das ersetzt den Leeren-Knopf nach einem Fehler
+(TEIL 0 Nr. 11; Leeren **vor** dem Prüfen gibt es). Unlesbare Eingaben, nicht gekürzte Brüche
+und gleichwertige Terme in falscher Form kosten **keinen** Versuch. Die Endkarte ist die
+Auswertungskarte (2.5).
+
+**Zeitraum und Wiedereinstieg:**
+- Datumsangaben als `'JJJJ-MM-TT'`; es zählt das Datum des iPads.
+- **Freischaltcode für die Lehrkraft** (`STORY.vorschau`, **Pflicht in jeder Story**, auch ohne
+  Zeitraum – Wunsch der Lehrkraft 27.11.2026; Zeile mit dem Kommentar `/* LEHRERCODE … */` versehen,
+  damit er im Quelltext mit der Suche nach „LEHRERCODE“ sofort zu finden ist): wird auf der
+  Startkarte in **dasselbe Feld** eingegeben wie die Codewörter der SuS (alternativ
+  `…_story.html?vorschau=CODE`). Danach sind im eigenen Tab alle Karten offen – so lässt sich
+  die Story jederzeit testen. Er unterscheidet sich von allen Codewörtern und ist nicht zu
+  erraten. Kein Passwortschutz: Codes stehen im Quelltext – eine Story ist Üben, kein Test.
+  Seit Engine v2 öffnet der Lehrercode **alle** Karten – ohne Datum **und** ohne Reihenfolge.
+- **Testcode für SuS** (`STORY.testcode`, optional, seit v2): für Testgruppen vor dem Start
+  (z. B. vor dem 1.12.). Gleiches Feld (alternativ `…_story.html?test=CODE`); hebt nur die
+  Datumssperre auf, die Karten bleiben der Reihe nach zu lösen. Wird gesetzt, wenn die
+  Lehrkraft zwei Codes wünscht; verschieden vom Lehrercode und allen Codewörtern.
+  **Spielstand im Testmodus:** Jede geschaffte Karte zeigt ihr Codewort mit angehängtem S
+  (z. B. TANNES). Dieses Test-Codewort stellt den Stand wieder her und schaltet den Testmodus
+  gleich mit ein. Deshalb darf kein Codewort gleich einem anderen Codewort + S sein
+  (`pruefe.py` meldet `STORY`). Nach jedem Codewort springt die Seite zur nächsten offenen Karte.
+- **Alle Codes** (Codewörter und Freischaltcode) sind unabhängig von Groß-/Kleinschreibung;
+  Leerzeichen und Satzzeichen zählen nicht, ä/ae usw. gelten gleich.
+- **Das Codewort gehört in die Geschichte:** `geschafft` übergibt es als Teil der Handlung
+  („Merk dir das Wort TANNE …"); die Codewort-Box der Engine wiederholt es.
+- Gespeichert wird nur nach TEIL 6 (`sessionStorage` + Dauer-Speicher, 7 Tage). Für spätere Tage
+  und andere Geräte dient das **Codewort**:
+  auf der Startkarte eingegeben, gelten alle Karten bis dahin als geschafft (in der Auswertung
+  „per Codewort, nicht ausgewertet"). Kein eigenes `localStorage` in der Engine.
+
+**Debugging:** Inhaltliche Fehler (falscher `soll`, verratender Hinweis, falsches Datum) nur im
+Datenblock der Seite. Fehler in CSS oder Engine per Pull Request im Baustein beheben
+(Versionsnummer im Kopfkommentar **und** `STORY_VERSION` in `pruefe.py`) und in alle
+`_story`-Seiten übertragen.
+
+**Infotext vor dem Rätsel (Story-Engine v29, seit 18.12.2026):** `karte.info` (auch `umwege[].info`) – ein kurzer
+Sachtext, den die Engine aufklappbar als „📖 Kurz erklärt“ zwischen Geschichte und Rätsel zeigt. Für Gruppen, denen
+Vorwissen fehlt; er erklärt den Begriff oder das Verfahren, verrät aber nie die Antwort des Rätsels. Optional; bei
+Storys für gemischte Lerngruppen und neuen Stoff empfohlen. Englisch in `STORY.en.karten[].info`. Abbildungen zum
+Thema (Organ, Graph, Bruchmodell) gehören in die Geschichte oder den Infotext (TEIL 7.9).
+
+## 2.12 Planung jeder Lernseite: Ziele, Zeit, drei Wege, Material (Pflicht seit 28.11.2026)
+Rückmeldung der Lehrkraft nach den ersten GA-Stunden (Zuordnungen Klasse 7): Die Methoden und
+die Technik funktionieren. Die Stunden waren aber zu voll, die Phasen zeitlich nicht
+ausbalanciert, fachliche Kernpunkte (Hyperbel, Dreisatz mit ≙) kamen zu kurz, und EA/PA
+liefen praktisch wie GA. Daraus folgen diese Regeln für jede neue Lernseite (`_ls`) und jede
+Schüler-Website der Unterrichtsvorbereitung, **die eine Lernseite ist** – nicht für Übungsseiten
+(`_ue`, TEIL 0 Nr. 39), auch nicht in einer Übungsstunde. Bestehende Seiten werden erst auf Wunsch
+nachgerüstet.
+
+**1. Zielvorgabe zuerst – eigene Runde (TEIL 0 Nr. 34).** Bevor gebaut wird, schlägt Claude
+2–4 **fachlich konkrete** Ziele vor und wartet auf das OK. Ein Ziel nennt, was am Ende im Heft
+steht bzw. gekonnt wird – mit Darstellung, Verfahren und Fachbegriff, nicht nur das Thema:
+- ❌ „Antiproportionale Zuordnungen kennenlernen."
+- ✅ „Die SuS zeichnen den Graphen einer antiproportionalen Zuordnung, nennen ihn
+  **Hyperbel** und begründen den Verlauf mit dem gleichbleibenden Produkt."
+- ✅ „Die SuS lösen Dreisatz-Aufgaben im **Zu-3-Satz** mit ≙ und wählen die Zwischenzahl
+  gezielt – 1 oder eine günstige Zahl (2.13)."
+Jedes vereinbarte Ziel bekommt auf der Seite eine Karte bzw. einen Block, in dem es erarbeitet
+wird, und steht in der Sicherung („Das steht am Ende im Heft", Merkkasten). Im Planungs-Docx
+stehen genau diese Ziele unter „Ziel der Stunde".
+
+**2. Zeitplan mit Luft (TEIL 0 Nr. 35).** Alle Phasen **vor der Präsentation** (Einstieg,
+Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** der Stundenzeit;
+30 % bleiben für Präsentation, Sicherung und Puffer (45 min → ≤ 31 min Arbeit, 90 min → ≤ 63 min).
+- Realistisch schätzen: Auftrag lesen, Rollen verteilen, Material holen und jeder
+  Phasenwechsel kosten Zeit (je Wechsel etwa 2 min). Lieber eine Karte weniger als eine
+  gehetzte Stunde – was nicht passt, wird Profi-Material, Hausaufgabe oder Folgestunde.
+- Phasen ausbalancieren: Expertenthemen sind ungefähr gleich umfangreich; das Erklären in
+  der Gruppe bekommt je Experte 2–3 min; keine Phase unter 5 min, außer Wechsel und Einstieg.
+- Umsetzung im Ablaufplan (3.8) mit `data-stunde`, `data-min`, `data-rest`; die Phasen-Uhren
+  übernehmen genau diese Zeiten. `pruefe.py` meldet `ZEIT`.
+
+**3. Drei Wege auf jeder Lernseite (TEIL 0 Nr. 36).** Neben dem Normalweg steht auf den
+passenden Karten, eingeklappt als `<details>` mit eigener Überschrift:
+- 🪜 **Umweg** (`class="umweg"`) – für SuS, die hängen: gestufte Hilfekarte, ein zusätzliches
+  Beispiel mit anderen Zahlen, ein Weg mit Material zum Anfassen. Verrät die Lösung der
+  Aufgabe nicht (5.2).
+- ⏩ **Abkürzung** (`class="abkuerzung"`) – für SuS, die es schon können: ein kurzer
+  Eingangs-Check (2–3 Aufgaben); wer ihn schafft, überspringt den geführten Teil und geht zur
+  Anwendung oder zum Profi-Material. Teile, die die Gruppe braucht (Expertenteil,
+  Vorstellung), bleiben Pflicht.
+- 🚀 **Profi-Material** (`class="profi"`) – für sehr gute SuS: Knobel-, Forscher- oder offene
+  Aufgabe, die das Thema vertieft (nicht nur mehr vom Gleichen); auch für Gruppen, die früher
+  fertig sind.
+Übungen behalten zusätzlich ihre Niveaustufen (2.3). `pruefe.py` meldet auf Lernseiten einen
+fehlenden Weg als Hinweis `DIFF`.
+
+**4. Material, Praxis, Schülerrealität (TEIL 0 Nr. 37).**
+- In der Rückfrage-Runde schlägt Claude **von sich aus** Material zum Anfassen oder
+  Selbstbauen und eine Praxisphase vor (messen, wiegen, legen, bauen, Modell untersuchen) und
+  fragt **immer**, was davon in der Sammlung vorhanden ist oder angeschafft werden kann. Auf
+  die Seite kommt nur, was die Lehrkraft bestätigt.
+- **Bekannte Bestände** (Stand 28.11.2026): Mathematik – Bruchrechen-Klassenset (Betzold,
+  Kreisscheiben 1/1 bis 1/12, 12 Schülersets und Tafelsatz), viele Würfel, Kantenmodelle.
+  Biologie – viele Modelle in der Sammlung.
+- **Ideen-Speicher** (nicht abschließend): Bruchscheiben (Erweitern, Kürzen, Vergleichen,
+  Addieren legen); Würfel (Zufallsexperimente mit Klassen-Strichliste, Würfelbauwerke nach
+  Bauplan, Volumen); Kantenmodelle (Netze, Raumdiagonale messen und berechnen, Ecken–Kanten–
+  Flächen); 24 Einheitswürfel oder Kästchenpapier (alle Rechtecke mit gleicher Fläche legen →
+  Hyperbel); Messbecher und Waage (proportional); Gefäße und Wasser (Füllgraphen); Schnur und
+  Dosen (u ≈ π · d); Algebra-Fliesen (Terme, binomische Formeln); Geobretter. Biologie: Modelle
+  mit Modellkritik („Was zeigt das Modell, was nicht?"); Modelle selbst bauen (Lungenmodell
+  aus Flasche und Ballon, Meiose mit Pfeifenputzern, DNA-Modell, Zellmodell); Präparation
+  (Herz, Auge vom Metzger); Mikroskopieren.
+- **Auf der Seite:** 📦 Materialliste oben auf der Karte; der Auftrag arbeitet ausdrücklich mit
+  dem Material, und das Ergebnis wird auf der Seite eingetragen oder geprüft. Austeilen und
+  Aufräumen stehen im Zeitplan.
+- **Aufgaben aus der Schülerrealität:** Kontexte, die die Kinder wirklich erleben
+  (Taschengeld, Handyvertrag, Klassenfahrt, Pizza für die Klasse, Bus und Fahrrad,
+  Sportverein, Schulkiosk, Spiele und Streaming), mit realistischen, aktuellen Zahlen. Keine
+  Erwachsenen-Kontexte, die nur als Zahlenrahmen dienen.
+
+## 2.13 Fachliche Festlegungen der Lehrkraft (Mathematik, seit 28.11.2026)
+**Kollegen-Fassung:** Das sind die Festlegungen der Autorin – ein erprobter Vorschlag, keine Pflicht.
+Eigene Festlegungen der Lehrkraft (`meine_einstellungen.md`, Lehrwerk, Wunsch im Chat) gehen vor.
+So wird es im Unterricht gemacht. Seiten, Merkkästen, Tipps und Musterlösungen übernehmen
+genau diese Darstellung – auch wenn das Lehrbuch es anders zeigt.
+
+**Dreisatz als Zu-3-Satz (verkürzte Tabelle mit ≙), Klasse 7.**
+1. **1. Satz:** Was gegeben ist – z. B. `4 kg ≙ 10 €`.
+2. **Eine Zeile frei lassen** – dort steht später der 2. Satz (Zwischenschritt).
+3. **3. Satz:** Zuerst nur das Gesuchte notieren – z. B. `6 kg ≙ ? €`.
+4. **Zwischenzahl gezielt wählen:** Auf der Seite, auf der im 1. und 3. Satz schon beide Zahlen
+   stehen (hier kg: 4 und 6), wird für den 2. Satz eine Zahl gewählt, von der man bequem zu
+   beiden kommt: die **1** (geht immer) oder eine **günstige Zahl** (hier 2, ein gemeinsamer
+   Teiler). So entscheidet man bewusst, über welche Zahl man geht.
+5. Pfeile mit Rechenzeichen an beiden Seiten: proportional dasselbe (: 2 und : 2, · 3 und · 3),
+   antiproportional das Umgekehrte (: 2 links, · 2 rechts).
+
+```
+4 kg ≙ 10 €     1. Satz – gegeben
+2 kg ≙  5 €     2. Satz – Zwischenschritt (erst frei gelassen)
+6 kg ≙ 15 €     3. Satz – gesucht (zuerst „6 kg ≙ ? €")
+```
+- **Auf Seiten:** dreizeilige Tabelle mit ≙-Spalte und Pfeilen außen (Rechenzeichen an den
+  Pfeilen). Interaktiv: erst 1. und 3. Satz eintragen, dann die Zwischenzahl antippen (1 oder
+  eine günstige Zahl), dann Rechenzeichen und 2. Satz. Beide Wege zählen als richtig; die
+  Rückmeldung zeigt, dass die günstige Zahl Rechnung bzw. Kommazahlen spart.
+- Musterlösungen und Tipps zeigen den Zu-3-Satz, nicht einen Bruch- oder Gleichungsansatz.
+
+**Antiproportionale Zuordnungen, Klasse 7:** Der Graph wird ausdrücklich als **Hyperbel**
+erarbeitet und benannt – Punkte aus der Tabelle eintragen, Verlauf beschreiben (je größer die
+eine Größe, desto kleiner die andere; der Graph nähert sich den Achsen, trifft sie aber nie,
+weil das Produkt gleich bleibt) und der Ursprungsgeraden der proportionalen Zuordnung
+gegenüberstellen. Gehört als eigenes Ziel in die Zielvorgabe (2.12).
+
+Weitere Festlegungen kommen hier dazu, sobald die Lehrkraft sie nennt.
+
+## 2.14 Lernwelt (`_lw`) – ein Thema als Expedition (seit 10.12.2026)
+**Was:** Die Kinder starten in einem **Basislager** und erforschen ein Thema in mehreren
+**Gegenden**. Reihenfolge und Sozialform (👤 allein, 👥 zu zweit, 👪 im Team) wählen sie selbst.
+Jede Gegend hat Stufen: **Grundlage → zwei Fortgeschritten-Zweige → Profi**; dazu können Orte
+kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel). Gedacht für 4–7 Doppelstunden.
+
+**Vorher planen:** Eine Lernwelt entsteht nur nach einem abgestimmten Plan (`_wartung/plan/`):
+Szenario, Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
+Erste Lernwelt und Muster: „Expedition Muster und Figuren“ (Mathe 6).
+
+**Szenario (Engine ab v2.3, seit 18.12.2026; v2.3.1):** `WELT.szenario` wählt eine feste Vorlage. Sie bringt die
+Begriffe der Engine (Deutsch und Englisch als ganze Wendungen), Icons, die vier Orte und den Akzent (TEIL 2.2) mit.
+Aufbau, Stufen, Stand, Code und Auswertung sind in jedem Szenario gleich – es ändert sich nur die Optik. Die Stufen
+heißen überall Grundlage, Fortgeschritten, Profi.
+
+| `szenario` | Startseite | Bereiche | Name · Code · Heft | Farbe |
+|---|---|---|---|---|
+| `expedition` (Standard) | ⛺ Basislager | Gegenden | Forscher-Name · Expeditions-Code · Forscherbuch | orange |
+| `inselstamm` | 🛖 Stammesdorf | Inseln | Stammesname · Stammes-Code · Stammesbuch | tuerkis |
+| `burg` | 🏰 Burghof | Räume | Ritter-Name · Burg-Code · Ritter-Tagebuch | bordeaux |
+| `sonnensystem` | 🛰️ Raumstation | Planeten | Astronauten-Name · Missions-Code · Logbuch | nachtblau |
+| `urwaldvoegel` | 🌳 Baumhaus | Reviere | Vogelforscher-Name · Nest-Code · Beobachtungsbuch | oliv |
+
+| Vorlage | Orte: Training · Atelier · Experten · Gipfel | Stufen-Icons G · F · P | Ideen für Bereiche | Bildstil (Stichwort) |
+|---|---|---|---|---|
+| `expedition` | 🏋️ Trainingslager · 🎨 Atelier · 💎 Expertenhöhle · 🏔️ Gipfel | 🥾 · 🧗 · 🚩 | Archipel, Oase, Gebirge, Tal, Wüste, Höhle | Abenteuer-Landkarte, warmes Tageslicht |
+| `inselstamm` | 🏖️ Übungsstrand · 🪵 Schnitzhütte · 🪸 Korallenriff · 🌋 Vulkan | 🐚 · 🛶 · 🏄 | Lagune, Palmeninsel, Felseninsel, Nebelinsel, Sandbank | helle Insel-Illustration, türkises Meer – **erfundener Stamm** |
+| `burg` | 🎯 Übungshof · 🎨 Malerstube · 💎 Schatzkammer · 🚩 Turmspitze | 🗡️ · 🏹 · 👑 | Rittersaal, Bibliothek, Küche, Waffenkammer, Burggarten, Kerker | freundliches Mittelalter-Bilderbuch, heller Stein |
+| `sonnensystem` | 🕹️ Flugsimulator · ✨ Sternenwerkstatt · 🌑 Asteroidengürtel · 🌟 Leitstern | 🌍 · 🌙 · ☄️ | Merkur, Venus, Mars, Jupiter, Saturn, Mond | kindgerechte Weltraum-Illustration, dunkelblauer Himmel, leuchtende Planeten |
+| `urwaldvoegel` | 🪽 Flugschule · 🪺 Nestbau-Werkstatt · 🦉 Eulenhöhle · ☀️ Wipfel des Urwaldriesen | 🥚 · 🐣 · 🦅 | Wasserfall, Lichtung, Teich, See, Nachbarbäume | üppiger Regenwald, bunte Vögel, Bilderbuchstil |
+
+- Ohne Angabe gilt `expedition` (die Optik aller Lernwelten bis 17.12.2026); die bestehenden Lernwelten bleiben so.
+- **Abweichungen (v2.3.1):** `szenario: { vorlage:'burg', woerter:{ bereich:['Turm', 'tower'] }, icons:{ lager:'🏯' },
+  orte:{ gipfel:{ icon:'🚩', name:'Zinne', artikel:'die Zinne' } }, farbe:'violett' }` – nur was anders sein soll. Werte
+  als Text oder `[Deutsch, Englisch]`; Englisch auch über `WELT.en.szenario`. Erlaubte Schlüssel: `woerter` (`im`,
+  `lager`, `zurueck`, `hin`, `name`, `keinName`, `code`, `buch`, `inBuch`, `auftrag`, `bericht`, `mehr`, `bibo`,
+  `bereich`, `bereiche` – ohne Icon), `icons` (`figur`, `lager`, `code`, `auftrag`, `buch`, `bericht`, `bibo`,
+  `grundlage`, `fortgeschritten`, `profi`), `orte` (`training`, `atelier`, `experten`, `gipfel` mit `icon`, `name`,
+  `artikel` = Name mit Artikel), `farbe` (nur aus TEIL 2.2). `WELT.farbe` gibt es nicht mehr. Unbekannte Vorlage,
+  Begriffe, Icons, Orte, Farben und Hex-Werte meldet `pruefe.py` als `LWSZENARIO`, ebenso eigene CSS-Regeln für
+  `--lw-akz` oder `--orange` auf einer Lernwelt-Seite.
+- **Orte:** Die vier Orte der Vorlage sind ein Vorschlag. Ein Eintrag in `WELT.orte` mit `id` `training`, `atelier`,
+  `experten` oder `gipfel` ohne `icon`/`name` bekommt beides aus der Vorlage; die Engine nennt den Atelier-Ort mit Artikel
+  („Die Malerstube ist jetzt 20 Minuten für dich offen“). Die Übersicht `lernwelten.html` erkennt die Expertenhöhle an
+  der `id` `experten`, nicht am Namen.
+- **Ideen für Bereiche und Bildstil** sind Vorschläge für den Plan. Bildprompts stehen nur im Chat (TEIL 0 Nr. 43).
+- **Inselstamm:** ausdrücklich ein **erfundener** Stamm – keine echten Völker, keine Klischees (keine Baströckchen,
+  Kriegsbemalung, Masken oder Schmuck echter Kulturen, kein „Häuptling“-Klischee). Das gilt für Texte und Bilder.
+- Was die Lernwelt selbst schreibt (Kopf, Erzählung, Einstiege, Stufen-Titel, Bilder, Seitentitel, Meta-Tags), steht im
+  Ton ihres Szenarios; die Datei- und Feldnamen bleiben (`basislager`, `gegenden`, `_lw`). Eigene Texte in Daten-Dateien
+  holen Begriffe, Icons und Orte mit `LW.begriff('lager')`, `LW.icon('grundlage')`, `LW.ort('gipfel').artikel`; Punkte
+  auf der Karte im Basislager mit `LW.akzent().akz` (Liste im Baustein).
+- Damit beim Laden nichts kurz orange aufblitzt, darf `bauen.py` bei einem anderen Szenario `data-lw-farbe="<farbe>"`
+  schon in `<html>` setzen; die Engine setzt es ohnehin.
+- Ein neues Szenario kommt als weitere Vorlage in die Engine (Wartung, neue Version, Vorschlag der Lehrkraft), nie in
+  eine einzelne Lernwelt.
 
 **Wie – immer aus dem Baustein:** `baustein_schritt_fuer_schritt.html` (Projektwissen) ist
 eine vollständige Vorlage. Datei übernehmen und **nur** die mit `ANPASSEN` markierten Teile
@@ -1274,8 +2170,30 @@ Jede Gegend hat Stufen: **Grundlage → zwei Fortgeschritten-Zweige → Profi**;
 kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel). Gedacht für 4–7 Doppelstunden.
 
 **Vorher planen:** Eine Lernwelt entsteht nur nach einem abgestimmten Plan (`_wartung/plan/`):
-Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
+Szenario, Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
 Erste Lernwelt und Muster: „Expedition Muster und Figuren“ (Mathe 6).
+
+**Szenario (Engine ab v2.3, seit 18.12.2026):** `WELT.szenario` wählt eine feste Vorlage. Sie bestimmt die Begriffe der
+Engine (Deutsch und Englisch als ganze Wendungen) und die Akzentfarbe (TEIL 2.2). Aufbau, Stufen, Stand, Code und
+Auswertung sind in jedem Szenario gleich – es ändert sich nur die Optik.
+
+| `szenario` | Startseite | Gegenden heißen | Name · Code · Heft | Farbe |
+|---|---|---|---|---|
+| `expedition` (Standard) | ⛺ Basislager | Gegenden | Forscher-Name · Expeditions-Code · Forscherbuch | orange |
+| `inselstamm` | 🛖 Stammesdorf | Inseln | Stammesname · Stammes-Code · Stammesbuch | tuerkis |
+| `burg` | 🏰 Burghof | Räume | Ritter-Name · Burg-Code · Ritter-Tagebuch | bordeaux |
+| `sonnensystem` | 🛰️ Raumstation | Planeten | Astronauten-Name · Missions-Code · Logbuch | nachtblau |
+| `urwaldvoegel` | 🌳 Baumhaus | Reviere | Vogelforscher-Name · Nest-Code · Beobachtungsbuch | oliv |
+
+- Ohne Angabe gilt `expedition` (die Optik aller Lernwelten bis 17.12.2026); die bestehenden Lernwelten bleiben so.
+- `WELT.farbe` nur, wenn die Farbe des Szenarios nicht passt – und nur eine der festen Farben aus TEIL 2.2.
+  Eigene Farbwerte oder eigene CSS-Regeln für `--orange` auf einer Lernwelt-Seite sind Fehler (`LWSZENARIO`).
+- Was die Lernwelt selbst schreibt (Kopf, Erzählung, Einstiege, Stufen-Titel, Bilder, Seitentitel, Meta-Tags), steht im
+  Ton ihres Szenarios; die Datei- und Feldnamen bleiben (`basislager`, `gegenden`, `_lw`). Eigene Texte in Daten-Dateien
+  holen die Begriffe mit `LW.begriff('lager')` usw. (Liste im Baustein).
+- Damit beim Laden nichts kurz orange aufblitzt, darf `bauen.py` bei einem anderen Szenario `data-lw-farbe="<farbe>"`
+  schon in `<html>` setzen; die Engine setzt es ohnehin.
+- Ein neues Szenario oder eine neue Farbe gibt es nur über die Engine (Wartung, neue Version), nie in einer Lernwelt.
 
 **Wie – immer aus dem Baustein:** `story_lernwelt/baustein_lernwelt.html` enthält CSS und Engine; beide Teile
 werden **unverändert** übernommen (Anleitung im Kopfkommentar des Bausteins). Eigenes steht nur in
@@ -1384,8 +2302,9 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   SVG-Beschriftung liegt innerhalb ihrer Grafik.
 
 `pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
-Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine) und `VORAUS`
-(Basislager ohne `voraussetzungen` oder `umfang`).
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine), `VORAUS`
+(Basislager ohne `voraussetzungen` oder `umfang`) und `LWSZENARIO` (unbekannte Vorlage, Begriffe, Icons, Orte, Farben
+oder Hex-Werte im Szenario, `WELT.farbe`, eigene Regeln für `--lw-akz` oder `--orange`).
 
 ## 2.15 Lernseite (`_ls`) aus dem Baukasten (Pflicht seit 13.12.2026)
 Jede Lernseite entsteht aus **`baustein_lernseite.html`** – wie `_sfs`, `_rbka`, `_story` und `_lw` aus
@@ -1441,6 +2360,12 @@ Zeichenfunktion; Bedienelemente (`api.regler`, `api.wahl`), Zustand (`api.wert`/
 `api.box` eingehängt werden. Eine Demo ist nicht bewertet und zählt nicht für ✔ und Weiter – was die SuS entdecken
 sollen, sichert danach eine Aufgabe. Kein eigenes `<script>` neben dem Datenblock. Beim Überführen werden alte Demos
 so übernommen, nicht gestrichen, und jede Seite bekommt eine Zusatzübung als Profi-Material (Wunsch der Lehrkraft 15.12.).
+
+**Fertige Modelle (Seiten-Kern v12, seit 18.12.2026, TEIL 7.9):** `{ art:'hunderterfeld', id, titel, html, start:25,
+grundwert:80 }` (Regler färbt Kästchen; Bruch, Dezimalzahl, Prozent; mit `grundwert` zusätzlich Prozentwert in den
+Farben aus 7.10) und `{ art:'bruchstreifen', id, titel, html, zaehler:3, nenner:4, max:12, modus:'frei'|'erweitern',
+vergleich:[2,3] }` (Zähler/Nenner per Regler; `erweitern` teilt den Streifen nur feiner; `vergleich` zeichnet einen
+zweiten Streifen). Beide wie `demo`: nicht bewertet, Zustand und Sprache vom Kern. Auch in `_ue` und `_sw`.
 
 **Fehler in der Engine** werden nur in der Vorlage behoben (Version erhöhen, `LS_VERSION` bzw. `SKERN_VERSION`
 in `pruefe.py`), dann mit `python3 ls_ueberfuehren.py --aktualisieren seite_ls.html …` in alle Seiten
@@ -1546,7 +2471,8 @@ Auswertungskarte (es gibt keine Punkte). Schema blau (2.2), Anrede nach 3.7, zwe
 
 **Rückfragen vor einer `_sw`:** Klasse und Fach, Thema, Anzahl der Schreibaufgaben und ihre Operatoren (3.2a),
 Mindestlänge in Wörtern, ob Rechtschreibung/Grammatik mitkorrigiert werden sollen (`sprache:false` sonst),
-Material (Text, Bild) und ob die Lehrkraft Erwartungshorizont oder Musterlösung vorgibt, bei Aufgaben im
+Material (Text, Bild) und ob die Lehrkraft Erwartungshorizont oder Musterlösung vorgibt, ob es je Aufgabe einen
+**Selbstcheck** zum Abhaken geben soll (`check`, fakultativ – die KI-Korrektur ist in der `_sw` immer dabei), bei Aufgaben im
 Sachzusammenhang außerdem die **Strenge im Sachzusammenhang** (4.8: streng oder wohlwollend – immer fragen, nie
 selbst festlegen). Kernkompetenzen nach 2.9 nur, wenn sie zum Schreiben passen.
 
@@ -2034,7 +2960,7 @@ sichtbar.
 | **Karteikarten / Flip-Cards** | Antippen dreht die Karte (Frage → Antwort) – gut für Begriffe/Definitionen in der Erarbeitung. Pflicht-Formatregeln siehe TEIL 7.7. |
 | **Schritt-für-Schritt aufdecken** | Lösungsweg häppchenweise einblenden (Erarbeitung; Tipps ohne fertige Lösung, siehe 5.2). Nicht verwechseln mit der eigenen Seitenart **Schritt für Schritt** (`_sfs`, 2.7), bei der im Heft gerechnet und selbst eingeschätzt wird. |
 | **Aufdecken zur Selbstkontrolle** | Wo exakte Auto-Prüfung schwer ist: Lösung per Tap aufdecken statt automatisch prüfen. |
-| **Langtext mit KI-Korrektur** | Längere Texte (erklären, beschreiben, begründen …): Schreibfeld mit Wortzähler, „Ich bin fertig“, Musterlösung und Erwartungshorizont zum Vergleichen, Prompt für eine KI, markierte Korrektur als PDF – immer aus `baustein_langtext.html` (4.8). |
+| **Langtext** | Längere Texte (erklären, beschreiben, begründen …): Schreibfeld mit Wortzähler, „Ich bin fertig“, Musterlösung zum Vergleichen; KI-Korrektur (Prompt, markierte Korrektur als PDF) nur auf ausdrücklichen Wunsch, sonst `korrektur:false` (TEIL 0 Nr. 47) – immer aus `baustein_langtext.html` (4.8). |
 | **Mini-Timer-Challenge** | Nur Übung, freiwillig (z. B. Kopfrechen-Runde) – startbar/abbrechbar per Tap, kein Zwang. |
 
 **Hinweis zur Auswertung:** Bei allen prüfbaren Formen gilt 4.4 (Prüfen-Button pro Aufgabe
@@ -2183,7 +3109,7 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
   Bruch- oder Term-Eingaben, fragt Claude, ob sie auf getrennte Felder bzw. das Formeltool
   umgestellt werden soll – bei einem `FTBRUCH`-Hinweis (Bruchrechnung Klasse 5–10) immer.
 
-## 4.8 Langtext mit KI-Korrektur (seit 15.12.2026)
+## 4.8 Langtext (seit 15.12.2026; KI-Korrektur nur auf ausdrücklichen Wunsch, sonst `korrektur:false` – TEIL 0 Nr. 47, seit 18.12.2026)
 Längere Schülertexte lassen sich ohne Server nicht automatisch bewerten. Der Baustein **`baustein_langtext.html`**
 (Form `langtext` im Seiten-Kern; frei: `LT.feld(element, cfg)`) macht daraus einen Ablauf, den die SuS allein
 gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Klassenraum):
@@ -2191,6 +3117,10 @@ gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Kl
 2. **„✔ Ich bin fertig“** sperrt den Text („✎ weiter bearbeiten“ hebt das auf). `min` (Vorgabe 30 Wörter) ist ein
    Richtwert: Darunter erscheint erst ein Hinweis (Amber), beim zweiten Tippen „Trotzdem fertig“ gilt der Text als fertig. Dann
    gibt der Baustein frei: die aufklappbare **Musterlösung mit Erwartungshorizont** (Amber) und die KI-Korrektur.
+   **Ohne KI-Korrektur** (`korrektur:false`, Standard außerhalb der Schreibwerkstatt, TEIL 0 Nr. 47; Claude baut die KI-Korrektur nie von selbst ein.
+   Hält Claude sie für sinnvoll, fragt Claude vorher) endet der Ablauf hier: kein Prompt, kein Antwortfeld, kein Korrekturblatt; der Erwartungshorizont ist dann optional. **Selbstcheck**
+   (`check:['…','…']`, fakultativ, nur wenn die Lehrkraft ihn will): grüner Kasten mit Häkchen-Liste („Habe ich …?“)
+   vor der Musterlösung, ebenfalls erst nach „Ich bin fertig“; mit und ohne KI-Korrektur möglich.
 3. **„📋 Prompt kopieren“ / „📄 Prompt als PDF“:** fester Steuerprompt + Aufgabe + Material (`kontext`) +
    Erwartungshorizont + Musterlösung + Schülertext mit nummerierten Absätzen [A1], [A2] … Der Prompt verlangt
    eine Rückmeldung (✅ gelungen, ⚠️ fehlt, ❌ falsch, 💡 Tipps – keine Neufassung, keine fertige Lösung, Rückfragen
@@ -2212,7 +3142,7 @@ gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Kl
    Mehrere Texte auf einmal: `LT.promptAlle([{ cfg, text }, …])` (TEXT 1, TEXT 2 …, Blöcke mit Nummer) und
    `LT.zerlege(antwort, n)` – die Schreibwerkstatt nutzt das in „Meine Texte“ (2.17).
 
-**Daten:** `{ art:'aufgabe', id, titel, form:'langtext', frage, erwartung:['…','…'] oder [{ t, punkte }],
+**Daten:** `{ art:'aufgabe', id, titel, form:'langtext', frage, korrektur:false, check:['…','…'], erwartung:['…','…'] oder [{ t, punkte }],
 muster:'…', min:40, kontext:true|'…', sprache:false, ki:'Hinweis an die KI', zeilen, textsprache:'en',
 rueckmeldung:'en' }` – Erwartungshorizont mit
 mindestens 2 prüfbaren Punkten, Musterlösung in Schülersprache und in der Anrede der Seite (3.7). `sprache:false`,
@@ -2246,7 +3176,8 @@ Lehrkraft). Aufgabe, Erwartungshorizont und Musterlösung dann in der Fremdsprac
   im Baustein (`LT_VERSION` in `pruefe.py`), dann in alle Vorlagen ziehen.
 - Zustand im Seiten-Zustand (Baukästen) bzw. im sessionStorage (`lw:lt:<datei>:<id>`), Dauer-Speicher wie
   überall (TEIL 6).
-- `pruefe.py`: `LT` (Baustein fehlt oder doppelt, Erwartungshorizont < 2, Musterlösung fehlt), `LTALT`.
+- `pruefe.py`: `LT` (Baustein fehlt oder doppelt, Erwartungshorizont < 2, Musterlösung fehlt), `LTALT`, `LTKI` (Hinweis:
+  Langtext außerhalb einer `_sw` ohne `korrektur:false` – nur, wenn die Lehrkraft die KI-Korrektur ausdrücklich will).
 
 ---
 
@@ -2359,6 +3290,28 @@ if (window.MathJax && MathJax.typesetPromise) {
   Prüfen-Buttons nicht mehr (7.4).
 - Auch beim Aufklappen nachträglich eingeblendeter Musterlösungen typesetten, wenn deren
   Inhalt erst beim Öffnen erzeugt wird.
+
+## 5.7 Rückmeldung auf typische Fehler (Pflicht für Rechenaufgaben, seit 18.12.2026)
+Ein „falsch“ allein hilft wenig. Für jede **Rechenaufgabe** (Zahl, Term, Lücken/Tabelle mit Zahlen) legt Claude
+**1–2 typische Fehler** an – die falschen Ergebnisse, die bei genau diesem Denkfehler herauskommen – mit einer
+gezielten Rückmeldung. Trifft die Eingabe einen Eintrag, zeigt die Engine dessen Text statt des allgemeinen
+„Das stimmt noch nicht“; Tipps und Lösungsweg bleiben wie bisher (5.2, 5.3).
+
+- **Baukasten (`_ls`, `_ue`, `_sw`, Seiten-Kern v12):** `fehler:[{ soll, text }]` an der Aufgabe.
+  `soll` ist die typische falsche Antwort: Zahl oder Bruch `[Z, N]` (`zahl`), gleichwertiger Term (`term`), Wort
+  (`text`), Text der Option genau wie in `t` (`mc`). Bei `luecken`/`tabelle` zusätzlich `feld:Nummer` (ab 0, in
+  Lesereihenfolge), sonst gilt jedes falsch ausgefüllte Feld. Bei „Neue Zahlen“ liefert `gen` auch `fehler`.
+  Englisch: `en` mit `fehler:[{ text }]` Eintrag für Eintrag (bei Text-Antworten auch englisches `soll`).
+- **Schritt für Schritt (`_sfs`, Engine v6):** verborgene `<div class="fehler" data-soll="…">` bzw. `data-opt="…"` in
+  der Wiederholungsaufgabe (2.7).
+- **So klingt die Rückmeldung:** Sie benennt den Denkfehler („Du hast auch die Nenner addiert.“, „Du hast von links
+  nach rechts gerechnet – Punkt vor Strich!“, „Vorzeichenfehler beim Umstellen.“) und gibt die Richtung vor, nennt
+  aber nie das richtige Ergebnis (5.2). Kurz, in der Anrede der Seite (3.7).
+- **Woher die Fehler kommen:** aus dem Thema selbst – Nenner addieren, G und W vertauschen, Exponent nicht
+  verringern, Konstante beim Ableiten stehen lassen, Funktionswert statt Steigung, Umfang statt Fläche,
+  Vorzeichen beim Auflösen, Zähler und Nenner beim Kürzen ungleich teilen. Keine erfundenen Zufallswerte.
+- `pruefe.py`: `TYPFEHLER` (Hinweis, wenn Rechenaufgaben ohne `fehler` sind), `LS`/`UE` (falsch aufgebaute Einträge,
+  `soll` gleich der richtigen Lösung, Option nicht gefunden, `feld` außerhalb).
 
 ---
 
@@ -2548,6 +3501,12 @@ Auf jeder Seite mit mathematischen Inhalten exakt so im `<head>`:
 ```
 Mathematische Ausdrücke immer in `\(...\)` oder `$...$` einschließen – nie als reinen Text.
 
+**MathJax nur bei Formeln laden (seit 18.12.2026):** In den Vorlagen (Lernseite, Übung, Schreibwerkstatt, Schritt
+für Schritt, Rückblick KA, Story) ersetzt der Baustein **MathJax-Lader** (`baustein_mathjax_lader.html`) die feste
+`tex-svg.js`-Zeile: Er lädt MathJax erst, wenn im Text der Seite eine Formel steht (auch in später eingeblendeten
+Tipps und Rückmeldungen). Seiten ohne Formeln – Bio, Deutsch, viele Storys – laden dann nichts aus dem Netz und
+laufen offline. Die Konfiguration davor bleibt; der Lader wird unverändert übernommen (`pruefe.py` `KERNGLEICH`).
+
 **Notfall-Anzeige (Pflicht auf jeder Seite mit Formeln):** MathJax kommt vom CDN. Kommt es
 nicht an – Schul-WLAN, Vorschau-Ansicht, Offline-Kopie –, stünden sonst `\(c(3,4)\)` und
 Backslashes als Rohtext da. Deshalb steht am Ende des Skripts der Block
@@ -2652,6 +3611,33 @@ Seite ausdrücklich durchgegangen (TEIL 10).
 - Mehrdeutige oder unpassend wirkende Emojis vermeiden (z. B. 🎚️, das auf manchen Geräten wie
   ein Grabkreuz aussieht).
 - Im Zweifel ein neutrales, klar lesbares Symbol (z. B. 🎯) oder gar keins verwenden.
+
+## 7.9 Fachliche Abbildungen und bedienbare Modelle (Pflicht seit 18.12.2026)
+Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die Seite – nicht nur Text und Zahlen. Beispiele:
+**Graph** bei Steigung, Ableitung, Funktionen, Zuordnungen; **Organe und Abläufe** in Biologie (Verdauungssystem,
+Blutkreislauf, Zelle); **Bruch als Streifen oder Kreis**; **Prozent im Hunderterfeld**; Körper als Netz oder
+Schrägbild; Experimentaufbau in Physik.
+- **Bedienbar vor statisch:** Lässt sich das Modell verändern (Anteil färben, erweitern, Parameter schieben), dann als
+  Erkundung – fertig im Seiten-Kern: `hunderterfeld`, `bruchstreifen`; sonst `demo` (2.15) oder die Formen `regler`,
+  `punkte`. Was die SuS dabei entdecken, sichert danach eine Aufgabe.
+- **Statisch, wenn das reicht:** SVG als Abbildung (`<template id="bild-…">`, Block `bild`), beschriftet, Farben aus
+  2.2, Brüche mit waagerechtem Strich (7.2). In Storys und Lernwelten als Teil der Geschichte oder im Infotext (2.11).
+- Ein Bild ersetzt keine Aufgabe und verrät keine Lösung (3.5). Bildprompts für andere KIs nur im Chat (TEIL 0 Nr. 43).
+
+## 7.10 Farbcodierung von Fachgrößen (Mathe, seit 18.12.2026)
+Feste Farben für dieselbe Größe auf der ganzen Seite – im Merkkasten, in Beispielen, Aufgabentexten und Modellen.
+Die Klassen stehen im Seiten-Kern und in der `_sfs`-Vorlage:
+
+| Klasse | Farbe | Prozentrechnung | Zinsrechnung | sonst (frei, aber auf der Seite gleich) |
+|---|---|---|---|---|
+| `gr1` | blau | Grundwert G | Kapital K | z. B. Eingabe x |
+| `gr2` | grün | Prozentwert W | Zinsen Z | z. B. Ergebnis y |
+| `gr3` | amber | Prozentsatz p % | Zinssatz p % | z. B. Faktor, Steigung m |
+| `gr4` | violett | – | Zeit t | z. B. Achsenabschnitt b |
+
+- Schreibweise: `<span class="gr1">G</span>`, auch um Formeln: `<span class="gr2">\(W\)</span>` (MathJax übernimmt
+  die Schriftfarbe). **Nie `\color{…}`** (7.5).
+- Farbe ist Zusatz, nie einziger Träger: Buchstabe bzw. Wort steht immer dabei (Farbsehschwäche).
 
 ---
 
