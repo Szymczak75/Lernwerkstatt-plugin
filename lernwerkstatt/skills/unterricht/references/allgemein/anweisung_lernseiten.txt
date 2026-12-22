@@ -261,6 +261,11 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     ist (Anteil am Kreis, Uhrzeit, Thermometer, Winkel, Stellenwerte, Augensumme) und damit mehr zeigt als ein
     Eingabefeld – nie als Dekoration und nie als Ersatz für Formeltool oder Zahlenfeld. Höchstens zwei je Seite,
     vorher kurz vorschlagen. `pruefe.py`: `GERAET`, `RG`.
+53. **Jede Aufgabe ist lösbar, jede richtig gerundete Antwort zählt (TEIL 4.6, seit 22.12.2026).** Vor der Ausgabe
+    löst Claude **jede** Aufgabe einmal nur mit dem, was auf der Seite steht: Sind alle Werte, Einheiten, Skizzen,
+    Tabellen und Bezüge („aus Aufgabe a)“) da? Fehlt etwas, wird es ergänzt, nicht vorausgesetzt. Bei „Neue Zahlen“
+    (`gen`) gilt das für jede mögliche Variante. Geht ein Ergebnis nicht glatt auf, nennt die Aufgabe die Zahl der
+    Nachkommastellen und das Feld hat eine passende Toleranz. `pruefe.py`: `WERTE`, `RUNDUNG` (beides FEHLER).
 
 ---
 
@@ -610,7 +615,7 @@ Pro Schritt wird nur geschrieben:
 Die SuS bekommen ihre Klassenarbeit zurück. Statt einer Berichtigung arbeiten sie jede
 Teilaufgabe, in der sie Fehler hatten, auf der Seite nach: Sie sehen den vollständigen
 Lösungsweg der KA-Aufgabe und rechnen danach **zwei ähnliche Aufgaben** mit Rückmeldung.
-Referenz ist `mathe/klasse06/rechnen/gemischt_brueche_dezimalzahlen/bruch_dezimal_rbka.html`.
+Referenz ist `mathe/klasse06/klassenarbeiten/bruch_dezimal_rbka.html`.
 
 **Wann:** Die Lehrkraft lädt eine Klassenarbeit hoch (docx/pdf) und bittet um einen Rückblick
 bzw. eine Nacharbeit. Ohne weitere Angaben wird **jede** Teilaufgabe der KA umgesetzt.
@@ -695,7 +700,7 @@ Sachaufgaben, entsteht **eine** Seite mit Kurswahl auf der Startkarte:
 - Gibt es eine Teilaufgabe nur in einem Kurs: `kurs: '11'`. Verschiebt sich dadurch die
   Nummerierung, bekommt die Teilaufgabe die Nummer des einen Kurses als `id` und die des anderen
   in `idKurs: {'9': '6e'}` – jede `id` bleibt im Datenblock eindeutig.
-- Referenz: `mathe/klasseEF/analysis/potenzfunktionen/klausur1_ef_funktionen_rbka.html`.
+- Referenz: `mathe/klasseEF/klassenarbeiten/klausur1_ef_funktionen_rbka.html`.
 
 **Debugging:** Ein inhaltlicher Fehler (falscher `soll`-Wert, verratender Tipp) wird nur im
 Datenblock der betroffenen Seite korrigiert. Ein Fehler in CSS oder Engine wird per Pull
@@ -1889,6 +1894,16 @@ gibt es **keine Ausnahme**: Aufgaben sind so gestellt, wie sie im Abitur gestell
   sobald **alle Aufgaben der Seite vollständig bearbeitet und ausgewertet** sind.
 - Wechseln zwischen den Seiten über die Registerkarten bleibt jederzeit möglich; vorheriges
   Überspringen per Button ist nicht möglich.
+- **Kartenwechsel beginnt oben** (seit 19.12.2026): Wer per Reiter oder „Weiter: …“ die Karte wechselt,
+  landet am Anfang der neuen Karte direkt unter der Reiterleiste, nie unten auf der Seite. Die Baukästen
+  erledigen das selbst (Seiten-Kern v15). Eigenes Skript in Bestandsseiten: nach dem Umschalten an den
+  Kartenanfang scrollen; eine angeheftete Leiste (`position:sticky`) dabei nicht mit
+  `getBoundingClientRect()` messen – im angehefteten Zustand liefert sie 0, der Sprung bleibt aus.
+  Beim Anfassen einer Bestandsseite mitprüfen und beheben (Checkliste TEIL 1 Nr. 8).
+- **Zuordnen per Antippen: abgelegte Kärtchen sind Teil der Gruppe** (seit 21.12.2026): Ist ein Kärtchen
+  gewählt und man tippt auf ein schon abgelegtes, wandert das gewählte in dieselbe Gruppe – nichts geht
+  zurück in den Vorrat. Nur ohne Auswahl legt Antippen ein abgelegtes Kärtchen zurück. Die Baukästen
+  erledigen das selbst (Form `kategorien`, Seiten-Kern v16); eigene Zuordnungen in Bestandsseiten genauso bauen.
 - Mindestgröße 44×44px, volle Breite oder prominent platziert.
 - Die **Navigationsleiste** (3.6) ist kein „Weiter"-Button: Sie führt nur zur Startseite und
   zur Klassenübersicht, nie zur nächsten Seite.
@@ -2176,8 +2191,16 @@ Niveaustufen, die dabei ohnehin überarbeitet werden. Werkzeug für Bestandsseit
 
 **Prüfen:** `pruefe.py` meldet `SPRACHE` (Baustein verändert, falsch platziert oder auf EXAM/Sprachfach;
 `data-sp` bzw. `SP()` ohne Baustein; `titel-en` fehlt; ungleich viele `de`/`en`-Texte; einsprachige Seite =
-Hinweis). Vor der Ausgabe die Seite **einmal komplett auf Englisch durchspielen** (`?lang=en`): kein
-deutscher Rest, jede Rückmeldung englisch, Zahleingaben mit Punkt und Komma richtig.
+Hinweis) und `SPRACHMIX` (Textstelle in der falschen Sprache: `data-sp`-Texte, Text ohne `data-sp`, `SP()`,
+`T()`, Datenblöcke deutsch und so, wie sie englisch angezeigt werden – also auch Felder ohne `en`-Gegenstück –,
+`STORY`/`STORY.en`, `WELT`/`GEGEND`; deutliche Fälle FEHLER, knappe Hinweis). Vor der Ausgabe die Seite **einmal
+komplett auf Deutsch und einmal komplett auf Englisch durchspielen** (`?lang=en`), auch falsche Antworten,
+Tipps und Lösungswege: kein deutscher Rest im Englischen, kein Englisch im Deutschen – Aufgaben, Texte, Antworten
+(Optionen, Knöpfe, `soll`), Zwischenschritte, Rückmeldungen, Beschriftungen in Bildern; Zahleingaben mit Punkt
+und Komma richtig (Checkliste, Durchgang 9). **Sprachkonsistenz wird bei jeder Prüfung eigens geprüft** – auch
+bei Korrekturen an Bestandsseiten und auf rein deutschen Seiten (dort kein englischer Text). Bewusst
+anderssprachige Stellen (z. B. englisches Zitat in einer deutschen Story) in `<span lang="en">…</span>` setzen –
+`SPRACHMIX` zählt sie nicht.
 
 ---
 
@@ -2318,6 +2341,14 @@ geprüft – eine Antwort gilt nur als richtig, wenn beides stimmt.
   Nachkommastellen), damit `-0,65` statt `-0,6458` richtig ist.
 - **Die Aufgabe nennt die Rundung** („auf zwei Nachkommastellen"). Ohne diese Angabe raten
   die Kinder.
+- **Toleranz passend zur Rundung (seit 22.12.2026):** mindestens eine halbe Einheit der letzten Stelle – ganze
+  Zahl `tol:0.5`, eine Nachkommastelle `0.05`, zwei `0.005` (üblich 0,01). `soll` ist der genaue Wert oder der
+  richtig gerundete. Ohne `tol` vergleicht die Engine genau: 2,67 gilt dann bei 8 : 3 als falsch.
+- **„Neue Zahlen“ (`gen`):** Die Zahlen so wählen, dass jedes Ergebnis glatt aufgeht. Geht das nicht, Rundung in
+  `frage` und `tol` immer mitgeben. Beispiel für den Fehler: 4 Personen, 8 Stunden, 12 Personen ergab 2,666… h
+  ohne Rundungsangabe – unlösbar. `pruefe.py` probiert 25 Varianten je Aufgabe (`WERTE`, `RUNDUNG`).
+- **Genaues Ergebnis gesucht** (Bruch ↔ Dezimalzahl, Periode)? Dann steht das in der Aufgabe („Gib den genauen Wert
+  als Bruch an“), sonst ist eine gerundete Antwort nicht falsch.
 - **Jeder Zahlenwert wird vor der Abgabe mit dem Rechner nachgerechnet**, nicht im Kopf.
 - Hinweise zum Eingabeformat werden **abstrakt** formuliert („auch als Bruch in der Form
   a/b") – nie mit einem Beispielwert, der zufällig die Lösung ist (5.2).
@@ -2358,6 +2389,8 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
   0 Ganze – „ 1/3“ ohne Ganze ist also ein gültiger echter Bruch.
 - **Gemischte Zahl, ganze Zahl (v2.5, seit 16.12.2026):** Sind Zähler und Nenner beide leer, gilt die Zahl im
   Ganze-Feld als ganze Zahl („2“ = 2). Ist nur eines der beiden Bruchfelder leer, ist die Eingabe unvollständig.
+- **Kästchenbreite (v2.6, seit 22.12.2026):** Jedes Kästchen ist so breit wie sein Text (gemessen), Hochzahl und Index
+  stehen direkt an Basis bzw. Klammer. Breiten der `.ft`-Felder nie von Hand setzen.
 - **Periode (v2.2, seit 13.12.2026):** Taste `periode` – Ziffern unter einem Periodenstrich; „0,8“ + Periode „3“
   liest `fd.zahl()` als 0,83̅. Nicht in der Standard-Leiste, einschalten mit `tasten:[…, 'periode']`.
 - **Tastenleiste (v2, seit 25.11.2026):** Die Tasten stehen dezent **unter** der Eingabezeile und
@@ -3047,6 +3080,7 @@ Abgrenzung der drei Rückblick-Arten (seit 08.11.2026):
 - In Mathematik haben alle drei eine Kernkompetenz-Karte (2.9): bei `_rb`/`_kavb` die
   Wiederholungskarte „Wiederholung · Kernkompetenzen", bei `_rbka` „🧠 Fit bleiben".
 
+
 **Neue Seiten:** bekommen von Anfang an das passende Suffix und den passenden `typ`.
 **Bestandsdateien** mit falschem Suffix werden nur umbenannt, wenn gleichzeitig alle Seiten
 mitgezogen werden, die per „Weiter"-Button darauf verlinken – sonst bleibt der Name stehen
@@ -3103,7 +3137,7 @@ function normalizeMul(s) {
 
 # TEIL 10 – GEDANKENCHECK VOR ABGABE
 
-Zuerst `wiederkehrende_fehler_checkliste.md` durchgehen (Prüf-Ablauf in acht Durchgängen)
+Zuerst `wiederkehrende_fehler_checkliste.md` durchgehen (Prüf-Ablauf in neun Durchgängen)
 und `pruefe.py` laufen lassen (TEIL 11), dann diese Fragen:
 
 **Grundfunktion:** Funktioniert jede Interaktion mit dem Finger? Hat jede Antwort einen

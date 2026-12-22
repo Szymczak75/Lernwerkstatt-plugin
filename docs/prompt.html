@@ -417,8 +417,8 @@
     sfs: 'mathe/klasse06/brueche/brueche_vergleichen/brueche_vergleichen_sfs.html',
     test: 'mathe/klasse06/brueche/brueche_vergleichen/brueche_vergleichen_test.html',
     rb: 'mathe/Geogebra_alle_JgSt/EF/geogebra_start_ef_rb.html',
-    kavb: 'mathe/klasse06/brueche/brueche_kavb.html',
-    rbka: 'mathe/klasse06/rechnen/gemischt_brueche_dezimalzahlen/bruch_dezimal_rbka.html',
+    kavb: 'mathe/klasse06/klassenarbeiten/brueche_kavb.html',
+    rbka: 'mathe/klasse06/klassenarbeiten/bruch_dezimal_rbka.html',
     story: 'mathe/klasse06/spiele/bruchurwald_escape_story.html',
     lw: 'mathe/klasse05/rechnen/lernwelt/rechnen_lw.html',
     geogebra: 'mathe/Geogebra_alle_JgSt/10_Klasse/geogebra_quadratisch_loesen_kl10_ls.html',
@@ -564,6 +564,8 @@
     if (art[0] === 'lw') fm = fm.map(f => f === FORMATE.html ? 'alle Seiten der Lernwelt als HTML-Dateien' : f);
     z.push('Bitte gib mir am Ende: ' + liste(fm) + '.');
     if (offen.length) z.push('Noch offen – frag mich kurz danach: ' + liste(offen) + '.');
+    // Lösbarkeit und Rundung (22.12.2026): gilt überall, wo gerechnet wird – nicht bei reinen Schreibaufgaben
+    if (art[0] !== 'sw') z.push('Wichtig bei allen Aufgaben: Jede Aufgabe nennt alle Werte und Angaben, die man zum Lösen braucht. Löse jede vor der Ausgabe einmal selbst, nur mit dem, was auf der Seite steht – auch die Varianten mit neuen Zahlen. Geht ein Ergebnis nicht glatt auf, sagt die Aufgabe, auf wie viele Nachkommastellen gerundet wird, und jede richtig gerundete Antwort zählt als richtig.');
     z.push('Richte dich nach meinen Einstellungen und Unterlagen im Projekt. Zeig mir die Seite zuerst, bevor du die fertige Datei ausgibst.');
     const text = z.join('\n\n');
     out.textContent = text; out.classList.remove('leer');

@@ -74,7 +74,7 @@ Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Sei
 
 ## Didaktische Pflichten beim Bauen
 
-Diese sechs Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
+Diese sieben Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
 
 1. **Rückmeldung auf typische Fehler (5.7).** Für jede Rechenaufgabe 1–2 typische Fehler anlegen: das falsche
    Ergebnis, das bei genau diesem Denkfehler herauskommt, und eine kurze Rückmeldung, die den Denkfehler benennt,
@@ -105,6 +105,11 @@ Diese sechs Punkte machen den größten Unterschied im Unterricht. Sie gelten f�
 6. **Textalternativen (7.11).** Jedes Bild und Modell bekommt einen Satz, was zu sehen ist (`alt`, `aria-label`;
    im Baukasten `bild` mit `alt`, `demo` mit `beschreibung`), beschriftete Pläne (Organe, Kreislauf, Versuchsaufbau)
    zusätzlich die Beschriftungen als Liste (`textfassung:[…]` bzw. „📄 Als Text lesen“). `pruefe.py` meldet `ALTTEXT`.
+7. **Jede Aufgabe ist lösbar, richtig gerundet ist richtig (TEIL 0 Nr. 53, 4.6).** Vor der Ausgabe jede Aufgabe einmal
+   selbst lösen, nur mit dem, was auf der Seite steht: Fehlt ein Wert, eine Einheit oder eine Skizze, ergänzen – auch
+   bei jeder Variante von „Neue Zahlen“. Geht ein Ergebnis nicht glatt auf, nennt die Aufgabe die Zahl der
+   Nachkommastellen und das Feld bekommt `tol` (zwei Stellen: mindestens 0.005). `pruefe.py` meldet `WERTE` und
+   `RUNDUNG` als FEHLER.
 
 Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
 (aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.

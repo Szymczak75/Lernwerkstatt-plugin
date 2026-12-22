@@ -21,10 +21,10 @@ Seite – auch dann, wenn nur ein einzelner Bug gemeldet wurde.
 ## TEIL 1 – Prüf-Ablauf (in dieser Reihenfolge durchgehen)
 
 **Schritt 0:** `python3 pruefe.py seite.html` laufen lassen. Alles, was als FEHLER kommt,
-landet direkt auf der Korrekturliste. Danach die acht Durchgänge von Hand – das Programm
+landet direkt auf der Korrekturliste. Danach die neun Durchgänge von Hand – das Programm
 ersetzt sie nicht.
 
-Jede Seite wird in acht Durchgängen geprüft. Erst wenn ein Durchgang sauber ist, kommt
+Jede Seite wird in neun Durchgängen geprüft. Erst wenn ein Durchgang sauber ist, kommt
 der nächste. Gefundene Fehler werden gesammelt und am Ende gemeinsam korrigiert – nicht
 nach jedem Fund einzeln umgebaut.
 
@@ -74,7 +74,9 @@ Hat jede Eingabe einen erreichbaren Prüfen-Button? Werden MC-Optionen beim Lade
 gemischt, und zwar **vor** den Klick-Bindungen? Sind `data-ok`/`data-c` wahrheitsgemäß
 gesetzt (nie invertiert und im Prüf-Code kompensiert)? Hängt keine Auswertung an einem
 festen Index? Bleiben Zuordnungen nach dem Prüfen sichtbar und gesperrt? Werden Dezimalzahl
-und gleichwertiger Bruch akzeptiert, haben gerundete Werte eine Toleranz? Ist keine
+und gleichwertiger Bruch akzeptiert, haben gerundete Werte eine Toleranz, und nennt die Aufgabe
+die Zahl der Nachkommastellen (`RUNDUNG`)? Enthält jede Aufgabe **alle** Werte zum Lösen, auch jede
+Variante von „Neue Zahlen“ (`WERTE`, einmal selbst lösen)? Ist keine
 JS-Funktion doppelt definiert? Zeigt kein `getElementById` ins Leere (Rest eines entfernten
 Elements, `IDTOT`)? Werden Brüche oder Terme eingegeben – dann wie beim Erstellen
 abgefragt (getrennte Felder oder Formeltool) und aus `baustein_formeltool.html`, nicht
@@ -111,6 +113,9 @@ Abläufe in Bio, Bruch als Streifen, Prozent im Hunderterfeld – möglichst bed
 `beschreibung`), bei beschrifteten Plänen die Beschriftungen als Liste (`textfassung`, Anweisung 7.11, `ALTTEXT`)?
 
 **8. Layout & Abschluss**
+Kartenwechsel: unten auf einer Karte scrollen, dann Reiter bzw. „Weiter: …“ – beginnt die neue Karte oben
+(direkt unter der Reiterleiste), bei 390px und breit? Bei Bestandsseiten, die angefasst werden, immer mitprüfen
+und beheben (Anweisung 3.3).
 Bei 768px kein horizontales Scrollen, keine Überläufe? Zusätzlich einmal bei etwa 390px
 (Handy-Vorschau) ansehen: nichts unbedienbar, nichts verdeckt? Layout im echten Browser geprüft
 (Screenshot), nicht nur im Quelltext? Lange Wörter in schmalen Spalten mit `hyphens:auto` **und**
@@ -123,6 +128,20 @@ direkt nach `<meta charset>`, außerhalb davon kein `localStorage` (TEIL 6.2)? N
 überarbeitete Seite mit vollem Schutz (Stufe 2), nicht mit dem Stufe-1-Baustein (TEIL 6.1)? Dino aus
 `baustein_dino.html` vorhanden (nicht das 🦖-Emoji)? Lehrplan-Check gemacht – auch für falsche Antwortoptionen? Zum Schluss die
 Fehlerliste in Teil 2 einmal komplett gegenlesen.
+
+**9. Sprachkonsistenz (bei jeder Prüfung, seit 19.12.2026)**
+Steht jeder Text in der Sprache, in der die Seite gerade angezeigt wird – **Aufgaben, Texte, Antworten
+(MC-Optionen, Knöpfe wie wahr/falsch, Auswahllisten, `soll`-Texte), Tipps, Zwischenschritte, Lösungswege,
+Rückmeldungen, Beschriftungen in Bildern und Lösungsbildern**? Zweisprachige Seite: einmal komplett auf Deutsch
+und einmal komplett mit `?lang=en` durchspielen, dabei jede Aufgabe auch falsch beantworten (Rückmeldungen,
+Fehler-Texte) und Tipps und Lösungsweg öffnen – kein deutscher Rest im Englischen, kein Englisch im Deutschen.
+Text ohne `data-sp` steht in beiden Sprachen da und muss sprachneutral sein (Zahlen, Formeln, Namen).
+Deutsche Seite: kein englischer Text. Sprachfach: Bedienung deutsch, Inhalt in der Zielsprache – Absicht.
+Bewusst anderssprachige Stellen (englisches Zitat in einer deutschen Story) stehen in `<span lang="en">…</span>`
+(bzw. `lang="de"`) – das ist auch für Vorleseprogramme richtig, und `pruefe.py` zählt sie nicht.
+`pruefe.py` meldet `SPRACHMIX` (Textstelle und Fundort); die Meldung ersetzt das Durchspielen nicht, weil sie
+kurze Antworten ohne Funktionswörter nicht sicher erkennt. In der Antwort an die Lehrkraft eine Zeile
+„Sprache geprüft: Deutsch und Englisch durchgespielt, kein Mischtext“ (bzw. was korrigiert wurde).
 
 ---
 
@@ -286,6 +305,12 @@ etwa 30 % der Breite. Breite nach der längsten Option bemessen.
 gelöschte Element bleibt stehen; ungeschützt bricht das Skript dort ab, alles danach ist tot.
 Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.py` meldet `IDTOT`.
 
+**31. Sprachen gemischt** (19.12.2026, Hinweis der Lehrkraft; `pruefe.py` fand den Fehler danach auf 12 Seiten, korrigiert am selben Tag).
+Englisch angezeigte Seiten zeigten deutsche Lösungswege, Zwischenschritte, Rückmeldungen und Knöpfe („wahr“/„falsch“),
+deutsche Seiten englische Antworten. Ursachen: Feld im Datenblock ohne Gegenstück in `en` (fällt auf Deutsch
+zurück), Text beim Übertragen nur von Komma auf Punkt umgestellt statt übersetzt, `knoepfe`/`fehler[].soll`/`loesung`
+(SVG) vergessen, Text ohne `data-sp` bzw. `SP()`. Prüfdurchgang 9 bei jeder Seite; `pruefe.py` meldet `SPRACHMIX`.
+
 ### Einzelfälle mit Signalwirkung
 
 - **Nach „Leeren und neu versuchen“ ließ sich der Zu-3-Satz nicht mehr prüfen** („Wähle zuerst die Zwischenzahl“,
@@ -361,6 +386,16 @@ Beim Entfernen nach der Kennung suchen und jeden Verweis mit entfernen. `pruefe.
   Prüfen: Steht in irgendeinem `langtext` `korrektur` nicht auf `false` (`pruefe.py`-Hinweis `LTKI`), muss die
   Lehrkraft das in diesem Chat ausdrücklich verlangt haben (oder es ist eine `_sw`). Sonst: `korrektur:false`, und
   in Aufgabentext, Ablaufplan und Docx kommen weder KI noch Prompt vor.
+- **Kartenwechsel landet unten** (19.12.2026, Hinweis der Lehrkraft, Lern- und Übungsseiten): Nach „Weiter: …“
+  oder einem Reiter blieb man unten auf der Seite stehen und musste hochschieben. Ursache in den Baukästen: Der
+  Seiten-Kern maß die Reiterleiste mit `getBoundingClientRect()` – sie ist `position:sticky` und liefert angeheftet 0,
+  also schien man schon oben zu sein. Seiten-Kern v15 misst die Leiste im Fluss und springt an den Kartenanfang;
+  alle Baukasten-Seiten nachgezogen. Bestandsseiten mit eigenem Skript beim Anfassen prüfen (TEIL 1 Nr. 8).
+- **Sortieren: Tippen auf abgelegtes Kärtchen legt beide zurück** (21.12.2026, Hinweis der Lehrkraft, Form
+  `kategorien`): Kärtchen gewählt, dann statt auf die freie Fläche der Gruppe auf ein dort schon liegendes Kärtchen
+  getippt – das liegende ging in den Vorrat zurück, die Auswahl war weg. Seiten-Kern v16: Ist ein Kärtchen gewählt,
+  zählt das Tippen auf ein abgelegtes Kärtchen als Tippen auf dessen Gruppe; ohne Auswahl legt Antippen weiter
+  zurück. Alle Baukasten-Seiten nachgezogen. Eigene Zuordnungen in Bestandsseiten beim Anfassen genauso prüfen.
 
 ---
 
@@ -758,3 +793,9 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Storys sind auch auf normalen Seiten reizvoll – aber nur, wo das Gerät selbst das Fachmodell ist (Anteil färben, Uhr,
   Thermometer, Winkel, Abakus, Würfel, Karten). Nie als Deko, höchstens zwei je Seite, vorher vorschlagen (TEIL 4.9).
   `pruefe.py`: `GERAET`, `RG`.
+- **Unlösbare Aufgaben und richtig gerundet = falsch** (22.12.2026, Rückmeldung eines Kollegen zum Auftrags-Generator):
+  In Aufgaben fehlten Werte, und ohne Angabe der Nachkommastellen galt eine richtig gerundete Antwort als falsch. Die
+  Regel (4.6) gab es, aber keine Prüfung. Besonders anfällig: „Neue Zahlen“ – im Bestand ergab eine Variante 2,666… h
+  ohne Rundungsangabe und ohne `tol`. Seitdem: TEIL 0 Nr. 53, `pruefe.py` meldet `WERTE` (undefined/NaN im
+  Aufgabentext) und `RUNDUNG` als FEHLER und probiert 25 Varianten; der Auftrag aus `prompt.html` verlangt beides
+  ausdrücklich. Fehlende Angaben in normalem Text erkennt kein Skript: jede Aufgabe einmal selbst lösen.

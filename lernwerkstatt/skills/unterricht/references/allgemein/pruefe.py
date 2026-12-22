@@ -27,7 +27,16 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
-Stand: 18.12.2026 (8): GERAET – Form 'geraet' (Seiten-Kern v14, TEIL 4.9): nur felder, zeit, thermo, kompass, abakus,
+Stand: 22.12.2026: WERTE und RUNDUNG – unlösbare Aufgaben (undefined, NaN im Text) und Aufgaben, bei denen eine richtig
+       gerundete Antwort als falsch gilt (TEIL 0 Nr. 53, 4.6); „Neue Zahlen“ mit allen 25 Proben. Gilt für Baukasten und _sfs.
+Stand: 21.12.2026: SKERN_VERSION v16 – Form kategorien: Tippen auf ein abgelegtes Kärtchen legt das gewählte dazu.
+       Davor 19.12.2026: SPRACHMIX – Textstelle in der falschen Sprache (Aufgaben, Texte, Antworten, Knöpfe, Tipps,
+       Zwischenschritte, Lösungswege, Rückmeldungen): data-sp-Texte, data-sp-attr, Text ohne data-sp (zweisprachig:
+       sprachneutral, sonst deutsch), SP()/T() im Skript, Datenblöcke SEITE/UEBUNG/WERKSTATT deutsch und englisch
+       angezeigt (SPRACHE.mische), STORY/STORY.en, WELT/GEGEND (en, enEnde); Funktionswörter-Zählung, deutlich = FEHLER,
+       knapp = Hinweis; nicht in Sprachfächern und EXAM (TEIL 3.9, Checkliste Durchgang 9).
+       Nachtrag 19.12.2026: Text in einem Element mit lang="en"/"de" (bewusstes Zitat) zählt nicht.
+       Davor 18.12.2026 (8): GERAET – Form 'geraet' (Seiten-Kern v14, TEIL 4.9): nur felder, zeit, thermo, kompass, abakus,
        wuerfel, karten; soll Pflicht; mehr als 2 je Seite und Oberstufe = Hinweis. RG: Seite nutzt die Form ohne Baustein
        = FEHLER, Baustein ohne Form = Hinweis (ls_/ue_/sw_ueberfuehren.py --aktualisieren setzt bzw. entfernt ihn); RG v2.
        Davor 18.12.2026 (6): RG/RGALT – Baustein Rätselgeräte (baustein_raetselgeraete.html): Story-Engine v31 braucht ihn
@@ -182,6 +191,8 @@ import glob
 import json
 import colorsys
 import html
+import urllib.parse
+from html.parser import HTMLParser
 
 # ---------------------------------------------------------------- Farbschema
 ERLAUBTE_FARBEN = {
@@ -446,7 +457,7 @@ RG_MARKE = 'BAUSTEIN: Rätselgeräte-Engine'
 RG_BLOCK = re.compile(r'BAUSTEIN: Rätselgeräte-Engine.*?ENDE BAUSTEIN Rätselgeräte-Engine', re.S)
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2.5'   # v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
+FT_VERSION = 'v2.6'   # v2.6 (22.12.2026): Kästchen so breit wie ihr Text, Hochzahl direkt an der Basis; v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -463,7 +474,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v14'   # v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v16'   # v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -546,7 +557,7 @@ STANDARDS_LEIT_OBER = ('L-AZ', 'L-ME', 'L-RF', 'L-FZ', 'L-DZ')          # KMK AH
 STANDARDS_PROZESS = ('Arg', 'Kom', 'Pro', 'Mod', 'Dar', 'Ope', 'Med')    # KMK + NRW (prozessbezogen)
 STANDARDS_FELD_SEK1 = ('Ari', 'Fkt', 'Geo', 'Sto')                      # NRW KLP Sek I (G9)
 STANDARDS_FELD_OBER = ('Ana', 'AGLA', 'Sto')                            # NRW KLP Sek II
-STANDARDS_BIO = re.compile(r'^(?:(UF|E|K|B)\d?|(S|E|K|B)\d{0,2}|IF\d{1,2})$')   # Sek I (UF1 …) und KLP SII 2026 (S1–S8, E1–E17, K1–K14, B1–B12)
+STANDARDS_BIO = re.compile(r'^(?:(UF|E|K|B)\d?|(S|E|K|B)\d{0,2}|IF\d{1,2})$')   # Sek I (UF1 …) und KLP SII 2022/2026 (S1–S8, E1–E17, K1–K14, B1–B12)
 STANDARDS_FAECHER = ('mathe', 'bio')
 
 # Lebensweltbezug (TEIL 0 Nr. 51, TEIL 2.12 Nr. 4, seit 18.12.2026): fragen, vorschlagen, mindestens ein Kontext je
@@ -1010,14 +1021,14 @@ function __probe(liste){
   (liste || []).forEach(function(b){
     if (!b || typeof b !== 'object') return;
     if (typeof b.gen === 'function') {
-      var erste = null, fehlerT = null, arten = {};
+      var erste = null, fehlerT = null, arten = {}, alle = [];
       for (var n = 0; n < 25; n++) {
         try { var x = b.gen(__wz((n + 1) * 2654435761)); if (!x || typeof x !== 'object') { fehlerT = 'gen liefert kein Objekt'; break; }
-              if (!erste) erste = x; arten[JSON.stringify(x)] = 1;
+              if (!erste) erste = x; arten[JSON.stringify(x)] = 1; alle.push(x);
               if (x.soll !== undefined && (typeof x.soll === 'number' && !isFinite(x.soll))) { fehlerT = 'gen liefert soll = ' + x.soll; break; } }
         catch (e) { fehlerT = String(e && e.message || e); break; }
       }
-      b._probe = erste; b._probeFehler = fehlerT; b._probeArten = Object.keys(arten).length;
+      b._probe = erste; b._probeFehler = fehlerT; b._probeArten = Object.keys(arten).length; b._proben = alle;
     }
     __probe(b.bloecke); __probe(b.check);
   });
@@ -1027,7 +1038,7 @@ function __probe(liste){
 
 def _ls_daten_json(h, teile=None, var='SEITE'):
     """Wertet den Datenblock (SEITE bzw. UEBUNG) mit node aus (dict) – None, wenn node fehlt; (None, Fehlertext) bei
-    Fehlern. Übung: jeder Zahlen-Generator (gen) wird 25-mal aufgerufen, Ergebnis in _probe/_probeFehler/_probeArten."""
+    Fehlern. Übung: jeder Zahlen-Generator (gen) wird 25-mal aufgerufen, Ergebnis in _probe/_proben/_probeFehler/_probeArten."""
     import shutil, subprocess, json
     node = shutil.which('node')
     if not node:
@@ -1391,6 +1402,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
         if isinstance(b.get('_probe'), dict):            # Übung: gen liefert Felder (auch fehler), erste Probe zählt
             bm.update(b['_probe'])
         _typfehler_pruefen(bm, fo, wo, k, fehler, hinweis)
+        _loesbar_pruefen(b, fo, wo, fehler, hinweis)
         if _rechenaufgabe(bm, fo) and not bm.get('fehler'):
             ohne_fehler += 1
         if fo in ('mc', 'wahl'):
@@ -1507,6 +1519,85 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                              'Rückmeldung anlegen (TEIL 5.7)' % ohne_fehler)
 
 
+# Lösbarkeit und Rundung (22.12.2026, TEIL 0 Nr. 53, 4.6): fehlende Werte im Aufgabentext, richtig gerundete Antwort zählt
+WERT_FEHLT = re.compile(r'\bundefined\b|\bNaN\b|\bInfinity\b|\[object |\[Funktion\]|\$\{')
+RUNDUNG_WORT = re.compile(r'\brund(?:e|en|et|ung)?\b|gerundet|nachkommastelle|dezimalstelle|\bstellen? nach dem komma|'
+                          r'\bauf (?:ganze|zehntel|hundertstel|tausendstel)|überschlag|überschläg|schätz|ungefähr|näherung|'
+                          r'\bca\.|\bcirca\b|\betwa\b|≈|\\approx|ablesen|\blies\b|lesen sie|\bmiss\b|messen', re.I)
+RUNDUNG_STELLEN = re.compile(r'\b(eine|einer|zwei|drei|vier|[1-4])\s+(?:nachkomma|dezimal)?stellen?(?:\s+nach dem komma)?|'
+                             r'\bauf\s+(?:ein\s+|volle\s+)?(zehntel|hundertstel|tausendstel)\b', re.I)
+RUNDUNG_ZAHL = {'eine': 1, 'einer': 1, 'zwei': 2, 'drei': 3, 'vier': 4, 'zehntel': 1, 'hundertstel': 2, 'tausendstel': 3}
+
+
+def _zahlwert(x):
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, (int, float)):
+        return float(x)
+    if isinstance(x, list) and len(x) == 2 and all(isinstance(y, (int, float)) for y in x) and x[1]:
+        return x[0] / x[1]
+    return None
+
+
+def _rundung_befund(frage, loesung, soll, tol, bruch=False):
+    """Fehlertext, wenn eine richtig gerundete Antwort falsch gewertet würde oder die Rundung nicht genannt ist – sonst None.
+    frage = sichtbarer Aufgabentext, loesung = Lösungsweg, bruch = Antwort darf bzw. soll ein genauer Bruch sein."""
+    w = _zahlwert(soll)
+    if w is None or w == int(w):
+        return None
+    grenze = tol if isinstance(tol, (int, float)) and not isinstance(tol, bool) else 1e-9 * max(1, abs(w))
+    grenze += 1e-9 * max(1, abs(w))
+    krumm = abs(float('%.5g' % w) - w) > 1e-9 * abs(w) and abs(round(w, 3) - w) > 1e-9 * max(1, abs(w))   # mehr als fünf Ziffern und drei Stellen
+    genannt = RUNDUNG_WORT.search(frage)
+    st = [x for x in RUNDUNG_STELLEN.finditer(frage) if re.search('stelle', x.group(0), re.I) or RUNDUNG_WORT.search(x.group(0))] if genannt else []
+    if len(st) == 1 and not re.search(r'\b(?:eine|zwei|drei|vier|\d)\s+(?:bzw\.|und|oder)\s+(?:eine|zwei|drei|vier|\d)\b', frage):   # mehrere Angaben: nicht eindeutig
+        x = (st[0].group(1) or st[0].group(2)).lower()
+        n = RUNDUNG_ZAHL.get(x) or int(x)
+        if abs(round(w, n) - w) > grenze:
+            return ('gerundet auf %d Nachkommastelle(n) ist %s, die Prüfung wertet das als falsch – tol mindestens %s setzen'
+                    % (n, ('%.*f' % (n, w)).replace('.', ','), ('%g' % (0.5 * 10 ** -n)).replace('.', ',')))
+        return None
+    if krumm and not bruch and not genannt:
+        return 'Ergebnis geht nicht auf (%s…), aber die Aufgabe nennt keine Rundung – „Runde auf … Nachkommastellen“ und tol ergänzen' \
+               % ('%.5f' % w).replace('.', ',')
+    if krumm and not bruch and (tol is None or tol < 1e-6):
+        return 'Ergebnis geht nicht auf, aber tol fehlt – jede gerundete Antwort gilt als falsch'
+    if not genannt and not bruch and re.search(r'≈|\\approx|gerundet', loesung):
+        return 'der Lösungsweg rundet (≈), aber die Aufgabe sagt nicht, auf wie viele Nachkommastellen'
+    return None
+
+
+def _loesbar_pruefen(b, fo, wo, fehler, hinweis):
+    """Fehlende Werte und Rundung einer Baukasten-Aufgabe; bei „Neue Zahlen“ alle 25 Proben von gen."""
+    wert_gemeldet = rund_gemeldet = False
+    for probe in (b.get('_proben') or [{}]):
+        a = dict(b)
+        a.update(probe)
+        felder = [(None, a)] if fo == 'zahl' else \
+                 [(i, f) for i, f in enumerate(a.get('felder') or [])] if fo == 'luecken' else \
+                 [(i, f) for i, f in enumerate(z for zeile in a.get('zeilen') or [] for z in zeile if isinstance(z, dict))] if fo == 'tabelle' else []
+        texte = ' '.join(json.dumps(a.get(x), ensure_ascii=False) for x in ('frage', 'text', 'vor', 'nach', 'label', 'kopf', 'zeilen')
+                         if a.get(x) not in (None, '[Funktion]'))
+        roh = html.unescape(re.sub(r'<[^>]+>', ' ', texte)).replace('\\\\', '\\')
+        if WERT_FEHLT.search(roh) and not wert_gemeldet:
+            wert_gemeldet = True
+            fehler('WERTE', '%s: im Aufgabentext fehlt ein Wert („%s“) – so ist die Aufgabe nicht lösbar (TEIL 0 Nr. 53)'
+                   % (wo, WERT_FEHLT.search(roh).group(0)))
+        if rund_gemeldet:
+            continue
+        loesung = html.unescape(json.dumps([a.get('weg'), a.get('muster')], ensure_ascii=False))
+        for i, f in felder:
+            if i is not None and not _zahlfeld(f):
+                continue
+            genau = bool(f.get('eingabe') and f.get('eingabe') != 'feld') or \
+                bool(re.search(r'bruch|brüche|anteil|gekürzt' if isinstance(f.get('soll'), list) else r'\bbruch\b|\bbrüche\b', roh, re.I))
+            m = _rundung_befund(roh, loesung if fo == 'zahl' else '', f.get('soll'), f.get('tol'), genau)
+            if m:
+                rund_gemeldet = True
+                fehler('RUNDUNG', '%s%s: %s (TEIL 4.6)' % (wo, '' if i is None else ', Feld %d' % i, m))
+                break
+
+
 # Seiten-Kern v12 (18.12.2026): Rückmeldung auf typische Fehler – fehler:[{ soll, text }] je Aufgabe (TEIL 5.7)
 TYPFEHLER_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl')
 
@@ -1580,6 +1671,239 @@ def _sprache_pruefen(D, h, meta, karten, fehler, hinweis, var):
         elif len(en.get('karten') or []) != len(karten):
             hinweis('SPRACHE', '%s.en.karten hat %d Einträge, %s.karten %d – jede Karte braucht ihre englischen Texte'
                     % (var, len(en.get('karten') or []), var, len(karten)))
+    # Sprachmix (seit 19.12.2026): jede Textstelle des Datenblocks in ihrer Sprache – deutsch und englisch angezeigt
+    if not meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER):
+        sm_melden(sm_daten(D, var), fehler, hinweis)
+
+
+# ---------------------------------------------------------------- Sprachmix (SPRACHMIX, seit 19.12.2026)
+# Auf deutsch angezeigten Seiten darf kein englischer Text stehen und umgekehrt – Aufgaben, Texte, Antworten,
+# Rückmeldungen, Tipps, Zwischenschritte und Lösungswege. Geprüft wird jede Textstelle mit ihrer Sollsprache:
+# data-sp-Paare, SP('de', 'en'), T('du', 'Sie', 'en') im Skript, Datenblöcke SEITE/UEBUNG/WERKSTATT (deutsche
+# Fassung und – wie SPRACHE.mische – die englisch angezeigte, also auch Felder ohne Übersetzung), STORY/STORY.en,
+# WELT/GEGEND mit en. Erkennung über Funktionswörter (der, und, ist … / the, and, is …): ein Text gilt als
+# falsch, wenn die andere Sprache klar überwiegt; Einzelwörter nur bei Antwortwörtern (wahr/falsch, true/false).
+# Namen, Orte, Einheiten und Formeln stören nicht. Stark = FEHLER, schwach = HINWEIS (TEIL 3.9).
+SM_DE = set('''der die das den dem des und ist sind nicht ein eine einen einem einer eines mit von zu zum zur auf für
+im ins vom beim sich auch wie wird werden wurde hat haben oder aber wenn dann noch nur schon bei aus nach um über unter
+zwischen durch dass ich du wir ihr sie euch uns dir dich mir mich kann können kannst muss musst müssen soll sollst wo
+wer warum welche welcher welches welchen jede jeder jedes alle kein keine keinen nein ja wahr falsch richtig stimmt
+berechne bestimme gib schreibe zeichne begründe beschreibe erkläre ergänze ordne prüfe wähle tippe trage lies
+ergebnis aufgabe lösung schritt tipp hinweis weiter zurück immer genau gleich mehr weniger hier dort diese dieser
+dieses deine dein deinen deiner seine ihre gibt ob sehr viel viele ganz zwei drei vier fünf zehn hälfte teil'''.split())
+SM_EN = set('''the and is are not of to with from for on at this that these those it its be been were has have
+would can could should you your we our they their what which who why how each every all no yes true false
+correct wrong calculate determine write draw explain describe complete choose tap enter read answer step solution
+task hint check next back than then there here into because if or but do does did more less same always exactly
+very many much two three four five ten half part give find use first'''.split())
+SM_ANTWORT = {'de': {'ja', 'nein', 'wahr', 'falsch', 'richtig', 'stimmt'},
+              'en': {'yes', 'no', 'true', 'false', 'correct', 'wrong'}}
+# Schlüssel ohne sichtbaren Text (Kennungen, Formen, Dateien, Farben) – werden nicht gelesen
+SM_TECHNIK = {'id', 'form', 'typ', 'art', 'bild', 'src', 'farbe', 'icon', 'href', 'ziel', 'karte', 'klasse', 'modus',
+              'datei', 'stil', 'layout', 'schluessel', 'basislager', 'kurz', 'vorschau', 'testcode', 'code',
+              'codewort', 'sozialform_id', 'szenario', 'bits', 'pflicht', 'voraus', 'gen'}
+SM_STR = r"""'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`"""
+
+
+def sm_klartext(t):
+    """Sichtbarer Text ohne HTML, MathJax und Platzhalter ${…}."""
+    t = re.sub(r'\$\{[^}]*\}', ' ', str(t or ''))
+    t = re.sub(r'\\\(.*?\\\)|\\\[.*?\\\]|\$\$.*?\$\$|\$[^$\n]{1,80}\$', ' ', t, flags=re.S)
+    t = re.sub(r'<(script|style|code)\b.*?</\1>', ' ', t, flags=re.S | re.I)
+    # bewusst anderssprachig (Zitat im Englischraum, Fachbegriff): <span lang="en">…</span> bzw. lang="de" zählt nicht
+    t = re.sub(r'<(\w+)\b[^>]*\blang="(?:en|de)"[^>]*>.*?</\1>', ' ', t, flags=re.S)
+    t = re.sub(r'<[^>]*>', ' ', t)
+    return re.sub(r'&[a-zA-Z]+;|&#\d+;', ' ', t)
+
+
+def sm_sprache(t):
+    """(Punkte deutsch, Punkte englisch, Wörter klein) eines Textes."""
+    wl = [x.lower() for x in re.findall(r"[A-Za-zÄÖÜäöüß]+(?:'[a-z]+)?", sm_klartext(t))]
+    de = sum(1 for x in wl if x in SM_DE) + 0.5 * sum(1 for x in wl if x not in SM_DE and re.search('[äöüß]', x))
+    en = sum(1 for x in wl if x in SM_EN) + sum(1 for x in wl if re.search(r"'(?:s|t|re|ll|ve|m|d)$", x))
+    return de, en, wl
+
+
+def sm_falsch(t, soll):
+    """None, 'stark' oder 'schwach': Text t steht nicht in der Sprache soll ('de'/'en')."""
+    de, en, wl = sm_sprache(t)
+    eigen, fremd = (de, en) if soll == 'de' else (en, de)
+    if len(wl) == 1 and wl[0] in SM_ANTWORT['en' if soll == 'de' else 'de']:
+        return 'stark'
+    if fremd >= 3 and eigen == 0:
+        return 'stark'
+    if fremd >= 2 and eigen * 3 <= fremd:
+        return 'schwach'
+    return None
+
+
+class _SmParser(HTMLParser):
+    """Sammelt den Text jedes äußersten data-sp-Elements (teile) und den Text außerhalb von data-sp je
+    Absatz (frei; gilt in beiden Sprachen) – ohne head, script, style, code."""
+    LEER = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'wbr', 'area', 'col', 'embed', 'param', 'track'}
+    ABSATZ = {'p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'td', 'th', 'label', 'button', 'summary', 'figcaption',
+              'option', 'dt', 'dd', 'div', 'section', 'details', 'blockquote', 'caption', 'legend'}
+
+    def __init__(self):
+        HTMLParser.__init__(self, convert_charrefs=True)
+        self.stapel, self.teile, self.frei, self.attr, self.aus = [], [], [''], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.LEER:
+            return
+        a = dict(attrs)
+        sp = a.get('data-sp')
+        sp = sp if sp in ('de', 'en') else None
+        try:
+            spa = json.loads(a.get('data-sp-attr') or '{}')    # englische Attribute bzw. Text ("#text")
+        except ValueError:
+            spa = {}
+        for k, v in (spa.items() if isinstance(spa, dict) else []):
+            self.attr.append(('data-sp-attr %s' % k, 'en', str(v)))
+            if k != '#text' and a.get(k):
+                self.attr.append(('Attribut %s' % k, 'de', a[k]))
+        if '#text' in spa and not sp:
+            sp = 'de'                                 # Elementtext ist die deutsche Fassung
+        stumm = tag in ('script', 'style', 'code', 'pre', 'textarea', 'head', 'svg', 'math')
+        if tag in self.ABSATZ:
+            self.frei.append('')
+        if sp and not any(s for _, s, _ in self.stapel):
+            self.teile.append([sp, ''])
+        self.stapel.append((tag, sp, stumm))
+        self.aus += stumm
+
+    def handle_endtag(self, tag):
+        for i in range(len(self.stapel) - 1, -1, -1):
+            if self.stapel[i][0] == tag:
+                self.aus -= sum(1 for _, _, st in self.stapel[i:] if st)
+                del self.stapel[i:]
+                return
+
+    def handle_data(self, d):
+        if self.aus:
+            return
+        if self.teile and any(s for _, s, _ in self.stapel):
+            self.teile[-1][1] += d
+        else:
+            self.frei[-1] += d
+
+
+def sm_html(h, zweisprachig):
+    """[(ort, sprache, text)] aller data-sp-Abschnitte und des Textes außerhalb von data-sp (ohne Kommentare).
+    Text außerhalb steht in beiden Sprachen da: auf zweisprachigen Seiten muss er sprachneutral sein (wird für
+    beide Sprachen geprüft), auf deutschen Seiten deutsch."""
+    p = _SmParser()
+    try:
+        p.feed(re.sub(r'<!--.*?-->', ' ', h, flags=re.S))
+    except Exception:                           # noqa: BLE001
+        return []
+    r = [('data-sp="%s"' % s, s, re.sub(r'\s+', ' ', t).strip()) for s, t in p.teile if t.strip()] + p.attr
+    for t in p.frei:
+        t = re.sub(r'\s+', ' ', t).strip()
+        if t:
+            r += ([('Text ohne data-sp (auch englisch angezeigt)', 'en', t), ('Text ohne data-sp (auch deutsch angezeigt)', 'de', t)]
+                  if zweisprachig else [('Seitentext', 'de', t)])
+    return r
+
+
+def sm_js_text(lit):
+    s = lit[1:-1]
+    s = re.sub(r'\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})',
+               lambda m: chr(int(m.group(1) or m.group(2) or m.group(3), 16)), s)
+    return re.sub(r'\\(.)', r'\1', s)
+
+
+def sm_skript(js):
+    """[(ort, sprache, text)] aus SP('de', 'en') und T('du', 'Sie', 'en') im Skript."""
+    r = []
+    for m in re.finditer(r'(?<![\w.$])SP\s*\(\s*(%s)\s*,\s*(%s)\s*\)' % (SM_STR, SM_STR), js):
+        r += [('SP(…) deutsch', 'de', sm_js_text(m.group(1))), ('SP(…) englisch', 'en', sm_js_text(m.group(2)))]
+    for m in re.finditer(r'(?<![\w.$])T\s*\(\s*(%s)\s*,\s*(%s|null)\s*,\s*(%s)\s*\)' % (SM_STR, SM_STR, SM_STR), js):
+        r += [('T(…) deutsch', 'de', sm_js_text(m.group(1))), ('T(…) englisch', 'en', sm_js_text(m.group(3)))]
+        if m.group(2) != 'null':
+            r.append(('T(…) Sie-Form', 'de', sm_js_text(m.group(2))))
+    return r
+
+
+def sm_mische(a, b):
+    """Wie SPRACHE.mische im Sprach-Baustein: so sieht der Datenblock auf Englisch aus."""
+    if b is None:
+        return a
+    if isinstance(b, list):
+        if not isinstance(a, list) or not any(isinstance(x, dict) for x in b):
+            return b
+        return [sm_mische(x, b[i] if i < len(b) else None) for i, x in enumerate(a)]
+    if isinstance(b, dict) and isinstance(a, dict):
+        o = dict((k, v) for k, v in a.items() if k != 'en')
+        for k, v in b.items():
+            o[k] = sm_mische(a.get(k), v)
+        return o
+    return b
+
+
+def _sm_texte(x, sp, pfad=''):
+    if isinstance(x, str):
+        yield pfad, sp, x
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            for t in _sm_texte(v, sp, '%s[%d]' % (pfad, i)):
+                yield t
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            if k in SM_TECHNIK or k.startswith('_') or (k == 'en' and not pfad):
+                continue
+            for t in _sm_texte(v, k if k in ('de', 'en') else sp, '%s.%s' % (pfad, k) if pfad else k):
+                yield t
+
+
+def sm_daten(D, var):
+    """[(ort, sprache, text)] eines ausgewerteten Datenblocks: deutsche Fassung und, wenn es D.en gibt,
+    die englisch angezeigte (D gemischt mit D.en – nicht übersetzte Felder bleiben dort deutsch)."""
+    de = dict((k, v) for k, v in D.items() if k != 'en')
+    r = [(var + '.' + p, s, t) for p, s, t in _sm_texte(de, 'de')]
+    if isinstance(D.get('en'), dict):
+        r += [(var + ' englisch angezeigt: ' + p, s, t) for p, s, t in _sm_texte(sm_mische(de, D['en']), 'en')]
+    return r
+
+
+def sm_js_daten(t, var, sp_fest=None, lose_de=True):
+    """[(ort, sprache, text)] der Zeichenketten eines JS-Datenblocks (STORY, WELT, GEGEND): innerhalb von
+    en: {…}, en: […] bzw. enEnde: {…} (Lernwelt) englisch, sonst deutsch; SP(…)-Aufrufe und technische Schlüssel ausgenommen.
+    lose_de=False: deutsche Zeichenketten ohne Schlüssel überspringen (Lernwelt: Hilfsfunktionen bekommen die englische
+    Fassung als Liste, z. B. trainingsStufe(…, ['Round 1', …]))."""
+    en_bereiche = []
+    for m in [] if sp_fest else re.finditer(r'(?<![\w.$])en(?:[A-Z]\w*)?\s*:\s*[\[{]', t):
+        en_bereiche.append((m.end() - 1, _klammer_ende(t, m.end() - 1)))
+    sp_bereiche = [(m.start(), m.end()) for m in re.finditer(
+        r'(?<![\w.$])(?:SP|T)\s*\(\s*(?:%s)\s*,\s*(?:%s|null)(?:\s*,\s*(?:%s))?\s*\)' % (SM_STR, SM_STR, SM_STR), t)]
+    r = []
+    for m in re.finditer(r'(?:(\w+)\s*:\s*)?(%s)' % SM_STR, re.sub(r'/\*.*?\*/', lambda x: ' ' * len(x.group(0)), t, flags=re.S)):
+        if (m.group(1) or '') in SM_TECHNIK or any(a <= m.start(2) < e for a, e in sp_bereiche):
+            continue
+        sp = sp_fest or ('en' if any(a <= m.start(2) < e for a, e in en_bereiche) else 'de')
+        if sp == 'de' and not lose_de and not m.group(1):
+            continue
+        r.append(('%s%s %s' % (var, '.en' if sp == 'en' else '', m.group(1) or '…'), sp, sm_js_text(m.group(2))))
+    return r
+
+
+def sm_melden(stellen, fehler, hinweis, schon=None):
+    """Meldet Textstellen in der falschen Sprache – je Stärke höchstens 6, dann eine Sammelzeile."""
+    schon = schon if schon is not None else set()
+    funde = {'stark': [], 'schwach': []}
+    for ort, sp, t in stellen:
+        f = sm_falsch(t, sp)
+        if f and (sp, t) not in schon:
+            schon.add((sp, t))
+            funde[f].append((ort, sp, t))
+    for stufe, melde in (('stark', fehler), ('schwach', hinweis)):
+        for ort, sp, t in funde[stufe][:6]:
+            kurz = re.sub(r'\s+', ' ', sm_klartext(t)).strip()
+            melde('SPRACHMIX', '%s: steht nicht auf %s – „%s“ (TEIL 3.9)'
+                  % (ort, 'Deutsch' if sp == 'de' else 'Englisch', kurz[:90] + ('…' if len(kurz) > 90 else '')))
+        if len(funde[stufe]) > 6:
+            melde('SPRACHMIX', '… und %d weitere Textstelle(n) in der falschen Sprache' % (len(funde[stufe]) - 6))
+    return schon
 
 
 def kern_block(h, anfang, ende):
@@ -1950,9 +2274,9 @@ def pruefe(pfad):
         if os.path.isdir(schule):
             schule_ordner = os.path.join(schule, *teile[i + 1:-1])
     for m in re.finditer(r'(?:src|href)="(?!https?://|#|data:|mailto:)([^"]+)"', h):
-        ziel = m.group(1)
+        ziel = urllib.parse.unquote(m.group(1))   # Ordner mit Leerzeichen stehen als %20 im Link
         if not os.path.exists(os.path.join(ordner, ziel)):
-            if schule_ordner and os.path.exists(os.path.join(schule_ordner, ziel)):
+            if schule_ordner and os.path.exists(os.path.normpath(os.path.join(schule_ordner, ziel))):
                 hinweis('DATEI', 'Linkziel nur im Schule-Repo vorhanden (online in Ordnung): %s' % ziel)
             else:
                 fehler('DATEI', 'verweist auf nicht vorhandene Datei: %s' % ziel)
@@ -2164,6 +2488,26 @@ def pruefe(pfad):
         if ohne:
             hinweis('TYPFEHLER', '%d Rechenaufgabe(n) der Wiederholung ohne <div class="fehler" data-soll="…"> – '
                                  '1–2 typische Fehler mit gezielter Rückmeldung anlegen (TEIL 2.7, 5.7)' % ohne)
+        # Rundung und fehlende Werte in der Wiederholung (22.12.2026, TEIL 0 Nr. 53, 4.6)
+        for nr, x in enumerate(re.split(r'(?=<div\b[^>]*\bclass="task")', ohne_kommentar)[1:], 1):
+            if not re.match(r'<div\b[^>]*\bdata-type="num"', x):
+                continue
+            sicht = html.unescape(re.sub(r'<[^>]+>', ' ', re.split(r'<div class="(?:fehler|hilfe|tipp|weg|loesung)', x)[0]))
+            if WERT_FEHLT.search(sicht):
+                fehler('WERTE', 'Wiederholungsaufgabe %d: im Aufgabentext fehlt ein Wert („%s“) – so nicht lösbar (TEIL 0 Nr. 53)'
+                       % (nr, WERT_FEHLT.search(sicht).group(0)))
+            for tag in re.findall(r'<[^>]*\bdata-ans="[^"]*"[^>]*>', x):
+                ans = re.search(r'data-ans="([^"]*)"', tag).group(1).strip().replace(',', '.').replace('−', '-')
+                tol = re.search(r'data-tol="([\d.]+)"', tag)
+                bm = re.match(r'^(-?\d+(?:\.\d+)?)/(\d+(?:\.\d+)?)$', ans)
+                try:
+                    soll = [float(bm.group(1)), float(bm.group(2))] if bm else float(ans)
+                except ValueError:
+                    continue
+                m = _rundung_befund(sicht, '', soll, float(tol.group(1)) if tol else None, 'ftfeld' in tag or bool(bm))
+                if m:
+                    fehler('RUNDUNG', 'Wiederholungsaufgabe %d: %s (TEIL 4.6)' % (nr, m))
+                    break
         # v7 (18.12.2026): „Häufiger Fehler“ je Heft-Schritt (TEIL 2.7, 5.7)
         schritte = [re.split(r'<div class="task"|<section\b|<div class="weg"', x)[0]
                     for x in re.split(r'<div class="schritt"', ohne_kommentar)[1:]]
@@ -2213,7 +2557,9 @@ def pruefe(pfad):
     # Rückblick KA (TEIL 2.8): Engine-Baustein, je Teilaufgabe genau zwei Übungen mit soll + 2 Tipps
     if typ == RBKA_TYP:
         if RBKA_MARKE not in h:
-            fehler('RBKA', 'typ="%s" ohne Engine aus baustein_rueckblick_klassenarbeit.html' % RBKA_TYP)
+            # Oberstufe: ältere Klausur-Rückblicke mit eigenem Aufbau bleiben (PROJEKT-LANDKARTE)
+            (hinweis if not KOLLEGEN and meta.get('klasse', '').strip().upper() in ('EF', 'Q1', 'Q2') else fehler)(
+                'RBKA', 'typ="%s" ohne Engine aus baustein_rueckblick_klassenarbeit.html' % RBKA_TYP)
         else:
             if '%s (%s' % (RBKA_MARKE, RBKA_VERSION) not in h:
                 hinweis('RBKAALT', 'Rückblick-KA-Engine ist nicht die aktuelle Fassung %s – '
@@ -2270,6 +2616,7 @@ def pruefe(pfad):
     elif RBKA_MARKE in h:
         fehler('TYP', 'Seite nutzt die Rückblick-KA-Engine, trägt aber typ="%s" – '
                       'richtig ist typ="%s" und Suffix _rbka' % (typ, RBKA_TYP))
+
 
     # Story (TEIL 2.11): Engine-Baustein, je Karte Haupträtsel + genau zwei Umwege, Codewörter
     story = STORY_MARKE in h
@@ -3330,6 +3677,21 @@ def pruefe(pfad):
         if (not ist_exam and not sprachseite and STORY_MARKE not in h and LWELT_MARKE not in h
                 and not name.startswith('baustein_') and 'name="hubignore"' not in h[:16384]):
             pass
+    # Sprachmix (seit 19.12.2026, TEIL 3.9): data-sp-Texte, SP(…) und T(…) im Skript, Datenblöcke von Story und
+    # Lernwelt je in ihrer Sprache – auf deutsch angezeigten Seiten kein Englisch, auf englisch angezeigten kein Deutsch.
+    # Die Datenblöcke der Baukästen prüft _sprache_pruefen (sm_daten). Sprachfächer und EXAM bleiben außen vor.
+    if not ist_exam and not sprachseite:
+        sm_stellen = sm_html(eigen, SP_MARKE in h) + sm_skript(js)
+        if STORY_MARKE in h and not re.search(r'\bsprachfach:\s*true', story_daten):
+            sm_stellen += sm_js_daten(story_daten, 'STORY', 'de')
+            if story_en:
+                sm_stellen += sm_js_daten(story_en, 'STORY.en', 'en')
+        if LWELT_MARKE in h:
+            for sm_var in ('WELT', 'GEGEND'):
+                sm_m = re.search(r'var %s\s*=\s*\{' % sm_var, h)
+                if sm_m:
+                    sm_stellen += sm_js_daten(h[sm_m.end() - 1:_klammer_ende(h, sm_m.end() - 1)], sm_var, lose_de=False)
+        sm_melden(sm_stellen, fehler, hinweis)
     for ph in PLATZHALTER:
         if re.search(r'\b%s\b' % ph, h):
             fehler('PLATZHALTER', 'Platzhalter %s steht noch in der Seite – durch die Einstellung '
