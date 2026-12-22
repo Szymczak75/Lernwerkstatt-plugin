@@ -27,6 +27,7 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+Stand: 22.12.2026: SKERN_VERSION v17 – „Leeren und neu versuchen“ gibt die Pfeile der Form reihenfolge wieder frei.
 Stand: 22.12.2026: WERTE und RUNDUNG – unlösbare Aufgaben (undefined, NaN im Text) und Aufgaben, bei denen eine richtig
        gerundete Antwort als falsch gilt (TEIL 0 Nr. 53, 4.6); „Neue Zahlen“ mit allen 25 Proben. Gilt für Baukasten und _sfs.
 Stand: 21.12.2026: SKERN_VERSION v16 – Form kategorien: Tippen auf ein abgelegtes Kärtchen legt das gewählte dazu.
@@ -474,7 +475,7 @@ GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v2'
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v16'   # v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v17'   # v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.

@@ -32,7 +32,10 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
      und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; eine Warm-up-Challenge nur, wenn die Lehrkraft sie möchte
      (beim Erstellen fragen und eine passende vorschlagen)
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
-   - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`
+   - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`; Lernseite und Übung immer aus
+     der Vorlage: `python3 references/geogebra/gg_ueberfuehren.py --neu thema_ls.html` (bzw. `thema_ue.html`), nur Kopfdaten
+     und Datenblock schreiben, danach `--pruefen` und wie immer `lw_einstellungen.py`. Gearbeitet wird in GeoGebra selbst,
+     die Seite ersetzt es nicht. Tests und Rückblicke zu GeoGebra weiter mit `bauer.py`
    - Zeichnen und Konstruieren (Geodreieck, Zirkel, Zeichenfeld) →
      `references/geodreieck/baustein_zeichenfeld.html` (neueste Fassung, bevorzugt) bzw.
      `references/geodreieck/geodreieck_baustein.html`

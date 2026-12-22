@@ -1,4 +1,56 @@
-# Baukasten für GeoGebra-Lernseiten – Bedienungsanleitung
+# GeoGebra-Baukasten – Bedienungsanleitung
+
+## Neue Lernseiten und Übungen: die beiden Vorlagen (seit 22.12.2026)
+
+Neue GeoGebra-Lernseiten und -Übungen entstehen wie alle anderen Seiten aus einer Vorlage. Karten, Prüfen,
+Leeren, Tipps, Speichern, Stufen, Auswertung und Sprachumschalter kommen aus dem allgemeinen Baukasten
+(`_wartung/allgemein`), dazu kommen die GeoGebra-Kästen.
+
+| Datei | wofür |
+|---|---|
+| `baustein_geogebra_ls.html` | Vorlage und Musterseite Lernseite |
+| `baustein_geogebra_ue.html` | Vorlage und Musterseite Übung |
+| `gg_ueberfuehren.py` | anlegen, aktualisieren, prüfen, Vorlagen nachziehen |
+
+```
+python3 gg_ueberfuehren.py --neu thema_ls.html            # Gerüst (…_ue.html = Übung)
+python3 gg_ueberfuehren.py --pruefen thema_ls.html        # GeoGebra-Regeln
+python3 ../allgemein/pruefe.py thema_ls.html              # allgemeine Regeln
+python3 gg_ueberfuehren.py --aktualisieren thema_ls.html  # neue Engine und neue GeoGebra-Kästen einsetzen
+python3 gg_ueberfuehren.py --kern                         # nach Änderungen am allgemeinen Baukasten: Vorlagen nachziehen
+```
+
+**Kollegen-Fassung:** `_wartung/allgemein` ist hier `references/allgemein`. Das Gerüst ist nur deutsch; soll die Seite
+zweisprachig sein, `LW_ZWEISPRACHIG=an` vor den Aufruf setzen. Ganz am Ende die Einstellungen der Lehrkraft einsetzen:
+`python3 ../allgemein/lw_einstellungen.py thema_ls.html` (prüft zugleich mit `pruefe.py`). `--kern` wird nicht gebraucht.
+
+Geschrieben werden nur die Kopfdaten und die Daten ab „ENDE GEOGEBRA-SCHREIBHILFEN“. Die Schreibhilfen liefern
+fertige Blöcke für `bloecke: [ … ]`:
+
+| Aufruf | erzeugt | früher in `bauer.py` |
+|---|---|---|
+| `eingaben([['f(0)', 'eine Zahl'], …])` | ⌨️ Eingabe → was GeoGebra zeigt; dritter Wert `false` = Fehleingabe | `demo-liste` |
+| `bauen('Titel', ['Schritt', …])` | 🔧 nummerierte Schritte in GeoGebra | `bauen` |
+| `einstellung('Titel', ['Absatz', …])` | ⚙️ etwas in der App einstellen | `einstellung` |
+| `werkzeug('Titel', 'Einleitung', [Schritte], 'Fazit', true)` | 👆 Weg über die Werkzeugleiste, `true` = zum Aufklappen | `wz` |
+| `kontrollbild({ x, y, graphen, punkte, alt, unterschrift })` | Koordinatensystem mit Graphen | `koord` + `bild` |
+| `kontrollbildText('Alt', 'Unterschrift')` | englische Texte zu einem Kontrollbild | – |
+
+Alles Übrige sind normale Blöcke des allgemeinen Baukastens: `{ art:'stand' }` für „Wo wir gerade stehen“,
+`{ art:'merk' }`, `{ art:'aufgabe', form:… }` mit `fehler`, `tipps`, `weg`; ab EF `tags`. Bilder für die
+Geometrie-App oder den 3D-Rechner kommen als SVG in die Stelle „Abbildungen“.
+
+`--pruefen` meldet: veränderte GeoGebra-Blöcke, Bausteine, die GeoGebra ersetzen (Regler, Punkte setzen,
+Zeichenfeld …), Karten ohne „Wo wir gerade stehen“, Befehle, die nicht in `geogebra_befehle_geprueft.md`
+stehen, Links und Weiter-Knöpfe. Ob ein Tipp oder Bild die Lösung verrät, muss man weiterhin selbst lesen.
+
+Ein aufgeklappter Werkzeug-Kasten ist nach dem Neuladen wieder zu; alle Antworten bleiben erhalten.
+
+---
+
+## Bestand, Wissenstests und Rückblicke: `bauer.py`
+
+Für GeoGebra-Tests (`_test`) und Rückblicke (`_rb`) gibt es noch keine Vorlage – dort gilt der folgende Teil weiter.
 
 Dieser Baukasten erzeugt fertige, selbst enthaltene HTML-Lernseiten, die alle
 Pflichtregeln der Projektanweisung von sich aus einhalten. Er besteht aus neun
