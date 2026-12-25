@@ -7,6 +7,7 @@ Ideen-Speicher, nicht abschließend. `pruefe.py` liest sie: Fehlt das Meta-Tag `
 der Hinweis passende Ideen aus dem Abschnitt vor, dessen Stichwörter zu `thema`, `oberthema`, `keywords`
 oder dem Dateinamen passen.
 
+
 **Regeln für gute Kontexte**
 - Aus der Welt der Kinder (Schule, Familie, Freizeit, Geld, Handy, Sport, Essen, Unterwegs), nicht aus der
   Welt der Erwachsenen (Kredit fürs Haus, Aktiendepot, Lohnbuchhaltung) – ab Klasse 9 und in der Oberstufe

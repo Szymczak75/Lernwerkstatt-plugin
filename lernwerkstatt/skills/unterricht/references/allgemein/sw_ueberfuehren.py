@@ -139,6 +139,8 @@ def kern():
     ls, ue = lies(pruefe.LS_VORLAGE), vorlage()
     neu_ue = ue
     for name, a, e in pruefe.KERN_GLEICH:
+        if name in pruefe.KERN_NICHT_SW:
+            continue
         quelle, ziel = pruefe.kern_block(ls, a, e), pruefe.kern_block(neu_ue, a, e)
         if quelle is None or ziel is None:
             print('FEHLER: Baustein %s nicht eindeutig gefunden (%s)' % (name, 'Lernseite' if quelle is None else 'Schreibwerkstatt'))

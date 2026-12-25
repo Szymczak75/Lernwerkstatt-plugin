@@ -27,10 +27,11 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    Abschnitte findest du über ihre Überschrift (`## 2.15 …`).
 3. Je nach Aufgabe zusätzlich:
    - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
-     und nur Kopfdaten und den Datenblock `SEITE` schreiben
+     und nur Kopfdaten und den Datenblock `SEITE` schreiben; Challenge am Anfang nur auf Wunsch, siehe Übung
    - Übung (`_ue`) → immer aus dem Baukasten (TEIL 2.16): `python3 references/allgemein/ue_ueberfuehren.py --neu thema_ue.html`
-     und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; eine Warm-up-Challenge nur, wenn die Lehrkraft sie möchte
-     (beim Erstellen fragen und eine passende vorschlagen)
+     und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; **vor jeder neuen Lernseite und Übung fragen**, ob am
+     Anfang eine freiwillige 60-Sekunden-Challenge zum Stoff der Stunde davor stehen soll, und eine passende vorschlagen
+     (TEIL 2.18); ohne Ja `challenge: false`
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
    - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`; Lernseite und Übung immer aus
      der Vorlage: `python3 references/geogebra/gg_ueberfuehren.py --neu thema_ls.html` (bzw. `thema_ue.html`), nur Kopfdaten
@@ -39,7 +40,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    - Zeichnen und Konstruieren (Geodreieck, Zirkel, Zeichenfeld) →
      `references/geodreieck/baustein_zeichenfeld.html` (neueste Fassung, bevorzugt) bzw.
      `references/geodreieck/geodreieck_baustein.html`
-   - Lernwelt (Thema über mehrere Doppelstunden) → TEIL 2.14, Engine
+   - Lernwelt (Thema über mehrere Doppelstunden) → TEIL 2.14 und 2.18 (Challenge-Ort gehört fest dazu), Engine
      `references/story_lernwelt/baustein_lernwelt.html`, Auswertung mit `references/story_lernwelt/lernwelt_auswertung.py`
    - Längere Schülertexte mit KI-Korrektur → TEIL 4.8, Baustein `references/allgemein/baustein_langtext.html`
      (in selbst gebauten Seiten unverändert in den `<head>`, Feld mit `LT.feld(…)`); eine ganze Seite nur mit
@@ -59,14 +60,14 @@ Tipps, Musterlösung, **5.7 typische Fehler**), 7.1, **7.9** (Abbildungen und Mo
 
 | Seitenart | zusätzlich |
 |---|---|
-| Lernseite `_ls` | 2.10, 2.12, 2.13, 2.15, 3.8 |
-| Übung `_ue` | 2.3, 2.4, 2.5, 2.16 |
+| Lernseite `_ls` | 2.10, 2.12, 2.13, 2.15, 2.18, 3.8 |
+| Übung `_ue` | 2.3, 2.4, 2.5, 2.16, 2.18 |
 | Schritt für Schritt `_sfs` | 2.7 |
 | Story / Escape Room `_story` | 2.11 (Bildprompts nur, wenn KI-Bilder gewünscht) |
 | Rückblick Klassenarbeit `_rbka` | 2.4, 2.8 |
 | Wissenstest | 2.5, 2.6 |
 | Schreibwerkstatt `_sw` | 2.17, 4.8 |
-| Lernwelt `_lw` | 2.14 |
+| Lernwelt `_lw` | 2.14, 2.18 |
 | Seite ohne Baukasten/Vorlage | TEIL 3, 4, 6, 7 und 8 vollständig |
 | Zeichnen/Konstruieren | ANHANG A.2 |
 

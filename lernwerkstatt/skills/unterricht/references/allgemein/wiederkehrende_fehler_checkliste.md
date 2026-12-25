@@ -38,7 +38,8 @@ aus `kernkompetenzen.md`, keins aus einem späteren Jahrgang? Bei `_story` (jede
 bei Adventskalendern auch `jahr` (TEIL 2.11)? In Mathe und Bio: Meta-Tag `standards` mit Kürzeln
 aus `bildungsstandards.md` (Leitidee, Kompetenz, Inhaltsfeld; nummerierte Kompetenzerwartungen nur aus dem
 vorliegenden Kernlehrplan, TEIL 0 Nr. 50)? Meta-Tag `alltag` mit dem Alltagskontext der Seite – oder `keine`, wenn
-die Lehrkraft nach der Rückfrage verzichtet hat (TEIL 0 Nr. 51)? MathJax-Block exakt wie vorgeschrieben eingebunden? Keine weitere
+die Lehrkraft nach der Rückfrage verzichtet hat (TEIL 0 Nr. 51)? Bei Lernwelten: Alltag und BNE im Plan
+vorgeschlagen (kein Muss, TEIL 2.14; Storys freiwillig)? MathJax-Block exakt wie vorgeschrieben eingebunden? Keine weitere
 externe Ressource außer MathJax – auch kein Google Fonts (Links `<a href>` zählen nicht)?
 
 **2. Farbschema & Typografie**
@@ -372,6 +373,10 @@ zurück), Text beim Übertragen nur von Komma auf Punkt umgestellt statt überse
   verschieden; Wiederholungskarte `art:'wiederholung'`; kein `plan`, keine `sozialform`; jeder `gen` liefert
   fachlich passende Zahlen (Ergebnisse nachrechnen); Seite bedienen – jede Stufe, Neue Zahlen, Challenge,
   Auswertung –, neu laden, `?lang=en`.
+- **Challenge am Anfang** (seit 25.12.2026, Lernseiten-Anweisung TEIL 2.18): genau einmal, erste Karte, Stoff der Stunde davor.
+  Prüfen: `pruefe.py` ohne `CHALLENGE`-FEHLER; einmal starten, eine richtige und eine falsche Antwort geben, neu laden; bei
+  Antippen genau eine richtige Möglichkeit, auch keine gleichwertige zweite (½ und 2/4). Lernwelt: Ort auf der Karte sichtbar,
+  verdeckt kein anderes Schild, `CH` hinten in `bits`, alte Codes gelten weiter, Auswertung und Excel neu erzeugt.
 - **Längere Schülertexte ohne Rückmeldung** (bis 15.12.2026): Erklär- und Schreibaufgaben standen als
   `notiz`-Feld oder als einfaches Textfeld auf den Seiten – ohne Erwartungshorizont, ohne Korrektur. Seitdem:
   **Form `langtext` aus `baustein_langtext.html`** (Lernseiten-Anweisung TEIL 4.8), ganze Seiten als

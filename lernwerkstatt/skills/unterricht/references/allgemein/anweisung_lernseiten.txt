@@ -218,7 +218,7 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
 46. **Übungen `_ue` immer aus dem Baukasten (TEIL 2.16, seit 14.12.2026).** Jede neue Übung entsteht aus
     `baustein_uebung.html` (`ue_ueberfuehren.py --neu`): Claude schreibt **nur** die vier ANPASSEN-Stellen
     (Kopfdaten, seiteneigenes CSS, Abbildungen, Datenblock `UEBUNG`) – Überblick, Reiter, Niveauleiste,
-    Wiederholungs- und Auswertungskarte, Neue Zahlen, Mini-Timer-Challenge, Tipps und Zustand baut die
+    Wiederholungs- und Auswertungskarte, Neue Zahlen, Challenge (2.18), Tipps und Zustand baut die
     Engine. Sie nutzt denselben Seiten-Kern wie der Lernseiten-Baukasten. **Nie nachbauen**, nie die Engine
     ändern. Bestandsübungen werden beim Überarbeiten überführt. `pruefe.py`: `UEENGINE`, `UE`, `UEALT`,
     `UEBAU`, `KERNGLEICH`.
@@ -254,7 +254,9 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     konkrete vor (Ideen: `alltagskontexte.md`, hinterlegte BNE-Absprachen). Ziel: **mindestens ein Kontext je
     Seite**, nicht je Karte. Die Lehrkraft kann nach der Rückfrage darauf verzichten – dann kein Zwang. Nachweis
     im Meta-Tag `<meta name="alltag" content="Handytarif">` bzw. `content="keine"` (bewusst abgewählt).
-    Ausgenommen: Storys, Lernwelten, `_rbka`. `pruefe.py`: `ALLTAG` (Hinweis mit Vorschlägen aus der Ideenliste).
+    **Storys und Lernwelten (seit 24.12.2026): kein Muss.** In Lernwelten versucht Claude aber aktiv, Alltag und BNE
+    einzubauen, und schlägt schon beim Plan passende Stellen vor (TEIL 2.14). In Storys sind sie freiwillig, dort trägt
+    die Geschichte. Ausgenommen: `_rbka`. `pruefe.py` prüft Storys und Lernwelten nicht: `ALLTAG` (Hinweis mit Vorschlägen aus der Ideenliste).
 52. **Rätselgeräte auf Lernseiten und Übungen nur, wenn sie passen (TEIL 4.9, seit 18.12.2026).** Sieben
     Geräte aus den Storys gibt es als Form `geraet` auch in `_ls`, `_ue` und `_sw`: `felder`, `zeit`, `thermo`,
     `kompass`, `abakus`, `wuerfel`, `karten`. Claude setzt eines nur ein, wenn das Gerät **selbst das Fachmodell**
@@ -266,6 +268,13 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Tabellen und Bezüge („aus Aufgabe a)“) da? Fehlt etwas, wird es ergänzt, nicht vorausgesetzt. Bei „Neue Zahlen“
     (`gen`) gilt das für jede mögliche Variante. Geht ein Ergebnis nicht glatt auf, nennt die Aufgabe die Zahl der
     Nachkommastellen und das Feld hat eine passende Toleranz. `pruefe.py`: `WERTE`, `RUNDUNG` (beides FEHLER).
+54. **Challenge zum Einstieg (TEIL 2.18, seit 25.12.2026).** Eine schnelle Runde „Wie viel schaffst du in einer Minute?“
+    zum Stoff der Stunde davor. Auf Lernseiten (`_ls`) und Übungen (`_ue`) steht sie **genau einmal**, ganz oben auf der
+    ersten Karte (`SEITE.challenge`, `UEBUNG.challenge`). Jede **Lernwelt** hat dafür einen festen Ort mit einer Runde je
+    Bereich, mit Name aus dem Szenario, Schild auf der Karte, Bild und Häkchen in der Auswertung.
+    Kollegen-Fassung: **beim Erstellen fragen**, ob eine Challenge an den Anfang soll, und gleich eine passende
+    vorschlagen. Nein oder keine Antwort: `challenge: false`. In Lernwelten gehört der Challenge-Ort fest dazu.
+    `pruefe.py`: `CHALLENGE`, `CHGLEICH`.
 
 ---
 
@@ -533,7 +542,7 @@ herunterzählt. Er dient ausschließlich der **zeitlichen Orientierung**.
 - **Fortschrittsmarke im Wissenstest:** Über dem Reiter erscheint nach dem Speichern **●**
   (= gespeichert, nicht bewertet), **nicht** ✅ – sonst verrät die Marke das Ergebnis.
 
-Für **Übungen** bleibt der Mini-Timer **freiwillig** (siehe „Mini-Timer-Challenge" in 4.2);
+Für **Lernseiten und Übungen** bleibt der Mini-Timer der Challenge für die SuS **freiwillig** (TEIL 2.18);
 der Pflicht-Orientierungstimer gilt nur für Wissenstests.
 
 ## 2.7 Schritt für Schritt (`_sfs`) – Übung mit Selbsteinschätzung
@@ -1362,7 +1371,8 @@ fehlenden Weg als Hinweis `DIFF`.
 - Preise, Tarife und Daten vorher nachsehen (Web-Suche). Eigene Kontexte der Lehrkraft (Schulort, Projekte der
   Klasse) gehen vor. Ein guter neuer Kontext kommt per Pull Request in die Ideenliste.
 - **Nachweis:** Meta-Tag `<meta name="alltag" content="Handytarif">` (3.4) bzw. `content="keine"`, wenn die
-  Lehrkraft verzichtet hat. Ausgenommen: Storys und Lernwelten (dort trägt die Geschichte) und `_rbka`.
+  Lehrkraft verzichtet hat. Kein Muss bei Storys (dort trägt die Geschichte) und Lernwelten (dort aktiv versuchen,
+  TEIL 2.14); ausgenommen ist `_rbka`.
   `pruefe.py` meldet `ALLTAG` als Hinweis, wenn das Tag fehlt, und schlägt passende Ideen vor.
 
 ## 2.13 Fachliche Festlegungen der Lehrkraft (Mathematik, seit 28.11.2026)
@@ -1405,14 +1415,21 @@ Weitere Festlegungen kommen hier dazu, sobald die Lehrkraft sie nennt.
 **Was:** Die Kinder starten in einem **Basislager** und erforschen ein Thema in mehreren
 **Gegenden**. Reihenfolge und Sozialform (👤 allein, 👥 zu zweit, 👪 im Team) wählen sie selbst.
 Jede Gegend hat Stufen: **Grundlage → zwei Fortgeschritten-Zweige → Profi**; dazu können Orte
-kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel). Gedacht für 4–7 Doppelstunden.
+kommen (Trainingslager, Atelier, Expertenhöhle, Gipfel; immer dabei: der Challenge-Ort, TEIL 2.18). Gedacht für 4–7 Doppelstunden.
 
 **Vorher planen:** Eine Lernwelt entsteht nur nach einem abgestimmten Plan (`_wartung/plan/`):
-Szenario, Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Bilder.
+Szenario, Gegenden und Stufen, Pflicht und freiwillig, Freischalt-Regeln, Bit-Reihenfolge, Challenge-Ort (Name, Runden,
+Platz auf der Karte), Bilder.
 Erste Lernwelt und Muster: „Expedition Muster und Figuren“ (Mathe 6).
 
+**Alltag und BNE: aktiv versuchen, kein Muss (seit 24.12.2026, TEIL 0 Nr. 51).** Schon im Plan schlägt Claude vor, in
+welchen Gegenden oder Aufgaben ein Alltagskontext und, wo es fachlich passt, eine BNE-Idee vorkommt (Quellen und Regeln
+für gute Kontexte: TEIL 2.12 Nr. 4). Der Kontext passt zum Szenario oder steht in einer eigenen Anwendungsaufgabe und
+trägt die Fachfrage; Daten vorher nachsehen, Quelle nennen. Passt nichts, bleibt die Lernwelt ohne, und der Plan sagt das
+in einem Satz. Sagt die Lehrkraft „ohne“, gilt das. Kommt ein Kontext vor, steht er im Meta-Tag `alltag` (3.4).
+
 **Szenario (Engine ab v2.3, seit 18.12.2026; v2.3.1):** `WELT.szenario` wählt eine feste Vorlage. Sie bringt die
-Begriffe der Engine (Deutsch und Englisch als ganze Wendungen), Icons, die vier Orte und den Akzent (TEIL 2.2) mit.
+Begriffe der Engine (Deutsch und Englisch als ganze Wendungen), Icons, die fünf Orte und den Akzent (TEIL 2.2) mit.
 Aufbau, Stufen, Stand, Code und Auswertung sind in jedem Szenario gleich – es ändert sich nur die Optik. Die Stufen
 heißen überall Grundlage, Fortgeschritten, Profi.
 
@@ -1432,18 +1449,22 @@ heißen überall Grundlage, Fortgeschritten, Profi.
 | `sonnensystem` | 🕹️ Flugsimulator · ✨ Sternenwerkstatt · 🌑 Asteroidengürtel · 🌟 Leitstern | 🌍 · 🌙 · ☄️ | Merkur, Venus, Mars, Jupiter, Saturn, Mond | kindgerechte Weltraum-Illustration, dunkelblauer Himmel, leuchtende Planeten |
 | `urwaldvoegel` | 🪽 Flugschule · 🪺 Nestbau-Werkstatt · 🦉 Eulenhöhle · ☀️ Wipfel des Urwaldriesen | 🥚 · 🐣 · 🦅 | Wasserfall, Lichtung, Teich, See, Nachbarbäume | üppiger Regenwald, bunte Vögel, Bilderbuchstil |
 
+- **Challenge-Ort je Vorlage (Engine ab v2.6, TEIL 2.18):** ⏱️ Rekord-Arena (`expedition`), 🐢 Schildkröten-Rennen
+  (`inselstamm`), 🏇 Turnierplatz (`burg`), 🚀 Raketen-Rennstrecke (`sonnensystem`), 🏁 Kolibri-Rennstrecke
+  (`urwaldvoegel`). Schöner ist ein Name aus der eigenen Lernwelt (Kanu-Rennen, Schlittenhunde-Rennen, Loren-Rennen,
+  Hau den Lukas, Speed-Kletterwand): über `icon`/`name` in `WELT.orte` oder `szenario.orte.challenge`.
 - Ohne Angabe gilt `expedition` (die Optik aller Lernwelten bis 17.12.2026); die bestehenden Lernwelten bleiben so.
 - **Abweichungen (v2.3.1):** `szenario: { vorlage:'burg', woerter:{ bereich:['Turm', 'tower'] }, icons:{ lager:'🏯' },
   orte:{ gipfel:{ icon:'🚩', name:'Zinne', artikel:'die Zinne' } }, farbe:'violett' }` – nur was anders sein soll. Werte
   als Text oder `[Deutsch, Englisch]`; Englisch auch über `WELT.en.szenario`. Erlaubte Schlüssel: `woerter` (`im`,
   `lager`, `zurueck`, `hin`, `name`, `keinName`, `code`, `buch`, `inBuch`, `auftrag`, `bericht`, `mehr`, `bibo`,
   `bereich`, `bereiche` – ohne Icon), `icons` (`figur`, `lager`, `code`, `auftrag`, `buch`, `bericht`, `bibo`,
-  `grundlage`, `fortgeschritten`, `profi`), `orte` (`training`, `atelier`, `experten`, `gipfel` mit `icon`, `name`,
+  `grundlage`, `fortgeschritten`, `profi`), `orte` (`training`, `atelier`, `experten`, `gipfel`, `challenge` mit `icon`, `name`,
   `artikel` = Name mit Artikel), `farbe` (nur aus TEIL 2.2). `WELT.farbe` gibt es nicht mehr. Unbekannte Vorlage,
   Begriffe, Icons, Orte, Farben und Hex-Werte meldet `pruefe.py` als `LWSZENARIO`, ebenso eigene CSS-Regeln für
   `--lw-akz` oder `--orange` auf einer Lernwelt-Seite.
-- **Orte:** Die vier Orte der Vorlage sind ein Vorschlag. Ein Eintrag in `WELT.orte` mit `id` `training`, `atelier`,
-  `experten` oder `gipfel` ohne `icon`/`name` bekommt beides aus der Vorlage; die Engine nennt den Atelier-Ort mit Artikel
+- **Orte:** Die Orte der Vorlage sind ein Vorschlag, nur `challenge` ist Pflicht (TEIL 2.18). Ein Eintrag in `WELT.orte` mit
+  `id` `training`, `atelier`, `experten`, `gipfel` oder `challenge` ohne `icon`/`name` bekommt beides aus der Vorlage; die Engine nennt den Atelier-Ort mit Artikel
   („Die Malerstube ist jetzt 20 Minuten für dich offen“). Die Übersicht `lernwelten.html` erkennt die Expertenhöhle an
   der `id` `experten`, nicht am Namen.
 - **Ideen für Bereiche und Bildstil** sind Vorschläge für den Plan. Bildprompts stehen nur im Chat (TEIL 0 Nr. 43).
@@ -1528,13 +1549,47 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   antippen und färben (Streifen, Kreis, Raster, Kugeln, Schokoladentafel wie auf `bruch_und_anteil_ue`), jede Anordnung
   zählt, `soll:[Z, N]`, `weiss:true` für den ungefärbten Anteil. Bilder in Lernteil, Tipps und MC mit `LW.faerbHTML(fig, an)`.
   Erste Lernwelt damit: „Bruch-Steinbrüche“ (Mathe 6, `_wartung/lernwelt/brueche/`).
+- **Terme und Gleichungen (Engine ab v2.4, seit 22.12.2026; erste Lernwelt „Hinter den Kulissen im Funkelpark“, Mathe 7):**
+  Beide Typen brauchen das **Formeltool** in der Seite (TEIL 4.7).
+  Typ `term`: `vor:'T(x) ='`, `soll:'6x+12'`; jeder gleichwertige Term zählt. Verlangt der Auftrag eine Form
+  („multipliziere aus“, „klammere aus“, „kürze“), gehört `form` dazu: `'summe'` (ohne Klammern, vollständig zusammengefasst),
+  `'produkt'` (Produkt mit Klammer; `vollstaendig:true` = größter gemeinsamer Faktor vor der Klammer), `'gekuerzt'` (Bruchterm
+  vollständig gekürzt). Stimmt nur der Wert, erscheint `formHinweis` statt „falsch“. `fehler:[{ soll:'6x+2', text:'…' }]` für
+  typische Fehler – der Text nennt die Lösung nicht. Reihen mit `posten:[{ t, soll, form }]`, neue Zahlen mit `neu`.
+  Typ `umformen`: `start:'12+3x=26+x'`, `soll:7` (auch Bruch `'7/2'`, `'keine'`, `'alle'`), `variable:'x'`; bei Bruchgleichungen
+  `def:[0]` für die ausgeschlossenen Werte. Darstellung wie im Heft: linke Seite = rechte Seite | Umformung; die Umformung steht in
+  der Zeile, auf die sie angewandt wird. Jede Zeile muss dieselbe Lösungsmenge haben wie die Startgleichung, jeder richtige Weg
+  zählt. Eine unpassend notierte Umformung gibt nur einen Hinweis.
+- **Graphen (Engine ab v2.5, seit 23.12.2026; Anlass: Lernwelt „Expedition am Delta-Grat“, Mathe EF):** alles als eigenes SVG
+  der Engine, ohne GeoGebra und ohne externe Bibliothek; Bedienung mit Finger, Maus und Tastatur, Werte stehen als Text dabei.
+  - **Bewegliche Graphen** (nicht gewertet) für Lernteil, Umweg und Tipps: Daten in `GEGEND.graphen = { id:{ modus, f, df,
+    von, bis, y, alt, … } }`, Platz auf der Seite mit `<div class="lw-graph" data-graph="id"></div>`. `modus`: `steigung` (freie
+    Punkte mit Steigungsdreieck), `sekante` (Punkte auf dem Graphen), `h` (fester Punkt `x0`, Regler für h, nie 0, Tabelle, Lupe;
+    die Tangente gibt es nur mit `tangente:true`), `tangente` (Punkt läuft, darunter entsteht f′), `rueckwaerts` (aus f′ entsteht
+    f, ein Regler verschiebt f). Solange die Tangente noch nicht eingeführt ist, bleibt `tangente:true` weg.
+  - **Aufgabentyp `punkte`:** Stellen am Graphen markieren – `soll:[[2, 8], [6, 0]]`, `raster`, `tol`, `nurX:true` (nur die Stelle
+    zählt), `amGraphen:true` (Punkt rastet auf dem Graphen ein).
+  - **Aufgabentyp `skizze`:** zum Graphen von f den von f′ skizzieren (`richtung:'rueckwaerts'`: von f′ zu f, jede Verschiebung
+    nach oben oder unten zählt). `stellen` enthält alle Nullstellen und Extremstellen des gesuchten Graphen. Geprüft werden
+    Nullstellen, Vorzeichen und Extremstellen, nicht die Höhe; die Rückmeldung nennt den Abschnitt, nicht die Lösung.
+  - **Kleine feste Graphen:** `LW.graphHTML({ f, von, bis, y, alt, … })` in Lernteil, Tipps und Antworten von `mc` und `zuordnen`.
+  - **Textbeschreibung `alt` ist Pflicht** bei jedem Graphen, bei `punkte`, `skizze` und `LW.graphHTML`; bei Aufgaben beschreibt sie den
+    Verlauf, nennt aber die Antwort nicht. Bei zweisprachigen Lernwelten steht der englische Text in `en`.
+- **Oberstufe (Engine ab v2.5):** `<body data-anrede="sie">` stellt alle Texte der Engine auf „Sie“ um; Texte in den Daten schreibt die
+  Lernwelt selbst in der Sie-Form (TEIL 3.7). Kennzeichnung (TEIL 3.2) mit `tags:['ohne Hilfsmittel', 'rechnerisch']` an jeder Aufgabe
+  und Abschlussfrage, sie erscheint als `.op-tags` unter dem Titel.
+- **Rückblick (Engine ab v2.4):** `rueckblick:['ZR-KU']` an einer Stufe zeigt oben – auch wenn sie gesperrt ist – „🔮 Weißt du das
+  noch? …“ mit Link auf die Auffrischung, nach dem Häkchen nur noch ✅ mit dem Namen. Er sperrt nichts. Die Id steht in
+  `WELT.bits` und mit vollem Namen in `WELT.namen` (`'Zeitreise „Brüche kürzen“ (Klasse 6)'`), die Seite kommt vom Ort in
+  `WELT.orte` mit `stufen:['ZR-KU', …]`. Der Link öffnet gleich diese Stufe (`seite.html#ZR-KU`). `bezug` bleibt für
+  Übungsstufen, die eine Stufe voraussetzen.
 - **Station (eine Stufe):** Einstieg im Expeditions-Ton → Lernteil mit vorgemachtem Beispiel →
   Aufgaben mit Prüfen, gestuften Tipps und Leeren → Forscheraufträge 👤/👥/👪 → 📓 Forscherbuch
   (Sicherung im Heft) → 🎤 Expeditionsbericht (höchstens 2 Minuten, drei Leitfragen) →
   Abschlussfragen → 📚 Forscherbibliothek (Links auf passende bestehende Seiten).
 - **Orte:** Neben den Gegenden kann eine Lernwelt Orte haben – Trainingslager (Übungsstufen ohne Häkchen, Engine ab
   v1.2: Stufe ohne `abschluss`, mit `bezug` für den Hinweis „Hast du … schon gemacht?“), Expertenhöhle (freiwillig),
-  Atelier (zeitweise offen) und Gipfel (Abschlusstest).
+  Atelier (zeitweise offen) und Gipfel (Abschlusstest). **Fest dabei: der Challenge-Ort** (TEIL 2.18).
 - **Geschafft:** mindestens 70 % der Aufgaben richtig **und** Abschlussfragen bestanden
   (G und F: 3 von 3, Profi: 2 von 3; Wiederholen erlaubt). Gesperrte Stufen lassen sich mit
   Warnung trotzdem öffnen (für Kinder, die ihren Stand verloren haben).
@@ -1565,9 +1620,12 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   SVG-Beschriftung liegt innerhalb ihrer Grafik.
 
 `pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
-Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch` ohne Formeltool), `LWALT` (alte Engine), `VORAUS`
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch`, `term` oder `umformen` ohne Formeltool, unbekannte Id in `rueckblick`,
+`data-graph` ohne Eintrag in `graphen`, unbekannter `modus`, Graph, `punkte`, `skizze` oder `LW.graphHTML` ohne `alt`), `LWALT` (alte Engine), `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`) und `LWSZENARIO` (unbekannte Vorlage, Begriffe, Icons, Orte, Farben
 oder Hex-Werte im Szenario, `WELT.farbe`, eigene Regeln für `--lw-akz` oder `--orange`).
+Fehlt der Challenge-Ort oder passt er nicht zu den Gegenden, kommt `CHALLENGE` (TEIL 2.18).
+In der Oberstufe dazu `KENNZ` (Aufgaben ohne `tags`) und `ANREDE` (ohne `data-anrede="sie"` oder Du-Formen in den Daten).
 
 ## 2.15 Lernseite (`_ls`) aus dem Baukasten (Pflicht seit 13.12.2026)
 Jede Lernseite entsteht aus **`baustein_lernseite.html`** – wie `_sfs`, `_rbka`, `_story` und `_lw` aus
@@ -1602,6 +1660,8 @@ mit Notfall-Anzeige, Anrede aus `<meta name="klasse">` (EF/Q1/Q2 → Sie), Deuts
 mit echtem Ziel, Navigationsleiste und Dino. **Sprachfächer** (`<meta name="fach">` deutsch, englisch …) bleiben
 einsprachig (3.9): `ls_ueberfuehren.py` lässt den Sprach-Baustein dort weg (kein `SEITE.en`, kein `titel-en`),
 `pruefe.py` vergleicht sie mit der Vorlage ohne Sprach-Baustein (seit 14.12.2026).
+
+**Challenge zum Einstieg (TEIL 2.18):** `SEITE.challenge = { titel, html, sek:60, gen }` steht ganz oben auf der ersten Karte.
 
 **Ablauf beim Erstellen:** Rückfragen wie bisher (2.10, 2.12, 4.7, Ziele in eigener Runde). Dann
 `python3 ls_ueberfuehren.py --neu thema_ls.html` (oder Vorlage kopieren), ANPASSEN-Stellen füllen,
@@ -1682,12 +1742,8 @@ Neuladen ist dieselbe Aufgabe wieder da. `z.zahl(a,b)`, `z.wahl`, `z.mische`, `z
 Werte so wählen, dass jede Variante fachlich passt (keine negativen Ergebnisse in Kl. 5, aufgehende Divisionen …);
 `weg` rechnet die Variante vor.
 
-**Warm-up-Challenge** (4.2, freiwillig – nicht auf jeder Übung): `{ art:'challenge', titel, sek:60, gen }` – „Schaff so
-viele wie geht“: Start und Abbrechen per Tap, Aufgaben aus `gen` nacheinander, zählt richtige Antworten, merkt die
-Bestleistung. Kein Zwang, keine Note. Zwei Arten: **Eingabe** (`gen` liefert `{ frage, soll }`, z. B. Kopfrechnen)
-oder **Antippen** (`{ frage, optionen:['spitz','stumpf','recht'], soll:'spitz' }`, schnelles Zuordnen und Erkennen).
-Beim Erstellen einer Übung **fragt Claude, ob eine Challenge dazukommt**, und schlägt eine passende vor (meist als
-Warm-up auf der ersten Karte); ohne Antwort keine Challenge.
+**Challenge zum Einstieg (TEIL 2.18):** `UEBUNG.challenge = { titel, html, sek:60, gen }` steht oben im Überblick, nur einmal.
+Der Block `{ art:'challenge', … }` auf einer Karte bleibt für ältere Übungen gültig; auf neuen Übungen nimmt Claude das Feld.
 
 **Nicht auf einer Übung** (TEIL 0 Nr. 39; `pruefe.py` meldet `UEBUNG` bzw. `UE`): `plan`, `sozialform`, `weichen`,
 `ziele`, Blöcke `auftrag`, `phase`, `uhr`, `wermitwem`, `heft`, `material`, `umweg`, `abkuerzung`, `profi`, `demo`,
@@ -1753,6 +1809,51 @@ Korrektur-PDF), neu laden (alles wieder da?), einmal mit `?lang=en`.
 **`pruefe.py`:** `SWENGINE` (außerhalb der ANPASSEN-Stellen verändert), `SWALT` (alte Engine oder alter Kern),
 `SW` (Datenblock: ids, Schreibaufgabe je Karte, keine Stufen/Pläne), `LT` (Erwartungshorizont, Musterlösung),
 `SPRACHE`, `WEITER`, `KERNGLEICH`.
+
+## 2.18 Challenge – „Wie viel schaffst du in einer Minute?“ (seit 25.12.2026)
+
+Eine schnelle Runde mit kleinen Aufgaben, die man im Kopf oder mit einem Tipp löst: rechnen, zuordnen, erkennen,
+vergleichen. Sie weckt auf und holt den **Stoff der Stunde davor** zurück. Baustein: `baustein_challenge.html` (`CH`),
+er steckt in Lernseiten-, Übungs- und Lernwelt-Baukasten. Nie nachbauen.
+
+**So fühlt sie sich an:** Start und Abbrechen per Tap, 60 Sekunden, Aufgaben nacheinander, sofort ✔ oder die richtige
+Lösung. Nach einer falschen Antwort ist kurz gesperrt, damit Raten nichts bringt. Verglichen wird nur mit der **eigenen
+Bestleistung**: keine Rangliste, keine Note, kein Zwang. Sie zählt nicht für ✔, Weiter-Knopf oder Auswertung der Seite.
+
+**Lernseite und Übung (`_ls`, `_ue`):** genau **eine** Challenge, ganz oben auf der ersten Karte.
+```
+challenge: { titel:'Einmaleins-Blitz', html:'Rechne im Kopf.', sek:60, en:{ titel:'Times table sprint', html:'…' },
+  gen: function(z){ var a = z.zahl(2, 9), b = z.zahl(2, 9); return { frage: a + ' · ' + b, soll: a * b }; } }
+```
+- **Kollegen-Fassung: beim Erstellen fragen.** Eine Frage: „Soll am Anfang eine freiwillige 60-Sekunden-Challenge stehen?“,
+  dazu ein passender Vorschlag. Nein oder keine Antwort: `challenge: false`.
+- Nicht auf `_sw`, `_sfs`, `_rb`, `_kavb`, `_rbka`, Wissenstests, Storys und Bedienseiten zu GeoGebra.
+
+**Gute Aufgaben:** in 3 bis 10 Sekunden lösbar, nur Stoff, der sicher schon dran war, eine eindeutige Antwort.
+- **Eingabe:** `{ frage, soll }`, `soll` als Zahl, als Bruch `[3, 4]` oder als kurzer Text. Zahlen ohne Minus und Bruch öffnen
+  auf dem iPad die Zifferntastatur, deshalb bevorzugen.
+- **Antippen:** `{ frage, optionen:['spitz', 'recht', 'stumpf'], soll:'recht' }` für Zuordnen und Erkennen; 2 bis 5 Möglichkeiten,
+  alle verschieden, genau eine richtig, Ablenker aus typischen Fehlern. Reihenfolge mit `z.mische`, außer sie ist gewohnt (`< = >`).
+- Werkzeug `z` wie bei „Neue Zahlen“: `zahl`, `wahl`, `mische`, `k` (Komma), `t(de, en, sie)`. Mindestens 10 verschiedene Aufgaben,
+  dieselbe kommt nie zweimal hintereinander. In Bio und anderen Fächern: Begriffe zuordnen („Tier oder Pflanze?“, „Organ oder Zelle?“).
+
+**Lernwelt (`_lw`): ein fester Ort (Engine ab v2.6).** Eigene Seite `<thema>_challenge_lw.html` mit **einer Runde je Bereich**.
+1. **Name passend zum Szenario** (Tabelle in 2.14), am schönsten als Wettkampf aus der Lernwelt.
+2. `WELT.orte`: `{ id:'challenge', name, icon, bild:'challenge', seite, stufen:['CH'], text }` (`bild` erst, wenn die Datei da ist).
+3. `WELT.bits`: `'CH'` **ganz hinten** anhängen, dazu `WELT.namen` („Kanu-Rennen · Alle Ziele“). **Nie in `WELT.pflicht`.** Das Häkchen kommt,
+   wenn alle Ziele einmal erreicht sind; so steht es im Code, in der Excel-Datei und auf der Auswertungsseite.
+4. `var CHALLENGE = { wurzel:'lw-challenge', schluessel:'lw:<thema>_challenge_lw:v1', runden:[…] }`, je Bereich
+   `{ id:'KO', titel, html, ziel:10, gen }` mit der `id` aus `WELT.gegenden`, dann `LW.init(WELT); LW.challenge(CHALLENGE);`.
+   Stoff: nur die **Grundlage** des Bereichs. `ziel` so, dass es mit etwas Übung zu schaffen ist (Rechnen 5–8, Antippen 8–12).
+   Zweisprachig mit `CHALLENGE.en.runden` in gleicher Reihenfolge.
+5. **Karte im Basislager:** ein Schild an einer freien Stelle, mit ✅ nach dem Häkchen. Bei einer neuen Lernwelt gehört der
+   Challenge-Ort von Anfang an in den Prompt für die KI-Karte.
+6. **Bild:** `challenge.webp` (1344 × 756) und `challenge_klein.webp` (480 × 270) im Stil der Lernwelt; der Prompt steht nur im Chat
+   (TEIL 0 Nr. 43). Jede Gegend verlinkt von selbst auf ihre Runde.
+
+**`pruefe.py`:** `CHALLENGE` (Hinweis, wenn sie auf Lernseite, Übung oder Lernwelt fehlt; FEHLER, wenn `gen` nicht läuft, `soll` nicht unter
+`optionen` steht, Optionen doppelt sind, Runden nicht zu den Gegenden passen oder `CH` in `pflicht` steht) und `CHGLEICH` (Baustein weicht
+von `baustein_challenge.html` ab).
 
 ---
 
@@ -2263,7 +2364,7 @@ sichtbar.
 | **Aufdecken zur Selbstkontrolle** | Wo exakte Auto-Prüfung schwer ist: Lösung per Tap aufdecken statt automatisch prüfen. |
 | **Langtext** | Längere Texte (erklären, beschreiben, begründen …): Schreibfeld mit Wortzähler, „Ich bin fertig“, Musterlösung zum Vergleichen; KI-Korrektur (Prompt, markierte Korrektur als PDF) nur auf ausdrücklichen Wunsch, sonst `korrektur:false` (TEIL 0 Nr. 47) – immer aus `baustein_langtext.html` (4.8). |
 | **Rätselgerät** (`form:'geraet'`) | Bedienbares Modell aus den Storys im schlichten Seitenstil: Anteile färben, Uhr, Thermometer, Winkel, Abakus, Würfel, Karten – nur wenn das Gerät das Fachmodell ist (4.9). |
-| **Mini-Timer-Challenge** | Nur Übung, freiwillig (z. B. Kopfrechen-Runde) – startbar/abbrechbar per Tap, kein Zwang. |
+| **Challenge** | Schnelle 60-Sekunden-Runde zum Stoff der Stunde davor, einmal am Anfang von Lernseite und Übung und als eigener Ort in der Lernwelt (TEIL 2.18) – startbar/abbrechbar per Tap, kein Zwang. |
 
 **Hinweis zur Auswertung:** Bei allen prüfbaren Formen gilt 4.4 (Prüfen-Button pro Aufgabe
 oder pro Karte). Reine Selbstkontroll-/Aufdeck-Formen und Flip-Cards brauchen keinen

@@ -118,6 +118,14 @@ vorgehen: am Gerät nachsehen, Ergebnis hier eintragen.
 | `Ableitung(f, 2)` | zweite Ableitung | Handbuch |
 | `f'(x)`, `f''(x)` | Strich-Schreibweise, ausdrücklich als Alternative genannt | Handbuch |
 
+### Sekante und Tangente (nachgeschlagen 22.12.2026)
+
+| Eingabe | Bedeutung | geprüft |
+|---|---|---|
+| `Gerade( <Punkt>, <Punkt> )` | Gerade durch zwei Punkte | Handbuch (englische Seite `Line`) |
+| `Tangente( <Punkt>, <Funktion> )` | Tangente an der Stelle x des Punktes – **erst der Punkt** | Handbuch (englische Seite `Tangent`) |
+| `Steigung( <Gerade> )` | Steigung der Geraden als Zahl | Praxis (alte EF-Seiten); Handbuch nennt Befehl und Werkzeug, die Befehlsseite war nicht erreichbar – **am Gerät prüfen** |
+
 ### Winkelfunktionen
 
 | Eingabe | liefert | geprüft |

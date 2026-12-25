@@ -85,6 +85,7 @@ def neu(ziel):
          'stufen': {'g': [], 'f': []}},
     ]
     zeilen = ['var UEBUNG = {', '  version: 1,', "  titel: 'ANPASSEN Titel',", "  untertitel: '',",
+              "  challenge: { titel: 'ANPASSEN', sek: 60, gen: function(z){ return { frage: 'ANPASSEN', soll: 0 }; } },   // Stoff der Stunde davor (TEIL 2.18); ohne: challenge: false",
               "  ueberblick: { ziele: [ 'ANPASSEN' ], bloecke: [ { art: 'merk', html: '<p>ANPASSEN</p>' } ] },",
               '  karten: [']
     zeilen += ['    ' + js(x) + (',' if i < len(k) - 1 else '') for i, x in enumerate(k)]

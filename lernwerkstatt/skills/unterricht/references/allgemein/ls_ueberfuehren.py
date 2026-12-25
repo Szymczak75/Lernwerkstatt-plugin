@@ -131,8 +131,12 @@ def neu(ziel):
              'en': {'titel': 'ANPASSEN', 'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
     if not pruefe.ZWEISPRACHIG:
         del seite['en']
+    daten = daten_block(seite)
+    # Challenge oben auf der ersten Karte (TEIL 2.18): Stoff der Stunde davor; ohne: challenge: false
+    daten = re.sub(r"(var SEITE = \{\s*version: 1,)", lambda m: m.group(1) + "\n  challenge: { titel: 'ANPASSEN', sek: 60, "
+                   "gen: function(z){ return { frage: 'ANPASSEN', soll: 0 }; } },", daten, count=1)
     t = ersetze_teile(vorlage(), {'Kopfdaten': '\n' + kopf + '\n', 'seiteneigenes CSS': '\n', 'Abbildungen': '\n',
-                                  'Daten': daten_block(seite)})
+                                  'Daten': daten})
     schreib(ziel, t)
     print('angelegt: %s (Datenblock und Kopfdaten ausfüllen, dann pruefe.py)' % ziel)
 

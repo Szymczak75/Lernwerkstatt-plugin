@@ -91,6 +91,7 @@ Die Lehrpläne für Mathematik und Biologie (NRW) sind in der Wissensdatenbank h
 | **Erweiterung** | Weiterführende Aufgaben im Sachkontext |
  
 > **Für beide Fächer gilt:** Das Problem soll zur Erlebniswelt der Kinder und Jugendlichen passen. Zeitumfang kann flexibel auf mehrere Stunden verteilt werden. Wo es passt, gehört eine **Praxisphase** mit Material dazu (Mathe: messen, legen, bauen; Bio: Modelle untersuchen oder selbst bauen) – vorher fragen, was vorhanden ist. Was nicht in 70 % der Zeit passt, wird Profi-Material, Hausaufgabe oder Folgestunde.
+
  
 ---
  

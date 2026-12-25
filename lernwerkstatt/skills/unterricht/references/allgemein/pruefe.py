@@ -27,6 +27,14 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+Stand: 25.12.2026: CHALLENGE, CHGLEICH – Challenge zum Einstieg (TEIL 2.18): fehlt sie auf Lernseite, Übung oder Lernwelt → Hinweis;
+       Generator, Lösung unter den Optionen, Häkchen CH und Runden je Gegend → FEHLER. LS v3, UE v2, LWELT v2.6.
+Stand: 24.12.2026: ALLTAG – Vorschläge auch aus kontexte_bne_mathe_bio_5-q2.md (Zeile zu Fach, Klasse und Thema:
+       Lebenswelt und BNE); fehlt die Datei, bleibt es bei alltagskontexte.md.
+Stand: 23.12.2026: LWELT_VERSION v2.5 – LW für Graphen der Lernwelt (TEIL 2.14): data-graph ohne Eintrag in graphen, unbekannter
+       modus, Graph, punkte, skizze oder LW.graphHTML ohne Textbeschreibung alt. Lernwelt der Oberstufe: ANREDE (data-anrede,
+       Du-Formen nur in den Daten, nicht in der Engine) und KENNZ (tags an den Aufgaben).
+Stand: 24.12.2026: SKERN_VERSION v18 – Form dreisatz passt aufs Handy; LATEXREST kennt auch \\[…\\].
 Stand: 22.12.2026: SKERN_VERSION v17 – „Leeren und neu versuchen“ gibt die Pfeile der Form reihenfolge wieder frei.
 Stand: 22.12.2026: WERTE und RUNDUNG – unlösbare Aufgaben (undefined, NaN im Text) und Aufgaben, bei denen eine richtig
        gerundete Antwort als falsch gilt (TEIL 0 Nr. 53, 4.6); „Neue Zahlen“ mit allen 25 Proben. Gilt für Baukasten und _sfs.
@@ -263,7 +271,7 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2.3.1'        # v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
+LWELT_VERSION = 'v2.6'          # v2.6 (25.12.2026): Challenge-Ort; v2.5 (23.12.2026): lw-graph, Typen punkte und skizze, graphHTML, tags, Anrede „Sie“; v2.4 (22.12.2026): Typen term und umformen, rueckblick; v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
 # v2.3: Szenarien und feste Akzentfarben – gleich wie SZENARIEN und FARBEN in baustein_lernwelt.html
 LWELT_SZENARIEN = ('expedition', 'inselstamm', 'burg', 'sonnensystem', 'urwaldvoegel')
 LWELT_FARBEN = ('orange', 'tuerkis', 'bordeaux', 'nachtblau', 'oliv', 'violett')
@@ -272,8 +280,139 @@ LWELT_SZ_FELDER = ('vorlage', 'woerter', 'icons', 'orte', 'farbe')
 LWELT_WOERTER = ('im', 'lager', 'zurueck', 'hin', 'name', 'keinName', 'code', 'buch', 'inBuch', 'auftrag', 'bericht',
                  'mehr', 'bibo', 'bereich', 'bereiche')
 LWELT_ICONS = ('figur', 'lager', 'code', 'auftrag', 'buch', 'bericht', 'bibo', 'grundlage', 'fortgeschritten', 'profi')
-LWELT_ORTE = ('training', 'atelier', 'experten', 'gipfel')
+LWELT_ORTE = ('training', 'atelier', 'experten', 'gipfel', 'challenge')
 LWELT_ORT_FELDER = ('icon', 'name', 'artikel')
+
+
+# v2.5: bewegliche Graphen (GEGEND.graphen, data-graph)
+LWELT_GRAPH_MODI = ('steigung', 'sekante', 'h', 'tangente', 'rueckwaerts')
+
+
+def _lw_maske(t, texte=True):
+    """JS-Text gleicher Länge: Kommentare und (mit texte) Inhalte von Zeichenketten als Leerzeichen; Anführungszeichen bleiben."""
+    def leer(m):
+        s = m.group(0)
+        if s[0] == '/':
+            return re.sub(r'[^\n]', ' ', s)
+        return s[0] + re.sub(r'[^\n]', ' ', s[1:-1]) + s[-1] if texte else s
+    return re.sub(r'/\*.*?\*/|//[^\n]*|\'(?:[^\'\\\n]|\\.)*\'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`', leer, t, flags=re.S)
+
+
+def _lw_paar(maske, i):
+    """Ende (hinter der Klammer) zur öffnenden Klammer an Stelle i des maskierten Textes."""
+    tiefe = 0
+    for j in range(i, len(maske)):
+        if maske[j] in '{[(':
+            tiefe += 1
+        elif maske[j] in '}])':
+            tiefe -= 1
+            if tiefe == 0:
+                return j + 1
+    return len(maske)
+
+
+def _lw_oben(t, maske, a, e):
+    """Oberste Felder des Objekts t[a:e] = {…}: {name: Stelle des Werts}. Verträgt function(x){ … } als Wert."""
+    felder, tiefe, j = {}, 0, a
+    while j < e:
+        c = maske[j]
+        if c in '{[(':
+            tiefe += 1
+        elif c in '}])':
+            tiefe -= 1
+        if tiefe == 1 and c in '{,':
+            m = re.compile(r'\s*(?:([A-Za-z_$][\w$]*)|([\'"])\s*\2)\s*:\s*').match(maske, j + 1)
+            if m:
+                name = m.group(1) or t[m.start():m.end()].strip().rstrip(':').strip().strip('\'"')
+                felder[name] = m.end()
+                j = m.end()
+                continue
+        j += 1
+    return felder
+
+
+def _lw_text(t, i):
+    """Zeichenkette ab Stelle i ohne Anführungszeichen; None, wenn dort keine steht (z. B. Funktion oder TX(…))."""
+    m = re.compile(r'\'((?:[^\'\\]|\\.)*)\'|"((?:[^"\\]|\\.)*)"').match(t, i)
+    return (m.group(1) or m.group(2) or '') if m else None
+
+
+def lwelt_daten(js):
+    """Skripte einer Lernwelt-Seite ohne Engine und ohne die englischen Teile en: {…} – gleiche Grundlage für LW, ANREDE, KENNZ."""
+    d = LWELT_ENGINE_BLOCK.sub(' ', js)
+    while True:
+        maske = _lw_maske(d)
+        m = re.search(r'(?<![\w.$])en\s*:\s*\{', maske)
+        if not m:
+            return d, maske
+        d = d[:m.start()] + d[_lw_paar(maske, m.end() - 1):]
+
+
+def lwelt_graph_funde(h, js):
+    """LW (Engine v2.5): unbekannte Graph-Ids, unbekannter modus, fehlende Textbeschreibung alt."""
+    d, maske = lwelt_daten(js)
+    funde, ids, offen = [], set(), False
+
+    def ohne_alt(felder):
+        return 'alt' not in felder or _lw_text(d, felder['alt']) == ''
+
+    for m in re.finditer(r'(?<![\w$.])graphen\s*[:=]\s*(\{|[A-Za-z_$][\w$]*)', maske):
+        a = m.start(1)
+        if maske[a] != '{':                       # graphen: GRAPHEN – Verweis auf var GRAPHEN = {…}
+            v = re.search(r'\b%s\s*=\s*\{' % re.escape(m.group(1)), maske)
+            if not v:
+                offen = True
+                continue
+            a = v.end() - 1
+        for gid, i in _lw_oben(d, maske, a, _lw_paar(maske, a)).items():
+            if gid in ids:
+                continue
+            ids.add(gid)
+            if maske[i] != '{':
+                continue
+            f = _lw_oben(d, maske, i, _lw_paar(maske, i))
+            if ohne_alt(f):
+                funde.append('Graph „%s“ ohne Textbeschreibung alt' % gid)
+            modus = _lw_text(d, f['modus']) if 'modus' in f else None
+            if modus is not None and modus not in LWELT_GRAPH_MODI:
+                funde.append('Graph „%s“ mit unbekanntem modus „%s“ – erlaubt: %s' % (gid, modus, ', '.join(LWELT_GRAPH_MODI)))
+    seite = re.sub(r'<!--.*?-->|<script\b.*?</script>', ' ', h, flags=re.S | re.I)
+    for gid in sorted(set(re.findall(r'\bdata-graph\s*=\s*\\?[\'"]([^\'"\\]*)\\?[\'"]', seite + _lw_maske(d, False)))):
+        if gid not in ids and not offen:
+            funde.append('data-graph="%s" – diesen Graphen gibt es in graphen: {…} nicht' % gid)
+    for m in re.finditer(r'(?<![\w$])typ\s*:\s*[\'"]', maske):
+        typ = _lw_text(d, m.end() - 1)
+        if typ not in ('punkte', 'skizze'):
+            continue
+        tiefe, a = 0, m.start()
+        while a >= 0 and tiefe >= 0:              # Anfang der Aufgabe { … typ:'punkte' … }
+            a -= 1
+            tiefe += 1 if maske[a] in '}])' else -1 if maske[a] in '{[(' else 0
+        f = _lw_oben(d, maske, a, _lw_paar(maske, a))
+        if ohne_alt(f):
+            name = _lw_text(d, f['id']) if 'id' in f else None
+            funde.append("Aufgabe %styp:'%s' ohne Textbeschreibung alt" % ('„%s“ ' % name if name else '', typ))
+    ohne = 0
+    for m in re.finditer(r'\bgraphHTML\s*\(\s*\{', maske):
+        ohne += ohne_alt(_lw_oben(d, maske, m.end() - 1, _lw_paar(maske, m.end() - 1)))
+    if ohne:
+        funde.append('LW.graphHTML ohne Textbeschreibung alt (%d ×)' % ohne)
+    return funde
+
+
+def lwelt_aufgaben(js):
+    """(Zahl der Aufgaben in aufgaben: […], Zahl davon ohne tags) aus den Daten einer Lernwelt-Seite."""
+    d, maske = lwelt_daten(js)
+    alle = ohne = 0
+    for m in re.finditer(r'(?<![\w$.])aufgaben\s*:\s*\[', maske):
+        e = _lw_paar(maske, m.end() - 1)
+        i = maske.find('{', m.end(), e)
+        while 0 <= i < e:
+            j = _lw_paar(maske, i)
+            alle += 1
+            ohne += 'tags' not in _lw_oben(d, maske, i, j)
+            i = maske.find('{', j, e)
+    return alle, ohne
 
 
 def _lw_block(t, i):
@@ -471,11 +610,15 @@ EXAM_INHALT = re.compile(r'var EXAM = \{.*?\n\};', re.S)
 GC_VERSION = 'v4'
 GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 
+# Challenge (baustein_challenge.html, TEIL 2.18): steckt in Lernseiten- und Übungs-Baukasten und in der Lernwelt-Engine
+CH_VERSION = 'v1'
+CH_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_challenge.html')
+
 # Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
-LS_VERSION = 'v2'
+LS_VERSION = 'v3'   # v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v17'   # v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v18'   # v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -489,7 +632,7 @@ LS_TEILE = [
 # Übungs-Baukasten (baustein_uebung.html, TEIL 2.16): jede _ue aus der Vorlage, nur ANPASSEN geschrieben.
 # Seiten-Kern und die übrigen gemeinsamen Bausteine sind Zeichen für Zeichen die aus baustein_lernseite.html
 # (KERNGLEICH) – nachziehen mit ue_ueberfuehren.py --kern.
-UE_VERSION = 'v1'
+UE_VERSION = 'v2'   # v2 (25.12.2026): UEBUNG.challenge oben im Überblick, Challenge-Baustein
 UE_MARKE = 'BAUSTEIN: Übungs-Engine'
 UE_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_uebung.html')
 UE_TEILE = [
@@ -506,12 +649,14 @@ KERN_GLEICH = [
     ('Dauer-Speicher', '     BAUSTEIN: Dauer-Speicher  (', '<!-- ============ ENDE BAUSTEIN Dauer-Speicher ============ -->'),
     ('Sprache', '     BAUSTEIN: Sprache  (', '<!-- ============ ENDE BAUSTEIN Sprache ============ -->'),
     ('CSS Seiten-Kern', '/* ===== BAUSTEIN-CSS: Seiten-Kern (', '/* ===== ENDE BAUSTEIN-CSS Seiten-Kern ===== */'),
+    ('CSS Challenge', '/* ===== BAUSTEIN-CSS: Challenge (', '/* ===== ENDE BAUSTEIN-CSS Challenge ===== */'),
     ('CSS Dino', '/* ===== BAUSTEIN-CSS: Dino (', '/* ===== ENDE BAUSTEIN-CSS Dino ===== */'),
     ('Formeltool', '     BAUSTEIN: Formeltool  (', '<!-- ============ ENDE BAUSTEIN Formeltool ============ -->'),
     ('Zeichenfeld', '     BAUSTEIN: Zeichenfeld  (', '<!-- ============ ENDE BAUSTEIN Zeichenfeld ============ -->'),
     ('Langtext', '     BAUSTEIN: Langtext  (', '<!-- ============ ENDE BAUSTEIN Langtext ============ -->'),
     ('Schreibhilfen', '   BAUSTEIN: Lernseiten-Schreibhilfen (', '/* ============ ENDE BAUSTEIN Schreibhilfen ============ */'),
     ('Seiten-Kern', '   BAUSTEIN: Seiten-Kern (', '/* ============ ENDE BAUSTEIN Seiten-Kern ============ */'),
+    ('Challenge', '   BAUSTEIN: Challenge-Engine (', '/* ============ ENDE BAUSTEIN Challenge-Engine ============ */'),
     ('MathJax-Lader', '   BAUSTEIN: MathJax-Lader  (', '/* ============ ENDE BAUSTEIN MathJax-Lader ============ */'),
     ('MathJax-Notfall', '   BAUSTEIN: MathJax-Notfall-Anzeige', "window.addEventListener('load', function(){ setTimeout(mathNotfall, 3500); });"),
     ('Navigationsleiste', '     BAUSTEIN: Navigationsleiste  (', '<!-- ============ ENDE BAUSTEIN Navigationsleiste ============ -->'),
@@ -566,6 +711,11 @@ STANDARDS_FAECHER = ('mathe', 'bio')
 ALLTAG_TYPEN = ('Lernseite', 'Übung', 'Test', 'Schritt für Schritt', 'Rückblick', 'KA-Vorbereitung', 'Schreibwerkstatt')
 ALLTAG_DATEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'alltagskontexte.md')
 _ALLTAG_IDEEN = None
+# Liste je Unterrichtsvorhaben (Mathe/Bio, seit 24.12.2026): Lebensweltkontexte und BNE-Ideen; fehlt sie, entfällt der Teil
+KONTEXT_DATEI = os.path.join(os.path.dirname(ALLTAG_DATEI), 'kontexte_bne_mathe_bio_5-q2.md')
+# Allerweltswörter in der Spalte Thema, die allein keinen Treffer begründen
+KONTEXT_FUELL = ('funkti', 'aufbau', 'zahlen', 'größen', 'schrei', 'allgem', 'bezieh', 'zwisch', 'fortse', 'weiter')
+_KONTEXT_ZEILEN = None
 
 # Neulade-Schutz Stufe 1 (baustein_neuladeschutz.html, TEIL 6.1) – nur für Bestandsseiten
 NS2_VERSION = 'v2'
@@ -1052,7 +1202,9 @@ def _ls_daten_json(h, teile=None, var='SEITE'):
     probe = ''
     if var == 'UEBUNG':
         probe = (UE_PROBE_JS + '\n(UEBUNG.karten || []).forEach(function(k){ __probe(k.bloecke); if (k.stufen) for (var s in k.stufen) '
-                 '__probe(k.stufen[s]); });\nif (UEBUNG.ueberblick) __probe(UEBUNG.ueberblick.bloecke);\n')
+                 '__probe(k.stufen[s]); });\nif (UEBUNG.ueberblick) __probe(UEBUNG.ueberblick.bloecke);\n__probe([UEBUNG.challenge]);\n')
+    elif var == 'SEITE':
+        probe = UE_PROBE_JS + '\n__probe([SEITE.challenge]);\n'
     code = ('var window = {}; var document = {};\n' + (hilfen.group(1) if hilfen else '') + '\n' + daten + '\n' + probe +
             '\nprocess.stdout.write(JSON.stringify(' + var + ', function(k, v){ return typeof v === "function" ? "[Funktion]" : v; }));')
     try:
@@ -1075,6 +1227,8 @@ def _ls_ohne_html(t):
 def pruefe_lernseite(pfad, h, meta, name, fehler, hinweis):
     """Baukasten-Lernseite (TEIL 2.15): Vorlage unverändert und aktuell, Datenblock SEITE stimmig."""
     vorlage_selbst = os.path.abspath(pfad) == os.path.abspath(LS_VORLAGE)
+    if vorlage_selbst and not challenge_gleich(h):
+        fehler('CHGLEICH', 'Challenge-Blöcke weichen von baustein_challenge.html ab')
     # 1. Versionen
     if '%s (%s,' % (LS_MARKE, LS_VERSION) not in h:
         hinweis('LSALT', 'Lernseiten-Engine ist nicht die aktuelle Fassung %s – mit ls_ueberfuehren.py --aktualisieren '
@@ -1146,8 +1300,66 @@ def _alltag_abschnitte():
     return _ALLTAG_IDEEN
 
 
+def _kontext_zeilen():
+    """Zeilen aus KONTEXT_DATEI: Liste (fach, klassen-überschrift, thema, [kontexte], [bne-ideen]); Spalten nach Namen."""
+    global _KONTEXT_ZEILEN
+    if _KONTEXT_ZEILEN is None:
+        _KONTEXT_ZEILEN = []
+        try:
+            txt = io.open(KONTEXT_DATEI, encoding='utf-8').read()
+        except (IOError, OSError):
+            txt = ''
+        fach = klasse = ''
+        kopf = []
+        for z in txt.split('\n'):
+            if z.startswith('# '):
+                fach = {'Mathematik': 'mathe', 'Biologie': 'bio'}.get(z[2:].strip(), '')
+            if z.startswith('#'):
+                klasse, kopf = z[3:].strip() if z.startswith('## ') else '', []
+            elif z.startswith('|') and fach and klasse:
+                sp = [s.strip() for s in z.strip().strip('|').split('|')]
+                if not kopf:
+                    kopf = sp
+                elif not sp[0].startswith('--') and len(sp) == len(kopf):
+                    d = dict(zip(kopf, sp))
+                    welt = re.split(r';(?![^()]*\))', d.get('Lebensweltkontexte', '').replace('**', ''))
+                    bne = [b.strip().lstrip('•').strip() for b in d.get('BNE-Ideen', '').split('<br>')]
+                    _KONTEXT_ZEILEN.append((fach, klasse, d.get('Thema', ''), [w.strip() for w in welt if w.strip()],
+                                            [b for b in bne if len(b) > 3]))
+    return _KONTEXT_ZEILEN
+
+
+def _kontext_treffer(meta, such):
+    """Zeile aus KONTEXT_DATEI, die am besten zum Thema passt: bis zu drei Lebensweltkontexte und zwei BNE-Ideen."""
+    klasse = meta.get('klasse', '').strip()
+    if not klasse:
+        return ''
+    titel = (meta.get('thema', '') + ' ' + meta.get('oberthema', '')).lower()
+
+    def punkte(text):       # Wortanfänge aus der Liste; Thema und Oberthema zählen mehr als Stichwörter
+        return sum(3 if re.search(r'\b' + s, titel) else 1
+                   for s in {w[:6] for w in re.findall(r'[a-zäöüß]{5,}', text.lower())}
+                   if s not in KONTEXT_FUELL and re.search(r'\b' + s, such))
+
+    best, wert = None, 0
+    for zeile in _kontext_zeilen():
+        if zeile[0] == meta.get('fach') and re.search(r'\b%s\b' % re.escape(klasse), zeile[1]):
+            p = punkte(zeile[2])
+            if p > wert:
+                best, wert = zeile, p
+    if not best:
+        return ''
+    # BNE-Ideen zu einem Teilthema (*Daten:* …) nach vorn, wenn es das der Seite ist, sonst nach hinten
+    def rang(idee):
+        m = re.match(r'\*([^*]+):\*', idee)
+        return 1 if not m else 0 if punkte(m.group(1)) else 2
+    bne = [b.replace('*', '') for b in sorted(best[4], key=rang)[:2]]
+    return ' Lebenswelt Kl. %s (%s): %s.%s' % (klasse, best[2], ' · '.join(best[3][:3]),
+                                               ' BNE: %s.' % ' · '.join(bne) if bne else '')
+
+
 def alltag_ideen(meta, pfad, n=3):
-    """Bis zu n Ideen aus dem Abschnitt von alltagskontexte.md, der am besten zu Thema, Stichwörtern und Datei passt."""
+    """Ideen zu Thema, Stichwörtern und Datei: kontexte_bne-Liste, dann bis zu n aus alltagskontexte.md."""
     such = ' '.join([meta.get('thema', ''), meta.get('oberthema', ''), meta.get('keywords', ''),
                      os.path.basename(pfad).replace('_', ' ')]).lower()
     if meta.get('fach') == 'bio':
@@ -1157,9 +1369,10 @@ def alltag_ideen(meta, pfad, n=3):
         p = sum(1 for s in sw if s in such)
         if p > punkte:
             best, punkte = (titel, ideen), p
+    liste = _kontext_treffer(meta, such)
     if not best:
-        return ''
-    return ' Ideen (%s, alltagskontexte.md): %s' % (best[0], ' · '.join(best[1][:n]))
+        return liste
+    return '%s Ideen (%s, alltagskontexte.md): %s' % (liste, best[0], ' · '.join(best[1][:n]))
 
 
 def _alltag_noetig(meta):
@@ -1220,6 +1433,7 @@ def standards_pruefen(meta, fehler, hinweis):
 
 
 def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
+    _challenge_pruefen(D, 'SEITE', h, fehler, hinweis)
     karten = D.get('karten') or []
     kids = [k.get('id') for k in karten]
     if len(karten) < 2:
@@ -1916,9 +2130,64 @@ def kern_block(h, anfang, ende):
     return h[i:j + len(ende)] if j >= 0 else None
 
 
+# Challenge steckt nicht in der Schreibwerkstatt
+KERN_NICHT_SW = ('CSS Challenge', 'Challenge')
+
+
+def challenge_bloecke(h):
+    """CSS- und JS-Block des Challenge-Bausteins aus einer Datei (None, wenn nicht eindeutig vorhanden)."""
+    return [kern_block(h, a, e) for n, a, e in KERN_GLEICH if n in KERN_NICHT_SW]
+
+
+def challenge_gleich(h):
+    """CHGLEICH: Blöcke wie in baustein_challenge.html? (True, wenn die Vorlage fehlt)"""
+    if not os.path.exists(CH_VORLAGE):
+        return True
+    return challenge_bloecke(h) == challenge_bloecke(io.open(CH_VORLAGE, encoding='utf-8').read())
+
+
+def _challenge_block(b, wo, feld, fehler):
+    """Ein Challenge-Eintrag nach der Generator-Probe (_ls_daten_json)."""
+    if b.get('gen') != '[Funktion]':
+        fehler(feld, '%s: Challenge ohne gen:function(z){ return { frage, soll }; } (TEIL 2.18)' % wo)
+        return
+    if b.get('_probeFehler'):
+        fehler(feld, '%s: Challenge-Generator bricht ab: %s' % (wo, b['_probeFehler']))
+        return
+    for x in b.get('_proben') or []:
+        soll = x.get('soll')
+        if soll in (None, '', []) or not str(x.get('frage') or '').strip():
+            fehler(feld, '%s: Challenge-Generator liefert keine Frage oder kein soll' % wo)
+            return
+        opt = x.get('optionen')
+        if isinstance(opt, list):
+            texte = [str(o) for o in opt]
+            if not set(str(s) for s in (soll if isinstance(soll, list) else [soll])) <= set(texte):
+                fehler(feld, '%s: Challenge zum Antippen – soll steht nicht unter optionen (%s)' % (wo, soll))
+                return
+            if len(set(texte)) != len(texte):
+                fehler(feld, '%s: Challenge zum Antippen – eine Option steht doppelt da (%s)' % (wo, texte))
+                return
+
+
+def _challenge_pruefen(D, var, h, fehler, hinweis):
+    """SEITE.challenge / UEBUNG.challenge (TEIL 2.18): einmal am Anfang der Seite, false = bewusst ohne."""
+    c = D.get('challenge')
+    if c is False or 'GEOGEBRA-CSS (' in h:      # Bedienseiten zu GeoGebra brauchen keine
+        return
+    if c is None:
+        hinweis('CHALLENGE', 'keine Challenge am Anfang – %s.challenge ergänzen (schnelle Runde zum Stoff davor, TEIL 2.18) '
+                             'oder challenge:false, wenn bewusst ohne' % var)
+    elif isinstance(c, dict):
+        _challenge_block(c, var + '.challenge', 'CHALLENGE', fehler)
+    else:
+        fehler('CHALLENGE', '%s.challenge ist weder { titel, gen } noch false' % var)
+
+
 def kern_unterschiede(ls, ue):
     """Namen der gemeinsamen Bausteine, die in Lernseiten- und Übungs-Vorlage verschieden sind (KERNGLEICH)."""
-    return [n for n, a, e in KERN_GLEICH if kern_block(ls, a, e) is None or kern_block(ls, a, e) != kern_block(ue, a, e)]
+    ohne = KERN_NICHT_SW if SW_MARKE in ue else ()
+    return [n for n, a, e in KERN_GLEICH if n not in ohne and (kern_block(ls, a, e) is None or kern_block(ls, a, e) != kern_block(ue, a, e))]
 
 
 def pruefe_uebung(pfad, h, meta, name, fehler, hinweis):
@@ -1988,6 +2257,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         if D.get(sch):
             fehler('UEBUNG', 'UEBUNG.%s (%s) – Übungsseiten sind rein, der Stundenablauf gehört ins Planungs-Docx '
                              '(TEIL 0 Nr. 39); Lernziele als ueberblick.ziele' % (sch, was))
+    _challenge_pruefen(D, 'UEBUNG', h, fehler, hinweis)
     ub = D.get('ueberblick') or {}
     if not ub.get('ziele') and not ub.get('bloecke') and not ub.get('html'):
         hinweis('UE', 'Überblick-Karte ohne Inhalt – ueberblick.ziele (Das übst du hier) und ein Merk-Kasten zum Nachschlagen')
@@ -2016,14 +2286,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
                 else:
                     aufgaben.append((karte, b, False, False))
             if art == 'challenge':
-                if b.get('gen') != '[Funktion]':
-                    fehler('UE', 'Karte %s: challenge ohne gen:function(z){ return { frage, soll }; }' % karte)
-                elif b.get('_probeFehler'):
-                    fehler('UE', 'Karte %s: Challenge-Generator bricht ab: %s' % (karte, b['_probeFehler']))
-                elif (b.get('_probe') or {}).get('soll') in (None, ''):
-                    fehler('UE', 'Karte %s: Challenge-Generator liefert kein soll' % karte)
-                elif isinstance((b.get('_probe') or {}).get('optionen'), list) and not set(map(str, [b['_probe']['soll']] if not isinstance(b['_probe']['soll'], list) else b['_probe']['soll'])) <= set(map(str, b['_probe']['optionen'])):
-                    fehler('UE', 'Karte %s: Challenge zum Antippen – soll steht nicht unter optionen' % karte)
+                _challenge_block(b, 'Karte %s' % karte, 'UE', fehler)
             if b.get('bloecke'):
                 geh(b.get('bloecke'), karte, stufe)
     wdh = []
@@ -2323,7 +2586,7 @@ def pruefe(pfad):
         fehler('FRAC', '.frac span ist ein Nachfahren-Selektor – erzeugt Doppelbrüche')
     if re.search(r'>\s*\d+\s*/\s*\d+\s*<', ohne_code):
         fehler('BRUCH', 'Bruch mit Schrägstrich außerhalb von <code>')
-    for rest in re.findall(r'\\(?:;|quad|qquad|,)', re.sub(r'\\\(.*?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$', ' ', text, flags=re.S)):   # \(…\) und $…$ (MathJax-Konfiguration erlaubt beides)
+    for rest in re.findall(r'\\(?:;|quad|qquad|,)', re.sub(r'\\\[.*?\\\]|\\\(.*?\\\)|(?<!\\)\$[^$\n]+?(?<!\\)\$', ' ', text, flags=re.S)):   # \(…\) und $…$ (MathJax-Konfiguration erlaubt beides)
         fehler('LATEXREST', 'LaTeX-Abstandsbefehl außerhalb von \\(…\\): %s' % rest)
         break
     if 'tex-svg.js' in h and 'mathNotfall' not in h and 'MATHJAX-FALLBACK' not in h:
@@ -3187,6 +3450,24 @@ def pruefe(pfad):
                 fehler('LW', 'WELT.bits fehlt oder ist leer')
             if len(bits) != len(set(bits)):
                 fehler('LW', 'WELT.bits enthält eine Stufe doppelt')
+            # Challenge-Ort (Engine v2.6, TEIL 2.18): jede Lernwelt hat einen, sein Häkchen steht in bits und nie in pflicht
+            if not challenge_gleich(h):
+                fehler('CHGLEICH', 'Challenge-Blöcke der Lernwelt-Engine weichen von baustein_challenge.html ab')
+            if not re.search(r"id\s*:\s*'challenge'", welt):
+                hinweis('CHALLENGE', 'Lernwelt ohne Challenge-Ort – WELT.orte mit id challenge, Seite mit LW.challenge (TEIL 2.18)')
+            elif 'CH' not in bits:
+                fehler('CHALLENGE', "Challenge-Ort ohne Häkchen – 'CH' hinten an WELT.bits anhängen (TEIL 2.18)")
+            pm = re.search(r'\bpflicht\s*:\s*\[(.*?)\]', welt, re.S)
+            if pm and "'CH'" in pm.group(1):
+                fehler('CHALLENGE', "'CH' steht in WELT.pflicht – die Challenge ist immer freiwillig (TEIL 2.18)")
+            cm = re.search(r'\nvar CHALLENGE = \{.*?\n\};', h, re.S)
+            if cm:
+                gm = re.search(r'\n  gegenden\s*:\s*\[(.*?)\n  \]', welt, re.S)
+                soll_ids = re.findall(r"\{ id:'([^']+)'", gm.group(1)) if gm else []
+                ist_ids = re.findall(r"\n    \{ id:'([^']+)'", cm.group(0))
+                if soll_ids != ist_ids:
+                    fehler('CHALLENGE', 'Challenge-Runden (%s) passen nicht zu den Bereichen in WELT.gegenden (%s)'
+                           % (', '.join(ist_ids), ', '.join(soll_ids)))
             if len(bits) > LWELT_MAX_BITS:
                 fehler('LW', 'WELT.bits hat %d Häkchen – der Code fasst höchstens %d' % (len(bits), LWELT_MAX_BITS))
             for feld in ('voraus', 'namen'):
@@ -3197,7 +3478,19 @@ def pruefe(pfad):
             for k in re.findall(r"stufen\s*:\s*\[([^\]]*)\]", welt):
                 for s in re.findall(r"'([^']+)'", k):
                     if bits and s not in bits:
-                        fehler('LW', 'WELT.gegenden nennt die Stufe %s, die nicht in WELT.bits steht' % s)
+                        fehler('LW', 'WELT.gegenden bzw. WELT.orte nennt die Stufe %s, die nicht in WELT.bits steht' % s)
+            # v2.4: rueckblick an einer Stufe – Ids aus WELT.bits, mit Namen und einer Seite (Gegend oder Ort mit stufen)
+            wn = re.search(r'\bnamen\s*:\s*\{(.*?)\n?\s*\}', welt, re.S)
+            namen = re.findall(r"['\"]([\w-]+)['\"]\s*:", wn.group(1)) if wn else []
+            seiten_stufen = set(re.findall(r"['\"]([^'\"]+)['\"]", ' '.join(re.findall(r'\bstufen\s*:\s*\[([^\]]*)\]', welt))))
+            rohdaten = re.sub(r'/\*.*?\*/|^\s*//[^\n]*', ' ', LWELT_ENGINE_BLOCK.sub(' ', js), flags=re.S | re.M)
+            for r in sorted(set(re.findall(r"['\"]([^'\"]+)['\"]", ' '.join(re.findall(r'\brueckblick[\'"]?\s*:\s*\[([^\]]*)\]', rohdaten))))):
+                if r not in bits:
+                    fehler('LW', 'rueckblick nennt %s, das nicht in WELT.bits steht' % r)
+                elif r not in namen:
+                    fehler('LW', 'rueckblick nennt %s, das in WELT.namen keinen Namen hat' % r)
+                elif r not in seiten_stufen:
+                    hinweis('LW', 'rueckblick nennt %s, aber kein Ort in WELT.orte hat es in stufen – der Hinweis bleibt ohne Link' % r)
             ordner = os.path.dirname(os.path.abspath(pfad))
             bl = re.search(r"\bbasislager\s*:\s*'([^']+)'", welt)
             bl = bl.group(1) if bl else ''
@@ -3245,9 +3538,12 @@ def pruefe(pfad):
                                  'aus WELT.szenario (Engine v2.3.1, TEIL 2.2/2.14)')
         if 'sessionStorage' not in h or re.search(r'\blocalStorage\b', _js_ohne_kommentare(js)):
             fehler('LW', 'Lernwelt speichert nicht nur im sessionStorage (TEIL 6)')
-        # Engine v2.1: Aufgabentyp bruch braucht das Formeltool (TEIL 4.7)
-        if re.search(r"typ\s*:\s*'bruch'|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
-            fehler('LW', "Aufgabe typ:'bruch' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
+        # Engine v2.1: Aufgabentyp bruch, v2.4: term und umformen brauchen das Formeltool (TEIL 4.7)
+        # Engine v2.5: Graphen – Ids, modus und Textbeschreibungen
+        for meldung in lwelt_graph_funde(h, js):
+            fehler('LW', meldung + ' (TEIL 2.14, Engine v2.5)')
+        if re.search(r"typ\s*:\s*['\"](?:bruch|term|umformen)['\"]|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
+            fehler('LW', "Aufgabe typ:'bruch', 'term' oder 'umformen' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
                          "in den <head> (bauen.py, TEIL 2.14/4.7)")
     elif lwelt and not name.startswith('baustein_'):
         fehler('TYP', 'Seite nutzt die Lernwelt-Engine, trägt aber typ="%s" – richtig ist typ="Lernwelt" '
@@ -3351,6 +3647,14 @@ def pruefe(pfad):
         elif aufgaben and kennz < aufgaben:
             hinweis('KENNZ', '%d Aufgaben-Blöcke, aber nur %d Kennzeichnungs-Zeilen – '
                              'prüfen, ob jede Aufgabenkarte eine hat' % (aufgaben, kennz))
+        if lwelt:
+            alle, ohne = lwelt_aufgaben(js)
+            if alle and ohne == alle:
+                fehler('KENNZ', "Lernwelt der Oberstufe ohne Kennzeichnung – tags:['ohne Hilfsmittel', 'rechnerisch'] an jeder Aufgabe (TEIL 3.2)")
+            elif ohne:
+                hinweis('KENNZ', '%d von %d Aufgaben der Lernwelt ohne tags (Hilfsmittel, Lösungsart)' % (ohne, alle))
+            if not re.search(r'<body\b[^>]*data-anrede="sie"', h, re.I):
+                fehler('ANREDE', 'Lernwelt der Oberstufe ohne <body data-anrede="sie"> (TEIL 3.7)')
         sfs = SFS_MARKE in h
         if sfs and 'data-anrede="sie"' not in h:
             fehler('ANREDE', 'Schritt-für-Schritt-Seite der Oberstufe ohne <body data-anrede="sie"> (TEIL 3.7)')
@@ -3359,6 +3663,11 @@ def pruefe(pfad):
         if story:
             # Engine-Texte schalten über data-anrede um; geprüft werden Seitentext und Datenblock
             du = _du_formen(re.sub(r'<script>.*?</script>', ' ', eigen, flags=re.S), story_daten, True)
+        elif lwelt:
+            # Lernwelt (Engine v2.5): Engine-Texte schalten über data-anrede um; geprüft werden Seitentext und deutsche Daten
+            # (Zeichenfeld-Engine ebenso: Sie über data-anrede)
+            ld = re.sub(re.escape(ZF_MARKE) + r'.*?ENDE BAUSTEIN Zeichenfeld-Engine', ' ', js, flags=re.S)
+            du = _du_formen(re.sub(r'<script\b.*?</script>', ' ', eigen, flags=re.S), lwelt_daten(ld)[0], True)
         elif ls:
             # Engine-Texte schalten über data-anrede um; geprüft wird nur der deutsche Datenblock
             lt = ls_teile(h)
