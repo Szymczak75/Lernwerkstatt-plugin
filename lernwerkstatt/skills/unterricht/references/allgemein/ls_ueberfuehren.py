@@ -120,21 +120,27 @@ def neu(ziel):
         '<meta name="fach" content="mathe">',
         '<meta name="oberthema" content="ANPASSEN">',
         '<meta name="thema" content="ANPASSEN">',
+        '<meta name="standards" content="ANPASSEN">',   # bildungsstandards.md, z. B. L-RF; Arg; Geo
+        '<meta name="alltag" content="ANPASSEN">',      # Kontext der Seite oder: keine
         '<meta name="titel-en" content="ANPASSEN English title">',
         '<meta name="kernkompetenzen" content="ANPASSEN">'])
     if not pruefe.ZWEISPRACHIG:   # LW_ZWEISPRACHIG=aus: nur Deutsch, kein titel-en, kein en-Teil
         kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
     seite = {'version': 1, 'titel': 'ANPASSEN Titel', 'untertitel': '', 'stunde': 45,
              'ziele': ['ANPASSEN Ziel 1', 'ANPASSEN Ziel 2'], 'sozialform': None,
+             'lehrkraft': {'konzept': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
              'plan': [], 'karten': [{'id': 'k1', 'titel': 'ANPASSEN', 'kurz': 'Start', 'ziel': [1], 'bloecke': []},
                                     {'id': 'k2', 'titel': 'Das steht am Ende im Heft', 'kurz': 'Hefteintrag', 'art': 'sicherung', 'bloecke': []}],
-             'en': {'titel': 'ANPASSEN', 'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
+             'en': {'titel': 'ANPASSEN', 'lehrkraft': {'konzept': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
+                    'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
     if not pruefe.ZWEISPRACHIG:
         del seite['en']
     daten = daten_block(seite)
     # Challenge oben auf der ersten Karte (TEIL 2.18): Stoff der Stunde davor; ohne: challenge: false
     daten = re.sub(r"(var SEITE = \{\s*version: 1,)", lambda m: m.group(1) + "\n  challenge: { titel: 'ANPASSEN', sek: 60, "
                    "gen: function(z){ return { frage: 'ANPASSEN', soll: 0 }; } },", daten, count=1)
+    if pruefe.KOLLEGEN:           # Kollegen-Fassung: Challenge nur auf Wunsch
+        daten = re.sub(r"\n  challenge: \{ titel: 'ANPASSEN'.*", "\n  challenge: false,", daten, count=1)
     t = ersetze_teile(vorlage(), {'Kopfdaten': '\n' + kopf + '\n', 'seiteneigenes CSS': '\n', 'Abbildungen': '\n',
                                   'Daten': daten})
     schreib(ziel, t)

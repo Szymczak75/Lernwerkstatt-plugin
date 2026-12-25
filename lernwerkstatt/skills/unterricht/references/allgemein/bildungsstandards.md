@@ -36,6 +36,13 @@ Drei Teile, mit `;` getrennt, innerhalb eines Teils mit `,`:
 
 Biologie: Kompetenzbereiche statt Leitideen, z. B. `content="E, K; UF2"`.
 
+**Ohne Kernlehrplan genügt der KMK-Teil** (Leitidee und prozessbezogene Kompetenz, z. B. `content="L-GM; Arg"`). Ein
+Inhaltsfeld wird dann weggelassen, nicht geraten. In NRW darf der Bereich ohne Nummer stehen (`Geo`), die Nummer
+(`Geo-4`) nur aus dem Kernlehrplan.
+
+**Kürzel nur im Meta-Tag und in der Rückfrage an die Lehrkraft**, nie im Schülertext. Auf der Seite steht der Bezug in
+Klartext im Bereich für die Lehrkraft (`SEITE.lehrkraft.lehrplan`, TEIL 3.8).
+
 `pruefe.py` meldet `STANDARDS`: fehlendes Tag als Hinweis, unbekannte Kürzel als FEHLER (Kollegen-Fassung:
 Hinweis, eigene Kürzel aus dem eigenen Lehrplan sind erlaubt).
 
@@ -154,8 +161,8 @@ konkretisierten Kompetenzerwartungen in Klammern, z. B. „(S5, E7, E8, E13, K10
 
 ## So wird es benutzt
 
-- **Zielvorgabe (TEIL 2.12):** Hinter jedem vorgeschlagenen Ziel steht in Klammern der Standard,
+- **Zielvorgabe an die Lehrkraft (TEIL 2.12):** Hinter jedem vorgeschlagenen Ziel steht in Klammern der Standard,
   z. B. „… begründen den Verlauf mit dem gleichbleibenden Produkt (L-SF; Arg; Fkt)“.
-- **Seite:** Meta-Tag `standards` mit allen Kürzeln der vereinbarten Ziele.
+- **Seite:** Meta-Tag `standards` mit allen Kürzeln der vereinbarten Ziele; im sichtbaren Text keine Kürzel (`KUERZEL`).
 - **Planungs-Docx (Unterrichtsvorbereitung):** „Ziel der Stunde“ nennt dieselben Kürzel, ausgeschrieben.
 - **Kernkompetenzen (`kernkompetenzen.md`)** sind etwas anderes: Fachschaftsliste für das Wiederholen, eigenes Tag.

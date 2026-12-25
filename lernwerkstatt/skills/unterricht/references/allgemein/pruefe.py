@@ -27,6 +27,10 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+Stand: 25.12.2026 (2): KUERZEL – Kürzel der Standards im Schülertext (TEIL 1.3) = FEHLER; Hinweise MCTEXT (falsche Option ohne
+       eigene Rückmeldung, 5.7), WERTGLEICH (gleiche Lösung in Folge, 4.6), POSITION („die dritte Aussage“ bei gemischten
+       Aufgaben, 5.3), LEHRKRAFT (SEITE.lehrkraft fehlt, 3.8); krumme Fehlerwerte ohne tol; STANDARDS meldet in der
+       Kollegen-Fassung auch ein Tag ohne Inhaltsfeld; SPRACHMIX übergeht den Text der Figur. LS v4, Seiten-Kern v19.
 Stand: 25.12.2026: CHALLENGE, CHGLEICH – Challenge zum Einstieg (TEIL 2.18): fehlt sie auf Lernseite, Übung oder Lernwelt → Hinweis;
        Generator, Lösung unter den Optionen, Häkchen CH und Runden je Gegend → FEHLER. LS v3, UE v2, LWELT v2.6.
 Stand: 24.12.2026: ALLTAG – Vorschläge auch aus kontexte_bne_mathe_bio_5-q2.md (Zeile zu Fach, Klasse und Thema:
@@ -616,9 +620,9 @@ CH_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_
 
 # Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
-LS_VERSION = 'v3'   # v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
+LS_VERSION = 'v4'   # v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v18'   # v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v19'   # v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -1406,7 +1410,7 @@ def standards_pruefen(meta, fehler, hinweis):
     ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
     leit = STANDARDS_LEIT_OBER if ober else STANDARDS_LEIT_SEK1
     feld = STANDARDS_FELD_OBER if ober else STANDARDS_FELD_SEK1
-    hat_leit = hat_proz = False
+    hat_leit = hat_proz = hat_feld = False
     for m in marken:
         if m.startswith('L-'):
             if m in leit:
@@ -1421,8 +1425,9 @@ def standards_pruefen(meta, fehler, hinweis):
         if mm and mm.group(1) in STANDARDS_PROZESS:
             hat_proz = True
         elif mm and mm.group(1) in feld:
-            pass
+            hat_feld = True
         else:
+            hat_feld = hat_feld or KOLLEGEN          # eigenes Kürzel aus dem eigenen Lehrplan
             unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – erlaubt: Leitidee (%s), Kompetenz '
                                    '(%s), Inhaltsfeld (%s), z. B. Fkt-4 (bildungsstandards.md)'
                       % (m, ', '.join(leit), ', '.join(STANDARDS_PROZESS), ', '.join(feld)))
@@ -1430,6 +1435,31 @@ def standards_pruefen(meta, fehler, hinweis):
         hinweis('STANDARDS', 'Meta-Tag standards ohne Leitidee (%s)' % ', '.join(leit))
     if not hat_proz:
         hinweis('STANDARDS', 'Meta-Tag standards ohne prozessbezogene Kompetenz (%s)' % ', '.join(STANDARDS_PROZESS))
+    if KOLLEGEN and not hat_feld:
+        hinweis('STANDARDS', 'nur der KMK-Teil, ohne hinterlegten Kernlehrplan – so in Ordnung, solange keiner vorliegt; '
+                             'Lehrkraft an die Unterlagen erinnern (Skill start, Runde 2)')
+
+
+# Kürzel der Standards gehören ins Meta-Tag und in die Rückfrage, nie in den Schülertext (TEIL 1.3)
+KUERZEL_LEIT = re.compile(r'(?<![\w-])(?:%s)(?![\w-])' % '|'.join(sorted(set(STANDARDS_LEIT_SEK1 + STANDARDS_LEIT_OBER))))
+KUERZEL_REST = re.compile(r'^(?:(?:%s)(?:-\d{1,2})?|UF\d|K\d{1,2}-\d{1,2})$'
+                          % '|'.join(sorted(set(STANDARDS_PROZESS + STANDARDS_FELD_SEK1 + STANDARDS_FELD_OBER))))
+
+
+def _kuerzel_pruefen(D, var, fehler):
+    funde = []
+    for ort, _, t in _sm_texte(dict((k, v) for k, v in D.items() if k not in ('lehrkraft', 'en')), 'de'):
+        t = _ls_ohne_html(t)
+        treffer = [m.group(0) for m in KUERZEL_LEIT.finditer(t)]
+        for m in re.finditer(r'\(([^()]{2,40})\)', t):
+            teile = [x.strip() for x in re.split(r'[;,]', m.group(1))]
+            if all(KUERZEL_REST.match(x) for x in teile):
+                treffer.append(m.group(0))
+        if treffer:
+            funde.append('%s: %s' % (ort, treffer[0]))
+    if funde:
+        fehler('KUERZEL', 'Kürzel der Standards im Schülertext (%s%s) – nur ins Meta-Tag standards und in Klartext in '
+                          '%s.lehrkraft (TEIL 1.3)' % ('; '.join(funde[:3]), ' …' if len(funde) > 3 else '', var))
 
 
 def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
@@ -1547,6 +1577,11 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     _alttext_pruefen(D, h, hinweis)
     # Weiter (TEIL 3.3)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'SEITE')
+    # Hinweise für die Lehrkraft (TEIL 3.8)
+    lk = D.get('lehrkraft') or {}
+    fehlt = [x for x in ('konzept', 'material', 'technik', 'lehrplan') if not _ls_ohne_html(lk.get(x))]
+    if fehlt:
+        hinweis('LEHRKRAFT', 'SEITE.lehrkraft ohne %s – Hinweise für die Lehrkraft am Seitenende (TEIL 3.8)' % ', '.join(fehlt))
     # Zweisprachig (TEIL 3.9)
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'SEITE')
 
@@ -1591,6 +1626,12 @@ def _alttext_pruefen(D, h, hinweis):
                 % ('; '.join(funde[:4]) + (' …' if len(funde) > 4 else '')))
 
 
+# Formen, deren Antworten gemischt erscheinen – der Lösungsweg darf sich nicht auf die Reihenfolge berufen (TEIL 5.3)
+GEMISCHT = ('mc', 'wahl', 'mehrfach', 'wf', 'paare', 'kategorien', 'zuordnen')
+POSITION_WORT = re.compile(r'\b(?:erste|zweite|dritte|vierte|fünfte|letzte)[rsnm]?\s+(?:und\s+\w+\s+)?(?:Aussage|Antwort|Option|Möglichkeit|Zeile)|'
+                           r'\b(?:Aussage|Antwort|Option)\s+(?:[1-9]|[A-E])\b|^\s*(?:wahr|falsch|stimmt)\b[^.]{0,60},\s*(?:wahr|falsch|stimmt)\b', re.I)
+
+
 def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     """Aufgaben (karte, block, frei, check) eines Baukasten-Datenblocks: Formen, ids, Lösungen, Tipps, Kennzeichnung."""
     ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
@@ -1600,6 +1641,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     ohne_tipp = 0
     ohne_fehler = 0
     n_geraet = 0
+    mc_ohne, position, gleich, davor = [], [], [], None
     for karte, b, frei, check in aufgaben:
         fo, aid = b.get('form'), b.get('id') or '?'
         wo = 'Aufgabe %s (Karte %s)' % (aid, karte)
@@ -1624,8 +1666,17 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
             n_ok = len([o for o in b.get('optionen') or [] if o.get('ok')])
             if n_ok != 1:
                 fehler(k, '%s: mc braucht genau eine Option mit ok:true (gefunden %d) – mehrere: form \'mehrfach\'' % (wo, n_ok))
+            belegt = [e.get('soll') for e in b.get('fehler') or [] if isinstance(e, dict)]
+            if any(not o.get('ok') and o.get('t') not in belegt for o in b.get('optionen') or []):
+                mc_ohne.append(aid)
             if len(b.get('optionen') or []) < 3:
                 hinweis(k, '%s: mc mit weniger als drei Optionen' % wo)
+        if fo in GEMISCHT and b.get('mischen') is not False and POSITION_WORT.search(_ls_ohne_html(b.get('weg'))):
+            position.append(aid)
+        wert = _zahlwert(b.get('soll')) if fo == 'zahl' and not b.get('gen') else None
+        if wert is not None and wert == davor:
+            gleich.append(aid)
+        davor = wert
         if fo == 'geraet':                                # Seiten-Kern v14, TEIL 4.9: nur wenn es passt
             n_geraet += 1
             g = b.get('geraet')
@@ -1726,6 +1777,15 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 hinweis('FTBRUCH', '%s: Bruch-Feld ohne eingabe (TEIL 4.7)' % wo)
     if ohne_tipp:
         hinweis('TIPPS', '%d prüfbare Aufgabe(n) ohne tipps und weg – gestufte Tipps und Lösungsweg (TEIL 5.2, 5.3)' % ohne_tipp)
+    def liste(l):
+        return ', '.join(str(x) for x in l[:6]) + (' …' if len(l) > 6 else '')
+    if mc_ohne:
+        hinweis('MCTEXT', '%d Auswahlaufgabe(n) mit falschen Optionen ohne eigene Rückmeldung (%s) – je falscher Option ein '
+                          'Eintrag in fehler:[…], der den Denkfehler benennt (TEIL 5.7)' % (len(mc_ohne), liste(mc_ohne)))
+    if position:
+        hinweis('POSITION', 'Lösungsweg nennt Positionen, die Antworten sind aber gemischt (%s) – den Inhalt nennen (TEIL 5.3)' % liste(position))
+    if gleich:
+        hinweis('WERTGLEICH', 'gleiche Lösung wie in der Aufgabe davor (%s) – Werte variieren (TEIL 4.6)' % liste(gleich))
     if n_geraet > LS_GERAETE_MAX:
         hinweis('GERAET', '%d Rätselgeräte auf der Seite – höchstens %d; sonst die normale Form nehmen (TEIL 4.9)'
                 % (n_geraet, LS_GERAETE_MAX))
@@ -1849,6 +1909,9 @@ def _typfehler_pruefen(b, fo, wo, k, fehler, hinweis):
         s = e.get('soll')
         if fo in ('zahl', 'text') and (s == b.get('soll') or (isinstance(b.get('soll'), list) and fo == 'text' and s in b['soll'])):
             fehler(k, '%s: fehler-Eintrag mit der richtigen Lösung als soll – er greift nie' % wo)
+        w = _zahlwert(s) if fo == 'zahl' and not b.get('eingabe') else None
+        if w is not None and not e.get('tol') and not b.get('tol') and abs(round(w, 4) - w) > 1e-9 * max(1, abs(w)):
+            hinweis(k, '%s: fehler-Eintrag mit krummem soll ohne tol – gerundet eingetippt greift er nicht (TEIL 5.7)' % wo)
         if fo in ('mc', 'wahl'):
             texte = [o.get('t') for o in b.get('optionen') or []]
             if s not in texte:
@@ -1886,6 +1949,7 @@ def _sprache_pruefen(D, h, meta, karten, fehler, hinweis, var):
         elif len(en.get('karten') or []) != len(karten):
             hinweis('SPRACHE', '%s.en.karten hat %d Einträge, %s.karten %d – jede Karte braucht ihre englischen Texte'
                     % (var, len(en.get('karten') or []), var, len(karten)))
+    _kuerzel_pruefen(D, var, fehler)
     # Sprachmix (seit 19.12.2026): jede Textstelle des Datenblocks in ihrer Sprache – deutsch und englisch angezeigt
     if not meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER):
         sm_melden(sm_daten(D, var), fehler, hinweis)
@@ -2015,6 +2079,8 @@ def sm_html(h, zweisprachig):
     r = [('data-sp="%s"' % s, s, re.sub(r'\s+', ' ', t).strip()) for s, t in p.teile if t.strip()] + p.attr
     for t in p.frei:
         t = re.sub(r'\s+', ' ', t).strip()
+        if FIGUR_TEXT and FIGUR_TEXT in t:       # Sprechblase der Figur: Einstellung der Lehrkraft, kein Seitentext
+            t = t.replace(FIGUR_TEXT, '').strip()
         if t:
             r += ([('Text ohne data-sp (auch englisch angezeigt)', 'en', t), ('Text ohne data-sp (auch deutsch angezeigt)', 'de', t)]
                   if zweisprachig else [('Seitentext', 'de', t)])

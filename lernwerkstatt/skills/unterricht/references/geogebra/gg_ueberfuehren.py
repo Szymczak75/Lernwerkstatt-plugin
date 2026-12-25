@@ -80,6 +80,7 @@ KOPF = '''
 <meta name="titel-en" content="ANPASSEN English title">
 <meta name="kernkompetenzen" content="ANPASSEN">
 <meta name="standards" content="ANPASSEN">
+<meta name="alltag" content="ANPASSEN">
 '''
 STAND = "{ art: 'stand', html: 'ANPASSEN' }"
 BAUEN = "bauen('ANPASSEN', [ 'ANPASSEN' ])"

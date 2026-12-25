@@ -21,6 +21,24 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    **Fehlen Kernlehrplan, Curriculum oder Bildungsstandards, wird deutlich dazu aufgefordert, sie zu
    hinterlegen** – siehe „Lehrplan und Standards einfordern“ unten. Das ist keine einmalige Bitte:
    Die Erinnerung kommt nach jeder Seite wieder, die ohne Lehrplanbezug entstanden ist.
+   **Sofort bauen heißt: keine Rückfrage-Runden.** Ohne `meine_einstellungen.md` oder wenn die Lehrkraft „ohne
+   Rückfragen“ sagt, entfallen alle Fragen, die `references/` und dieser Skill vor dem Bau verlangen (Ziele, Sozialform,
+   Material, Alltagskontext, Challenge, Eingabe von Brüchen und Termen). Es gelten diese Annahmen:
+
+   | Frage | Annahme |
+   |---|---|
+   | Ziele (2.12) | 2–3 fachlich konkrete Ziele selbst wählen |
+   | Sozialform (2.10) | wie im Auftrag; sonst `{ wahl:false, grundform:'pa' }`, Karten dürfen abweichen; kein Gruppen-Check |
+   | Zeit (3.8) | wie im Auftrag (Doppelstunde = 90 Minuten); sonst 45 Minuten |
+   | Alltagskontext | einen passenden aus `alltagskontexte.md` nehmen, im Tag `alltag` nennen |
+   | Material | nur Heft, Stift, Geodreieck; anderes als Vorschlag in `SEITE.lehrkraft.material` |
+   | Challenge (2.18) | `challenge: false`, in der Antwort anbieten |
+   | Brüche, Terme (4.7) | Brüche getrennt, Terme mit Formeltool |
+   | Sprache | nur Deutsch |
+
+   Nach der Seite stehen die getroffenen Annahmen in höchstens drei Sätzen in der Antwort, mit dem Angebot, sie zu
+   ändern. Nur wenn Klasse oder Thema fehlt, wird vorher gefragt (eine Frage). **Mit** `meine_einstellungen.md`
+   gelten die Rückfragen wie beschrieben, gebündelt in einer Nachricht.
 2. Lies `references/allgemein/wiederkehrende_fehler_checkliste.md`, `references/allgemein/bildungsstandards.md`,
    `references/allgemein/alltagskontexte.md` (Abschnitt zum Thema) und aus
    `references/allgemein/anweisung_lernseiten.txt` **nur den Lesepfad** (unten) – nicht die ganze Datei.
@@ -29,7 +47,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
      und nur Kopfdaten und den Datenblock `SEITE` schreiben; Challenge am Anfang nur auf Wunsch, siehe Übung
    - Übung (`_ue`) → immer aus dem Baukasten (TEIL 2.16): `python3 references/allgemein/ue_ueberfuehren.py --neu thema_ue.html`
-     und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; **vor jeder neuen Lernseite und Übung fragen**, ob am
+     und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; **vor jeder neuen Lernseite und Übung fragen** (außer beim Sofort-Bauen, siehe oben), ob am
      Anfang eine freiwillige 60-Sekunden-Challenge zum Stoff der Stunde davor stehen soll, und eine passende vorschlagen
      (TEIL 2.18); ohne Ja `challenge: false`
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
@@ -78,20 +96,22 @@ Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Sei
 
 ## Didaktische Pflichten beim Bauen
 
-Diese sieben Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
+Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
 
 1. **Rückmeldung auf typische Fehler (5.7).** Für jede Rechenaufgabe 1–2 typische Fehler anlegen: das falsche
    Ergebnis, das bei genau diesem Denkfehler herauskommt, und eine kurze Rückmeldung, die den Denkfehler benennt,
    ohne die Lösung zu verraten. Im Baukasten `fehler:[{ soll, text }]` an der Aufgabe (bei `mc` ist `soll` der
    Text der Option, bei Lücken und Tabellen optional `feld`), in `_sfs` ein verborgenes
    `<div class="fehler" data-soll="…">` in der Wiederholungsaufgabe und je Heft-Schritt ein `<div class="fehler">`
-   nach der Lösung (erscheint als aufklappbarer „⚠️ Häufiger Fehler“, 2.7). Beispiele: Nenner mitaddiert, Grundwert und
+   nach der Lösung (erscheint als aufklappbarer „⚠️ Häufiger Fehler“, 2.7). Bei Multiple Choice bekommt **jede** falsche
+   Option ihren Eintrag (4.3, `MCTEXT`). Beispiele: Nenner mitaddiert, Grundwert und
    Prozentwert vertauscht, Exponent nicht verringert, Konstante nicht weggelassen, Punkt vor Strich missachtet.
    `pruefe.py` meldet `TYPFEHLER`, solange eine Rechenaufgabe keinen Eintrag hat.
 2. **Fachliche Abbildungen und Modelle (7.9).** Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die
    Seite: Graph bei Steigung und Funktionen, Organe und Abläufe in Biologie, Bruch als Streifen, Prozent im
    Hunderterfeld. Möglichst bedienbar: `{ art:'hunderterfeld' … }`, `{ art:'bruchstreifen' … }` oder `demo`,
-   sonst ein beschriftetes SVG. In Storys gehört das Bild in die Geschichte oder den Infotext.
+   sonst ein beschriftetes SVG. In der Geometrie hat jede Aufgabe eine Skizze oder den Auftrag „Skizziere“ mit
+   Musterskizze im Lösungsweg. In Storys gehört das Bild in die Geschichte oder den Infotext.
 3. **Farbcodierung in Mathe (7.10).** Fachgrößen auf der ganzen Seite in derselben Farbe:
    `<span class="gr1">G</span>` (blau), `gr2` (grün), `gr3` (amber), `gr4` (violett) – auch um Formeln.
 4. **Standard nennen (TEIL 0 Nr. 50, 1.3).** Jede Seite sagt, welchen Bildungsstandard bzw. welche
@@ -99,11 +119,14 @@ Diese sieben Punkte machen den größten Unterschied im Unterricht. Sie gelten f
    `references/allgemein/bildungsstandards.md` (z. B. `content="L-SF; Mod, Ope; Fkt"`). Die KMK-Kürzel
    (Leitidee, prozessbezogene Kompetenz) gelten bundesweit und gehen immer; Inhaltsfelder und nummerierte
    Kompetenzerwartungen nur aus dem hinterlegten Lehrplan des eigenen Bundeslands, nie aus dem Gedächtnis.
-   In der Zielvorgabe steht hinter jedem Ziel sein Standard in Klammern. `pruefe.py` meldet `STANDARDS`.
-5. **Lebensweltbezug – immer fragen und vorschlagen (TEIL 0 Nr. 51, 2.12).** Vor jeder Seite fragst du, ob ein
+   In der Zielvorgabe an die Lehrkraft steht hinter jedem Ziel sein Standard in Klammern – auf der Seite selbst nie
+   (`KUERZEL`, FEHLER), dort steht er in Klartext in `SEITE.lehrkraft.lehrplan`. `pruefe.py` meldet `STANDARDS`.
+5. **Lebensweltbezug – immer fragen und vorschlagen (TEIL 0 Nr. 51, 2.12).** Beim Sofort-Bauen selbst wählen, sonst: Vor jeder Seite fragst du, ob ein
    Alltagskontext hinein soll, und schlägst **von dir aus** zwei bis drei konkrete vor (aus
    `references/allgemein/alltagskontexte.md`, aus hinterlegten Absprachen der Schule wie BNE, oder neue) –
-   mit realistischen, aktuellen Zahlen (vorher nachsehen). Ziel: mindestens einer je Seite, nicht je Karte.
+   mit realistischen, aktuellen Zahlen (vorher nachsehen). **Ohne Web-Zugang** keine Preise, Tarife oder Messwerte als
+   Tatsache ausgeben: Zahlen als Beispiel kennzeichnen („Angenommen, eine Pizza kostet 9 €“) und in der Antwort sagen,
+   welche Zahlen aus dem Gedächtnis stammen und geprüft werden sollten. Ziel: mindestens einer je Seite, nicht je Karte.
    Verzichtet die Lehrkraft, bleibt es dabei – nicht zwingen, in derselben Seite nicht noch einmal fragen.
    Nachweis: Meta-Tag `alltag` (`content="keine"` bei Verzicht). `pruefe.py` meldet `ALLTAG` mit Ideen.
 6. **Textalternativen (7.11).** Jedes Bild und Modell bekommt einen Satz, was zu sehen ist (`alt`, `aria-label`;
@@ -114,6 +137,9 @@ Diese sieben Punkte machen den größten Unterschied im Unterricht. Sie gelten f
    bei jeder Variante von „Neue Zahlen“. Geht ein Ergebnis nicht glatt auf, nennt die Aufgabe die Zahl der
    Nachkommastellen und das Feld bekommt `tol` (zwei Stellen: mindestens 0.005). `pruefe.py` meldet `WERTE` und
    `RUNDUNG` als FEHLER.
+8. **Lernseite zu Ende denken (2.12, 3.8).** Beweise ohne Lücke („Welche Aussage wird benutzt, aber nicht
+   begründet?“, 5.3), wo es passt „Vergleicht eure Wege“, jede Karte mit `ziel:[n]` (die Selbsteinschätzung am Ende
+   schickt dorthin zurück) und `SEITE.lehrkraft` mit Konzept, Material, Technik und Lehrplanbezug in Klartext (`LEHRKRAFT`).
 
 Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
 (aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.

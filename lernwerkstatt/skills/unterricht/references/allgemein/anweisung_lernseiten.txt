@@ -247,7 +247,8 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
 50. **Jede Seite nennt ihren Standard (TEIL 1.3, seit 18.12.2026).** Meta-Tag `standards` mit Leitidee,
     prozessbezogener Kompetenz und Inhaltsfeld aus `bildungsstandards.md`, z. B.
     `<meta name="standards" content="L-SF; Mod, Ope; Fkt">`. In der Zielvorgabe (Nr. 34) steht hinter jedem Ziel
-    sein Standard in Klammern. Einzelne Kompetenzerwartungen (`Fkt-4`) nur aus dem vorliegenden Kernlehrplan, nie
+    sein Standard in Klammern, **auf der Seite selbst nie** (`SEITE.ziele`, Aufgabentexte: `pruefe.py` `KUERZEL`, FEHLER).
+    Einzelne Kompetenzerwartungen (`Fkt-4`) nur aus dem vorliegenden Kernlehrplan, nie
     aus dem Gedächtnis. `pruefe.py`: `STANDARDS`.
 51. **Lebensweltbezug: immer fragen und vorschlagen (TEIL 2.12 Nr. 4, seit 18.12.2026, geändert 18.12.2026).**
     Vor jeder neuen Seite fragt Claude nach einem Alltagskontext und schlägt **von sich aus** zwei bis drei
@@ -329,7 +330,10 @@ sagt, welchen Standard sie bedient. Grundlage ist `bildungsstandards.md`:
   hinterlegten Lehrplan. Fehlt er, steht nur der KMK-Teil im Tag, und nach der Seite kommt die Erinnerung,
   ihn zu hinterlegen (Skill `unterricht`).
 - **Zielvorgabe (2.12 Nr. 1):** Hinter jedem vorgeschlagenen Ziel steht der Standard in Klammern,
-  z. B. „(L-SF; Arg; Fkt)“. So sieht die Lehrkraft vor dem Bau, wofür die Seite steht.
+  z. B. „(L-SF; Arg; Fkt)“. So sieht die Lehrkraft vor dem Bau, wofür die Seite steht. Das gilt **nur für die
+  Rückfrage und die Planung**. In `SEITE.ziele`, `UEBUNG.ueberblick` und allen anderen Schülertexten stehen keine Kürzel
+  (seit 25.12.2026, `pruefe.py`: `KUERZEL`); für Kolleginnen und Kollegen steht der Bezug in Klartext in
+  `SEITE.lehrkraft.lehrplan` (3.8).
 - **Auf der Seite:** Meta-Tag `standards` (3.4) mit den Kürzeln aller vereinbarten Ziele.
 - **Kompetenzerwartungen mit Nummer** (`Fkt-4`, `UF2`) nur, wenn der Kernlehrplan im Projekt liegt und
   nachgesehen wurde. Sonst nur den Bereich (`Fkt`, `UF`).
@@ -848,7 +852,7 @@ vergleichen; Karte 2 Gruppenpuzzle; Karte 3 Placemat. Auch bei Grundform GA darf
 EA oder PA anleiten. Wechsel innerhalb einer Karte stehen als eigene Blöcke mit Etikett.
 
 **Gruppen-Check und Gruppenergebnis.** Nur aus `baustein_gruppencheck.html`, nie frei
-nachgebaut (Vorbild: `mathe/klasse07/zuordnungen/zuordnungen_darstellen/zuordnungen_tabelle_term_ls.html`):
+nachgebaut:
 - Gruppen-Check = eigene Karte, **👤 allein**, 4–6 Aufgaben aus allen Gruppenthemen,
   **erster Versuch zählt** (die Aufgaben-Engine ruft `GC.melde(id, richtig)` beim ersten
   Prüfen), danach Weiterüben mit Tipps erlaubt. Gruppenschlüssel → persönlicher Code.
@@ -1306,8 +1310,15 @@ steht bzw. gekonnt wird – mit Darstellung, Verfahren und Fachbegriff, nicht nu
   gezielt – 1 oder eine günstige Zahl (2.13)."
 Jedes vereinbarte Ziel bekommt auf der Seite eine Karte bzw. einen Block, in dem es erarbeitet
 wird, und steht in der Sicherung („Das steht am Ende im Heft", Merkkasten). Im Planungs-Docx
-stehen genau diese Ziele unter „Ziel der Stunde". Hinter jedem Ziel steht sein Standard aus
-`bildungsstandards.md` in Klammern (TEIL 0 Nr. 50, 1.3).
+stehen genau diese Ziele unter „Ziel der Stunde". Hinter jedem Ziel steht dort sein Standard aus
+`bildungsstandards.md` in Klammern (TEIL 0 Nr. 50, 1.3), nicht auf der Schülerseite.
+**Selbsteinschätzung (Lernseiten-Engine v4, seit 25.12.2026):** In der Sicherung schätzen sich die SuS zu jedem Ziel ein
+(sicher, fast, noch nicht); ab „fast“ zeigt die Seite die Karten mit diesem Ziel (`ziel:[n]`) zum Wiederholen. Deshalb
+trägt jede Karte ihre Ziele. In `SEITE.ziele` steht dasselbe Ziel in Schülersprache („Ich begründe den Satz des … mit einem
+Bild“ statt „Die SuS begründen …“); die Form „Die SuS …“ gehört in Rückfrage und Planung.
+**Wege vergleichen:** Hat eine Aufgabe mehrere sinnvolle Lösungswege (z. B. rechnen, zeichnen, abmessen), bekommt
+mindestens eine Karte den Auftrag „Vergleicht eure Wege: Was ist gleich, was geht schneller?“ – mit einem Satz im
+Lösungsweg, was die Wege unterscheidet.
 
 **2. Zeitplan mit Luft (TEIL 0 Nr. 35).** Alle Phasen **vor der Präsentation** (Einstieg,
 Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** der Stundenzeit;
@@ -1340,9 +1351,8 @@ fehlenden Weg als Hinweis `DIFF`.
   Selbstbauen und eine Praxisphase vor (messen, wiegen, legen, bauen, Modell untersuchen) und
   fragt **immer**, was davon in der Sammlung vorhanden ist oder angeschafft werden kann. Auf
   die Seite kommt nur, was die Lehrkraft bestätigt.
-- **Bekannte Bestände** (Stand 28.11.2026): Mathematik – Bruchrechen-Klassenset (Betzold,
-  Kreisscheiben 1/1 bis 1/12, 12 Schülersets und Tafelsatz), viele Würfel, Kantenmodelle.
-  Biologie – viele Modelle in der Sammlung.
+- **Bestände der Schule** stehen, wenn hinterlegt, in `meine_einstellungen.md` bzw. den Unterlagen im Projekt; sonst
+  nur Material vorschlagen, das überall zu haben ist (Papier, Schere, Lineal, Schnur, Würfel).
 - **Ideen-Speicher** (nicht abschließend): Bruchscheiben (Erweitern, Kürzen, Vergleichen,
   Addieren legen); Würfel (Zufallsexperimente mit Klassen-Strichliste, Würfelbauwerke nach
   Bauplan, Volumen); Kantenmodelle (Netze, Raumdiagonale messen und berechnen, Ecken–Kanten–
@@ -1639,7 +1649,7 @@ unverändert; die Engine setzt sie um, die Seite liefert nur den Inhalt.
 3. **Abbildungen**: größere SVGs als `<template id="bild-…">`, im Datenblock mit `{ art:'bild', vorlage:'bild-…' }`
    oder als Bild einer Hotspot-Aufgabe.
 4. **Datenblock** `var SEITE = { … }`: Titel, Ziele (2.12), Sozialform, Weichen (Material mit/ohne …),
-   Ablaufplan, Karten mit Blöcken und Aufgaben, Weiter-Ziel, `en`-Fassung. Aufbau, alle Blöcke und alle
+   Ablaufplan, Karten mit Blöcken und Aufgaben, Weiter-Ziel, Hinweise für die Lehrkraft (3.8), `en`-Fassung. Aufbau, alle Blöcke und alle
    Formen stehen im Kommentar über dem Datenblock der Vorlage.
 
 **Was die Engine übernimmt (nichts davon selbst bauen):** Kopf, Sozialform-Wahl EA/PA/GA mit Gruppengröße,
@@ -1666,7 +1676,11 @@ einsprachig (3.9): `ls_ueberfuehren.py` lässt den Sprach-Baustein dort weg (kei
 **Ablauf beim Erstellen:** Rückfragen wie bisher (2.10, 2.12, 4.7, Ziele in eigener Runde). Dann
 `python3 ls_ueberfuehren.py --neu thema_ls.html` (oder Vorlage kopieren), ANPASSEN-Stellen füllen,
 `pruefe.py` (wertet den Datenblock mit node aus), Seite bedienen, neu laden – alles wieder da? –,
-einmal mit `?lang=en` durchspielen.
+bei zweisprachigen Seiten einmal mit `?lang=en` durchspielen.
+
+**Feste Sozialform (Engine v4):** `sozialform:{ wahl:false, grundform:'pa' }` zeigt ohne Auswahl die Aufträge, `fuer`-Blöcke
+und `planNotiz`-Zeile der `grundform`. Bei `wahl:true` steht auf jeder Karte mit Aufträgen, bis gewählt ist, der Hinweis
+„Wähle zuerst oben, wie du heute arbeitest“.
 
 **Bestandsseiten überführen (beim Überarbeiten, nicht pauschal):** `python3 ls_ueberfuehren.py alt_ls.html
 [ziel.html]` übernimmt Kopfdaten, Ablaufplan, Karten, feste Kästen (Wo wir gerade stehen, Merke, Beispiel,
@@ -1679,7 +1693,7 @@ Speicherschlüssel – gespeicherte Stände der SuS beginnen neu.
 drehen, Bruchteile einfärben, einen Punkt verschieben –, kommt als
 `{ art:'demo', id:'d1', titel, html, bau:function(api){ … } }` in den Datenblock. Die Seite schreibt nur die
 Zeichenfunktion; Bedienelemente (`api.regler`, `api.wahl`), Zustand (`api.wert`/`api.setze`, TEIL 6), Farben
-(`api.farben`, TEIL 2.2) und Texte (`api.T(du, sie, en)`, 3.9) liefert der Kern; das Zeichenfeld (`ZF.feld`) kann in
+(`api.farben`, TEIL 2.2) und Texte (`api.T(du, sie, en)`, 3.9; auf einsprachigen Seiten nur `api.T(du, sie)`) liefert der Kern; das Zeichenfeld (`ZF.feld`) kann in
 `api.box` eingehängt werden. Eine Demo ist nicht bewertet und zählt nicht für ✔ und Weiter – was die SuS entdecken
 sollen, sichert danach eine Aufgabe. Kein eigenes `<script>` neben dem Datenblock. Beim Überführen werden alte Demos
 so übernommen, nicht gestrichen, und jede Seite bekommt eine Zusatzübung als Profi-Material (Wunsch der Lehrkraft 15.12.).
@@ -1822,9 +1836,11 @@ Bestleistung**: keine Rangliste, keine Note, kein Zwang. Sie zählt nicht für �
 
 **Lernseite und Übung (`_ls`, `_ue`):** genau **eine** Challenge, ganz oben auf der ersten Karte.
 ```
-challenge: { titel:'Einmaleins-Blitz', html:'Rechne im Kopf.', sek:60, en:{ titel:'Times table sprint', html:'…' },
+challenge: { titel:'Einmaleins-Blitz', html:'Wie viele Aufgaben schaffst du in einer Minute? Rechne im Kopf.', sek:60,
   gen: function(z){ var a = z.zahl(2, 9), b = z.zahl(2, 9); return { frage: a + ' · ' + b, soll: a * b }; } }
 ```
+Englisch: `SEITE.en.challenge` bzw. `UEBUNG.en.challenge = { titel, html }`; Texte im Generator mit `z.t(de, en)`.
+Die Runde darf auch hinter dem Datenblock stehen: `SEITE.challenge = { … };` vor der Zeile `ENDE ANPASSEN: Daten`.
 - **Kollegen-Fassung: beim Erstellen fragen.** Eine Frage: „Soll am Anfang eine freiwillige 60-Sekunden-Challenge stehen?“,
   dazu ein passender Vorschlag. Nein oder keine Antwort: `challenge: false`.
 - Nicht auf `_sw`, `_sfs`, `_rb`, `_kavb`, `_rbka`, Wissenstests, Storys und Bedienseiten zu GeoGebra.
@@ -2228,6 +2244,12 @@ details.plan .planinhalt{padding:.4rem 1rem 1rem;}
 .tabwrap{overflow-x:auto;}
 ```
 (Bei Übungs-/Testseiten `--blue`/`--blue-dark` bzw. `--border-blue` statt Orange.)
+
+**Hinweise für die Lehrkraft (Lernseite, seit 25.12.2026):** `SEITE.lehrkraft` steht aufklappbar am Seitenende, damit auch
+eine Vertretung die Stunde halten kann: `konzept` (didaktische Idee in zwei Sätzen), `material`, `technik` (Taschenrechner
+ja/nein, Geräte, GeoGebra), `lehrplan` (Lehrplan- und Standardbezug **in Klartext**, keine Kürzel), freiwillig `hinweise`
+(typische Stolperstellen). Zeitplan, Internetbedarf und alle Lösungen ergänzt die Engine aus Plan und Aufgaben. Keine
+Schülernamen, keine internen Absprachen – die Seite ist öffentlich. `pruefe.py`: `LEHRKRAFT` (Hinweis).
 Vorbild: `mathe/klasseEF/analysis/transformationen/potenzfunktionen_transformation_ls.html`.
 `pruefe.py` meldet einen Ablaufplan ohne aufklappbaren Block über der Reiterleiste als
 `ABLAUF`. Ausgenommen sind Lehrerseiten (`…_lehrerseite.html`) und Orga-/Workshop-Skripte
@@ -2397,6 +2419,9 @@ Prüfen-Button, da keine Eingabe ausgewertet wird.
 - Die einmal gemischte Reihenfolge bleibt **stabil** – nicht bei jedem Karten-/Stufenwechsel
   und nicht beim Neuladen neu mischen (TEIL 6); der geprüfte/aufgedeckte Stand muss zur
   angezeigten Reihenfolge passen.
+- **Jede falsche Option hat ihre eigene Rückmeldung (seit 25.12.2026).** Sie benennt den Denkfehler hinter genau dieser
+  Option (`fehler:[{ soll:'Text der Option', text }]`, 5.7). Der allgemeine Satz „Schau dir die Tipps an“ ist die
+  Ausnahme. Fällt zu einer Option kein Denkfehler ein, ist sie kein guter Ablenker. `pruefe.py`: `MCTEXT` (Hinweis).
 - Wo eine natürliche Ordnung nötig ist (z. B. Zahlen aufsteigend), nicht mischen – dann aber
   sicherstellen, dass die richtige Wahl trotzdem nicht durchweg vorne liegt.
 
@@ -2428,6 +2453,9 @@ geprüft – eine Antwort gilt nur als richtig, wenn beides stimmt.
 - Das Feedback ist nach Fehlertyp gestuft: nur Zahl falsch, nur Einheit falsch
   (Längeneinheit statt Fläche bzw. unpassende Einheit) oder beides. Bei „keine Einheit
   gewählt" wird zur Auswahl aufgefordert.
+- **Gleichwertige Angaben zählen (Seiten-Kern v19):** 480 cm gilt wie 4,8 m, wenn beide Einheiten wählbar sind (Länge,
+  Fläche, Volumen, Masse, Zeit, Geld). Ausnahme: Die Aufgabe übt das Umrechnen oder verlangt die Einheit – das erkennt der
+  Kern an „Wandle … um“, „in cm²“ oder wenn die Eingabe schon in der Frage steht; im Zweifel `einheit.genau:true`.
 - Der Leeren-Button setzt Zahl und Einheit gemeinsam zurück. Der gewählte Eintrag bleibt wie
   jede andere Eingabe beim Karten-/Stufenwechsel erhalten (TEIL 6).
 - Ausnahme: Wo die Zieleinheit didaktisch fest vorgegeben sein soll (z. B. „… = ? dm²" beim
@@ -2445,6 +2473,12 @@ geprüft – eine Antwort gilt nur als richtig, wenn beides stimmt.
 - **Toleranz passend zur Rundung (seit 22.12.2026):** mindestens eine halbe Einheit der letzten Stelle – ganze
   Zahl `tol:0.5`, eine Nachkommastelle `0.05`, zwei `0.005` (üblich 0,01). `soll` ist der genaue Wert oder der
   richtig gerundete. Ohne `tol` vergleicht die Engine genau: 2,67 gilt dann bei 8 : 3 als falsch.
+- **Nicht gerundet eingetippt (Seiten-Kern v19):** Verlangt die Aufgabe zwei Nachkommastellen und jemand gibt 8,602 ein,
+  zählt das, aber die Rückmeldung sagt „noch nicht gerundet“. Der Kern liest die Stellen aus dem Aufgabentext, sonst
+  `runden:2` (`false` = nie).
+- **Rundungsauftrag nur, wo das Ergebnis nicht aufgeht.** √23,04 = 4,8 braucht keinen; dort verwirrt er.
+- **Werte variieren (seit 25.12.2026):** Zwei Aufgaben hintereinander haben nicht dieselbe Lösung, sonst wird
+  abgeschrieben statt gerechnet. `pruefe.py`: `WERTGLEICH` (Hinweis).
 - **„Neue Zahlen“ (`gen`):** Die Zahlen so wählen, dass jedes Ergebnis glatt aufgeht. Geht das nicht, Rundung in
   `frage` und `tol` immer mitgeben. Beispiel für den Fehler: 4 Personen, 8 Stunden, 12 Personen ergab 2,666… h
   ohne Rundungsangabe – unlösbar. `pruefe.py` probiert 25 Varianten je Aufgabe (`WERTE`, `RUNDUNG`).
@@ -2523,6 +2557,11 @@ externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
   umgestellt werden soll – bei einem `FTBRUCH`-Hinweis (Bruchrechnung Klasse 5–10) immer.
 
 ## 4.8 Langtext (seit 15.12.2026; KI-Korrektur nur auf ausdrücklichen Wunsch, sonst `korrektur:false` – TEIL 0 Nr. 47, seit 18.12.2026)
+**`notiz` oder `langtext`?** `notiz` ist für Kurzes, das nicht bewertet wird: Vermutung, Beobachtung, ein Satz fürs
+Weiterdenken – mit `danach` zum Vergleichen. `langtext` ist für einen zusammenhängenden Text ab etwa drei Sätzen, der eine
+Musterlösung braucht: begründen, erklären, einen Beweis aufschreiben. Faustregel: Gibt es etwas zu vergleichen, das über
+einen Satz hinausgeht, dann `langtext` (mit `korrektur:false`, solange keine KI-Korrektur gewünscht ist).
+
 Längere Schülertexte lassen sich ohne Server nicht automatisch bewerten. Der Baustein **`baustein_langtext.html`**
 (Form `langtext` im Seiten-Kern; frei: `LT.feld(element, cfg)`) macht daraus einen Ablauf, den die SuS allein
 gehen können – mit der KI, die sie haben (an der Schule: fobizz-KI-Chat im Klassenraum):
@@ -2681,6 +2720,12 @@ gestuften Tipps dürfen Lösungen enthalten – und erst in der letzten Stufe. D
   Aufklapp-Element, das schon vor dem ersten Versuch anklickbar ist, ist ein Fehler – auch
   dann, wenn es „zugeklappt" aussieht. **Ausnahme Langtext (4.8):** Freitext wird nicht automatisch geprüft –
   dort gibt „✔ Ich bin fertig“ (unter der Mindestlänge erst nach einem Hinweis) Musterlösung und Erwartungshorizont frei.
+- **Keine Positionsangaben bei gemischten Antworten (seit 25.12.2026):** Optionen, Aussagen und Paare werden gemischt. Der
+  Lösungsweg nennt deshalb den Inhalt („3² + 4² = 6² stimmt nicht, denn …“), nie „die dritte Aussage“ oder „wahr, falsch,
+  wahr“. `pruefe.py`: `POSITION` (Hinweis).
+- **Beweise und Herleitungen ohne Lücke:** jede benutzte Aussage begründen. Prüffrage: „Welche Aussage wird benutzt, aber
+  nicht begründet?“ Beispiel: Beim Zerlegungsbeweis zum Satz des Pythagoras muss dastehen, **warum** das innere Viereck
+  rechte Winkel hat (α + β = 90°, gestreckter Winkel), nicht nur, dass es ein Quadrat ist.
 - Farbe: Amber-Box (2.2), auf allen Aufgabentypen identisch.
 
 ## 5.4 Leeren-Button (Pflicht)
@@ -2745,6 +2790,9 @@ gezielten Rückmeldung. Trifft die Eingabe einen Eintrag, zeigt die Engine desse
   `soll` ist die typische falsche Antwort: Zahl oder Bruch `[Z, N]` (`zahl`), gleichwertiger Term (`term`), Wort
   (`text`), Text der Option genau wie in `t` (`mc`). Bei `luecken`/`tabelle` zusätzlich `feld:Nummer` (ab 0, in
   Lesereihenfolge), sonst gilt jedes falsch ausgefüllte Feld. Bei „Neue Zahlen“ liefert `gen` auch `fehler`.
+  **Toleranz:** Verglichen wird mit dem `tol` des Feldes. Ein krummer Fehlerwert (√(5² + 8²) falsch als 9,43 statt 6,24)
+  bekommt ein eigenes: `{ soll:9.434, tol:0.01, text:'…' }` (Seiten-Kern v19), sonst greift er bei gerundeter Eingabe nicht.
+  Bei `mc` ein Eintrag **je falscher Option** (4.3).
   Englisch: `en` mit `fehler:[{ text }]` Eintrag für Eintrag (bei Text-Antworten auch englisches `soll`).
 - **Schritt für Schritt (`_sfs`, Engine v6):** verborgene `<div class="fehler" data-soll="…">` bzw. `data-opt="…"` in
   der Wiederholungsaufgabe (2.7). **Seit Engine v7 auch in jedem Heft-Schritt:** `<div class="fehler">` nach der
@@ -2950,7 +2998,8 @@ Mathematische Ausdrücke immer in `\(...\)` oder `$...$` einschließen – nie a
 für Schritt, Rückblick KA, Story) ersetzt der Baustein **MathJax-Lader** (`baustein_mathjax_lader.html`) die feste
 `tex-svg.js`-Zeile: Er lädt MathJax erst, wenn im Text der Seite eine Formel steht (auch in später eingeblendeten
 Tipps und Rückmeldungen). Seiten ohne Formeln – Bio, Deutsch, viele Storys – laden dann nichts aus dem Netz und
-laufen offline. Die Konfiguration davor bleibt; der Lader wird unverändert übernommen (`pruefe.py` `KERNGLEICH`).
+laufen offline. MathJax wird nicht mitgeliefert: Die Datei hat rund 2 MB und steckte sonst in jeder Seite. Den
+Internetbedarf nennt der Bereich für die Lehrkraft von selbst (3.8). Die Konfiguration davor bleibt; der Lader wird unverändert übernommen (`pruefe.py` `KERNGLEICH`).
 
 **Notfall-Anzeige (Pflicht auf jeder Seite mit Formeln):** MathJax kommt vom CDN. Kommt es
 nicht an – Schul-WLAN, Vorschau-Ansicht, Offline-Kopie –, stünden sonst `\(c(3,4)\)` und
@@ -3069,6 +3118,13 @@ Schrägbild; Experimentaufbau in Physik.
   Steigungsdreieck).
 - **Statisch, wenn das reicht:** SVG als Abbildung (`<template id="bild-…">`, Block `bild`), beschriftet, Farben aus
   2.2, Brüche mit waagerechtem Strich (7.2). In Storys und Lernwelten als Teil der Geschichte oder im Infotext (2.11).
+- **Geometrie: ein Bild zu jeder Aufgabe (seit 25.12.2026).** Entweder eine beschriftete Skizze oder der Auftrag
+  „Skizziere“ mit Musterskizze im Lösungsweg. Ein `<svg>` darf direkt in `frage` und `weg` stehen; mehrere ähnliche Skizzen
+  zeichnet eine kleine Hilfsfunktion über `var SEITE` im Datenblock. Auch Sachaufgaben wie die Leiter an der Wand.
+- **Modelle fachlich vollständig:** Zeichen für den rechten Winkel, Beschriftung aller genannten Seiten, Kästchenraster, wenn
+  „in Kästchen“ gemessen wird, Quadrate wirklich quadratisch. Exakte Werte nie mit „≈“ anzeigen.
+- **Zahlen im Bild zweisprachiger Seiten:** Kommazahlen und Wörter doppelt an dieselbe Stelle setzen:
+  `<text x="80" y="40" data-sp="de">8,6 cm</text><text x="80" y="40" data-sp="en">8.6 cm</text>`.
 - Ein Bild ersetzt keine Aufgabe und verrät keine Lösung (3.5). Bildprompts für andere KIs nur im Chat (TEIL 0 Nr. 43).
 - Jedes Bild und jedes Modell hat eine Textalternative (7.11).
 
@@ -3284,7 +3340,7 @@ Lebenswelt der Kinder – wurde nach einem Kontext gefragt, mit Vorschlägen, un
 Folgen Dreisatz und Hyperbel den Festlegungen in 2.13?
 
 **Standards (1.3):** Steht das Meta-Tag `standards` mit Leitidee, Kompetenz und Inhaltsfeld aus
-`bildungsstandards.md`, und passen die Kürzel zu den vereinbarten Zielen? Stammen nummerierte
+`bildungsstandards.md`, und passen die Kürzel zu den vereinbarten Zielen? Steht keins davon im Schülertext? Stammen nummerierte
 Kompetenzerwartungen aus dem vorliegenden Kernlehrplan?
 
 **Kernkompetenzen (Mathematik, 2.9):** Braucht mindestens eine normale Aufgabe eine

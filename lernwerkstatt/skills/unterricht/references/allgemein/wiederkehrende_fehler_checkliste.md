@@ -68,7 +68,11 @@ Ablaufplan als eingeklappter `<details class="plan">`-Block über der Reiterleis
 unten auf einer Karte? Trägt er `data-stunde` und je Zeile `data-min`, und bleiben die
 Phasen bis zur Präsentation bei höchstens 70 % (Anweisung 2.12, 3.8)? Hat jede vereinbarte
 Zielvorgabe eine Karte? Gibt es auf der Lernseite 🪜 Umweg, ⏩ Abkürzung und 🚀 Profi-Material?
-Sind EA- und PA-Ersatz eigene Aufträge?
+Sind EA- und PA-Ersatz eigene Aufträge? Trägt jede Karte ihre Ziele (`ziel:[n]`), damit die Selbsteinschätzung in der
+Sicherung zur richtigen Karte schickt (2.12)? Sind die Hinweise für die Lehrkraft gefüllt (`SEITE.lehrkraft`, 3.8,
+`LEHRKRAFT`)? Passt die Anrede zum Auftrag (allein „du“, zu zweit „ihr“) und wechselt sie nicht innerhalb einer Aufgabe?
+Brauchen Vortrag oder spätere Karten eine Aufgabe, die bei Zeitnot entfallen darf? Steht kein Standard-Kürzel wie „(L-RF; Kom)“ im Schülertext (1.3, `KUERZEL`)? Gibt es, wo es passt, den
+Auftrag „Vergleicht eure Wege“ (2.12)?
 
 **4. Aufgaben- und Antwortlogik**
 Hat jede Eingabe einen erreichbaren Prüfen-Button? Werden MC-Optionen beim Laden einmal
@@ -77,7 +81,8 @@ gesetzt (nie invertiert und im Prüf-Code kompensiert)? Hängt keine Auswertung 
 festen Index? Bleiben Zuordnungen nach dem Prüfen sichtbar und gesperrt? Werden Dezimalzahl
 und gleichwertiger Bruch akzeptiert, haben gerundete Werte eine Toleranz, und nennt die Aufgabe
 die Zahl der Nachkommastellen (`RUNDUNG`)? Enthält jede Aufgabe **alle** Werte zum Lösen, auch jede
-Variante von „Neue Zahlen“ (`WERTE`, einmal selbst lösen)? Ist keine
+Variante von „Neue Zahlen“ (`WERTE`, einmal selbst lösen)? Haben aufeinanderfolgende Aufgaben verschiedene Lösungen
+(`WERTGLEICH`)? Wird nur gerundet, wo das Ergebnis nicht aufgeht (4.6)? Ist keine
 JS-Funktion doppelt definiert? Zeigt kein `getElementById` ins Leere (Rest eines entfernten
 Elements, `IDTOT`)? Werden Brüche oder Terme eingegeben – dann wie beim Erstellen
 abgefragt (getrennte Felder oder Formeltool) und aus `baustein_formeltool.html`, nicht
@@ -91,7 +96,9 @@ gestuften Tipps die Rechnung nicht vorweg? Gibt es nach einem Fehler einen Leere
 bleibt keine Aufgabe dauerhaft gesperrt? Verrät kein Beispiel, kein Platzhalter und kein
 Kontrollbild die Lösung (die vier Varianten, Teil 2 Nr. 14)? Hat jede Rechenaufgabe 1–2 typische Fehler mit
 gezielter Rückmeldung (`fehler:[{ soll, text }]`, in `_sfs` `<div class="fehler">`), die den Denkfehler benennt,
-ohne die Lösung zu verraten (Anweisung 5.7, `TYPFEHLER`)?
+ohne die Lösung zu verraten (Anweisung 5.7, `TYPFEHLER`)? Hat jede falsche MC-Option ihre eigene Rückmeldung (4.3,
+`MCTEXT`)? Nennt kein Lösungsweg gemischter Antworten eine Position (`POSITION`)? **Beweis oder Herleitung: Welche Aussage
+wird benutzt, aber nicht begründet?** (5.3)
 
 **6. Formeln & Rendering**
 Wird Feedback mit Formeln per `innerHTML` **plus** `MathJax.typesetPromise()` gesetzt (nie
@@ -112,6 +119,8 @@ Abläufe in Bio, Bruch als Streifen, Prozent im Hunderterfeld – möglichst bed
 `bruchstreifen`, `demo`; Anweisung 7.9). Mathe: Sind Fachgrößen wie G, W, p % überall in derselben Farbe
 (`gr1`–`gr4`, Anweisung 7.10)? Hat jedes Bild und jedes Modell eine Textalternative – ein Satz (`alt`, `aria-label`,
 `beschreibung`), bei beschrifteten Plänen die Beschriftungen als Liste (`textfassung`, Anweisung 7.11, `ALTTEXT`)?
+Geometrie: Hat **jede** Aufgabe eine beschriftete Skizze oder „Skizziere“ mit Musterskizze im Lösungsweg? Sind Modelle
+vollständig (rechter Winkel, Raster bei „in Kästchen“, kein „≈“ bei exakten Werten, Anweisung 7.9)?
 
 **8. Layout & Abschluss**
 Kartenwechsel: unten auf einer Karte scrollen, dann Reiter bzw. „Weiter: …“ – beginnt die neue Karte oben
@@ -134,7 +143,7 @@ Fehlerliste in Teil 2 einmal komplett gegenlesen.
 Steht jeder Text in der Sprache, in der die Seite gerade angezeigt wird – **Aufgaben, Texte, Antworten
 (MC-Optionen, Knöpfe wie wahr/falsch, Auswahllisten, `soll`-Texte), Tipps, Zwischenschritte, Lösungswege,
 Rückmeldungen, Beschriftungen in Bildern und Lösungsbildern**? Zweisprachige Seite: einmal komplett auf Deutsch
-und einmal komplett mit `?lang=en` durchspielen, dabei jede Aufgabe auch falsch beantworten (Rückmeldungen,
+und einmal komplett mit `?lang=en` durchspielen (einsprachige Seite: nur auf Deutsch), dabei jede Aufgabe auch falsch beantworten (Rückmeldungen,
 Fehler-Texte) und Tipps und Lösungsweg öffnen – kein deutscher Rest im Englischen, kein Englisch im Deutschen.
 Text ohne `data-sp` steht in beiden Sprachen da und muss sprachneutral sein (Zahlen, Formeln, Namen).
 Deutsche Seite: kein englischer Text. Sprachfach: Bedienung deutsch, Inhalt in der Zielsprache – Absicht.
@@ -142,7 +151,8 @@ Bewusst anderssprachige Stellen (englisches Zitat in einer deutschen Story) steh
 (bzw. `lang="de"`) – das ist auch für Vorleseprogramme richtig, und `pruefe.py` zählt sie nicht.
 `pruefe.py` meldet `SPRACHMIX` (Textstelle und Fundort); die Meldung ersetzt das Durchspielen nicht, weil sie
 kurze Antworten ohne Funktionswörter nicht sicher erkennt. In der Antwort an die Lehrkraft eine Zeile
-„Sprache geprüft: Deutsch und Englisch durchgespielt, kein Mischtext“ (bzw. was korrigiert wurde).
+„Sprache geprüft: Deutsch und Englisch durchgespielt, kein Mischtext“ (einsprachig: „Sprache geprüft: nur Deutsch“; bzw. was
+korrigiert wurde).
 
 ---
 
@@ -804,3 +814,10 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   ohne Rundungsangabe und ohne `tol`. Seitdem: TEIL 0 Nr. 53, `pruefe.py` meldet `WERTE` (undefined/NaN im
   Aufgabentext) und `RUNDUNG` als FEHLER und probiert 25 Varianten; der Auftrag aus `prompt.html` verlangt beides
   ausdrücklich. Fehlende Angaben in normalem Text erkennt kein Skript: jede Aufgabe einmal selbst lösen.
+- **Befunde aus dem Vergleichstest** (25.12.2026, Satz des Pythagoras, Klasse 9, bewertet nach AAER): Plug-in und Werkstatt
+  lagen in einzelnen Kriterien hinter einer frei gebauten Seite. Ursachen: allgemeine statt eigener Rückmeldung bei falschen
+  Optionen; ein Beweisschritt ohne Begründung (rechte Winkel des inneren Quadrats); Standard-Kürzel in den Zielen, weil die
+  Regel „hinter jedem Ziel“ auch für die Seite gelesen wurde (79 Bestandsseiten); keine Hinweise für die Lehrkraft; keine
+  Selbsteinschätzung; Aufgaben ohne Skizze; 480 cm statt 4,8 m galt als falsch; feste Sozialform ließ `planNotiz` und
+  `fuer`-Blöcke unsichtbar. Seitdem Seiten-Kern v19, Lernseiten-Engine v4 und in `pruefe.py` `KUERZEL`, `MCTEXT`,
+  `WERTGLEICH`, `POSITION`, `LEHRKRAFT`.

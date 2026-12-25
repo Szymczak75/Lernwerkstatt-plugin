@@ -90,6 +90,8 @@ def neu(ziel):
         '<meta name="fach" content="ANPASSEN">',
         '<meta name="oberthema" content="ANPASSEN">',
         '<meta name="thema" content="ANPASSEN">',
+        '<meta name="standards" content="ANPASSEN">',   # bildungsstandards.md, z. B. L-RF; Arg; Geo
+        '<meta name="alltag" content="ANPASSEN">',      # Kontext der Seite oder: keine
         '<meta name="titel-en" content="ANPASSEN English title">'])
     if not pruefe.ZWEISPRACHIG:   # LW_ZWEISPRACHIG=aus: nur Deutsch, kein titel-en, kein en-Teil
         kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
