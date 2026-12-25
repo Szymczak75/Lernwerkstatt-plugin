@@ -1328,8 +1328,23 @@ Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** 
   gehetzte Stunde – was nicht passt, wird Profi-Material, Hausaufgabe oder Folgestunde.
 - Phasen ausbalancieren: Expertenthemen sind ungefähr gleich umfangreich; das Erklären in
   der Gruppe bekommt je Experte 2–3 min; keine Phase unter 5 min, außer Wechsel und Einstieg.
+- **Pflichtteil nachrechnen (seit 25.12.2026):** Die Pflichtaufgaben müssen in die Arbeitsphasen passen. `pruefe.py` schätzt
+  grob mit (Rechenaufgabe 3 min, Punkte setzen 5 min, Aussagen- und Sortieraufgaben 1 min + ½ min je Teil, Lesen 100 Wörter je
+  Minute, 2 min je Karte) und meldet `ZEITBEDARF`. Dann nicht die Minuten im Plan erhöhen, sondern Aufgaben streichen oder
+  zu Profi-Material, Hausaufgabe oder Folgestunde machen. Je Ziel reichen meist zwei bis drei Pflichtaufgaben.
+- **Kürzungen nennen:** `SEITE.lehrkraft.kuerzen` sagt mit Karte und Aufgabentitel, was bei Zeitnot zuerst entfällt und was
+  bleiben muss (3.8). Gekürzt wird nie an der Aufgabe, die ein Ziel oder die Einstiegsfrage beantwortet.
 - Umsetzung im Ablaufplan (3.8) mit `data-stunde`, `data-min`, `data-rest`; die Phasen-Uhren
   übernehmen genau diese Zeiten. `pruefe.py` meldet `ZEIT`.
+
+**2a. Erst erkunden, dann merken (seit 25.12.2026).** Der Merkkasten hält fest, was die SuS schon gefunden haben. Auf jeder
+Karte steht vor `merk` mindestens eine Aufgabe, eine Erkundung (`demo`) oder ein Beispiel, an dem sie die Regel selbst sehen;
+eine Aufgabe auf der Karte davor ersetzt das nicht. Ausnahmen: GeoGebra-Bedienseiten und reine Warnhinweise („Vorsicht: …“).
+`pruefe.py`: `MERKVOR` (Hinweis).
+**Einstiegsfrage auflösen:** Wer am Anfang eine Vermutung notieren lässt (`notiz`), beantwortet sie auch – auf der Karte, auf der
+die SuS die Antwort gefunden haben, nach der Aufgabe dazu: `{ art:'vermutung', zu:'a1', nach:'a2', html:'…' }` zeigt die eigene
+Notiz noch einmal und die Auflösung, sobald `a2` geprüft ist (ohne `nach` per Knopf). Sie beantwortet genau die gestellte Frage mit deren Zahlen („nach einem halben Tag“ heißt:
+Werte für 12 Stunden), nicht nur eine ähnliche. `danach` an der Notiz genügt dafür nicht. `pruefe.py`: `VERMUTUNG` (Hinweis).
 
 **3. Drei Wege auf jeder Lernseite (TEIL 0 Nr. 36).** Neben dem Normalweg steht auf den
 passenden Karten, eingeklappt als `<details>` mit eigener Überschrift:
@@ -2246,7 +2261,8 @@ details.plan .planinhalt{padding:.4rem 1rem 1rem;}
 (Bei Übungs-/Testseiten `--blue`/`--blue-dark` bzw. `--border-blue` statt Orange.)
 
 **Hinweise für die Lehrkraft (Lernseite, seit 25.12.2026):** `SEITE.lehrkraft` steht aufklappbar am Seitenende, damit auch
-eine Vertretung die Stunde halten kann: `konzept` (didaktische Idee in zwei Sätzen), `material`, `technik` (Taschenrechner
+eine Vertretung die Stunde halten kann: `konzept` (didaktische Idee in zwei Sätzen), `kuerzen` (was bei Zeitnot zuerst entfällt,
+mit Karte und Aufgabentitel, seit Engine v5), `material`, `technik` (Taschenrechner
 ja/nein, Geräte, GeoGebra), `lehrplan` (Lehrplan- und Standardbezug **in Klartext**, keine Kürzel), freiwillig `hinweise`
 (typische Stolperstellen). Zeitplan, Internetbedarf und alle Lösungen ergänzt die Engine aus Plan und Aufgaben. Keine
 Schülernamen, keine internen Absprachen – die Seite ist öffentlich. `pruefe.py`: `LEHRKRAFT` (Hinweis).
@@ -2797,6 +2813,13 @@ gezielten Rückmeldung. Trifft die Eingabe einen Eintrag, zeigt die Engine desse
 - **Schritt für Schritt (`_sfs`, Engine v6):** verborgene `<div class="fehler" data-soll="…">` bzw. `data-opt="…"` in
   der Wiederholungsaufgabe (2.7). **Seit Engine v7 auch in jedem Heft-Schritt:** `<div class="fehler">` nach der
   `.loesung` – aufklappbar „⚠️ Häufiger Fehler“ unter der aufgedeckten Lösung (2.7).
+- **Sortieren, Verbinden, Beurteilen, Punkte setzen (Seiten-Kern v20, seit 25.12.2026):** Auch hier reicht „3 von 4 richtig“
+  nicht. Jeder Teil trägt seine eigene Rückmeldung: `text` an jedem Element (`kategorien`), jeder Aussage (`wf`), jeder Option
+  (`mehrfach`) und jeder Stelle (`hotspot`), bei `paare` als dritter Eintrag `['links', 'rechts', 'Rückmeldung']`. Sie erscheint nur
+  zu falsch gelösten Teilen, höchstens drei auf einmal, und sagt, **woran man es erkennt** („Rechne die Quotienten nach: Sind sie
+  gleich?“), nicht nur, was richtig ist. Bei `punkte` erkennt die Engine vertauschte Koordinaten und einen falschen y- oder
+  x-Wert selbst; für Denkfehler gibt es zusätzlich `fehler:[{ soll:[3, 6], text:'Du hast 2 · 3 statt 2³ gerechnet.' }]`.
+  `pruefe.py`: `EINZELTEXT` (Hinweis). Bestandsseiten nur beim Überarbeiten.
 - **So klingt die Rückmeldung:** Sie benennt den Denkfehler („Du hast auch die Nenner addiert.“, „Du hast von links
   nach rechts gerechnet – Punkt vor Strich!“, „Vorzeichenfehler beim Umstellen.“) und gibt die Richtung vor, nennt
   aber nie das richtige Ergebnis (5.2). Kurz, in der Anrede der Seite (3.7).
@@ -3332,7 +3355,8 @@ Gruppen-Check gefragt statt ihn einfach einzubauen? Sind EA- und PA-Ersatz eigen
 
 **Planung (2.12, 2.13):** Wurde die Zielvorgabe vorher vereinbart, und hat jedes Ziel eine
 Karte und einen Platz in der Sicherung? Bleiben die Phasen bis zur Präsentation bei
-höchstens 70 % der Stunde (`data-stunde`, `data-min`, `data-rest`), und stimmen die
+höchstens 70 % der Stunde (`data-stunde`, `data-min`, `data-rest`), passen die Pflichtaufgaben hinein (`ZEITBEDARF`), sind
+Kürzungen genannt (`lehrkraft.kuerzen`), steht der Merkkasten nach der Erkundung, wird die Vermutung aufgelöst, und stimmen die
 Phasen-Uhren damit überein? Gibt es Umweg, Abkürzung und Profi-Material? Wurde Material bzw.
 eine Praxisphase vorgeschlagen und gefragt, was vorhanden ist? Stammen die Kontexte aus der
 Lebenswelt der Kinder – wurde nach einem Kontext gefragt, mit Vorschlägen, und steht er im Meta-Tag `alltag`

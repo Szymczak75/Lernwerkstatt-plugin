@@ -27,6 +27,10 @@ Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
        der _sfs ohne <div class="fehler"> (Engine v7). Seiten-Kern v13, sfs v7.
+Stand: 25.12.2026 (3): Nachtest – Hinweise EINZELTEXT (Sortieren, Paare, Stimmt das?, Mehrfachwahl ohne Rückmeldung je Teil,
+       5.7), ZEITBEDARF (Pflichtaufgaben brauchen geschätzt mehr Zeit als der Plan hat, 2.12), MERKVOR (Merkkasten vor der ersten
+       Erkundung der Karte, 2.12), VERMUTUNG (notierte Vermutung wird nicht aufgelöst, 2.12); LEHRKRAFT auch ohne kuerzen.
+       LS v5, Seiten-Kern v20.
 Stand: 25.12.2026 (2): KUERZEL – Kürzel der Standards im Schülertext (TEIL 1.3) = FEHLER; Hinweise MCTEXT (falsche Option ohne
        eigene Rückmeldung, 5.7), WERTGLEICH (gleiche Lösung in Folge, 4.6), POSITION („die dritte Aussage“ bei gemischten
        Aufgaben, 5.3), LEHRKRAFT (SEITE.lehrkraft fehlt, 3.8); krumme Fehlerwerte ohne tol; STANDARDS meldet in der
@@ -620,9 +624,9 @@ CH_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_
 
 # Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
-LS_VERSION = 'v4'   # v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
+LS_VERSION = 'v5'   # v5 (25.12.2026): lehrkraft.kuerzen; v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v19'   # v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v20'   # v20 (25.12.2026): Rückmeldung je falschem Teil, Punkte-Diagnose, Block vermutung; v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -690,7 +694,7 @@ LS_GERAETE = ('felder', 'zeit', 'thermo', 'kompass', 'abakus', 'wuerfel', 'karte
 LS_GERAETE_MAX = 2
 LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
               'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
-              'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen')
+              'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen', 'vermutung')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
@@ -1579,11 +1583,84 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'SEITE')
     # Hinweise für die Lehrkraft (TEIL 3.8)
     lk = D.get('lehrkraft') or {}
-    fehlt = [x for x in ('konzept', 'material', 'technik', 'lehrplan') if not _ls_ohne_html(lk.get(x))]
+    fehlt = [x for x in ('konzept', 'kuerzen', 'material', 'technik', 'lehrplan') if not _ls_ohne_html(lk.get(x))]
     if fehlt:
         hinweis('LEHRKRAFT', 'SEITE.lehrkraft ohne %s – Hinweise für die Lehrkraft am Seitenende (TEIL 3.8)' % ', '.join(fehlt))
+    _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, 'GEOGEBRA-SCHREIBHILFEN' in h)
     # Zweisprachig (TEIL 3.9)
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'SEITE')
+
+
+# Geschätzte Minuten je Pflichtaufgabe (lesen, bearbeiten, prüfen, einmal verbessern) – grob, nur für den Hinweis ZEITBEDARF
+ZEIT_FORM = {'zahl': 3, 'term': 3, 'text': 1.5, 'mc': 2, 'wahl': 2, 'mehrfach': 2.5, 'reihenfolge': 2.5, 'punkte': 5, 'regler': 4,
+             'notiz': 2, 'langtext': 10, 'selbst': 5, 'hotspot': 2, 'memory': 4, 'konstruktion': 6, 'dreisatz': 4}
+
+
+def _zeit_aufgabe(b):
+    fo = b.get('form')
+    if fo in ('luecken', 'tabelle'):
+        n = len(b.get('felder') or []) or len([z for r in b.get('zeilen') or [] for z in r if isinstance(z, dict)])
+        return 1.5 + 0.5 * min(n, 12)
+    if fo in ('wf', 'kategorien', 'zuordnen', 'paare'):
+        return 1 + 0.5 * len(b.get('aussagen') or b.get('elemente') or b.get('paare') or [])
+    return ZEIT_FORM.get(fo, 3)
+
+
+def _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, bedienung=False):
+    """Zeitbedarf, Reihenfolge Erkunden – Merken und aufgelöste Vermutung einer Lernseite (TEIL 2.12)."""
+    karten = D.get('karten') or []
+    # Zeitbedarf: Pflichtaufgaben und Lesetext gegen die Minuten der Arbeitsphasen
+    std, plan = D.get('stunde'), D.get('plan') or []
+    arbeit = sum(z.get('min') or 0 for z in plan if not z.get('rest'))
+    je = {}
+    for karte, b, frei, _ in aufgaben:
+        if not frei:                                       # lesen mit etwa 100 Wörtern je Minute; Kartenwechsel 2 min (TEIL 2.12)
+            je[karte] = je.get(karte, 2) + _zeit_aufgabe(b) + len(_ls_ohne_html(b.get('frage')).split()) / 100.0
+    for karte, art, b, frei in bloecke:
+        if frei or b.get('fuer') or b.get('nur') or art in ('umweg', 'profi', 'abkuerzung', 'aufgabe', 'heft'):
+            continue
+        text = '%s %s' % (b.get('html') or '', (b.get('alle') or b.get('pa') or b.get('ea') or '') if art == 'auftrag' else '')
+        if karte in je:
+            je[karte] += len(_ls_ohne_html(text).split()) / 100.0 + (3 if art == 'demo' else 0)
+    bedarf = sum(je.values())
+    if arbeit and isinstance(std, (int, float)) and bedarf > 1.1 * arbeit:
+        titel = dict((k.get('id'), _ls_ohne_html(k.get('kurz') or k.get('titel'))) for k in karten)
+        voll = sorted(je.items(), key=lambda x: -x[1])[:3]
+        hinweis('ZEITBEDARF', 'Pflichtaufgaben brauchen geschätzt %d min, die Arbeitsphasen haben %g min – Aufgaben streichen oder als '
+                              'Profi-Material bzw. Hausaufgabe führen (am vollsten: %s), TEIL 2.12'
+                % (round(bedarf), arbeit, ', '.join('%s %d min' % (titel.get(k, k), round(v)) for k, v in voll)))
+    # Erst erkunden, dann merken
+    zu_frueh = []
+    for k in karten if not bedienung else []:              # GeoGebra-Bedienseite: Befehl erst nennen, dann ausprobieren
+        if k.get('art') in ('sicherung', 'gruppencheck', 'teampunkte'):
+            continue
+        for art, b in [(a, b) for kid, a, b, frei in bloecke if kid == k.get('id') and not frei]:
+            if art in ('demo', 'beispiel', 'aufdecken', 'hunderterfeld', 'bruchstreifen') or (art == 'aufgabe' and b.get('form') != 'notiz'):
+                break
+            if art == 'merk' and not re.search(r'vorsicht|achtung', _ls_ohne_html(b.get('titel')), re.I):
+                zu_frueh.append(_ls_ohne_html(k.get('kurz') or k.get('titel') or k.get('id')))
+                break
+    if zu_frueh:
+        hinweis('MERKVOR', 'Merkkasten steht vor der ersten Erkundung der Karte (%s) – erst entdecken lassen, dann festhalten (TEIL 2.12)'
+                % ', '.join(zu_frueh))
+    # Vermutungen auflösen
+    ids = set(b.get('id') for _, b, _, _ in aufgaben if b.get('form') == 'notiz')
+    geloest = set()
+    for karte, art, b, _ in bloecke:
+        if art != 'vermutung':
+            continue
+        geloest.add(b.get('zu'))
+        if b.get('zu') not in ids:
+            fehler('LS', 'Karte %s: Block vermutung mit zu:\'%s\' – es gibt keine Aufgabe form \'notiz\' mit dieser id' % (karte, b.get('zu')))
+        if b.get('nach') and b.get('nach') not in [x.get('id') for _, x, _, _ in aufgaben]:
+            fehler('LS', 'Karte %s: Block vermutung mit nach:\'%s\' – diese Aufgabe gibt es nicht, die Auflösung erschiene nie' % (karte, b.get('nach')))
+        if not _ls_ohne_html(b.get('html')):
+            fehler('LS', 'Karte %s: Block vermutung ohne html – die Auflösung fehlt (TEIL 2.12)' % karte)
+    offen = [b.get('id') or '?' for _, b, _, _ in aufgaben if b.get('form') == 'notiz' and b.get('id') not in geloest and
+             re.search(r'vermut', _ls_ohne_html(str(b.get('titel') or '') + ' ' + str(b.get('frage') or '')), re.I)]
+    if offen:
+        hinweis('VERMUTUNG', 'Vermutung %s wird nicht aufgelöst – Block { art:\'vermutung\', zu:\'…\', html:\'…\' } dort, wo die SuS die '
+                             'Antwort gefunden haben (TEIL 2.12)' % ', '.join(offen))
 
 
 def _alttext_pruefen(D, h, hinweis):
@@ -1642,6 +1719,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     ohne_fehler = 0
     n_geraet = 0
     mc_ohne, position, gleich, davor = [], [], [], None
+    einzel_ohne = []
     for karte, b, frei, check in aufgaben:
         fo, aid = b.get('form'), b.get('id') or '?'
         wo = 'Aufgabe %s (Karte %s)' % (aid, karte)
@@ -1671,6 +1749,11 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
                 mc_ohne.append(aid)
             if len(b.get('optionen') or []) < 3:
                 hinweis(k, '%s: mc mit weniger als drei Optionen' % wo)
+        teile = {'wf': 'aussagen', 'kategorien': 'elemente', 'zuordnen': 'elemente', 'mehrfach': 'optionen', 'paare': 'paare'}.get(fo)
+        if teile:                                          # Seiten-Kern v20: Rückmeldung je falschem Teil
+            l = b.get(teile) or []
+            if any(not _ls_ohne_html((x[2] if len(x) > 2 else '') if isinstance(x, list) else x.get('text') if isinstance(x, dict) else '') for x in l):
+                einzel_ohne.append(aid)
         if fo in GEMISCHT and b.get('mischen') is not False and POSITION_WORT.search(_ls_ohne_html(b.get('weg'))):
             position.append(aid)
         wert = _zahlwert(b.get('soll')) if fo == 'zahl' and not b.get('gen') else None
@@ -1782,6 +1865,9 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     if mc_ohne:
         hinweis('MCTEXT', '%d Auswahlaufgabe(n) mit falschen Optionen ohne eigene Rückmeldung (%s) – je falscher Option ein '
                           'Eintrag in fehler:[…], der den Denkfehler benennt (TEIL 5.7)' % (len(mc_ohne), liste(mc_ohne)))
+    if einzel_ohne:
+        hinweis('EINZELTEXT', '%d Aufgabe(n) zum Sortieren, Verbinden oder Beurteilen ohne eigene Rückmeldung je Teil (%s) – text am '
+                              'Element, bei paare der dritte Eintrag (TEIL 5.7)' % (len(einzel_ohne), liste(einzel_ohne)))
     if position:
         hinweis('POSITION', 'Lösungsweg nennt Positionen, die Antworten sind aber gemischt (%s) – den Inhalt nennen (TEIL 5.3)' % liste(position))
     if gleich:
@@ -1874,7 +1960,7 @@ def _loesbar_pruefen(b, fo, wo, fehler, hinweis):
 
 
 # Seiten-Kern v12 (18.12.2026): Rückmeldung auf typische Fehler – fehler:[{ soll, text }] je Aufgabe (TEIL 5.7)
-TYPFEHLER_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl')
+TYPFEHLER_FORMEN = ('zahl', 'term', 'text', 'luecken', 'tabelle', 'mc', 'wahl', 'punkte')
 
 
 def _zahlfeld(f):
@@ -1903,7 +1989,7 @@ def _typfehler_pruefen(b, fo, wo, k, fehler, hinweis):
         fehler(k, "%s: fehler ist eine Liste [{ soll, text }] – soll = typische falsche Antwort, text = Rückmeldung (TEIL 5.7)" % wo)
         return
     if fo not in TYPFEHLER_FORMEN:
-        hinweis(k, '%s: fehler wirkt nur bei zahl, term, text, luecken, tabelle und mc – hier ohne Wirkung' % wo)
+        hinweis(k, '%s: fehler wirkt nur bei zahl, term, text, luecken, tabelle, mc und punkte – hier ohne Wirkung' % wo)
         return
     for e in fl:
         s = e.get('soll')
@@ -1912,6 +1998,8 @@ def _typfehler_pruefen(b, fo, wo, k, fehler, hinweis):
         w = _zahlwert(s) if fo == 'zahl' and not b.get('eingabe') else None
         if w is not None and not e.get('tol') and not b.get('tol') and abs(round(w, 4) - w) > 1e-9 * max(1, abs(w)):
             hinweis(k, '%s: fehler-Eintrag mit krummem soll ohne tol – gerundet eingetippt greift er nicht (TEIL 5.7)' % wo)
+        if fo == 'punkte' and (not isinstance(s, list) or len(s) != 2 or s in (b.get('soll') or [])):
+            fehler(k, '%s: fehler-Eintrag bei punkte – soll ist ein falscher Punkt [x, y]' % wo)
         if fo in ('mc', 'wahl'):
             texte = [o.get('t') for o in b.get('optionen') or []]
             if s not in texte:

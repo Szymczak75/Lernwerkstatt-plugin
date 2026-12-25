@@ -128,10 +128,10 @@ def neu(ziel):
         kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
     seite = {'version': 1, 'titel': 'ANPASSEN Titel', 'untertitel': '', 'stunde': 45,
              'ziele': ['ANPASSEN Ziel 1', 'ANPASSEN Ziel 2'], 'sozialform': None,
-             'lehrkraft': {'konzept': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
+             'lehrkraft': {'konzept': 'ANPASSEN', 'kuerzen': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
              'plan': [], 'karten': [{'id': 'k1', 'titel': 'ANPASSEN', 'kurz': 'Start', 'ziel': [1], 'bloecke': []},
                                     {'id': 'k2', 'titel': 'Das steht am Ende im Heft', 'kurz': 'Hefteintrag', 'art': 'sicherung', 'bloecke': []}],
-             'en': {'titel': 'ANPASSEN', 'lehrkraft': {'konzept': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
+             'en': {'titel': 'ANPASSEN', 'lehrkraft': {'konzept': 'ANPASSEN', 'kuerzen': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
                     'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
     if not pruefe.ZWEISPRACHIG:
         del seite['en']

@@ -257,7 +257,8 @@ html:not([lang^="en"]) [data-sp="en"],html[lang^="en"] [data-sp="de"]{display:no
 /* ============ ENDE BAUSTEIN MathJax-Lader ============ */
 </script>
 <style>
-/* ===== BAUSTEIN-CSS: Seiten-Kern (v7, 24.12.2026) – unverändert übernehmen =====
+/* ===== BAUSTEIN-CSS: Seiten-Kern (v8, 25.12.2026) – unverändert übernehmen =====
+   v8: Liste der Rückmeldungen je falschem Teil (.lk-einzel) und Block vermutung; Kärtchen der Reihenfolge ragen am Handy nicht mehr über den Rand.
    v6: Bilder (img) in .figur nie breiter als die Karte.
    v5: Textalternativen – Satz unter Modellen (.lk-alt), „Als Text lesen“ (.lk-textfassung), Ansage (.lk-sr).
    v4: Farbcodierung von Fachgrößen (gr1–gr4) und Modelle (Hunderterfeld, Bruchstreifen).
@@ -352,6 +353,9 @@ input.lk-in.zu,select.lk-sel.zu,textarea.lk-text.zu{background:#fff;color:var(--
 .fb.ok{display:block;background:var(--green);color:#fff;}
 .fb.bad{display:block;background:var(--red);color:#fff;}
 .fb.neutral{display:block;background:#fff;border:2px solid var(--line);color:var(--ink);}
+.fb > .lk-einzel{margin:6px 0 0;padding-left:1.2em;}
+.lk-einzel > li{margin:4px 0;}
+.lk-vermutung > p{overflow-wrap:anywhere;}
 /* Tipps und Lösungsweg: erst nach dem Prüfen sichtbar (TEIL 5.3), gestuft (5.2), Amber (2.2) */
 .tipp-box{display:none;margin-top:10px;}
 .tipp-box.frei{display:block;}
@@ -399,7 +403,7 @@ mjx-container{max-width:100%;overflow-x:auto;}
 .lk-ziel .lk-chip{padding-left:12px;}
 .lk-reihe{display:grid;gap:8px;}
 .lk-reihe-z{display:flex;align-items:center;gap:8px;}
-.lk-reihe-z .lk-chip{flex:1;padding-left:12px;cursor:default;}
+.lk-reihe-z .lk-chip{flex:1;min-width:0;overflow-wrap:anywhere;padding-left:12px;cursor:default;}
 .lk-pfeil{min-width:46px;min-height:46px;border:2px solid var(--hd);background:#fff;color:var(--hd);border-radius:10px;font-weight:700;font-size:1.1rem;}
 /* Tabellen, Lücken, Raster */
 .lk-tabwrap{overflow-x:auto;}
@@ -2994,7 +2998,7 @@ function m(t){
                      { frage, optionen:['spitz', 'stumpf'], soll:'spitz' }. challenge:false = bewusst ohne
    SEITE.weiter      nur mit echtem Ziel (TEIL 3.3): { href:'thema_ue.html', text:'Weiter zur Übung' }
                      oder { karte:'k5', text:'…' }; sonst weglassen
-   SEITE.lehrkraft   { konzept:'2 Sätze', material:'…', technik:'Taschenrechner ja/nein, Geräte', lehrplan:'Lehrplan- und
+   SEITE.lehrkraft   { konzept:'2 Sätze', kuerzen:'Aufgabe … kann entfallen, … wird Hausaufgabe', material:'…', technik:'Taschenrechner ja/nein, Geräte', lehrplan:'Lehrplan- und
                      Standardbezug in Klartext', hinweise:'…' } – aufklappbar am Seitenende (TEIL 3.8); Zeitplan,
                      Internetbedarf und Lösungen ergänzt die Engine
    SEITE.en          englische Fassung (TEIL 3.9): gleiche Struktur, nur die Texte; Listen mit Objekten
@@ -3009,6 +3013,9 @@ function m(t){
      { art:'beispiel', titel, html, schritte:['…','…'] }   vorgemachtes Beispiel, Schritte zum Aufdecken
      { art:'aufdecken', titel, schritte:[…] }   Schritt für Schritt aufdecken
      { art:'heft', html }             „📝 Das kommt ins Heft“
+     { art:'vermutung', zu:'a1', nach:'a2', html:'Auflösung in ein bis zwei Sätzen' }   zeigt die Notiz a1 noch einmal und löst sie
+                       auf, sobald a2 geprüft ist (ohne nach: Knopf „Auflösung zeigen“) –
+                       auf der Karte, auf der die SuS die Antwort gefunden haben, nach der Aufgabe dazu (TEIL 2.12)
      { art:'material', liste:['…'] }  📦 Materialliste (meist mit nur:{ mat:'mit' })
      { art:'bild', vorlage:'bild-1' | svg:'(SVG-Quelltext)', unterschrift, alt:'ein Satz, was zu sehen ist',
        textfassung:['Mund', 'Speiseröhre', …] }   Abbildung mit Textalternative (TEIL 7.11).
@@ -3051,13 +3058,15 @@ function m(t){
      form 'tabelle'     kopf:['x','y'], zeilen:[[1, { soll:3 }], …], kopfSpalte:true
                         Häkchen-Zelle: { art:'haken', soll:true } (antippen = ✓; soll:false = muss leer bleiben)
      form 'mc'          optionen:[{ t:'…', ok:true }, { t:'…' }] (wird einmal gemischt; mischen:false = feste Folge)
-     form 'mehrfach'    wie mc, mehrere ok:true
-     form 'wf'          aussagen:[{ t:'…', ok:true }, { t:'…', ok:false }], knoepfe:['stimmt','stimmt nicht']
-     form 'paare'       paare:[['links','rechts'], …]   (rechts gemischt, Nummern zeigen die Zuordnung)
-     form 'kategorien'  kategorien:['A','B'], elemente:[{ t:'…', k:0 }, …]
+     form 'mehrfach'    wie mc, mehrere ok:true; je Option text:'…' (Rückmeldung, wenn sie falsch beurteilt ist)
+     form 'wf'          aussagen:[{ t:'…', ok:true, text:'…' }, { t:'…', ok:false, text:'…' }] (text = warum, erscheint nur
+                        bei falsch beurteilter Aussage), knoepfe:['stimmt','stimmt nicht']
+     form 'paare'       paare:[['links','rechts','Rückmeldung'], …]   (dritter Eintrag bei falschem Paar; rechts gemischt, Nummern zeigen die Zuordnung)
+     form 'kategorien'  kategorien:['A','B'], elemente:[{ t:'…', k:0, text:'woran man es erkennt' }, …]
      form 'reihenfolge' elemente:[…] in der RICHTIGEN Reihenfolge (Start gemischt, nie schon richtig)
-     form 'hotspot'     bild:'bild-1' | svg, punkte:[{ x, y, r, ok:true, name }]  (viewBox-Koordinaten)
-     form 'punkte'      kos:{ x:[-1,8], y:[-1,6], schritt:1, schrittY, nameX, nameY }, soll:[[2,3],…], raster:1, rasterY, tol, graph:function(x){…}
+     form 'hotspot'     bild:'bild-1' | svg, punkte:[{ x, y, r, ok:true, name, text }]  (viewBox-Koordinaten; text = Rückmeldung)
+     form 'punkte'      kos:{ x:[-1,8], y:[-1,6], schritt:1, schrittY, nameX, nameY }, soll:[[2,3],…], raster:1, rasterY, tol, graph:function(x){…};
+                        fehler:[{ soll:[3,6], text }] – vertauschte Koordinaten und falsche x-/y-Werte erkennt der Kern selbst
      form 'regler'      kos, f:function(x, p){ return p.a * x + p.b; }, parameter:[{ n:'a', min, max, schritt, start }],
                         soll:{ a:2, b:-1 } (ohne soll: nur erkunden), tol, ziel:function(x){…} (gestrichelt)
      form 'memory'      paare:[['3 · 4','12'], …]
@@ -3114,7 +3123,7 @@ var SEITE = {
     { id: 'p9', was: 'Puffer', min: 7, sf: 'alle', rest: true }
   ],
   lehrkraft: { konzept: 'Die SuS entdecken am Pizza-Modell, dass nur die Anzahl der Stücke wächst. Danach sichern Übungen in steigender Schwierigkeit die Regel.',
-    material: 'Heft; wahlweise Bruchscheiben (Achtel und Neuntel).', technik: 'Ein Tablet je Person oder Paar, kein Taschenrechner.',
+    material: 'Heft; wahlweise Bruchscheiben (Achtel und Neuntel).', kuerzen: 'Karte 2: Die Aufgabe „Sortieren“ entfällt. Karte 4: Das Memory wird Hausaufgabe.', technik: 'Ein Tablet je Person oder Paar, kein Taschenrechner.',
     lehrplan: 'Klasse 6, Arithmetik: gleichnamige Brüche addieren und das Vorgehen begründen.' },
   planNotiz: { ea: 'Allein: Die Pair-Phase bearbeitest du allein mit Selbstkontrolle; die Präsentation entfällt.', pa: 'Zu zweit: Share und Präsentation macht ihr zu zweit.' },
   karten: [
@@ -3125,7 +3134,8 @@ var SEITE = {
         optionen: [ { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 8), ok: true }, { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 16) }, { t: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(2, 64) } ],
         fehler: [ { soll: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(3, 16), text: 'Du hast auch die Nenner addiert. Die Stücke bleiben aber Achtel – nur ihre Anzahl ändert sich.' },
           { soll: f(1, 8) + ' + ' + f(2, 8) + ' = ' + f(2, 64), text: 'Du hast multipliziert. „Zusammen gegessen“ heißt: Die Stücke werden zusammengezählt.' } ],
-        tipps: [ 'Zähle die Achtel: Wie viele Stücke sind es zusammen?', 'Die Stücke werden nicht kleiner, wenn man sie zusammenzählt.' ], weg: 'Ein Achtel und zwei Achtel sind drei Achtel: ' + f(3, 8) + '.' }
+        tipps: [ 'Zähle die Achtel: Wie viele Stücke sind es zusammen?', 'Die Stücke werden nicht kleiner, wenn man sie zusammenzählt.' ], weg: 'Ein Achtel und zwei Achtel sind drei Achtel: ' + f(3, 8) + '.' },
+      { art: 'vermutung', zu: 'a1', nach: 'a2', html: '<p>Zusammen haben die beiden ' + f(3, 8) + ' der Pizza gegessen: Es bleiben Achtel, nur ihre Anzahl wächst. Hattest du das auch vermutet?</p>' }
     ] },
     { id: 'k2', titel: 'Gleichnamige Brüche addieren', kurz: 'Addieren', ziel: [ 1 ], bloecke: [
       { art: 'stand', html: 'Auf Karte 1 hast du gesehen: Achtel und Achtel kann man zählen.' },
@@ -3133,8 +3143,8 @@ var SEITE = {
         pa: 'Person A liest das Beispiel vor, Person B erklärt es in eigenen Worten. Dann tauscht ihr bei jeder Aufgabe.',
         ga: 'Erst arbeitet jede:r allein (Think), dann zu zweit (Pair), am Ende vergleicht die ganze Gruppe (Share).' },
       { art: 'phase', titel: 'Think', sf: 'ea', plan: 'p2', bloecke: [
-        { art: 'merk', html: '<p>Gleichnamige Brüche addiert man, indem man die <b>Zähler addiert</b> und den <b>Nenner beibehält</b>.</p>' },
         { art: 'beispiel', html: '<p>Berechne ' + f(2, 9) + ' + ' + f(4, 9) + '.</p>', schritte: [ 'Die Nenner sind gleich: Neuntel.', 'Zähler addieren: 2 + 4 = 6.', 'Ergebnis: ' + f(6, 9) + ' = ' + f(2, 3) + '.' ] },
+        { art: 'merk', html: '<p>Gleichnamige Brüche addiert man, indem man die <b>Zähler addiert</b> und den <b>Nenner beibehält</b>.</p>' },
         { art: 'material', nur: { mat: 'mit' }, liste: [ 'Bruchscheiben Achtel und Neuntel', 'ein Blatt als Unterlage' ] },
         { art: 'aufgabe', id: 'a3', titel: 'Lücken füllen', frage: 'Fülle die Lücken aus.', form: 'luecken',
           text: f(3, 7) + ' + ' + f(2, 7) + ' = [[0]] Siebtel. Der Nenner [[1]].',
@@ -3149,11 +3159,12 @@ var SEITE = {
       { art: 'phase', titel: 'Pair', sf: 'pa', plan: 'p3', bloecke: [
         { art: 'wermitwem' },
         { art: 'aufgabe', id: 'a5', titel: 'Paare verbinden', frage: 'Verbinde jede Aufgabe mit ihrem Ergebnis.', form: 'paare',
-          paare: [ [ f(1, 4) + ' + ' + f(2, 4), f(3, 4) ], [ f(1, 6) + ' + ' + f(1, 6), f(2, 6) ], [ f(2, 5) + ' + ' + f(2, 5), f(4, 5) ] ],
+          paare: [ [ f(1, 4) + ' + ' + f(2, 4), f(3, 4), 'Es sind Viertel. Zähle die Viertel zusammen.' ], [ f(1, 6) + ' + ' + f(1, 6), f(2, 6), 'Es bleiben Sechstel.' ], [ f(2, 5) + ' + ' + f(2, 5), f(4, 5), 'Es bleiben Fünftel.' ] ],
           tipps: [ 'Addiere jeweils die Zähler.' ], weg: f(3, 4) + ', ' + f(2, 6) + ', ' + f(4, 5) + '.' },
         { art: 'aufgabe', id: 'a6', titel: 'Sortieren', frage: 'Ordne die Summen: kleiner als ein Ganzes oder größer als ein Ganzes?', form: 'kategorien',
           kategorien: [ 'kleiner als 1', 'größer als 1' ],
-          elemente: [ { t: f(2, 5) + ' + ' + f(1, 5), k: 0 }, { t: f(4, 7) + ' + ' + f(5, 7), k: 1 }, { t: f(1, 3) + ' + ' + f(1, 3), k: 0 }, { t: f(5, 6) + ' + ' + f(2, 6), k: 1 } ],
+          elemente: [ { t: f(2, 5) + ' + ' + f(1, 5), k: 0, text: '3 Fünftel – bis zum Ganzen fehlen noch 2 Fünftel.' }, { t: f(4, 7) + ' + ' + f(5, 7), k: 1, text: 'Für ein Ganzes reichen 7 Siebtel. Hier sind es mehr.' },
+            { t: f(1, 3) + ' + ' + f(1, 3), k: 0, text: '2 Drittel – ein Drittel fehlt noch.' }, { t: f(5, 6) + ' + ' + f(2, 6), k: 1, text: 'Für ein Ganzes reichen 6 Sechstel. Hier sind es mehr.' } ],
           tipps: [ 'Ein Ganzes ist erreicht, wenn der Zähler so groß wie der Nenner ist.' ], weg: f(3, 5) + ' < 1, ' + f(9, 7) + ' > 1, ' + f(2, 3) + ' < 1, ' + f(7, 6) + ' > 1.' },
         { art: 'aufgabe', id: 'a7', titel: 'Reihenfolge', frage: 'Bringe die Schritte in die richtige Reihenfolge.', form: 'reihenfolge',
           elemente: [ 'Prüfen, ob die Nenner gleich sind', 'Zähler addieren', 'Nenner abschreiben', 'Ergebnis kürzen, wenn möglich' ],
@@ -3223,10 +3234,11 @@ var SEITE = {
         fehler: [ { soll: '9x', text: 'Die 4 ist kein x-Glied – sie bleibt einzeln stehen.' }, { soll: '5x', text: 'Die x-Glieder stimmen, aber die 4 fehlt.' } ], tipps: [ 'Fasse die x-Glieder zusammen.' ], weg: '3x + 2x = 5x, also 5x + 4.' },
       { art: 'aufgabe', id: 'a15', titel: 'Fachbegriff', frage: 'Gib an, wie die Zahl unter dem Bruchstrich heißt.', form: 'text', soll: [ 'Nenner', 'der Nenner' ], tipps: [ 'Sie nennt, in wie viele Teile das Ganze geteilt ist.' ], weg: 'Nenner.' },
       { art: 'aufgabe', id: 'a16', titel: 'Stimmt das?', frage: 'Entscheide bei jeder Aussage.', form: 'wf',
-        aussagen: [ { t: f(1, 2) + ' + ' + f(1, 2) + ' = 1', ok: true }, { t: f(1, 3) + ' + ' + f(1, 3) + ' = ' + f(2, 6), ok: false }, { t: 'Punkt- geht vor Strichrechnung.', ok: true } ],
+        aussagen: [ { t: f(1, 2) + ' + ' + f(1, 2) + ' = 1', ok: true, text: 'Zwei Hälften sind ein Ganzes.' }, { t: f(1, 3) + ' + ' + f(1, 3) + ' = ' + f(2, 6), ok: false, text: 'Hier wurden auch die Nenner addiert.' },
+          { t: 'Punkt- geht vor Strichrechnung.', ok: true, text: 'Denke an 2 + 3 · 4: Womit fängst du an?' } ],
         tipps: [ 'Rechne jede Aussage nach.' ], weg: f(1, 2) + ' + ' + f(1, 2) + ' = 1 und „Punkt vor Strich“ stimmen. ' + f(1, 3) + ' + ' + f(1, 3) + ' ist ' + f(2, 3) + ', nicht ' + f(2, 6) + '.' },
       { art: 'aufgabe', id: 'a17', titel: 'Mehrere richtig', frage: 'Wähle alle Brüche aus, die gleich ' + f(1, 2) + ' sind.', form: 'mehrfach',
-        optionen: [ { t: f(2, 4), ok: true }, { t: f(3, 6), ok: true }, { t: f(2, 3) }, { t: f(4, 6) } ], tipps: [ 'Kürze jeden Bruch.' ], weg: f(2, 4) + ' und ' + f(3, 6) + '.' },
+        optionen: [ { t: f(2, 4), ok: true, text: 'Kürze mit 2.' }, { t: f(3, 6), ok: true, text: 'Kürze mit 3.' }, { t: f(2, 3), text: 'Vergleiche den Zähler mit der Hälfte des Nenners.' }, { t: f(4, 6), text: 'Vergleiche den Zähler mit der Hälfte des Nenners.' } ], tipps: [ 'Kürze jeden Bruch.' ], weg: f(2, 4) + ' und ' + f(3, 6) + '.' },
       { art: 'aufgabe', id: 'a18', titel: 'Memory', frage: 'Finde die Paare aus Aufgabe und Ergebnis.', form: 'memory', paare: [ [ '3 · 4', '12' ], [ '2 + 3 · 2', '8' ], [ '(2 + 3) · 2', '10' ] ] },
       { art: 'aufgabe', id: 'a19', titel: 'Fläche', frage: 'Berechne den Flächeninhalt eines Rechtecks mit 4 cm und 2,5 cm. Wähle die Einheit.', form: 'zahl', soll: 10,
         einheit: { soll: 'cm²', liste: [ 'cm', 'cm²', 'm²', 'dm²' ] }, fehler: [ { soll: 13, text: 'Das ist der Umfang (2 · 4 + 2 · 2,5 = 13). Für den Flächeninhalt rechnest du Länge mal Breite.' } ], tipps: [ 'Länge mal Breite.' ], weg: '4 · 2,5 = 10, also 10 cm².' },
@@ -3251,21 +3263,22 @@ var SEITE = {
             { was: 'Graphs and construction', auftrag: 'Points, sliders, drawing area' }, { was: 'Calculating', auftrag: 'Tree, boxes, terms' }, { was: 'Group check', auftrag: 'two tasks, first attempt counts' },
             { was: 'Presentation and team points', auftrag: 'Present, enter codes' }, { was: 'Summary', auftrag: 'Notes in your book' }, { was: 'Buffer' } ],
     lehrkraft: { konzept: 'Using a pizza model, students discover that only the number of pieces grows. Tasks of increasing difficulty then consolidate the rule.',
-      material: 'Exercise book; optionally fraction discs (eighths and ninths).', technik: 'One tablet per person or pair, no calculator.',
+      kuerzen: 'Card 2: skip the “Sort” task. Card 4: set the memory game as homework.', material: 'Exercise book; optionally fraction discs (eighths and ninths).', technik: 'One tablet per person or pair, no calculator.',
       lehrplan: 'Year 6, arithmetic: add fractions with the same denominator and explain the method.' },
     planNotiz: { ea: 'On your own: do the pair phase alone and check yourself; there is no presentation.', pa: 'In pairs: do the share phase and the presentation as a pair.' },
     karten: [
       { titel: 'Start: what happens when you add?', kurz: 'Start', bloecke: [
         { html: '<p>Mia eats ' + f(1, 8) + ' of a pizza, Ben eats ' + f(2, 8) + '.</p>' },
         { titel: 'Your guess', frage: 'Write down how much of the pizza they ate together, and why.', danach: 'The eighths are counted: 1 eighth and 2 eighths are 3 eighths.' },
-        { titel: 'Which calculation fits?', frage: 'Choose the calculation that matches the pizza.', fehler: [ { text: 'You added the denominators as well. The pieces are still eighths – only their number changes.' }, { text: 'You multiplied. “Ate together” means the pieces are counted together.' } ], tipps: [ 'Count the eighths: how many pieces are there together?', 'The pieces do not get smaller when you count them together.' ], weg: 'One eighth and two eighths are three eighths: ' + f(3, 8) + '.' }
+        { titel: 'Which calculation fits?', frage: 'Choose the calculation that matches the pizza.', fehler: [ { text: 'You added the denominators as well. The pieces are still eighths – only their number changes.' }, { text: 'You multiplied. “Ate together” means the pieces are counted together.' } ], tipps: [ 'Count the eighths: how many pieces are there together?', 'The pieces do not get smaller when you count them together.' ], weg: 'One eighth and two eighths are three eighths: ' + f(3, 8) + '.' },
+        { html: '<p>Together they ate ' + f(3, 8) + ' of the pizza: the pieces are still eighths, only their number grows. Was that your guess, too?</p>' }
       ] },
       { titel: 'Adding fractions with the same denominator', kurz: 'Adding', bloecke: [
         { html: 'On card 1 you saw that eighths and eighths can be counted.' },
         { ea: 'Work through the Think and Pair tasks on your own, one after the other. Check after each task with “Check”.', pa: 'Person A reads the example out loud, person B explains it in their own words. Swap for every task.', ga: 'First everyone works alone (Think), then in pairs (Pair), then the whole group compares (Share).' },
         { bloecke: [
-          { html: '<p>To add fractions with the same denominator, <b>add the numerators</b> and <b>keep the denominator</b>.</p>' },
           { html: '<p>Calculate ' + f(2, 9) + ' + ' + f(4, 9) + '.</p>', schritte: [ 'The denominators are the same: ninths.', 'Add the numerators: 2 + 4 = 6.', 'Result: ' + f(6, 9) + ' = ' + f(2, 3) + '.' ] },
+          { html: '<p>To add fractions with the same denominator, <b>add the numerators</b> and <b>keep the denominator</b>.</p>' },
           { liste: [ 'fraction discs: eighths and ninths', 'a sheet of paper as a base' ] },
           { titel: 'Fill the gaps', frage: 'Fill in the gaps.', text: f(3, 7) + ' + ' + f(2, 7) + ' = [[0]] sevenths. The denominator [[1]].',
             felder: [ {}, { optionen: [ 'stays the same', 'is added', 'is halved' ], soll: 'stays the same' } ], fehler: [ { soll: 'is added', text: 'Then they would be fourteenths – the pieces would get smaller. The denominator only tells you how big the pieces are.' } ], tipps: [ 'Count the sevenths together.', 'Sevenths stay sevenths.' ], weg: '3 sevenths + 2 sevenths = 5 sevenths; the denominator stays the same.' },
@@ -3273,8 +3286,9 @@ var SEITE = {
         ] },
         { bloecke: [
           {},
-          { titel: 'Match the pairs', frage: 'Connect each sum with its result.', tipps: [ 'Add the numerators each time.' ] },
-          { titel: 'Sort', frage: 'Sort the sums: less than one whole or more than one whole?', kategorien: [ 'less than 1', 'more than 1' ], tipps: [ 'One whole is reached when the numerator is as big as the denominator.' ] },
+          { titel: 'Match the pairs', frage: 'Connect each sum with its result.', paare: [ [ f(1, 4) + ' + ' + f(2, 4), f(3, 4), 'These are quarters. Count the quarters together.' ], [ f(1, 6) + ' + ' + f(1, 6), f(2, 6), 'They stay sixths.' ], [ f(2, 5) + ' + ' + f(2, 5), f(4, 5), 'They stay fifths.' ] ], tipps: [ 'Add the numerators each time.' ] },
+          { titel: 'Sort', frage: 'Sort the sums: less than one whole or more than one whole?', kategorien: [ 'less than 1', 'more than 1' ],
+            elemente: [ { text: '3 fifths – 2 fifths are still missing to make a whole.' }, { text: '7 sevenths are enough for a whole. Here there are more.' }, { text: '2 thirds – one third is still missing.' }, { text: '6 sixths are enough for a whole. Here there are more.' } ], tipps: [ 'One whole is reached when the numerator is as big as the denominator.' ] },
           { titel: 'Order', frage: 'Put the steps in the right order.', elemente: [ 'Check that the denominators are the same', 'Add the numerators', 'Copy the denominator', 'Simplify the result if possible' ],
             tipps: [ 'What do you need to know before you are allowed to calculate?' ], weg: 'check denominators → add numerators → copy denominator → simplify.' }
         ] },
@@ -3309,8 +3323,8 @@ var SEITE = {
         { titel: 'Written addition', frage: 'Add in columns: 473 + 258.', tipps: [ 'Start on the right with the ones: 3 + 8.', 'Write the carry small in the next column.' ], weg: '3 + 8 = 11, write 1, carry 1; 7 + 5 + 1 = 13, write 3, carry 1; 4 + 2 + 1 = 7. Result 731.' },
         { titel: 'Simplify the term', frage: 'Simplify: 3 · x + 2 · x + 4.', fehler: [ { text: 'The 4 is not an x term – it stays on its own.' }, { text: 'The x terms are right, but the 4 is missing.' } ], tipps: [ 'Combine the x terms.' ], weg: '3x + 2x = 5x, so 5x + 4.' },
         { titel: 'Key word', frage: 'Give the name of the number below the fraction line.', soll: [ 'denominator', 'the denominator' ], tipps: [ 'It tells you into how many parts the whole is divided.' ], weg: 'denominator.' },
-        { titel: 'True or false?', frage: 'Decide for every statement.', aussagen: [ {}, {}, { t: 'Multiplication comes before addition.' } ], tipps: [ 'Work out each statement.' ], weg: f(1, 2) + ' + ' + f(1, 2) + ' = 1 and “multiplication before addition” are true. ' + f(1, 3) + ' + ' + f(1, 3) + ' is ' + f(2, 3) + ', not ' + f(2, 6) + '.' },
-        { titel: 'More than one is right', frage: 'Choose all fractions that are equal to ' + f(1, 2) + '.', tipps: [ 'Simplify each fraction.' ], weg: f(2, 4) + ' and ' + f(3, 6) + '.' },
+        { titel: 'True or false?', frage: 'Decide for every statement.', aussagen: [ { text: 'Two halves make a whole.' }, { text: 'Here the denominators were added as well.' }, { t: 'Multiplication comes before addition.', text: 'Think of 2 + 3 · 4: where do you start?' } ], tipps: [ 'Work out each statement.' ], weg: f(1, 2) + ' + ' + f(1, 2) + ' = 1 and “multiplication before addition” are true. ' + f(1, 3) + ' + ' + f(1, 3) + ' is ' + f(2, 3) + ', not ' + f(2, 6) + '.' },
+        { titel: 'More than one is right', frage: 'Choose all fractions that are equal to ' + f(1, 2) + '.', optionen: [ { text: 'Simplify by 2.' }, { text: 'Simplify by 3.' }, { text: 'Compare the numerator with half of the denominator.' }, { text: 'Compare the numerator with half of the denominator.' } ], tipps: [ 'Simplify each fraction.' ], weg: f(2, 4) + ' and ' + f(3, 6) + '.' },
         { titel: 'Memory', frage: 'Find the pairs of task and result.' },
         { titel: 'Area', frage: 'Calculate the area of a rectangle measuring 4 cm by 2.5 cm. Choose the unit.', fehler: [ { text: 'That is the perimeter (2 · 4 + 2 · 2.5 = 13). For the area, multiply length by width.' } ], tipps: [ 'Length times width.' ], weg: '4 · 2.5 = 10, so 10 cm².' },
         { titel: 'In your book', frage: 'Work out 2 · (3 + 4) − 5 in your exercise book, then reveal the answer.', loesung: '2 · 7 − 5 = 14 − 5 = 9.' }
@@ -3328,7 +3342,11 @@ var SEITE = {
 
 <script>
 /* ============================================================
-   BAUSTEIN: Seiten-Kern (v19, 25.12.2026) – unverändert übernehmen
+   BAUSTEIN: Seiten-Kern (v20, 25.12.2026) – unverändert übernehmen
+   v20: Rückmeldung je falsch gelöstem Teil (5.7): kategorien und zuordnen, wf, mehrfach und hotspot mit text am Element,
+        paare mit drittem Eintrag. Nach dem Prüfen stehen bis zu drei davon unter dem Ergebnis. Form punkte erkennt
+        vertauschte Koordinaten und einen falschen y- oder x-Wert selbst und kennt fehler:[{ soll:[x, y], text }].
+        Block 'vermutung' greift eine notierte Vermutung später wieder auf und löst sie auf (2.12).
    v19: Form zahl – gleichwertige Einheiten zählen (480 cm = 4,8 m, wenn cm wählbar ist; nicht, wenn die Aufgabe die
         Einheit vorgibt oder das Umwandeln übt, TEIL 4.5) und Hinweis „richtig, aber nicht gerundet“ bei zu vielen
         Nachkommastellen (4.6). Nach dem Prüfen rückt die Rückmeldung über die schwebenden Knöpfe. Fehler-Einträge dürfen ein eigenes tol tragen (5.7).
@@ -3734,6 +3752,30 @@ var LK = (function(){
   };
 
   BLOECKE.aufgabe = function(b, c){ return aufgabe(b, c); };
+  /* v20: vermutung – { art:'vermutung', zu:'a1', nach:'a2', titel, html }: zeigt die Notiz der Aufgabe zu; die Auflösung html
+     erscheint, sobald die Aufgabe nach geprüft ist (ohne nach: Knopf „Auflösung zeigen“) */
+  var NOTIZ_HOERER = {};
+  BLOECKE.vermutung = function(b){
+    var e = el('div', 'info lk-vermutung');
+    e.appendChild(el('h3', '', b.titel || '&#128173; ' + T('Deine Vermutung vom Anfang', 'Ihre Vermutung vom Anfang', 'Your guess from the start')));
+    var z = el('p', ''); e.appendChild(z);
+    function zeig(){
+      var st = S.t[b.zu], n = st && typeof st.a === 'string' ? st.a.trim() : '';
+      z.innerHTML = n ? T('„', null, '“') + esc(n) + T('“', null, '”') : T('Du hast am Anfang keine Vermutung notiert.', 'Sie haben am Anfang keine Vermutung notiert.', 'You did not write down a guess at the start.');
+    }
+    (NOTIZ_HOERER[b.zu] = NOTIZ_HOERER[b.zu] || []).push(zeig); zeig();
+    var l = el('div', '', b.html || ''), id = b.id || 'verm-' + b.zu, w = null;
+    function loese(){
+      var st = S.t[b.nach], auf = b.nach ? !!(st && st.g) || !!bst(id).auf : !!bst(id).auf;
+      if (auf && b.nach && !bst(id).auf) { bst(id).auf = 1; sichern(); }      /* bleibt nach „Leeren“ offen */
+      if (auf && l.hidden) tex(l);
+      l.hidden = !auf; w.hidden = auf;
+    }
+    if (b.nach) { w = el('p', 'lk-klein', T('Die Auflösung erscheint, sobald du die Aufgabe dazu geprüft hast.', 'Die Auflösung erscheint, sobald Sie die Aufgabe dazu geprüft haben.', 'The answer appears once you have checked the task for it.')); (NOTIZ_HOERER[b.nach] = NOTIZ_HOERER[b.nach] || []).push(loese); }
+    else { w = knopf('btn sek', T('Auflösung zeigen', null, 'Show the answer')); w.addEventListener('click', function(){ bst(id).auf = 1; sichern(); loese(); }); }
+    l.hidden = true; e.appendChild(w); e.appendChild(l); loese();
+    return e;
+  };
 
   /* ================================================================
      Aufgaben: { art:'aufgabe', id, titel, frage, form:'…', tipps:[…], weg:'…', hinweis, lob,
@@ -3798,7 +3840,7 @@ var LK = (function(){
       s.b.hidden = i !== n;          /* immer nur die nächste Stufe anbieten (gestuft, 5.2) */
     });
   }
-  function nachAenderung(A, neu){ try { HAKEN.nachPruefen(A, neu); } catch (e) {} fertigZeig(); }
+  function nachAenderung(A, neu){ (NOTIZ_HOERER[A.id] || []).forEach(function(f){ f(); }); try { HAKEN.nachPruefen(A, neu); } catch (e) {} fertigZeig(); }
   function fbSetze(A, klasse, html){ A.fb.className = 'fb ' + klasse; A.fb.innerHTML = html; tex(A.fb); }
   /* v12: typischer Fehler – erster Eintrag aus cfg.fehler, den die Eingabe trifft (Form braucht trifft(A, e)) */
   function fehlerText(A){
@@ -3811,6 +3853,14 @@ var LK = (function(){
   function freiZeigen(e){
     var d = e.getBoundingClientRect().bottom - (window.innerHeight - 90);
     if (d > 0) window.scrollBy({ top:Math.min(d, Math.max(0, e.getBoundingClientRect().top - 140)), behavior:'smooth' });
+  }
+  /* v20: Rückmeldung je falschem Teil – F.einzel(A) liefert [{ t:'Teil', text:'warum' }]; höchstens drei auf einmal */
+  function einzelText(A){
+    var l = []; try { l = A.F.einzel ? A.F.einzel(A) : []; } catch (e) {}
+    l = l.filter(function(x){ return x && x.text; });
+    if (!l.length) return null;
+    return '<ul class="lk-einzel">' + l.slice(0, 3).map(function(x){ return '<li>' + (x.t ? '<b>' + x.t + '</b> – ' : '') + x.text + '</li>'; }).join('') + '</ul>' +
+      (l.length > 3 ? T('Verbessere erst diese, dann prüfe die übrigen noch einmal.', 'Verbessern Sie erst diese, dann prüfen Sie die übrigen noch einmal.', 'Fix these first, then check the others again.') : '');
   }
   function pruefe(A, neu){
     if (A.gesperrt) return;
@@ -3825,7 +3875,7 @@ var LK = (function(){
     else {
       var ft = fehlerText(A);
       var t = '&#10007; ' + (r.g > 1 ? r.r + T(' von ', null, ' of ') + r.g + T(' richtig. ', null, ' correct. ') : (ft ? '' : T('Das stimmt noch nicht. ', null, 'Not quite right yet. ')));
-      t += ft || r.hinweis || A.cfg.hinweis || T('Schau dir die Tipps an und versuche es noch einmal.', 'Sehen Sie sich die Tipps an und versuchen Sie es noch einmal.', 'Look at the hints and try again.');
+      t += ft || einzelText(A) || r.hinweis || A.cfg.hinweis || T('Schau dir die Tipps an und versuche es noch einmal.', 'Sehen Sie sich die Tipps an und versuchen Sie es noch einmal.', 'Look at the hints and try again.');
       fbSetze(A, ft ? 'bad fb-fehler' : 'bad', t); A.bl.classList.add('zeig');
     }
     tippZeig(A);
@@ -4303,6 +4353,7 @@ var LK = (function(){
         if (!mehr) return { ok:ok, r:ok ? 1 : 0, g:1 };
         return { ok:ok, r:r, g:g, hinweis:ok ? null : T('Prüfe jede Antwort einzeln: Stimmt sie oder nicht?', 'Prüfen Sie jede Antwort einzeln: Stimmt sie oder nicht?', 'Check every answer on its own: is it true or not?') };
       },
+      einzel:function(A){ return mehr ? A.cfg.optionen.map(function(o, i){ return (A.st.a.indexOf(i) >= 0) !== !!o.ok ? { t:o.t, text:o.text } : null; }) : []; },   /* v20 */
       trifft:function(A, e){ return !mehr && A.st.a.length === 1 && A.cfg.optionen[A.st.a[0]].t === e.soll; },   /* v12: soll = Text der Option */
       sperre:function(A, an){ A.knoepfe.forEach(function(b){ b.setAttribute('aria-disabled', an ? 'true' : 'false'); }); },
       zeige:function(A, r){
@@ -4341,6 +4392,7 @@ var LK = (function(){
       A.koerper.appendChild(w);
     },
     fehlt:function(A){ return A.cfg.aussagen.every(function(_, i){ return A.st.a[i] === true || A.st.a[i] === false; }) ? null : T('Entscheide bei jeder Aussage.', 'Entscheiden Sie bei jeder Aussage.', 'Decide for every statement.'); },
+    einzel:function(A){ return A.cfg.aussagen.map(function(s, i){ return A.st.a[i] !== !!s.ok ? { t:s.t, text:s.text } : null; }); },   /* v20 */
     pruefe:function(A){ var r = 0; A.cfg.aussagen.forEach(function(s, i){ if (A.st.a[i] === !!s.ok) r++; }); return { ok:r === A.cfg.aussagen.length, r:r, g:A.cfg.aussagen.length }; },
     sperre:function(){},
     zeige:function(A, r){ A.zeilen.forEach(function(z){ z.z.classList.remove('r', 'f'); if (r) z.z.classList.add(A.st.a[z.ai] === !!A.cfg.aussagen[z.ai].ok ? 'r' : 'f'); }); },
@@ -4378,6 +4430,7 @@ var LK = (function(){
       A.zeigP = function(){ zeig(A); }; zeig(A);
     },
     fehlt:function(A){ return Object.keys(A.st.a).length < A.cfg.paare.length ? T('Verbinde zuerst alle Paare.', 'Verbinden Sie zuerst alle Paare.', 'Connect all pairs first.') : null; },
+    einzel:function(A){ return A.cfg.paare.map(function(p, i){ return A.st.a[i] !== i ? { t:p[0], text:p[2] } : null; }); },   /* v20 */
     pruefe:function(A){ var r = 0; A.cfg.paare.forEach(function(_, i){ if (A.st.a[i] === i) r++; }); return { ok:r === A.cfg.paare.length, r:r, g:A.cfg.paare.length }; },
     sperre:function(A){ A.mark = null; A.zeigP(); },
     zeige:function(A, r){
@@ -4433,6 +4486,7 @@ var LK = (function(){
       A.ordne = ordne; ordne();
     },
     fehlt:function(A){ return Object.keys(A.st.a).length < A.cfg.elemente.length ? T('Ordne zuerst alle Kärtchen zu.', 'Ordnen Sie zuerst alle Kärtchen zu.', 'Sort all the cards first.') : null; },
+    einzel:function(A){ return A.cfg.elemente.map(function(e, i){ return A.st.a[i] !== e.k ? { t:e.t, text:e.text } : null; }); },   /* v20 */
     pruefe:function(A){ var r = 0; A.cfg.elemente.forEach(function(e, i){ if (A.st.a[i] === e.k) r++; }); return { ok:r === A.cfg.elemente.length, r:r, g:A.cfg.elemente.length }; },
     sperre:function(A){ A.mark = null; A.ordne(); },
     zeige:function(A, r){
@@ -4567,6 +4621,22 @@ var LK = (function(){
       A.zeigP();
     },
     fehlt:function(A){ var n = (A.cfg.soll || []).length; return A.st.a.length < n ? T('Setze zuerst alle ', 'Setzen Sie zuerst alle ', 'First place all ') + n + T(' Punkte.', null, ' points.') : null; },
+    trifft:function(A, e){                                  /* v20: fehler mit soll:[x, y] */
+      var tol = e.tol || A.cfg.tol || 1e-9;
+      return Array.isArray(e.soll) && A.st.a.some(function(p, i){ return !(A.treffer || [])[i] && Math.abs(p[0] - e.soll[0]) <= tol && Math.abs(p[1] - e.soll[1]) <= tol; });
+    },
+    einzel:function(A){                                     /* v20: vertauscht, y-Wert oder x-Wert falsch */
+      var tol = A.cfg.tol || 1e-9, tr = A.treffer || [], nah = function(a, b){ return Math.abs(a - b) <= tol; };
+      var offen = (A.cfg.soll || []).filter(function(s){ return !A.st.a.some(function(p){ return nah(p[0], s[0]) && nah(p[1], s[1]); }); });
+      return A.st.a.map(function(p, i){
+        if (tr[i]) return null;
+        var hat = function(f){ return offen.some(f); }, t = '(' + zahlText(p[0]) + ' | ' + zahlText(p[1]) + ')';
+        if (hat(function(s){ return nah(p[0], s[1]) && nah(p[1], s[0]); })) return { t:t, text:T('x und y sind vertauscht: erst nach rechts oder links (x), dann nach oben oder unten (y).', null, 'x and y are swapped: first go right or left (x), then up or down (y).') };
+        if (hat(function(s){ return nah(p[0], s[0]); })) return { t:t, text:T('Die Stelle x passt, der y-Wert noch nicht.', null, 'The x-value fits, the y-value does not yet.') };
+        if (hat(function(s){ return nah(p[1], s[1]); })) return { t:t, text:T('Der y-Wert kommt vor, aber an einer anderen Stelle x.', null, 'The y-value is needed, but at a different x-value.') };
+        return null;
+      });
+    },
     pruefe:function(A){
       var tol = A.cfg.tol || 1e-9, frei = (A.cfg.soll || []).slice(), treffer = A.st.a.map(function(p){
         for (var j = 0; j < frei.length; j++) if (Math.abs(p[0] - frei[j][0]) <= tol && Math.abs(p[1] - frei[j][1]) <= tol) { frei.splice(j, 1); return true; }
@@ -4633,6 +4703,7 @@ var LK = (function(){
       A.zeigH = zeig; zeig();
     },
     fehlt:function(A){ return A.st.a.length ? null : T('Tippe zuerst eine Stelle an.', 'Tippen Sie zuerst eine Stelle an.', 'Tap a spot first.'); },
+    einzel:function(A){ return A.cfg.punkte.map(function(p, i){ return (A.st.a.indexOf(i) >= 0) !== !!p.ok ? { t:p.name, text:p.text } : null; }); },   /* v20 */
     pruefe:function(A){ var r = 0; A.cfg.punkte.forEach(function(p, i){ if ((A.st.a.indexOf(i) >= 0) === !!p.ok) r++; }); return { ok:r === A.cfg.punkte.length, r:r, g:A.cfg.punkte.length }; },
     sperre:function(){},
     zeige:function(A, r){
@@ -4700,7 +4771,7 @@ var LK = (function(){
       var t = el('textarea', 'lk-text'); t.setAttribute('aria-label', A.cfg.label || T('Deine Notiz', 'Ihre Notiz', 'Your note'));
       t.value = A.st.a || ''; A.koerper.appendChild(t);
       var p = el('p', 'lk-notiz-ok'); A.koerper.appendChild(p);
-      function zeig(){ p.innerHTML = t.value.trim() ? '&#10004; ' + T('Gespeichert.', null, 'Saved.') : ''; }
+      function zeig(){ p.innerHTML = t.value.trim() ? '&#10004; ' + T('Gespeichert.', null, 'Saved.') : ''; (NOTIZ_HOERER[A.id] || []).forEach(function(f){ f(); }); }
       t.addEventListener('input', function(){ A.st.a = t.value; A.merke(); zeig(); nachAenderung(A, false); });
       zeig();
       if (A.cfg.danach) { var d = el('div', 'lk-selbst-l', A.cfg.danach); A.koerper.appendChild(d); var k = knopf('btn sek', '&#128065;&#65039; ' + T('Vergleichen', null, 'Compare')); A.koerper.insertBefore(k, d); k.addEventListener('click', function(){ A.st.auf = 1; A.merke(); d.classList.add('offen'); tex(d); }); if (A.st.auf) d.classList.add('offen'); }
@@ -5473,7 +5544,8 @@ window.CH = (function(){
 </script>
 <script>
 /* ============================================================
-   BAUSTEIN: Lernseiten-Engine (v4, 25.12.2026) – unverändert übernehmen
+   BAUSTEIN: Lernseiten-Engine (v5, 25.12.2026) – unverändert übernehmen
+   v5: SEITE.lehrkraft.kuerzen steht als „Wenn die Zeit knapp wird“ direkt unter dem Zeitplan (3.8).
    v4: Selbsteinschätzung je Ziel in der Sicherung mit Empfehlung, welche Karte zu wiederholen ist (TEIL 2.12);
        SEITE.lehrkraft = aufklappbare „Hinweise für die Lehrkraft“ am Seitenende (3.8); feste Sozialform
        (wahl:false) zeigt planNotiz und fuer-Blöcke der grundform; vor der Wahl steht auf der Karte ein Hinweis.
@@ -5739,7 +5811,7 @@ window.CH = (function(){
   LK.reiter(NAVE);
   LK.weiter(D.weiter, W);
 
-  /* v4: Hinweise für die Lehrkraft (TEIL 3.8) – { konzept, material, technik, lehrplan, hinweise }; Zeitplan, Internetbedarf
+  /* v4: Hinweise für die Lehrkraft (TEIL 3.8) – { konzept, kuerzen, material, technik, lehrplan, hinweise }; Zeitplan, Internetbedarf
      und Lösungen ergänzt die Engine aus Plan und Aufgaben */
   if (D.lehrkraft) {
     var L = D.lehrkraft, ld = el('details', 'plan lk-lehr'), li = el('div', 'planinhalt');
@@ -5748,6 +5820,7 @@ window.CH = (function(){
     abschnitt(T('Didaktisches Konzept', null, 'Teaching approach'), L.konzept);
     if (D.plan && D.plan.length) abschnitt(T('Zeitplan', null, 'Timing'), (+D.stunde || 45) + T(' Minuten: ', null, ' minutes: ') +
       D.plan.map(function(z){ return z.was + ' (' + z.min + ' min)'; }).join(' · ') + '. ' + T('Den ganzen Ablaufplan gibt es oben auf der Seite.', null, 'The full lesson plan is at the top of the page.'));
+    abschnitt(T('Wenn die Zeit knapp wird', null, 'If time runs short'), L.kuerzen);   /* v5 */
     abschnitt(T('Material', null, 'Materials'), L.material);
     abschnitt(T('Technik', null, 'Technology'), (L.technik ? L.technik + ' ' : '') + (/\\\(|\\\[|\$\$/.test(MAIN.textContent) || document.getElementById('MathJax-script') ?
       T('Für die Formeln braucht die Seite beim Öffnen Internet.', null, 'The page needs internet access when it opens to display the formulas.') :

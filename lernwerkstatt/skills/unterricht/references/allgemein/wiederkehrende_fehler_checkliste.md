@@ -821,3 +821,8 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Selbsteinschätzung; Aufgaben ohne Skizze; 480 cm statt 4,8 m galt als falsch; feste Sozialform ließ `planNotiz` und
   `fuer`-Blöcke unsichtbar. Seitdem Seiten-Kern v19, Lernseiten-Engine v4 und in `pruefe.py` `KUERZEL`, `MCTEXT`,
   `WERTGLEICH`, `POSITION`, `LEHRKRAFT`.
+- **Restpunkte aus dem Nachtest** (25.12.2026, exponentielles Wachstum, Klasse 10): Die Werkstatt-Seite war mit geschätzt 100 bis
+  110 Minuten zu voll für 90 und nannte keine Kürzungen, obwohl der Plan auf dem Papier passte; die Plug-in-Seite stellte den
+  Merkkasten vor die erste Aufgabe der Karte und beantwortete die Einstiegsfrage („nach einem halben Tag“) nie; Sortieren, Punkte
+  setzen und „Stimmt das?“ meldeten nur „x von y richtig“. Seitdem Seiten-Kern v20 (`text` je Teil, Block `vermutung`),
+  Lernseiten-Engine v5 (`lehrkraft.kuerzen`) und in `pruefe.py` `ZEITBEDARF`, `MERKVOR`, `VERMUTUNG`, `EINZELTEXT`.

@@ -104,7 +104,7 @@ Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
    Text der Option, bei Lücken und Tabellen optional `feld`), in `_sfs` ein verborgenes
    `<div class="fehler" data-soll="…">` in der Wiederholungsaufgabe und je Heft-Schritt ein `<div class="fehler">`
    nach der Lösung (erscheint als aufklappbarer „⚠️ Häufiger Fehler“, 2.7). Bei Multiple Choice bekommt **jede** falsche
-   Option ihren Eintrag (4.3, `MCTEXT`). Beispiele: Nenner mitaddiert, Grundwert und
+   Option ihren Eintrag (4.3, `MCTEXT`), beim Sortieren, Verbinden und „Stimmt das?“ jeder Teil seinen `text` (`EINZELTEXT`). Beispiele: Nenner mitaddiert, Grundwert und
    Prozentwert vertauscht, Exponent nicht verringert, Konstante nicht weggelassen, Punkt vor Strich missachtet.
    `pruefe.py` meldet `TYPFEHLER`, solange eine Rechenaufgabe keinen Eintrag hat.
 2. **Fachliche Abbildungen und Modelle (7.9).** Wo das Thema ein Bild oder Modell nahelegt, gehört es auf die
@@ -139,7 +139,10 @@ Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
    `RUNDUNG` als FEHLER.
 8. **Lernseite zu Ende denken (2.12, 3.8).** Beweise ohne Lücke („Welche Aussage wird benutzt, aber nicht
    begründet?“, 5.3), wo es passt „Vergleicht eure Wege“, jede Karte mit `ziel:[n]` (die Selbsteinschätzung am Ende
-   schickt dorthin zurück) und `SEITE.lehrkraft` mit Konzept, Material, Technik und Lehrplanbezug in Klartext (`LEHRKRAFT`).
+   schickt dorthin zurück) und `SEITE.lehrkraft` mit Konzept, Kürzungen bei Zeitnot, Material, Technik und Lehrplanbezug in
+   Klartext (`LEHRKRAFT`). Erst erkunden lassen, dann der Merkkasten (`MERKVOR`). Eine Vermutung vom Einstieg wird mit dem Block
+   `vermutung` aufgelöst, und zwar genau die gestellte Frage (`VERMUTUNG`). Der Pflichtteil passt in die Arbeitszeit
+   (`ZEITBEDARF`): lieber zwei Aufgaben weniger als eine gehetzte Stunde.
 
 Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
 (aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.
