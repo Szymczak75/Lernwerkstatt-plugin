@@ -338,6 +338,9 @@ sagt, welchen Standard sie bedient. Grundlage ist `bildungsstandards.md`:
 - **Kompetenzerwartungen mit Nummer** (`Fkt-4`, `UF2`) nur, wenn der Kernlehrplan im Projekt liegt und
   nachgesehen wurde. Sonst nur den Bereich (`Fkt`, `UF`).
 - Bei Übungen, Tests und Rückblicken genügt der Standard des Themas; die Wiederholungskarte zählt nicht.
+- **Immer mit Quelle (seit 27.12.2026):** Im Klartext für die Lehrkraft (`SEITE.lehrkraft.lehrplan`, Antwort im Chat, Planungs-Docx)
+  steht bei jedem Kompetenzbereich, woher er kommt: „KMK 2022“ bzw. „KMK 2024“ oder der Kernlehrplan mit Land und Jahr. Ohne
+  Quelle wird er nicht genannt.
 
 ---
 
@@ -769,9 +772,9 @@ aktuelle Thema braucht oder die im nächsten Thema gebraucht wird. Niveaustufen 
 
 **Welche Kürzel:** frühere Jahrgänge, im laufenden Jahr nur schon behandelte Themen,
 Oberstufe alle aus Klasse 5–10, nie ein späterer Jahrgang. Schwerpunkt auf den direkt
-vorangegangenen Jahrgängen; über eine Reihe möglichst viele verschiedene Kürzel. Für
-Klasse 9 gibt es noch keine eigene Liste: Klasse-9-Seiten wiederholen K5–K8, Klasse-10-Seiten
-ebenso (dazu bereits behandelte K10-Themen).
+vorangegangenen Jahrgängen; über eine Reihe möglichst viele verschiedene Kürzel. Die
+Liste für Klasse 9 gibt es seit 27.12.2026: Klasse-9-Seiten wiederholen K5–K8 und bereits
+behandelte K9-Themen, Klasse-10-Seiten K5–K9 und bereits behandelte K10-Themen.
 
 **Nachweis:** Meta-Tag `kernkompetenzen` mit allen auf der Seite genutzten Kürzeln (3.4).
 `pruefe.py` meldet ein fehlendes Tag als Hinweis und Kürzel aus späteren Jahrgängen als
@@ -1319,6 +1322,9 @@ Bild“ statt „Die SuS begründen …“); die Form „Die SuS …“ gehört 
 **Wege vergleichen:** Hat eine Aufgabe mehrere sinnvolle Lösungswege (z. B. rechnen, zeichnen, abmessen), bekommt
 mindestens eine Karte den Auftrag „Vergleicht eure Wege: Was ist gleich, was geht schneller?“ – mit einem Satz im
 Lösungsweg, was die Wege unterscheidet.
+**Auch außerhalb der Mathematik (seit 27.12.2026):** In Biologie und anderen Fächern lässt mindestens eine Aufgabe zwei Wege oder zwei
+Begründungen vergleichen, z. B. zwei Versuche, die dasselbe belegen, zwei Modelle zum selben Vorgang oder zwei Deutungen
+einer Beobachtung. Auftrag: „Vergleicht die beiden Versuche: Was zeigt jeder, was zeigt er nicht?“
 
 **2. Zeitplan mit Luft (TEIL 0 Nr. 35).** Alle Phasen **vor der Präsentation** (Einstieg,
 Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** der Stundenzeit;
@@ -1341,6 +1347,12 @@ Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** 
 Karte steht vor `merk` mindestens eine Aufgabe, eine Erkundung (`demo`) oder ein Beispiel, an dem sie die Regel selbst sehen;
 eine Aufgabe auf der Karte davor ersetzt das nicht. Ausnahmen: GeoGebra-Bedienseiten und reine Warnhinweise („Vorsicht: …“).
 `pruefe.py`: `MERKVOR` (Hinweis).
+**Merkkasten erst nach der Aufgabe zeigen (Seiten-Kern v22, seit 27.12.2026):** Würde der Merkkasten eine Aufgabe derselben Karte lösen,
+bekommt er `nach:'a7'`: Er erscheint, sobald `a7` geprüft ist, und bleibt dann offen. Vorher steht dort ein kurzer Hinweis. So passt
+beides zusammen: sichern auf der Karte (hier) und nichts verraten (5.2). Geht auch bei `info` und `kontext`.
+**Die Leitfrage trägt bis zur Sicherung (seit 27.12.2026):** Die Einstiegsfrage ist nicht schon nach der ersten oder zweiten Karte
+erledigt. Jede Karte liefert einen Teil der Antwort und sagt es („Wo wir gerade stehen“), die ganze Antwort formulieren die SuS
+in der Sicherung. Trägt die Frage nur eine Karte, ist sie zu klein: größere Frage wählen oder sie später mit neuem Wissen erneut stellen.
 **Einstiegsfrage auflösen:** Wer am Anfang eine Vermutung notieren lässt (`notiz`), beantwortet sie auch – auf der Karte, auf der
 die SuS die Antwort gefunden haben, nach der Aufgabe dazu: `{ art:'vermutung', zu:'a1', nach:'a2', html:'…' }` zeigt die eigene
 Notiz noch einmal und die Auflösung, sobald `a2` geprüft ist (ohne `nach` per Knopf). Sie beantwortet genau die gestellte Frage mit deren Zahlen („nach einem halben Tag“ heißt:
@@ -1433,6 +1445,12 @@ erarbeitet und benannt – Punkte aus der Tabelle eintragen, Verlauf beschreiben
 eine Größe, desto kleiner die andere; der Graph nähert sich den Achsen, trifft sie aber nie,
 weil das Produkt gleich bleibt) und der Ursprungsgeraden der proportionalen Zuordnung
 gegenüberstellen. Gehört als eigenes Ziel in die Zielvorgabe (2.12).
+
+**Quartile und Boxplot, Klasse 6 (Regel der Lehrkraft, 26.12.2026):** Werte ordnen, Median bestimmen. Das untere Quartil ist der
+Median der unteren Hälfte, das obere der Median der oberen Hälfte. Bei ungerader Anzahl **zählt der Median in den beiden Hälften
+nicht mit**; bei gerader Anzahl liegt er zwischen zwei Werten, und die Liste zerfällt genau in zwei Hälften. Beispiel:
+9, 10, 11, 12, 13, **14**, 15, 16, 17, 18, 20 hat die Quartile 11 und 17. Die Quartil-Funktionen von Excel kommen nicht vor, weil sie
+anders rechnen (QUARTILE.INKL liefert hier 11,5).
 
 Weitere Festlegungen kommen hier dazu, sobald die Lehrkraft sie nennt.
 
@@ -1528,7 +1546,7 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   (oben auf der Startseite verlinkt, wie Storys und Adventskalender), nach Klasse → Fach. Je Lernwelt:
   Beschreibung, Umfang, Kernkompetenzen, QR-Knopf, zugeklappt „🗺️ Das wird erarbeitet“ (Gegenden aus
   `WELT.gegenden`, je Stufe der `titel` aus `GEGEND.stufen` der Gegend-Seite – „Stufe: Inhalt“, Ersatz
-  `WELT.namen`; Stufen außerhalb von `WELT.pflicht` als „freiwillig“; dazu die Orte) und zugeklappt „🧩 Das wird gebraucht“. Pflicht im
+  `WELT.namen`; Stufen außerhalb von `WELT.pflicht` als „freiwillig“, Stufen aus `WELT.wahlpflicht` als „eine davon ist Pflicht“; dazu die Orte) und zugeklappt „🧩 Das wird gebraucht“. Pflicht im
   Basislager: Meta-Tag `voraussetzungen` (Stichpunkte mit Semikolon, passend zu „Ausrüstung prüfen“) und
   `umfang` (z. B. `6 Doppelstunden`). Damit die Übersicht stimmt, beginnt jeder Stufen-`titel` mit der Stufe und
   nennt danach den Inhalt (z. B. `'🪞 Fortgeschritten A: Spiegeln im Koordinatensystem'`).
@@ -1573,7 +1591,7 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
 - **Färben (Engine ab v2.2, seit 14.12.2026, Wunsch der Lehrkraft):** Aufgabentyp `faerben` – Teile einer Figur
   antippen und färben (Streifen, Kreis, Raster, Kugeln, Schokoladentafel wie auf `bruch_und_anteil_ue`), jede Anordnung
   zählt, `soll:[Z, N]`, `weiss:true` für den ungefärbten Anteil. Bilder in Lernteil, Tipps und MC mit `LW.faerbHTML(fig, an)`.
-  Erste Lernwelt damit: „Bruch-Steinbrüche“ (Mathe 6, `_wartung/lernwelt/brueche/`).
+  Erste Lernwelt damit: „Bruch-Steinbrüche“ (Mathe 6).
 - **Terme und Gleichungen (Engine ab v2.4, seit 22.12.2026; erste Lernwelt „Hinter den Kulissen im Funkelpark“, Mathe 7):**
   Beide Typen brauchen das **Formeltool** in der Seite (TEIL 4.7).
   Typ `term`: `vor:'T(x) ='`, `soll:'6x+12'`; jeder gleichwertige Term zählt. Verlangt der Auftrag eine Form
@@ -1608,6 +1626,56 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   `WELT.bits` und mit vollem Namen in `WELT.namen` (`'Zeitreise „Brüche kürzen“ (Klasse 6)'`), die Seite kommt vom Ort in
   `WELT.orte` mit `stufen:['ZR-KU', …]`. Der Link öffnet gleich diese Stufe (`seite.html#ZR-KU`). `bezug` bleibt für
   Übungsstufen, die eine Stufe voraussetzen.
+- **Vorhandene Seiten einbinden:** Verweist eine Stufe auf eine Lernseite, Übung oder Schritt-für-Schritt-Seite, führt der Link
+  direkt zur passenden Karte oder Aufgabe (`…_ls.html#k2`, `…_ue.html#k2:f`, `…_ue.html#aufg-p1`, TEIL 3.3), nicht nur zur Seite.
+- **Figur mit Gimmicks (Engine ab v2.7, seit 25.12.2026, freiwillig je Lernwelt):** Die SuS wählen im Basislager eine Figur und schmücken
+  sie. Coins: 1 je geschaffter Stufe, 1/2/3 für Bronze, Silber, Gold im Challenge-Ort (Bronze = Ziel). Bei festen
+  Coin-Zahlen (`schritte`) suchen sich die SuS ein Gimmick aus, eines von dreien; besondere gibt es für Medaillen oder den Gipfel. Die Umkleide zeigt immer die nächsten gesperrten Gimmicks und schlägt wenig
+  bearbeitete Gegenden vor. Die Figur schwebt auf jeder Seite oben rechts und lässt sich ausblenden. Der Teil zum Vorwissen
+  im Basislager heißt dann „🎒 Bist du startklar?“, steht vor der Karte und klappt ein, wenn alles eingeschätzt ist. Unter den Figuren sind immer ein Mädchen und ein Junge (Haut und Haare wählbar). Jede Lernwelt hat
+  eigene Figuren und Gimmicks passend zum Szenario in `figuren.js` (`var FIGUREN = {…}`, Aufbau im
+  Baustein 2b), gezeichnet als eigenes SVG, Namen Deutsch und Englisch. Reiner Schmuck: keine Rangliste, keine
+  Pflicht, kein Häkchen; Fortschritts-Code und Auswertung bleiben gleich. Auch ohne Challenge gibt es genug Gimmicks aus den Stufen.
+  Für ein anderes iPad gibt es einen eigenen Figuren-Code (`KURZ-FIG-…`). Figuren und Gimmicks gehören in den Plan der Lernwelt.
+- **Parabeln und quadratische Terme (Engine ab v2.8, seit 26.12.2026):** bewegliche Parabel mit Reglern (a, d, e oder a, x₁, x₂,
+  auf Wunsch mit Normalparabel zum Vergleich), Aufgabe „Parabel einstellen“ (Scheitelpunkt S und Punkt P ziehen, auch mit
+  Pfeiltasten), Flächenbild zur quadratischen Ergänzung, Rechenweg Zeile für Zeile (`lw-schritte`). Der Aufgabentyp `term` prüft
+  mit `form` auch Scheitelpunkt- und Nullstellenform.
+- **Rückmeldung, Nachweis, Orte (Engine ab v2.11, seit 27.12.2026; Anlass: Gutachten zur Lernwelt Rechnen, Klasse 5):**
+  - `rechnen` erkennt typische Fehler selbst (Übertrag vergessen, kleinere von größerer Ziffer abgezogen, fehlende Null im Quotienten, nicht
+    eingerückte Teilprodukte) und markiert sonst die erste falsche Ziffer. `kopf`, `zahl` und die Challenge erkennen bei Termen, ob die
+    Klammer, Punkt vor Strich oder die Reihenfolge von links nach rechts verletzt ist. Eigene `fehler` gehen vor.
+  - **`mc`: jede falsche Option bekommt `h`**, ihre eigene Rückmeldung; `hinweis` bleibt für den Rest.
+  - Wer den Lösungsweg öffnet, bekommt eine Aufgabe mit „Neue Zahlen“ erst mit neuen Zahlen angerechnet. Im Code steht davon nichts.
+  - `WELT.atelierPause:true`: die Atelierzeit läuft nur, solange die Atelier-Seite sichtbar ist. `WELT.luecke:4`: vierstellige Zahlen mit Lücke.
+    `WELT.stellenwert:true`: der Abspieler nennt bei Mal und Geteilt die Stellenwerte.
+  - **Seite für die Lehrkraft:** `WELT.lehrkraft:'thema_lehrkraft.html'` (Link auf der Auswertungsseite) mit Lernzielen und Zeit je Stufe,
+    Lehrplanbezug im Klartext, Plan für die Doppelstunden, Organisation von Bericht und Atelier.
+  - **Gipfel:** je Gegend eine Aufgabe zum Eintippen mit Zufallszahlen und Fragen aus einem größeren Vorrat; nach Runde 1 keine Lösungen.
+  - **Codes bleiben gültig:** Vor jeder Änderung an der Engine Codes der alten Fassung erzeugen und mit neuer Engine und Auswertung vergleichen.
+- **Extra-Aufgaben (Engine ab v2.12, seit 27.12.2026):** `extra:true` an einer Aufgabe macht sie freiwillig und zeigt „🎈 Extra (freiwillig)“.
+  Die nötige Zahl rechnet nur mit den übrigen Aufgaben, gelöste Extra-Aufgaben zählen trotzdem mit. Geeignet sind reine Übungsaufgaben,
+  nicht Einstieg, Urteilsaufgabe oder Kontextaufgabe des roten Fadens. So bleibt der Pflichtweg kurz genug für den Zeitplan.
+- **Lineare Gleichungssysteme (Engine ab v2.10, seit 27.12.2026; Anlass: Lernwelt „Hafen Zwillingsufer“, Mathe 8):**
+  - **Aufgabentyp `lgs`** (braucht das Formeltool, TEIL 4.7): `start:['3x+2y=26', '5x-2y=6']`, `soll:[4, 7]` (auch `'7/2'`, `'keine'`,
+    `'unendlich'`), `variablen:['x', 'y']`, für drei Gleichungen `['x', 'y', 'z']`. Rechnung wie im Heft: (I), (II), eigene Zeilen (III), (IV) …
+    mit einer Notiz, wie die Zeile entstanden ist (I + II, 2 · I, I in II). Eine Zeile gilt, wenn sie aus den Startzeilen folgt; jedes Verfahren
+    zählt. 0 = 0 gilt immer und gibt einen Hinweis, eine unpassende Notiz auch. Typische Fehler: `fehler:[{ zeile:'8x=20', text }, { soll:[7, 4], text }]`,
+    der Text nennt die Lösung nicht. Neue Zahlen mit `neu`. `umformen` bleibt für den Teil mit nur einer Variablen.
+  - **Zwei Geraden:** `lw-graph` mit `modus:'geraden'`, `start:[{ m:0.5, b:1 }, { m:-1, b:7 }]` und Reglern für m und b; Schnittpunkt und Lage
+    (schneiden sich, parallel, gleich) stehen als Text dabei. Schnittpunkt markieren: `punkte` mit `f:[g, h]`.
+- **Wahlpflicht (Engine ab v2.10):** `WELT.wahlpflicht:[['AN-FA', 'AN-FB'], …]` – aus jeder Gruppe zählt ein Häkchen als Pflicht, auch wenn beide
+  geschafft sind. Auswertung (Excel und Seite) und Übersicht rechnen so. Freischalten regelt weiter `WELT.voraus`. Bei der Figur ist
+  der letzte Wert in `schritte` höchstens die Zahl der Pflicht-Häkchen (`LW.pflichtStand().alle`), damit niemand beide Zweige braucht.
+- **Daten (Engine ab v2.9, seit 27.12.2026; Anlass: Lernwelt „Vogelstation im Kronendach“, Mathe 6):** Diagramme als eigenes SVG, Bedienung
+  mit Finger, Maus und Pfeiltasten, Werte stehen als Text darunter.
+  - **Aufgabentyp `saeulen`:** Säulen auf die richtige Höhe ziehen – `namen`, `soll`, `y:[0, 30]` (Achse immer ab 0), `schritt`, `raster`,
+    `achseY`. `klassen:true` = ohne Lücke für Klassen; `achseWaehlen:[1, 5, 20]` = die SuS wählen zuerst die Einteilung der Achse.
+  - **Aufgabentyp `boxplot`:** fünf Marken verschieben – `soll:[9, 11, 14, 17, 20]`, `von`, `bis`, `schritt`, `raster:0.5`, `daten:[…]` immer
+    mitgeben: Dann erkennt die Engine den mitgezählten Median (Regel in 2.13) und einen Fehler in `soll`.
+  - **Feste Bilder:** `LW.saeulenHTML({ namen, werte, y, schritt, alt })` und `LW.boxplotHTML({ reihen:[{ name, werte }], von, bis, alt })` in
+    Lernteil, Tipps, `mc` und `zuordnen`. Nur bei `LW.saeulenHTML` darf die Achse über 0 beginnen (Tricks in Diagrammen).
+  - `alt` ist Pflicht und verrät die Antwort nicht. Rückmeldungen nennen die falsche Säule oder Marke, nie den richtigen Wert.
 - **Station (eine Stufe):** Einstieg im Expeditions-Ton → Lernteil mit vorgemachtem Beispiel →
   Aufgaben mit Prüfen, gestuften Tipps und Leeren → Forscheraufträge 👤/👥/👪 → 📓 Forscherbuch
   (Sicherung im Heft) → 🎤 Expeditionsbericht (höchstens 2 Minuten, drei Leitfragen) →
@@ -1645,7 +1713,7 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   SVG-Beschriftung liegt innerhalb ihrer Grafik.
 
 `pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
-Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch`, `term` oder `umformen` ohne Formeltool, unbekannte Id in `rueckblick`,
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch`, `term`, `umformen` oder `lgs` ohne Formeltool, `soll` passt bei `lgs` nicht zu `start`, unbekannte Id in `wahlpflicht`, unbekannte Id in `rueckblick`,
 `data-graph` ohne Eintrag in `graphen`, unbekannter `modus`, Graph, `punkte`, `skizze` oder `LW.graphHTML` ohne `alt`), `LWALT` (alte Engine), `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`) und `LWSZENARIO` (unbekannte Vorlage, Begriffe, Icons, Orte, Farben
 oder Hex-Werte im Szenario, `WELT.farbe`, eigene Regeln für `--lw-akz` oder `--orange`).
@@ -1846,7 +1914,8 @@ vergleichen. Sie weckt auf und holt den **Stoff der Stunde davor** zurück. Baus
 er steckt in Lernseiten-, Übungs- und Lernwelt-Baukasten. Nie nachbauen.
 
 **So fühlt sie sich an:** Start und Abbrechen per Tap, 60 Sekunden, Aufgaben nacheinander, sofort ✔ oder die richtige
-Lösung. Nach einer falschen Antwort ist kurz gesperrt, damit Raten nichts bringt. Verglichen wird nur mit der **eigenen
+Lösung. Nach einer falschen Antwort ist das Feld kurz sichtbar gesperrt („Kurz warten“), damit Raten nichts bringt. Gibt der
+Generator `hinweis:function(eingabe)` zurück, steht der Grund des Fehlers dabei (Challenge v2). Verglichen wird nur mit der **eigenen
 Bestleistung**: keine Rangliste, keine Note, kein Zwang. Sie zählt nicht für ✔, Weiter-Knopf oder Auswertung der Seite.
 
 **Lernseite und Übung (`_ls`, `_ue`):** genau **eine** Challenge, ganz oben auf der ersten Karte.
@@ -1861,6 +1930,10 @@ Die Runde darf auch hinter dem Datenblock stehen: `SEITE.challenge = { … };` v
 - Nicht auf `_sw`, `_sfs`, `_rb`, `_kavb`, `_rbka`, Wissenstests, Storys und Bedienseiten zu GeoGebra.
 
 **Gute Aufgaben:** in 3 bis 10 Sekunden lösbar, nur Stoff, der sicher schon dran war, eine eindeutige Antwort.
+- **Wurzel in der Frage (seit 26.12.2026):** nie das Schriftzeichen √ mit eigenem Strich – zwischen Haken und Strich bleibt
+  eine Lücke. Immer die Klassen des Formeltools (ab v2.7, aus einem Stück gezeichnet):
+  `'<span class="ft-wurzel"><span class="ft-wz">√</span><span class="ft-rad">' + q + '</span></span>'`. Gilt überall, wo eine
+  Wurzel ohne MathJax angezeigt wird.
 - **Eingabe:** `{ frage, soll }`, `soll` als Zahl, als Bruch `[3, 4]` oder als kurzer Text. Zahlen ohne Minus und Bruch öffnen
   auf dem iPad die Zifferntastatur, deshalb bevorzugen.
 - **Antippen:** `{ frage, optionen:['spitz', 'recht', 'stumpf'], soll:'recht' }` für Zuordnen und Erkennen; 2 bis 5 Möglichkeiten,
@@ -2032,6 +2105,22 @@ gibt es **keine Ausnahme**: Aufgaben sind so gestellt, wie sie im Abitur gestell
   Kartenanfang scrollen; eine angeheftete Leiste (`position:sticky`) dabei nicht mit
   `getBoundingClientRect()` messen – im angehefteten Zustand liefert sie 0, der Sprung bleibt aus.
   Beim Anfassen einer Bestandsseite mitprüfen und beheben (Checkliste TEIL 1 Nr. 8).
+- **Karten und Aufgaben direkt verlinken** (seit 27.12.2026): Ein Link darf auf eine bestimmte Stelle einer anderen
+  Seite zeigen. Die Baukästen (Seiten-Kern ab v21) und Schritt für Schritt (Engine ab v8) öffnen sie selbst:
+  | Link | öffnet |
+  |---|---|
+  | `seite.html#k2` | die Karte mit der id `k2` (`SEITE.karten`, `UEBUNG.karten`, in `_sfs` `section.karte`) |
+  | `seite_ue.html#k2:f` | in der Übung die Karte gleich mit Stufe (`g`, `f` oder `p`) |
+  | `seite.html#aufg-p1` | die Aufgabe mit `id:'p1'`: Karte und Stufe gehen auf, die Seite rollt hin, die Aufgabe ist kurz umrandet |
+  | `seite_sfs.html#a3` | den Schritt `data-step="a3"` oder die Aufgabe `data-id="a3"` |
+  | `lernwelt_…_lw.html#ZR-KU` | die Stufe einer Lernwelt-Gegend (TEIL 2.14) |
+
+  Regeln: (1) Wer auf eine Stelle verweist („Karte 3 …“), verlinkt sie auch direkt. (2) Eine verlinkte Aufgabe braucht
+  eine eigene `id`; die automatischen Nummern (`a1`, `a2` …) verschieben sich beim Überarbeiten. (3) Karten- und
+  Aufgaben-ids einer bestehenden Seite nicht umbenennen, andere Seiten können darauf zeigen. (4) Den Link nicht raten:
+  Beim Kartenwechsel steht er in der Adresszeile, sonst die id im Datenblock nachsehen. `pruefe.py` meldet Links auf
+  Stellen, die es nicht gibt (`SPRUNG`). Neu laden und „Zurück“ zeigen die zuletzt offene Karte, nicht das Linkziel.
+  Der QR-Knopf zeigt weiter die Adresse der ganzen Seite.
 - **Zuordnen per Antippen: abgelegte Kärtchen sind Teil der Gruppe** (seit 21.12.2026): Ist ein Kärtchen
   gewählt und man tippt auf ein schon abgelegtes, wandert das gewählte in dieselbe Gruppe – nichts geht
   zurück in den Vorrat. Nur ohne Auswahl legt Antippen ein abgelegtes Kärtchen zurück. Die Baukästen
@@ -2202,6 +2291,10 @@ Arbeitsaufträge, Zwischenfragen, Tipps, Lösungswege, Musterantworten, Platzhal
 („Wählen Sie zuerst eine Antwort aus."). Eine Seite mischt nie „du" und „Sie".
 Unpersönliche Formulierungen („Durch welche Zahl darf man nicht teilen?") sind in beiden
 Stufen erlaubt und oft die elegantere Lösung.
+
+**Fest zu zweit oder im Team (seit 27.12.2026):** Eigene Texte (Frage, Tipps, Rückmeldung) sprechen die Gruppe mit „ihr“ an, wenn die Aufgabe
+gemeinsam gelöst wird, und bleiben innerhalb einer Aufgabe dabei. Die festen Texte der Engine („Schau dir die Tipps an“) bleiben in der
+Du-Form, weil ein Gerät bedient wird; das ist kein Fehler und wird nicht angepasst.
 
 Bausteine mit eigenen Texten schalten selbst um: die Schritt-für-Schritt-Engine über
 `<body data-anrede="sie">` (2.7), der GeoGebra-Baukasten (`helfer.js`) über den Meta-Tag
@@ -2759,8 +2852,10 @@ ausnahmslos:
   Schüler muss nach dem Prüfen sehen, **was** er zugeordnet hat und **ob** es richtig war –
   beides gleichzeitig.
 - Die Auswertung kommt **zusätzlich** zur bestehenden Anzeige: grün/rot pro zugeordnetem
-  Element bzw. pro Paar, bei Fehlern zusätzlich die korrekte Zuordnung sichtbar (2.2). Die
-  zugeordneten Beschriftungen bleiben lesbar.
+  Element bzw. pro Paar. Die zugeordneten Beschriftungen bleiben lesbar.
+- **Die richtige Zuordnung kommt nicht sofort (Seiten-Kern v22, seit 27.12.2026):** Beim ersten falschen Prüfen stehen nur Farben und
+  die Rückmeldung je Teil da (5.7). „✔ gehört zu …“ erscheint an falschen Kärtchen erst ab dem **zweiten** falschen Versuch oder
+  sobald der Lösungsweg geöffnet ist. Selbst gebaute Seiten halten es genauso.
 - Nach dem Prüfen ist die Zuordnung **gesperrt**: Elemente lassen sich nicht mehr verschieben,
   lösen oder neu setzen. Die Sperre wird sichtbar gemacht (z. B. Cursor/Tap-Feedback aus,
   dezent gedämpfter Rahmen) – aber die Inhalte bleiben voll lesbar.
@@ -2806,6 +2901,9 @@ gezielten Rückmeldung. Trifft die Eingabe einen Eintrag, zeigt die Engine desse
   `soll` ist die typische falsche Antwort: Zahl oder Bruch `[Z, N]` (`zahl`), gleichwertiger Term (`term`), Wort
   (`text`), Text der Option genau wie in `t` (`mc`). Bei `luecken`/`tabelle` zusätzlich `feld:Nummer` (ab 0, in
   Lesereihenfolge), sonst gilt jedes falsch ausgefüllte Feld. Bei „Neue Zahlen“ liefert `gen` auch `fehler`.
+  **`soll` ist in jedem Eintrag Pflicht**, auch bei Lücken mit `art:'auswahl'` (dort der falsche Text genau wie in `optionen`):
+  ein Eintrag nur mit `feld` und `text` wird nie angezeigt. Treffen Einträge in mehreren Feldern, zeigt die Engine alle mit der Nummer
+  des Feldes (bis zu drei, Seiten-Kern v22). Bei `zahl` mit `einheit` sagt sie von selbst, ob Zahl oder Einheit noch nicht stimmt.
   **Toleranz:** Verglichen wird mit dem `tol` des Feldes. Ein krummer Fehlerwert (√(5² + 8²) falsch als 9,43 statt 6,24)
   bekommt ein eigenes: `{ soll:9.434, tol:0.01, text:'…' }` (Seiten-Kern v19), sonst greift er bei gerundeter Eingabe nicht.
   Bei `mc` ein Eintrag **je falscher Option** (4.3).
@@ -3146,8 +3244,18 @@ Schrägbild; Experimentaufbau in Physik.
   zeichnet eine kleine Hilfsfunktion über `var SEITE` im Datenblock. Auch Sachaufgaben wie die Leiter an der Wand.
 - **Modelle fachlich vollständig:** Zeichen für den rechten Winkel, Beschriftung aller genannten Seiten, Kästchenraster, wenn
   „in Kästchen“ gemessen wird, Quadrate wirklich quadratisch. Exakte Werte nie mit „≈“ anzeigen.
+- **Rechter Winkel: immer Viertelkreis mit Punkt (seit 26.12.2026).** In jeder Skizze, Abbildung und jedem Modell – nie das
+  kleine Quadrat in der Ecke (das ist die englische Schreibweise, auch auf der englischen Fassung bleibt der Viertelkreis).
+  Muster für eine Ecke bei (60|210) mit Schenkeln nach rechts und oben:
+  `<path d="M82,210 A22,22 0 0 0 60,188" fill="none" stroke="#22303f" stroke-width="2"/><circle cx="69.2" cy="200.8" r="2.4" fill="#22303f"/>`
+  – Radius etwa 22, der Punkt auf der Winkelhalbierenden bei etwa 0,6 · Radius. Gilt auch für Hilfsfunktionen im Datenblock
+  und für `demo`-Modelle, sobald der Winkel 90° erreicht.
 - **Zahlen im Bild zweisprachiger Seiten:** Kommazahlen und Wörter doppelt an dieselbe Stelle setzen:
   `<text x="80" y="40" data-sp="de">8,6 cm</text><text x="80" y="40" data-sp="en">8.6 cm</text>`.
+- **Modelle lassen beobachten (`demo`, seit 27.12.2026):** Ein Modell zeigt etwas, das die SuS selbst ablesen, vergleichen oder
+  auszählen; es behauptet das Ergebnis nicht als Text („Es entsteht Sauerstoff“). Es nennt kein Produkt und keinen Begriff, nach dem
+  eine spätere Karte fragt. Ein Modell ist kein Versuch: Es darf später nicht als Beleg zitiert werden („Im Modell haben wir
+  bewiesen, dass …“). Belege sind echte Versuche, Messwerte oder Quellen.
 - Ein Bild ersetzt keine Aufgabe und verrät keine Lösung (3.5). Bildprompts für andere KIs nur im Chat (TEIL 0 Nr. 43).
 - Jedes Bild und jedes Modell hat eine Textalternative (7.11).
 

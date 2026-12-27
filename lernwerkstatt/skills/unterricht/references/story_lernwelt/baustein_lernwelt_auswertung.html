@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baustein: Lernwelt-Auswertung</title>
 <!-- ============================================================
-     BAUSTEIN: Lernwelt-Auswertung  (v1.1, 15.12.2026)
+     BAUSTEIN: Lernwelt-Auswertung  (v1.3, 27.12.2026)
      Lernseiten-Anweisung TEIL 2.14. Gepflegt im Wartungs-Projekt.
 
      Seite nur für die Lehrkraft: Abgabezeilen „Nickname Code“ einfügen, je Doppelstunde
@@ -21,6 +21,9 @@
      VORLAGE (Base64) und trägt hubignore ein. Ohne VORLAGE (dieser Baustein selbst) geht der
      Download erst, nachdem eine Excel-Datei geöffnet wurde.
 
+     v1.3 (27.12.2026): WELT.lehrkraft (Dateiname, freiwillig) – Link zu den Hinweisen für die Lehrkraft im Kopf.
+     v1.2 (27.12.2026): WELT.wahlpflicht – aus jeder Gruppe zählt ein Häkchen als Pflicht (Engine v2.10).
+     Ohne wahlpflicht ist alles wie in v1.1.
      v1.1 (15.12.2026): Klassenliste als Schritt 2 – Nickname tippen + Enter, sofort vereinheitlicht
      angezeigt, doppelte Nicknames gemeldet, Zähler, Entfernen per ×, mehrere Zeilen auf einmal einfügbar.
      Erstes Mal: Nicknames eintragen, Excel-Datei herunterladen – schon ist die Klassenliste gespeichert.
@@ -39,6 +42,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,
 header{background:var(--orange);color:#fff;padding:18px 20px}
 header h1{margin:0;font-size:1.5rem}
 header p{margin:4px 0 0;opacity:.95}
+header a{color:#fff;font-weight:700}
 main{max-width:1180px;margin:0 auto;padding:16px}
 .karte{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 16px}
 .karte h2{margin:0 0 8px;font-size:1.2rem;color:var(--blue-dark)}
@@ -109,6 +113,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--grau);font
 <header>
   <h1>Baustein: Lernwelt-Auswertung</h1>
   <p>Nur für die Lehrkraft · Fortschritts-Codes einfügen, Klasse ansehen, Excel-Datei sichern</p>
+  <p id="lehrkraft" hidden></p>
 </header>
 <main>
   <section class="karte">
@@ -191,6 +196,11 @@ var VORLAGE = '';
   var ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ';
   var BITS = WELT.bits, NB = BITS.length;
 
+  if (WELT.lehrkraft) {
+    $('lehrkraft').hidden = false;
+    $('lehrkraft').innerHTML = '<a href="' + WELT.lehrkraft + '">Lernziele, Zeitplan und Hinweise zum Ablauf</a>';
+  }
+
   /* ---------- Code-Prüfung (wie Engine v1.3) ---------- */
   function normNick(s){
     return String(s || '').toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/ß/g, 'SS')
@@ -247,8 +257,14 @@ var VORLAGE = '';
   });
   var PFLICHT = WELT.pflicht ? WELT.pflicht.filter(function(b){ return BITS.indexOf(b) >= 0; })
     : BITS.filter(function(b){ return inGegend[b] && /-(G|FA|FB)$/.test(b); });
-  var NP = PFLICHT.length;
-  function pflichtZahl(v){ var n = 0; PFLICHT.forEach(function(b){ if (hat(v, BITS.indexOf(b))) n++; }); return n; }
+  var WAHL = (WELT.wahlpflicht || []).map(function(g){ return g.filter(function(b){ return BITS.indexOf(b) >= 0; }); }).filter(function(g){ return g.length; });
+  var FEST = PFLICHT.filter(function(b){ return !WAHL.some(function(g){ return g.indexOf(b) >= 0; }); });
+  PFLICHT = FEST.concat.apply(FEST, WAHL);
+  var NP = FEST.length + WAHL.length;                                /* je Wahlpflicht-Gruppe zählt ein Häkchen */
+  function pflichtZahl(v){
+    function da(b){ return hat(v, BITS.indexOf(b)); }
+    return FEST.filter(da).length + WAHL.filter(function(g){ return g.some(da); }).length;
+  }
   function etikett(b){
     var n = String((WELT.namen || {})[b] || b);
     return inGegend[b] ? b.split('-').slice(1).join('-') || b : (n.split(' · ')[1] || n);
@@ -395,7 +411,7 @@ var VORLAGE = '';
     if (sort) k.sort(function(x, y){ return (y.letzt === null ? -1 : pflichtZahl(y.letzt)) - (x.letzt === null ? -1 : pflichtZahl(x.letzt)); });
     var li = k[0].jetztDs, fehlen = k.filter(function(c){ return c.liste && c.jetzt === 'fehlt'; });
     var h = '<p class="kurz">' + a.kinder.length + ' Kinder · ' + S.ds.filter(function(d){ return d.zeilen.length; }).length +
-      ' Doppelstunde(n) · Pflicht = ' + NP + ' Stufen';
+      ' Doppelstunde(n) · Pflicht = ' + NP + ' Stufen' + (WAHL.length ? ' (davon ' + WAHL.length + ' × eine Stufe zur Wahl)' : '');
     if (li >= 0) h += ' · in DS ' + (li + 1) + ' ohne Code: ' + (fehlen.length ? fehlen.map(function(c){ return esc(c.name); }).join(', ') : 'niemand');
     h += '</p><label class="klein"><input type="checkbox" id="sortiert"' + (sort ? ' checked' : '') + '> nach Fortschritt sortieren</label>';
     h += '<div class="tabhuelle"><table class="uebersicht"><thead><tr><th class="name" rowspan="2">Nickname</th><th rowspan="2">Pflicht</th>';

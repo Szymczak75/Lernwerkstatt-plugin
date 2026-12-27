@@ -31,7 +31,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    | Sozialform (2.10) | wie im Auftrag; sonst `{ wahl:false, grundform:'pa' }`, Karten dürfen abweichen; kein Gruppen-Check |
    | Zeit (3.8) | wie im Auftrag (Doppelstunde = 90 Minuten); sonst 45 Minuten |
    | Alltagskontext | einen passenden aus `alltagskontexte.md` nehmen, im Tag `alltag` nennen |
-   | Material | nur Heft, Stift, Geodreieck; anderes als Vorschlag in `SEITE.lehrkraft.material` |
+   | Material | nur Heft und Stift, in Mathematik auch Geodreieck; anderes als Vorschlag in `SEITE.lehrkraft.material` |
    | Challenge (2.18) | `challenge: false`, in der Antwort anbieten |
    | Brüche, Terme (4.7) | Brüche getrennt, Terme mit Formeltool |
    | Sprache | nur Deutsch |
@@ -44,15 +44,15 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    `references/allgemein/anweisung_lernseiten.txt` **nur den Lesepfad** (unten) – nicht die ganze Datei.
    Abschnitte findest du über ihre Überschrift (`## 2.15 …`).
 3. Je nach Aufgabe zusätzlich:
-   - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
+   - Lernseite (`_ls`) → immer aus dem Baukasten (TEIL 2.15): `python3 -B references/allgemein/ls_ueberfuehren.py --neu thema_ls.html`
      und nur Kopfdaten und den Datenblock `SEITE` schreiben; Challenge am Anfang nur auf Wunsch, siehe Übung
-   - Übung (`_ue`) → immer aus dem Baukasten (TEIL 2.16): `python3 references/allgemein/ue_ueberfuehren.py --neu thema_ue.html`
+   - Übung (`_ue`) → immer aus dem Baukasten (TEIL 2.16): `python3 -B references/allgemein/ue_ueberfuehren.py --neu thema_ue.html`
      und nur Kopfdaten und den Datenblock `UEBUNG` schreiben; **vor jeder neuen Lernseite und Übung fragen** (außer beim Sofort-Bauen, siehe oben), ob am
      Anfang eine freiwillige 60-Sekunden-Challenge zum Stoff der Stunde davor stehen soll, und eine passende vorschlagen
      (TEIL 2.18); ohne Ja `challenge: false`
    - Stundenvorbereitung → `references/unterrichtsvorbereitung/anweisung_C_unterrichtsvorbereitung.md`
    - GeoGebra-Seiten → `references/geogebra/LIESMICH.md` und `geogebra_befehle_geprueft.md`; Lernseite und Übung immer aus
-     der Vorlage: `python3 references/geogebra/gg_ueberfuehren.py --neu thema_ls.html` (bzw. `thema_ue.html`), nur Kopfdaten
+     der Vorlage: `python3 -B references/geogebra/gg_ueberfuehren.py --neu thema_ls.html` (bzw. `thema_ue.html`), nur Kopfdaten
      und Datenblock schreiben, danach `--pruefen` und wie immer `lw_einstellungen.py`. Gearbeitet wird in GeoGebra selbst,
      die Seite ersetzt es nicht. Tests und Rückblicke zu GeoGebra weiter mit `bauer.py`
    - Zeichnen und Konstruieren (Geodreieck, Zirkel, Zeichenfeld) →
@@ -62,7 +62,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
      `references/story_lernwelt/baustein_lernwelt.html`, Auswertung mit `references/story_lernwelt/lernwelt_auswertung.py`
    - Längere Schülertexte mit KI-Korrektur → TEIL 4.8, Baustein `references/allgemein/baustein_langtext.html`
      (in selbst gebauten Seiten unverändert in den `<head>`, Feld mit `LT.feld(…)`); eine ganze Seite nur mit
-     Schreibaufgaben → Schreibwerkstatt (TEIL 2.17): `python3 references/allgemein/sw_ueberfuehren.py --neu thema_sw.html`
+     Schreibaufgaben → Schreibwerkstatt (TEIL 2.17): `python3 -B references/allgemein/sw_ueberfuehren.py --neu thema_sw.html`
      und nur den Datenblock `WERKSTATT` schreiben
    - Zweisprachig (Deutsch/Englisch) → nur, wenn ausdrücklich gewünscht bzw. in den Einstellungen „ja“
      (TEIL 0 Nr. 44, TEIL 3.9); nicht von sich aus anbieten. Sonst gilt: keine englischen Texte schreiben
@@ -117,7 +117,8 @@ Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
 4. **Standard nennen (TEIL 0 Nr. 50, 1.3).** Jede Seite sagt, welchen Bildungsstandard bzw. welche
    Kompetenzerwartung sie bedient: Meta-Tag `standards` mit Kürzeln aus
    `references/allgemein/bildungsstandards.md` (z. B. `content="L-SF; Mod, Ope; Fkt"`). Die KMK-Kürzel
-   (Leitidee, prozessbezogene Kompetenz) gelten bundesweit und gehen immer; Inhaltsfelder und nummerierte
+   (Mathematik: Leitidee, prozessbezogene Kompetenz; Biologie: `S`, `E`, `K`, `B`) gelten bundesweit und gehen immer; `UF` ist die
+   Bezeichnung aus dem NRW-Kernlehrplan, kein KMK-Kürzel; Inhaltsfelder und nummerierte
    Kompetenzerwartungen nur aus dem hinterlegten Lehrplan des eigenen Bundeslands, nie aus dem Gedächtnis.
    In der Zielvorgabe an die Lehrkraft steht hinter jedem Ziel sein Standard in Klammern – auf der Seite selbst nie
    (`KUERZEL`, FEHLER), dort steht er in Klartext in `SEITE.lehrkraft.lehrplan`. `pruefe.py` meldet `STANDARDS`.
@@ -153,7 +154,7 @@ Seiten werden erst richtig gut, wenn sie zum Lehrplan der Lehrkraft passen. Desh
 
 - **Vor der ersten Seite nicht bremsen** – sofort bauen (siehe „Immer zuerst“), mit den KMK-Standards.
 - **Nach jeder Seite ohne hinterlegte Unterlagen** (kein Kernlehrplan, kein Curriculum bzw.
-  Stoffverteilungsplan im Projekt, oder `pruefe.py` meldet `STANDARDS` mit „ohne hinterlegten Kernlehrplan“)
+  Stoffverteilungsplan im Projekt; maßgeblich ist, was im Projekt liegt, auch wenn `pruefe.py` keinen Hinweis `STANDARDS` zeigt)
   steht am Ende der Antwort ein eigener, gut sichtbarer Absatz, z. B.:
 
   > 📚 **Diese Seite kennt deinen Lehrplan noch nicht.** Sie richtet sich nach den bundesweiten
@@ -220,7 +221,7 @@ Einstellungen der Lehrkraft einsetzen; das Skript lässt danach `pruefe.py` mit 
 ```
 LW_START="<Startseite>" LW_IMPRESSUM="<Impressum>" LW_FEEDBACK="<name@domain>" \
 LW_FIGUR="an|aus" LW_FIGUR_TEXT="<Sprechblase>" LW_FIGUR_HTML="<eigene Figur oder leer>" LW_FIGUR_POS="rechts|links" \
-LW_ZWEISPRACHIG="an|aus" python3 references/allgemein/lw_einstellungen.py seite.html
+LW_ZWEISPRACHIG="an|aus" python3 -B references/allgemein/lw_einstellungen.py seite.html
 ```
 
 Ohne `meine_einstellungen.md` alles weglassen – dann gelten die Standards (kein 🏠, kein Impressum,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Baustein: Challenge</title>
 <!-- =============================================================================
-     BAUSTEIN-DATEI: Challenge – „Wie viele schaffst du in einer Minute?“  (v1, 25.12.2026)
+     BAUSTEIN-DATEI: Challenge – „Wie viele schaffst du in einer Minute?“  (v2, 27.12.2026)
      Gepflegt im Wartungs-Projekt. Die beiden Blöcke (CSS und Engine) stecken UNVERÄNDERT in
        baustein_lernseite.html  (Feld SEITE.challenge, Start der ersten Karte)
        baustein_uebung.html     (Feld UEBUNG.challenge, Start des Überblicks; Block art:'challenge')
@@ -14,7 +14,7 @@
      baustein_lernseite.html und baustein_lernwelt.html ersetzen, dann ue_ueberfuehren.py --kern (pruefe.py: KERNGLEICH, CHGLEICH).
      ============================================================================= -->
 <style>
-/* ===== BAUSTEIN-CSS: Challenge (v1.1, 25.12.2026) – unverändert übernehmen ===== */
+/* ===== BAUSTEIN-CSS: Challenge (v1.2, 27.12.2026) – unverändert übernehmen ===== */
 .ue-ch{border:2px solid var(--hd,var(--blue-dark));border-radius:12px;padding:12px 14px;margin:14px 0;background:#fff;}
 .ue-ch > h3{margin:0 0 6px;font-size:1.15rem;color:var(--hd,var(--blue-dark));}
 .ue-ch-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
@@ -26,6 +26,8 @@
 .ue-ch-wahl > button{flex:1 1 7rem;min-width:min-content;min-height:52px;font-size:1.15rem;}
 .ue-ch-wahl > button:disabled{opacity:.55;}
 .ue-ch-zeile > input{font-size:1.2rem;min-height:48px;width:9rem;max-width:100%;padding:6px 10px;border:2px solid var(--hd,var(--blue-dark));border-radius:10px;background:#fff;color:inherit;}
+.ue-ch-zeile > input[readonly]{background:#e6e9ee;border-style:dashed;}
+.ue-ch-zeile > button:disabled{opacity:.55;}
 .ue-ch-fb{min-height:1.6em;font-weight:700;}
 .ue-ch-fb.r{color:var(--green);}
 .ue-ch-fb.f{color:var(--red);}
@@ -37,12 +39,15 @@
 <body>
 <script>
 /* =============================================================================
-   BAUSTEIN: Challenge-Engine (v1, 25.12.2026) – unverändert übernehmen
+   BAUSTEIN: Challenge-Engine (v2, 27.12.2026) – unverändert übernehmen
+   v2: Während der Sperre nach einer falschen Antwort ist das Feld sichtbar gesperrt (grau, „Kurz warten“), danach steht es immer leer da –
+       vorher gingen dort getippte Ziffern verloren, ohne dass man es sah. Neu: hinweis (Rückmeldung zum typischen Fehler).
    Schnelle Runde gegen die eigene Bestleistung: Start und Abbrechen per Tap, Aufgaben nacheinander, kein Zwang, keine Note.
    Challenge { id, titel, html, sek:60, ziel:5, gen:function(z){ return { … }; } }; gen liefert
      { frage, soll }                          Eingabe (Zahl; auch Komma, Bruch a/b, Minus; oder Text)
      { frage, optionen:['spitz', …], soll }   Antippen (schnell zuordnen); soll steht unter optionen
      antwort:'…'                              Anzeige der richtigen Lösung, falls soll nicht reicht
+     hinweis:function(eingabe){ … }           ein kurzer Satz zum typischen Fehler oder '' (dann 3 statt 1,5 Sekunden Lesezeit)
    Nach einer falschen Antwort ist die nächste Eingabe 1,5 Sekunden gesperrt – die Lösung ist zu lesen, Raten lohnt sich nicht.
    Werkzeug z: zahl(a,b) · wahl(liste) · mische(liste) · k(2.5) → „2,5“ · t('deutsch', 'english', 'Sie-Form') · en · sie
    CH.bau(c, o): o = { st (Zustand: letzt, best, lauf), T(du, sie, en), en, sie, k(zahl), tex(el), sichern(), knopf(html, neben), beiEnde(st) }
@@ -98,7 +103,7 @@ window.CH = (function(){
       if (zahlSoll(s)) { var z = lies(ein), w = Array.isArray(s) ? s[0] / s[1] : s; return z !== null && Math.abs(z - w) <= 1e-9 * Math.max(1, Math.abs(w)); }
       var a = String(ein).trim().toLowerCase(); return [].concat(s).some(function(t){ return String(t).trim().toLowerCase() === a; });
     }
-    function sperre(an){ inp.readOnly = an; ok.disabled = an; Array.prototype.forEach.call(wahl.children, function(k){ k.disabled = an; }); }
+    function sperre(an){ inp.readOnly = an; inp.value = ''; inp.placeholder = an ? T('Kurz warten', null, 'Please wait') : ''; ok.disabled = an; Array.prototype.forEach.call(wahl.children, function(k){ k.disabled = an; }); }
     function neueAufgabe(){
       /* nie zweimal dieselbe Aufgabe hintereinander (sofern gen mehr als eine kennt) */
       var alt = x && x.frage, v = 0;
@@ -151,8 +156,11 @@ window.CH = (function(){
       lauf.n++; if (r) lauf.r++;
       inp.value = ''; o.sichern();
       if (r) { fb.className = 'ue-ch-fb r'; fb.innerHTML = '&#10004; ' + T('Richtig!', null, 'Correct!'); weiter(); return; }
-      fb.className = 'ue-ch-fb f'; fb.innerHTML = '&#10007; ' + T('Richtig wäre: ', null, 'Correct: ') + (x.antwort || sollText(x.soll)); o.tex(fb);
-      sperre(true); sperr = setTimeout(function(){ sperr = null; sperre(false); if (lauf) weiter(); }, 1500);
+      fb.className = 'ue-ch-fb f'; fb.innerHTML = '&#10007; ' + T('Richtig wäre: ', null, 'Correct: ') + (x.antwort || sollText(x.soll));
+      var hw = ''; if (typeof x.hinweis === 'function') try { hw = x.hinweis(ein) || ''; } catch (er) {}
+      if (hw) fb.innerHTML += '<br>' + hw;
+      o.tex(fb);
+      sperre(true); sperr = setTimeout(function(){ sperr = null; sperre(false); if (lauf) weiter(); }, hw ? 3000 : 1500);
     }
     function weiter(){ neueAufgabe(); if (!zeile.hidden) try { inp.focus(); } catch (er) {} }
     start.addEventListener('click', function(){ lauf = st.lauf = { t0:Date.now(), s:neuSeed(), n:0, r:0 }; o.sichern(); fb.textContent = ''; los(); if (!zeile.hidden) try { inp.focus(); } catch (er) {} });
@@ -163,7 +171,7 @@ window.CH = (function(){
     else { if (st.lauf) { lauf = st.lauf; setTimeout(function(){ if (lauf && !uhrT) ende(false); }, 0); } zeig(); }
     return e;
   }
-  return { bau:bau, lies:lies, werkzeug:werkzeug, zufall:zufall, neuSeed:neuSeed, version:'v1' };
+  return { bau:bau, lies:lies, werkzeug:werkzeug, zufall:zufall, neuSeed:neuSeed, version:'v2' };
 })();
 /* ============ ENDE BAUSTEIN Challenge-Engine ============ */
 </script>

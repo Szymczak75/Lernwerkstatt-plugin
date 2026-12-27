@@ -71,6 +71,8 @@ Zielvorgabe eine Karte? Gibt es auf der Lernseite 🪜 Umweg, ⏩ Abkürzung und
 Sind EA- und PA-Ersatz eigene Aufträge? Trägt jede Karte ihre Ziele (`ziel:[n]`), damit die Selbsteinschätzung in der
 Sicherung zur richtigen Karte schickt (2.12)? Sind die Hinweise für die Lehrkraft gefüllt (`SEITE.lehrkraft`, 3.8,
 `LEHRKRAFT`)? Passt die Anrede zum Auftrag (allein „du“, zu zweit „ihr“) und wechselt sie nicht innerhalb einer Aufgabe?
+(Feste Engine-Texte bleiben in der Du-Form, 3.7.) Trägt die Einstiegsfrage bis zur Sicherung (2.12)? Verrät ein Merkkasten eine Aufgabe derselben Karte (dann `nach`)?
+Lässt ein `demo`-Modell beobachten, statt das Ergebnis zu behaupten (7.9)? Hat jeder genannte Kompetenzbereich eine Quelle (1.3)?
 Brauchen Vortrag oder spätere Karten eine Aufgabe, die bei Zeitnot entfallen darf? Steht kein Standard-Kürzel wie „(L-RF; Kom)“ im Schülertext (1.3, `KUERZEL`)? Gibt es, wo es passt, den
 Auftrag „Vergleicht eure Wege“ (2.12)?
 
@@ -121,6 +123,7 @@ Abläufe in Bio, Bruch als Streifen, Prozent im Hunderterfeld – möglichst bed
 `beschreibung`), bei beschrifteten Plänen die Beschriftungen als Liste (`textfassung`, Anweisung 7.11, `ALTTEXT`)?
 Geometrie: Hat **jede** Aufgabe eine beschriftete Skizze oder „Skizziere“ mit Musterskizze im Lösungsweg? Sind Modelle
 vollständig (rechter Winkel, Raster bei „in Kästchen“, kein „≈“ bei exakten Werten, Anweisung 7.9)?
+Ist **jeder rechte Winkel als Viertelkreis mit Punkt** gezeichnet, nie als kleines Quadrat (Anweisung 7.9)?
 
 **8. Layout & Abschluss**
 Kartenwechsel: unten auf einer Karte scrollen, dann Reiter bzw. „Weiter: …“ – beginnt die neue Karte oben
@@ -826,3 +829,17 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Merkkasten vor die erste Aufgabe der Karte und beantwortete die Einstiegsfrage („nach einem halben Tag“) nie; Sortieren, Punkte
   setzen und „Stimmt das?“ meldeten nur „x von y richtig“. Seitdem Seiten-Kern v20 (`text` je Teil, Block `vermutung`),
   Lernseiten-Engine v5 (`lehrkraft.kuerzen`) und in `pruefe.py` `ZEITBEDARF`, `MERKVOR`, `VERMUTUNG`, `EINZELTEXT`.
+- **Rechter Winkel als Quadrat gezeichnet** (26.12.2026, Testseite Satz des Pythagoras): Alle Skizzen und das Modell zeigten den
+  rechten Winkel mit dem kleinen Quadrat in der Ecke. In Deutschland ist es der Viertelkreis mit Punkt – immer (Anweisung 7.9).
+- **Befunde aus dem Test Fotosynthese und dem Gutachten Lernwelt Rechnen** (27.12.2026): Sortieraufgaben zeigten schon nach dem ersten
+  falschen Prüfen die Lösung; bei Lücken stand nur der erste Fehler da; „1 von 2 richtig“ bei Zahl mit Einheit half nicht; der Merkkasten
+  nahm eine Aufgabe vorweg; ein Modell behauptete das Ergebnis und wurde später als Beleg zitiert; die Leitfrage war nach einer Karte
+  erledigt. In der Lernwelt kam bei schriftlichen Aufgaben immer derselbe Hinweis, und das Rennen verschluckte Eingaben während der Sperre.
+  Seitdem Seiten-Kern v22, Challenge v2, Lernwelt-Engine v2.11 und die Regeln in 1.3, 2.12, 3.7, 5.5, 5.7 und 7.9.
+- **Biologie: naheliegende Fehlvorstellungen gehören in den Pflichtteil** (27.12.2026): Die typischen Fehlvorstellungen des Themas werden in einer
+  Pflichtaufgabe bearbeitet, nicht nur in den Hinweisen für die Lehrkraft genannt. Beispiel Fotosynthese: „Pflanzen atmen nur nachts“
+  oder „Pflanzen atmen gar nicht“ als „Stimmt das?“ mit eigener Rückmeldung.
+- **Biologie: Versuche mit allen Schritten** (27.12.2026): Kein Schritt fehlt, der über das Ergebnis entscheidet. Stärkenachweis am Blatt:
+  Pflanze vorher ins Dunkle stellen, Teil des Blatts abdecken, belichten, Blatt in kochendem Wasser abtöten, **in heißem Alkohol (Brennspiritus)
+  im Wasserbad entfärben, nie über offener Flamme**, abspülen, dann erst Iod-Kaliumiodid-Lösung. Ohne Entfärben ist die blauschwarze Farbe
+  kaum zu sehen. Dasselbe gilt für andere Nachweise: Vorbehandlung, Kontrolle und Sicherheit nennen.

@@ -2,7 +2,7 @@
 
 **Gilt für alle Projekte.** Jede Seite nennt, welchen Standard sie bedient – im Meta-Tag `standards`
 (`anweisung_lernseiten.txt`, TEIL 0 Nr. 50, TEIL 1.3, TEIL 3.4). Die Kürzel unten sind eine **hausinterne
-Kurzschrift**: Die KMK vergibt selbst keine Kürzel, der NRW-Kernlehrplan nur Nummern. Ändert sich diese
+Kurzschrift**: Die KMK vergibt in Mathematik keine Kürzel, der NRW-Kernlehrplan nur Nummern (Biologie siehe unten). Ändert sich diese
 Liste, werden die Tabellen `STANDARDS_…` in `pruefe.py` mitgezogen.
 
 Stand: 18.12.2026. Quellen:
@@ -34,7 +34,7 @@ Drei Teile, mit `;` getrennt, innerhalb eines Teils mit `,`:
 3. **Inhaltsfeld (NRW)** – optional mit Nummer der Kompetenzerwartung (`Fkt-4`), wenn der Kernlehrplan
    vorliegt.
 
-Biologie: Kompetenzbereiche statt Leitideen, z. B. `content="E, K; UF2"`.
+Biologie: Kompetenzbereiche statt Leitideen, z. B. `content="E, K; UF2"` (NRW) oder `content="S, E"` (nur KMK).
 
 **Ohne Kernlehrplan genügt der KMK-Teil** (Leitidee und prozessbezogene Kompetenz, z. B. `content="L-GM; Arg"`). Ein
 Inhaltsfeld wird dann weggelassen, nicht geraten. In NRW darf der Bereich ohne Nummer stehen (`Geo`), die Nummer
@@ -133,12 +133,17 @@ Nummern der Kompetenzerwartungen nur aus dem vorliegenden Kernlehrplan, mit Kurs
 
 | Kürzel | NRW-Kompetenzbereich | KMK-Kompetenzbereich |
 |---|---|---|
-| `UF` | Umgang mit Fachwissen | Fachwissen |
+| `UF` | Umgang mit Fachwissen | Sachkompetenz (früher Fachwissen) |
 | `E` | Erkenntnisgewinnung | Erkenntnisgewinnung |
 | `K` | Kommunikation | Kommunikation |
 | `B` | Bewertung | Bewertung |
 
 Mit Nummer der Teilkompetenz aus dem Kernlehrplan (`UF2`, `E4`, `K1`, `B3`), sonst nur der Bereich.
+**`UF` ist kein KMK-Kürzel**, sondern die Bezeichnung aus dem NRW-Kernlehrplan. Die KMK nennt den Bereich in den weiterentwickelten
+Bildungsstandards Biologie (MSA, Beschluss vom 16.12.2004 i. d. F. vom 13.06.2024) **Sachkompetenz (S)**, dazu Erkenntnisgewinnungs- (E),
+Kommunikations- (K) und Bewertungskompetenz (B): https://www.iqb.hu-berlin.de/bista/subject/2024_06_13WeBiS_.pdf
+Außerhalb von NRW steht deshalb `S` statt `UF` im Tag. Im Klartext immer mit Quelle: „Umgang mit Fachwissen (Kernlehrplan NRW 2019)“ oder
+„Sachkompetenz (KMK 2024)“.
 Inhaltsfelder als `IF1`, `IF2` … nach der Nummerierung im Kernlehrplan.
 
 ---

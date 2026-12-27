@@ -6,6 +6,7 @@ Standard-Ausgabe: auswertung_<basislager ohne _lw>.xlsx neben der Eingabe.
 Ist die Eingabe das Basislager, entsteht daneben auch die Auswertungsseite <thema>_auswertung.html
 (aus baustein_lernwelt_auswertung.html, mit WELT und der leeren Excel-Datei als Vorlage).
 Pflicht-Stufen: WELT.pflicht, sonst alle Stufen der Gegenden mit Endung -G, -FA, -FB.
+WELT.wahlpflicht (freiwillig, Engine v2.10): aus jeder Gruppe [['AN-FA', 'AN-FB'], …] zählt genau ein Häkchen als Pflicht.
 
 Blätter: Anleitung · Eingabe (je Doppelstunde eine Spalte, Zeilen „Nickname Code“ ungeordnet
 hineinkopieren) · Auswertung (Klassenliste, Pflicht x/N je DS mit Farbskala, letzter Stand im
@@ -78,6 +79,10 @@ if WELT.get('pflicht'):
     PFLICHT = [b for b in WELT['pflicht'] if b in BITS]
 else:
     PFLICHT = [b for (_, _, _, st) in GEGENDEN for b in st if re.search(r'-(G|FA|FB)$', b)]
+WAHL = [g for g in ([b for b in gr if b in BITS] for gr in WELT.get('wahlpflicht') or []) if g]
+FEST = [b for b in PFLICHT if not any(b in g for g in WAHL)]     # ohne Wahlpflicht: gleich PFLICHT
+PFLICHT = FEST + [b for g in WAHL for b in g]
+NP = len(FEST) + len(WAHL)
 UEBRIG = [b for b in BITS if not any(b in st for (_, _, _, st) in GEGENDEN)]
 ALTER = bool(WELT.get('alterCode'))
 WELT_START, WELT_ENDE = '/* ===== WELT-START (von lernwelt_auswertung.py gesetzt) ===== */', '/* ===== WELT-ENDE ===== */'
@@ -128,12 +133,14 @@ zeilen = [
     ('2. Am Ende jeder Doppelstunde schicken die Kinder ihre Abgabezeile „Nickname Code“ aus dem Basislager.', norm),
     ('3. Blatt „Eingabe“: in Zeile 3 das Datum, darunter alle Zeilen dieser Doppelstunde ungeordnet in die Spalte der Doppelstunde kopieren (eine Zeile je Zelle, Spalte „DS 1“ … „DS %d“, je bis zu %d Zeilen).' % (DS, ZEILEN), norm),
     ('Bequemer: die Auswertungsseite %s im Browser öffnen, diese Datei dort laden, Zeilen einfügen und die Datei wieder herunterladen. Sie zeigt die Klasse auch als Übersicht und Verlauf.' % SEITE_NAME, norm),
-    ('4. Blatt „Auswertung“ zeigt je Doppelstunde den Pflicht-Fortschritt (x/%d) mit Farbskala und rechts den letzten Stand im Detail.' % len(PFLICHT), norm),
+    ('4. Blatt „Auswertung“ zeigt je Doppelstunde den Pflicht-Fortschritt (x/%d) mit Farbskala und rechts den letzten Stand im Detail.' % NP, norm),
     ('', norm),
     ('Beispiel für eine Abgabezeile:   Mia7 %s-AAAAB-…   (Nickname, Leerzeichen, Code)' % KURZ, blau),
     ('', norm),
     ('Zeichen in der Auswertung', fett),
-    ('Zahl (0–%d): erledigte Pflicht-Stufen = Grundlage + beide Fortgeschritten-Zweige in jeder Gegend.' % len(PFLICHT), norm),
+    ('Zahl (0–%d): erledigte Pflicht-Stufen%s' % (NP, '. Wahlpflicht: Aus jeder dieser Gruppen zählt eine Stufe: %s.' % ' · '.join(
+        ' oder '.join(NAMEN.get(b, b).replace(' · ', ' ') for b in g) for g in WAHL) if WAHL
+        else ' = Grundlage + beide Fortgeschritten-Zweige in jeder Gegend.'), norm),
     ('⚠ Code: Es gibt eine Zeile mit diesem Nickname, aber der Code passt nicht (vertippt oder fremder Code).', norm),
     ('⚠ fehlt: In dieser Doppelstunde wurden Zeilen eingetragen, aber keine für dieses Kind.', norm),
     ('leer: Für diese Doppelstunde ist noch nichts eingetragen.', norm),
@@ -237,7 +244,7 @@ for d in range(DS):
 
 # ---------------- Auswertung ----------------
 au = wb.create_sheet('Auswertung', 1)
-au['A1'] = 'Auswertung Lernwelt (%s) – Pflicht = %d Stufen' % (KURZ, len(PFLICHT))
+au['A1'] = 'Auswertung Lernwelt (%s) – Pflicht = %d Stufen' % (KURZ, NP)
 au['A1'].font = Font(name=F, bold=True, size=14)
 au['A2'] = 'Gelb: Nicknames der Klasse eintragen. Alles andere rechnet von selbst.'
 au['A2'].font = klein
@@ -260,7 +267,7 @@ for (t, c) in [('Nickname', 1), ('normiert', 2), ('letzter Wert', cLW), ('Pflich
     z = au.cell(row=5, column=c, value=t)
     z.font, z.fill, z.alignment = weiss, KOPF, MITTE
 au.merge_cells(start_row=4, start_column=cDS, end_row=4, end_column=cDS + DS - 1)
-z = au.cell(row=4, column=cDS, value='Pflicht-Fortschritt je Doppelstunde (x/%d)' % len(PFLICHT))
+z = au.cell(row=4, column=cDS, value='Pflicht-Fortschritt je Doppelstunde (x/%d)' % NP)
 z.font, z.fill, z.alignment = weiss, KOPF, MITTE
 au.merge_cells(start_row=4, start_column=cLW, end_row=4, end_column=cSt)
 z = au.cell(row=4, column=cLW, value='Letzter Stand')
@@ -293,9 +300,14 @@ au.row_dimensions[5].height = 30
 for c in range(1, cEnde + 1):
     au.cell(row=4, column=c).alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
 
-pflichtIdx = [BITS.index(b) for b in PFLICHT]
 def bitsumme(wert, idx):
     return 'SUMPRODUCT(INT(%s/2^{%s})-2*INT(%s/2^{%s}))' % (wert, ','.join(str(i) for i in idx), wert, ','.join(str(i + 1) for i in idx))
+
+def pflichtsumme(wert):
+    """Zahl der Pflicht-Häkchen: feste Stufen, dazu je Wahlpflicht-Gruppe höchstens eins."""
+    teile = [bitsumme(wert, [BITS.index(b) for b in FEST])] if FEST else []
+    teile += ['MIN(1,%s)' % bitsumme(wert, [BITS.index(b) for b in g]) for g in WAHL]
+    return '+'.join(teile)
 
 for k in range(KLASSE):
     r = ER + k
@@ -312,7 +324,7 @@ for k in range(KLASSE):
         wert = '_xlfn.MAXIFS(%s,%s,$B%d,%s,"OK")' % (Wr, Nr, r, Sr)
         z = au.cell(row=r, column=cDS + d,
                     value='=IF(OR($B%d="",COUNTA(%s)=0),"",IF(COUNTIFS(%s,$B%d,%s,"OK")>0,%s,IF(COUNTIF(%s,$B%d)>0,"⚠ Code","⚠ fehlt")))'
-                          % (r, Er, Nr, r, Sr, bitsumme(wert, pflichtIdx), Nr, r))
+                          % (r, Er, Nr, r, Sr, pflichtsumme(wert), Nr, r))
         z.font, z.alignment, z.border = norm, MITTE, RAHMEN
     # letzter gültiger Wert: aus der rechtesten DS mit gültigem Code
     teile = []
@@ -328,7 +340,7 @@ for k in range(KLASSE):
     z = au.cell(row=r, column=cLW, value='=IF($B%d="","",%s)' % (r, f))
     z.font, z.alignment = klein, MITTE
     L = '$%s%d' % (CL(cLW), r)
-    z = au.cell(row=r, column=cPf, value='=IF(%s="","",%s)' % (L, bitsumme(L, pflichtIdx)))
+    z = au.cell(row=r, column=cPf, value='=IF(%s="","",%s)' % (L, pflichtsumme(L)))
     z.font, z.alignment, z.border = fett, MITTE, RAHMEN
     z = au.cell(row=r, column=cSt, value='=IF(%s="","",%s&"/%d")' % (L, bitsumme(L, range(len(BITS))), len(BITS)))
     z.font, z.alignment, z.border = norm, MITTE, RAHMEN
@@ -341,8 +353,8 @@ for rng in ['%s%d:%s%d' % (CL(cDS), ER, CL(cDS + DS - 1), LZ), '%s%d:%s%d' % (CL
     au.conditional_formatting.add(rng, FormulaRule(formula=['LEFT(%s,1)="⚠"' % rng.split(':')[0]],
                                                    fill=PatternFill('solid', fgColor='FDBA74'), font=Font(name=F, bold=True, color='9A3412')))
     au.conditional_formatting.add(rng, ColorScaleRule(start_type='num', start_value=0, start_color='FCA5A5',
-                                                      mid_type='num', mid_value=len(PFLICHT) / 2, mid_color='FDE68A',
-                                                      end_type='num', end_value=len(PFLICHT), end_color='86EFAC'))
+                                                      mid_type='num', mid_value=NP / 2, mid_color='FDE68A',
+                                                      end_type='num', end_value=NP, end_color='86EFAC'))
 # Pflicht-Spalten in der Detailansicht leicht hinterlegt
 for j, b in enumerate(reihenfolge):
     if b in PFLICHT:
@@ -352,7 +364,7 @@ for j, b in enumerate(reihenfolge):
 au.cell(row=ER + KLASSE + 1, column=1, value='Zeilen mit gültigem Code, deren Nickname nicht in der Liste steht:').font = klein
 au.cell(row=ER + KLASSE + 1, column=cDS,
         value='=COUNTIF(Rechnung!$A$%d:$%s$%d,"nicht in Liste")' % (START + 1, CL(DS * SP), ende)).font = fett
-au.cell(row=ER + KLASSE + 2, column=1, value='Legende: Zahl = erledigte Pflicht-Stufen · ⚠ Code = Code passt nicht zum Nickname · ⚠ fehlt = keine Zeile · orange Spalten rechts = Pflicht').font = klein
+au.cell(row=ER + KLASSE + 2, column=1, value='Legende: Zahl = erledigte Pflicht-Stufen · ⚠ Code = Code passt nicht zum Nickname · ⚠ fehlt = keine Zeile · orange Spalten rechts = Pflicht%s' % (' (Wahlpflicht: aus jeder Gruppe zählt eine)' if WAHL else '')).font = klein
 au.freeze_panes = au.cell(row=ER, column=3)
 au.column_dimensions['B'].hidden = True
 au.column_dimensions[CL(cLW)].hidden = True
@@ -360,7 +372,7 @@ for ws in wb.worksheets:
     ws.sheet_view.showGridLines = ws.title != 'Anleitung'
 
 wb.save(AUS)
-print('ok', AUS, '| Stufen', len(BITS), '| Pflicht', len(PFLICHT), PFLICHT)
+print('ok', AUS, '| Stufen', len(BITS), '| Pflicht', NP, FEST + [' oder '.join(g) for g in WAHL])
 
 # ---------------- Auswertungsseite (nur wenn die Eingabe ein Basislager ist) ----------------
 if QUELLE.endswith('.html'):

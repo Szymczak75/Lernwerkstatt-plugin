@@ -23,6 +23,8 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
+Stand: 27.12.2026 (2): SPRUNG – Link auf eine Karte oder Aufgabe einer anderen Seite (seite.html#k2, TEIL 3.3): Kennung gibt es dort
+       nicht → FEHLER; Zielseite noch ohne Sprungziele → Hinweis. Seiten-Kern v21, UE v3, sfs v8.
 Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block demo ohne beschreibung, bild ohne alt
        (und ohne aria-label im SVG), beschriftete Abbildung (ab 5 Beschriftungen) ohne textfassung; <img> ohne alt;
        Story-Rätsel 'zeigen'/'suchbild' ohne alt; SVG mit role="img" ohne aria-label. TYPFEHLER auch für Heft-Schritte
@@ -31,14 +33,23 @@ Stand: 25.12.2026 (3): Nachtest – Hinweise EINZELTEXT (Sortieren, Paare, Stimm
        5.7), ZEITBEDARF (Pflichtaufgaben brauchen geschätzt mehr Zeit als der Plan hat, 2.12), MERKVOR (Merkkasten vor der ersten
        Erkundung der Karte, 2.12), VERMUTUNG (notierte Vermutung wird nicht aufgelöst, 2.12); LEHRKRAFT auch ohne kuerzen.
        LS v5, Seiten-Kern v20.
+Stand: 27.12.2026 (5): LWELT_VERSION v2.12 (Extra-Aufgaben, extra:true).
+Stand: 27.12.2026 (4): LWELT_VERSION v2.11, CH_VERSION v2, SKERN_VERSION v22, LWA_MARKE v1.3. LS/UE: nach an merk, info und kontext muss eine
+       Aufgabe nennen (2.12); MERKVOR übergeht Merkkästen mit nach; STANDARDS erinnert in der Kollegen-Fassung auch in Biologie.
 Stand: 25.12.2026 (2): KUERZEL – Kürzel der Standards im Schülertext (TEIL 1.3) = FEHLER; Hinweise MCTEXT (falsche Option ohne
        eigene Rückmeldung, 5.7), WERTGLEICH (gleiche Lösung in Folge, 4.6), POSITION („die dritte Aussage“ bei gemischten
        Aufgaben, 5.3), LEHRKRAFT (SEITE.lehrkraft fehlt, 3.8); krumme Fehlerwerte ohne tol; STANDARDS meldet in der
        Kollegen-Fassung auch ein Tag ohne Inhaltsfeld; SPRACHMIX übergeht den Text der Figur. LS v4, Seiten-Kern v19.
 Stand: 25.12.2026: CHALLENGE, CHGLEICH – Challenge zum Einstieg (TEIL 2.18): fehlt sie auf Lernseite, Übung oder Lernwelt → Hinweis;
        Generator, Lösung unter den Optionen, Häkchen CH und Runden je Gegend → FEHLER. LS v3, UE v2, LWELT v2.6.
+Stand: 27.12.2026: KERN_ANZAHL – Klasse 9 hat jetzt eine Liste (K9-1 bis K9-13).
 Stand: 24.12.2026: ALLTAG – Vorschläge auch aus kontexte_bne_mathe_bio_5-q2.md (Zeile zu Fach, Klasse und Thema:
        Lebenswelt und BNE); fehlt die Datei, bleibt es bei alltagskontexte.md.
+Stand: 27.12.2026 (3): LWELT_VERSION v2.10 – LW für lgs (TEIL 2.14): ohne Formeltool, start nicht linear oder mit anderen Variablen,
+       soll passt nicht zu start (nachgerechnet); unbekannte Id in WELT.wahlpflicht, Id in zwei Gruppen, CH in einer Gruppe.
+       LWA_MARKE v1.2.
+Stand: 27.12.2026: LWELT_VERSION v2.9 – LW für saeulen, boxplot, LW.saeulenHTML und LW.boxplotHTML (TEIL 2.14): fehlendes alt, soll
+       außerhalb der Achse oder nicht auf dem Raster, ungeordnete Boxplot-Werte, soll passt nicht zu daten (Quartile nach 2.13).
 Stand: 23.12.2026: LWELT_VERSION v2.5 – LW für Graphen der Lernwelt (TEIL 2.14): data-graph ohne Eintrag in graphen, unbekannter
        modus, Graph, punkte, skizze oder LW.graphHTML ohne Textbeschreibung alt. Lernwelt der Oberstufe: ANREDE (data-anrede,
        Du-Formen nur in den Daten, nicht in der Engine) und KENNZ (tags an den Aufgaben).
@@ -209,6 +220,7 @@ import json
 import colorsys
 import html
 import urllib.parse
+from fractions import Fraction
 from html.parser import HTMLParser
 
 # ---------------------------------------------------------------- Farbschema
@@ -240,7 +252,7 @@ ERLAUBTE_HOSTS = ('cdn.jsdelivr.net/npm/mathjax',)   # Google Fonts seit 16.10.2
 # Niveau-Knöpfe aller bekannten Bauarten (Vorlagen und Bestand), TEIL 2.3
 NV_KNOPF = r'nvbtn|stufenbtn|stufbtn|niveau-btn|stufe-btn|lvbtn|lvl-btn'
 SFS_TYP = 'Schritt für Schritt'
-SFS_VERSION = 'v7'   # v7 (18.12.2026): „Häufiger Fehler“ je Heft-Schritt; v6: .fehler je Wiederholungsaufgabe, Raster einmal oben
+SFS_VERSION = 'v8'   # v8 (27.12.2026): Sprungziele; v7 (18.12.2026): „Häufiger Fehler“ je Heft-Schritt; v6: .fehler je Wiederholungsaufgabe, Raster einmal oben
 SFS_MARKE = 'BAUSTEIN: Schritt-für-Schritt-Engine'
 
 # Rückblick-KA-Engine (baustein_rueckblick_klassenarbeit.html, TEIL 2.8)
@@ -279,7 +291,7 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2.6'          # v2.6 (25.12.2026): Challenge-Ort; v2.5 (23.12.2026): lw-graph, Typen punkte und skizze, graphHTML, tags, Anrede „Sie“; v2.4 (22.12.2026): Typen term und umformen, rueckblick; v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
+LWELT_VERSION = 'v2.12'         # v2.12 (27.12.2026): Extra-Aufgaben (extra:true); v2.11 (27.12.2026): gezielte Rückmeldung bei rechnen und Termen, mc mit h je Option, Lösungsweg zählt erst mit neuen Zahlen, atelierPause, luecke, stellenwert, lehrkraft; v2.10 (27.12.2026): Lineare Gleichungssysteme (Typ lgs, lw-graph geraden, punkte mit zwei Graphen, WELT.wahlpflicht); v2.9 (27.12.2026): Daten (Typen saeulen und boxplot, LW.saeulenHTML, LW.boxplotHTML); v2.8 (26.12.2026): Parabeln (lw-graph parabel und ergaenzung, Typ parabel, Formen scheitel und nullstellen, lw-schritte); v2.7 (25.12.2026): Figur mit Gimmicks (FIGUREN); v2.6 (25.12.2026): Challenge-Ort; v2.5 (23.12.2026): lw-graph, Typen punkte und skizze, graphHTML, tags, Anrede „Sie“; v2.4 (22.12.2026): Typen term und umformen, rueckblick; v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
 # v2.3: Szenarien und feste Akzentfarben – gleich wie SZENARIEN und FARBEN in baustein_lernwelt.html
 LWELT_SZENARIEN = ('expedition', 'inselstamm', 'burg', 'sonnensystem', 'urwaldvoegel')
 LWELT_FARBEN = ('orange', 'tuerkis', 'bordeaux', 'nachtblau', 'oliv', 'violett')
@@ -293,7 +305,7 @@ LWELT_ORT_FELDER = ('icon', 'name', 'artikel')
 
 
 # v2.5: bewegliche Graphen (GEGEND.graphen, data-graph)
-LWELT_GRAPH_MODI = ('steigung', 'sekante', 'h', 'tangente', 'rueckwaerts')
+LWELT_GRAPH_MODI = ('steigung', 'sekante', 'h', 'tangente', 'rueckwaerts', 'parabel', 'ergaenzung', 'geraden')
 
 
 def _lw_maske(t, texte=True):
@@ -356,6 +368,200 @@ def lwelt_daten(js):
         d = d[:m.start()] + d[_lw_paar(maske, m.end() - 1):]
 
 
+def _lw_zahlen(t, maske, i):
+    """Zahlenliste […] ab Stelle i; None, wenn dort keine reine Liste aus Zahlen steht."""
+    if i is None or maske[i] != '[':
+        return None
+    try:
+        return [float(x) for x in t[i + 1:_lw_paar(maske, i) - 1].split(',') if x.strip()]
+    except ValueError:
+        return None
+
+
+def _lw_zahl(t, i, sonst=None):
+    m = re.compile(r'-?\d+(?:\.\d+)?(?=\s*[,}\n])').match(t, i) if i is not None else None
+    return float(m.group(0)) if m else sonst
+
+
+def lwelt_kennwerte(daten):
+    """Minimum, Quartile, Median, Maximum; bei ungerader Anzahl zählt der Median in den Hälften nicht mit (TEIL 2.13)."""
+    s = sorted(daten)
+    n = len(s)
+
+    def mitte(t):
+        k = len(t)
+        return t[k // 2] if k % 2 else (t[k // 2 - 1] + t[k // 2]) / 2
+    if n == 1:
+        return s * 5
+    return [s[0], mitte(s[:n // 2]), mitte(s), mitte(s[n - n // 2:]), s[-1]]
+
+
+def _lw_daten_funde(d, maske, typ, f):
+    """Engine v2.9: Zahlen eines saeulen- bzw. boxplot-Objekts mit den Feldern f prüfen (nur, was als Zahl dasteht)."""
+    funde, soll = [], _lw_zahlen(d, maske, f.get('soll'))
+    raster = _lw_zahl(d, f.get('raster'), 1.0 if typ == 'saeulen' else 0.5)
+    if soll and raster and any(abs(v / raster - round(v / raster)) > 1e-6 for v in soll):
+        funde.append('soll liegt nicht auf dem raster %g' % raster)
+    if typ == 'saeulen':
+        y, wahl = _lw_zahlen(d, maske, f.get('y')), _lw_zahlen(d, maske, f.get('achseWaehlen'))
+        if y is None and 'y' not in f:
+            funde.append('y fehlt (Achse, z. B. y:[0, 30])')
+        if y and y[0] != 0:
+            funde.append('die Achse beginnt nicht bei 0')
+        if soll and y and (min(soll) < 0 or (max(soll) > y[-1] and not wahl)):
+            funde.append('soll liegt außerhalb der Achse y')
+        schritt = _lw_zahl(d, f.get('schritt'))
+        if soll and y and wahl and schritt:
+            n = round(y[-1] / schritt)
+            if not any(n * w / 3 <= max(soll) <= n * w for w in wahl):
+                funde.append('keine Einteilung in achseWaehlen passt zum größten Wert')
+        i = f.get('namen')
+        if soll and i is not None and maske[i] == '[':
+            k = len(re.findall(r'\'(?:[^\'\\]|\\.)*\'|"(?:[^"\\]|\\.)*"', d[i:_lw_paar(maske, i)]))
+            if k and k != len(soll):
+                funde.append('%d namen, aber %d Werte in soll' % (k, len(soll)))
+    else:
+        von, bis, daten = _lw_zahl(d, f.get('von')), _lw_zahl(d, f.get('bis')), _lw_zahlen(d, maske, f.get('daten'))
+        if soll and len(soll) != 5:
+            funde.append('soll braucht fünf Werte')
+        elif soll:
+            if soll != sorted(soll):
+                funde.append('die fünf Werte in soll sind nicht geordnet')
+            if (von is not None and min(soll) < von) or (bis is not None and max(soll) > bis):
+                funde.append('soll liegt außerhalb von von … bis')
+            if daten and any(abs(a - b) > 1e-6 for a, b in zip(soll, lwelt_kennwerte(daten))):
+                funde.append('soll passt nicht zu daten – richtig: %s (Median zählt in den Hälften nicht mit, TEIL 2.13)'
+                             % ', '.join('%g' % v for v in lwelt_kennwerte(daten)))
+    return funde
+
+
+def _lw_werte(d, maske, i):
+    """Liste ab Stelle i mit Texten und Zahlen als Liste von Texten; None, wenn etwas anderes darin steht."""
+    if i is None or maske[i] != '[':
+        return None
+    innen = d[i + 1:_lw_paar(maske, i) - 1]
+    teil = r'\s*(?:\'([^\'\\]*)\'|"([^"\\]*)"|(-?\d+(?:\.\d+)?))\s*'
+    if not re.fullmatch(teil + r'(?:,' + teil + r')*,?\s*', innen):
+        return None
+    return [a or b or c for a, b, c in re.findall(teil, innen)]
+
+
+def _lgs_seite(text, variablen):
+    """Linearer Term → [Koeffizienten …, Zahl] als Brüche. ValueError: nicht lesbar oder nicht linear."""
+    t = re.sub(r'\s', '', text)
+    for a, b in (('−', '-'), ('–', '-'), ('·', '*'), ('×', '*'), (':', '/'), ('÷', '/'), (',', '.')):
+        t = t.replace(a, b)
+    tk = re.findall(r'\d+(?:\.\d+)?|.', t)
+    n, i = len(variablen), [0]
+
+    def ist(z):
+        return i[0] < len(tk) and tk[i[0]] in z
+
+    def mal(a, b):
+        if any(a[:n]):
+            a, b = b, a
+        if any(a[:n]):
+            raise ValueError('nicht linear')
+        return [a[n] * x for x in b]
+
+    def durch(a, b):
+        if any(b[:n]) or not b[n]:
+            raise ValueError('nicht linear')
+        return [x / b[n] for x in a]
+
+    def summe():
+        a = produkt()
+        while ist('+-'):
+            z = 1 if tk[i[0]] == '+' else -1
+            i[0] += 1
+            a = [x + z * y for x, y in zip(a, produkt())]
+        return a
+
+    def produkt():
+        a = faktor()
+        while i[0] < len(tk) and tk[i[0]] not in '+-)':
+            z = tk[i[0]] if tk[i[0]] in '*/' else ''
+            i[0] += len(z)
+            a = durch(a, faktor()) if z == '/' else mal(a, faktor())
+        return a
+
+    def faktor():
+        if i[0] >= len(tk):
+            raise ValueError('nicht lesbar')
+        z = tk[i[0]]
+        i[0] += 1
+        if z in '+-':
+            return [x if z == '+' else -x for x in faktor()]
+        if z == '(':
+            a = summe()
+            if not ist(')'):
+                raise ValueError('nicht lesbar')
+            i[0] += 1
+            return a
+        if z in variablen:
+            return [Fraction(v == z) for v in variablen] + [Fraction(0)]
+        if not z[0].isdigit():
+            raise ValueError('nicht lesbar')
+        return [Fraction(0)] * n + [Fraction(z)]
+
+    a = summe()
+    if i[0] < len(tk):
+        raise ValueError('nicht lesbar')
+    return a
+
+
+def lgs_loesung(start, variablen):
+    """Lösung des linearen Gleichungssystems: 'keine', 'unendlich' oder Liste von Brüchen."""
+    n, zeilen, stufe = len(variablen), [], 0
+    for t in start:
+        s = t.split('=')
+        if len(s) != 2:
+            raise ValueError('nicht lesbar')
+        a, b = _lgs_seite(s[0], variablen), _lgs_seite(s[1], variablen)
+        zeilen.append([x - y for x, y in zip(a[:n], b[:n])] + [b[n] - a[n]])
+    for sp in range(n):
+        p = next((k for k in range(stufe, len(zeilen)) if zeilen[k][sp]), None)
+        if p is None:
+            continue
+        zeilen[stufe], zeilen[p] = zeilen[p], zeilen[stufe]
+        zeilen[stufe] = [x / zeilen[stufe][sp] for x in zeilen[stufe]]
+        for k in range(len(zeilen)):
+            if k != stufe:
+                zeilen[k] = [x - zeilen[k][sp] * y for x, y in zip(zeilen[k], zeilen[stufe])]
+        stufe += 1
+    if any(z[n] for z in zeilen[stufe:]):
+        return 'keine'
+    return 'unendlich' if stufe < n else [z[n] for z in zeilen[:n]]
+
+
+def _lw_lgs_funde(d, maske, f):
+    """Engine v2.10: start und soll einer Aufgabe typ:'lgs' nachrechnen (nur, was als Text oder Zahl dasteht)."""
+    if 'start' not in f:
+        return [] if 'neu' in f else ['start fehlt']
+    start = _lw_werte(d, maske, f['start'])
+    v = _lw_werte(d, maske, f['variablen']) if 'variablen' in f else ['x', 'y']
+    if start is None or v is None:
+        return []
+    if len(start) < 2:
+        return ['start braucht mindestens zwei Gleichungen']
+    try:
+        ist = lgs_loesung(start, v)
+    except ValueError:
+        return ['start %s ist kein lineares Gleichungssystem mit den Variablen %s' % (start, ', '.join(v))]
+    if 'soll' not in f:
+        return ['soll fehlt']
+    text = _lw_text(d, f['soll'])
+    soll = [text] if text is not None else _lw_werte(d, maske, f['soll'])
+    if soll is None:
+        return []
+    try:
+        passt = text == ist if text is not None else isinstance(ist, list) and [Fraction(x.replace(',', '.')) for x in soll] == ist
+    except (ValueError, ZeroDivisionError):
+        passt = False
+    richtig = ist if isinstance(ist, str) else '(' + ' | '.join(str(x) for x in ist) + ')'
+    return [] if passt else ['soll passt nicht zu start – nachgerechnet: ' + richtig]
+
+
 def lwelt_graph_funde(h, js):
     """LW (Engine v2.5): unbekannte Graph-Ids, unbekannter modus, fehlende Textbeschreibung alt."""
     d, maske = lwelt_daten(js)
@@ -390,21 +596,39 @@ def lwelt_graph_funde(h, js):
             funde.append('data-graph="%s" – diesen Graphen gibt es in graphen: {…} nicht' % gid)
     for m in re.finditer(r'(?<![\w$])typ\s*:\s*[\'"]', maske):
         typ = _lw_text(d, m.end() - 1)
-        if typ not in ('punkte', 'skizze'):
+        if typ not in ('punkte', 'skizze', 'parabel', 'saeulen', 'boxplot', 'lgs'):
             continue
         tiefe, a = 0, m.start()
         while a >= 0 and tiefe >= 0:              # Anfang der Aufgabe { … typ:'punkte' … }
             a -= 1
             tiefe += 1 if maske[a] in '}])' else -1 if maske[a] in '{[(' else 0
         f = _lw_oben(d, maske, a, _lw_paar(maske, a))
+        name = _lw_text(d, f['id']) if 'id' in f else None
+        wer = '„%s“ ' % name if name else ''
+        if typ != 'lgs' and ohne_alt(f):
+            funde.append("Aufgabe %styp:'%s' ohne Textbeschreibung alt" % (wer, typ))
+        if typ in ('saeulen', 'boxplot'):
+            funde += ["Aufgabe %styp:'%s': %s" % (wer, typ, x) for x in _lw_daten_funde(d, maske, typ, f)]
+        if typ == 'lgs':
+            funde += ["Aufgabe %styp:'lgs': %s" % (wer, x) for x in _lw_lgs_funde(d, maske, f)]
+    ohne = {}
+    for m in re.finditer(r'\b(graphHTML|saeulenHTML|boxplotHTML)\s*\(\s*\{', maske):
+        a, e = m.end() - 1, _lw_paar(maske, m.end() - 1)
+        f = _lw_oben(d, maske, a, e)
         if ohne_alt(f):
-            name = _lw_text(d, f['id']) if 'id' in f else None
-            funde.append("Aufgabe %styp:'%s' ohne Textbeschreibung alt" % ('„%s“ ' % name if name else '', typ))
-    ohne = 0
-    for m in re.finditer(r'\bgraphHTML\s*\(\s*\{', maske):
-        ohne += ohne_alt(_lw_oben(d, maske, m.end() - 1, _lw_paar(maske, m.end() - 1)))
-    if ohne:
-        funde.append('LW.graphHTML ohne Textbeschreibung alt (%d ×)' % ohne)
+            ohne[m.group(1)] = ohne.get(m.group(1), 0) + 1
+        if m.group(1) == 'boxplotHTML':
+            von, bis = _lw_zahl(d, f.get('von')), _lw_zahl(d, f.get('bis'))
+            for w in re.finditer(r'(?<![\w$.])werte\s*:\s*(?=\[)', maske[a:e]):
+                z = _lw_zahlen(d, maske, a + w.end())
+                if z and (len(z) != 5 or z != sorted(z) or (von is not None and z[0] < von) or (bis is not None and z[-1] > bis)):
+                    funde.append('LW.boxplotHTML: werte %s – nötig sind fünf geordnete Werte zwischen von und bis' % [('%g' % v) for v in z])
+        elif m.group(1) == 'saeulenHTML':
+            z, y = _lw_zahlen(d, maske, f.get('werte')), _lw_zahlen(d, maske, f.get('y'))
+            if z and y and max(z) > y[-1]:
+                funde.append('LW.saeulenHTML: ein Wert liegt über der Achse y')
+    for name, n in sorted(ohne.items()):
+        funde.append('LW.%s ohne Textbeschreibung alt (%d ×)' % (name, n))
     return funde
 
 
@@ -605,7 +829,7 @@ RG_MARKE = 'BAUSTEIN: Rätselgeräte-Engine'
 RG_BLOCK = re.compile(r'BAUSTEIN: Rätselgeräte-Engine.*?ENDE BAUSTEIN Rätselgeräte-Engine', re.S)
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2.6'   # v2.6 (22.12.2026): Kästchen so breit wie ihr Text, Hochzahl direkt an der Basis; v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
+FT_VERSION = 'v2.7'   # v2.7 (26.12.2026): Wurzelzeichen aus einem Stück, ohne Lücke zum Strich; v2.6 (22.12.2026): Kästchen so breit wie ihr Text, Hochzahl direkt an der Basis; v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -619,14 +843,14 @@ GC_VERSION = 'v4'
 GC_MARKE = 'BAUSTEIN: Gruppen-Check-Engine'
 
 # Challenge (baustein_challenge.html, TEIL 2.18): steckt in Lernseiten- und Übungs-Baukasten und in der Lernwelt-Engine
-CH_VERSION = 'v1'
+CH_VERSION = 'v2'   # v2 (27.12.2026): sichtbare Sperre nach falscher Antwort, hinweis je Aufgabe
 CH_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_challenge.html')
 
 # Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
 LS_VERSION = 'v5'   # v5 (25.12.2026): lehrkraft.kuerzen; v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v20'   # v20 (25.12.2026): Rückmeldung je falschem Teil, Punkte-Diagnose, Block vermutung; v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v22'   # v22 (27.12.2026): Zuordnung erst ab dem zweiten Versuch, Rückmeldung zu jeder falschen Lücke, Zahl mit Einheit, nach an merk; v21 (27.12.2026): Sprungziele seite.html#karte; v20 (25.12.2026): Rückmeldung je falschem Teil, Punkte-Diagnose, Block vermutung; v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -640,7 +864,7 @@ LS_TEILE = [
 # Übungs-Baukasten (baustein_uebung.html, TEIL 2.16): jede _ue aus der Vorlage, nur ANPASSEN geschrieben.
 # Seiten-Kern und die übrigen gemeinsamen Bausteine sind Zeichen für Zeichen die aus baustein_lernseite.html
 # (KERNGLEICH) – nachziehen mit ue_ueberfuehren.py --kern.
-UE_VERSION = 'v2'   # v2 (25.12.2026): UEBUNG.challenge oben im Überblick, Challenge-Baustein
+UE_VERSION = 'v3'   # v3 (27.12.2026): Sprungziele mit Stufe; v2 (25.12.2026): UEBUNG.challenge oben im Überblick, Challenge-Baustein
 UE_MARKE = 'BAUSTEIN: Übungs-Engine'
 UE_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_uebung.html')
 UE_TEILE = [
@@ -697,8 +921,8 @@ LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'h
               'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen', 'vermutung')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
-# Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: noch keine Liste.
-KERN_ANZAHL = {5: 8, 6: 6, 7: 12, 8: 20, 9: 0, 10: 12}
+# Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: Liste seit 27.12.2026.
+KERN_ANZAHL = {5: 8, 6: 6, 7: 12, 8: 20, 9: 13, 10: 12}
 # Deutsch (seit 08.12.2026): Kürzel D<Jahrgang>-<Nummer>, bisher nur Ende Klasse 4 (Grundschule NRW).
 KERN_ANZAHL_DEUTSCH = {4: 8}
 KERN_TYPEN = ('Übung', 'Test', 'Rückblick', 'KA-Vorbereitung', 'Rückblick KA', 'Schritt für Schritt', 'Story')
@@ -1045,7 +1269,7 @@ def _liste_objekte(t):
     return teile
 
 
-LWA_MARKE = 'BAUSTEIN: Lernwelt-Auswertung  (v1.1'
+LWA_MARKE = 'BAUSTEIN: Lernwelt-Auswertung  (v1.3'
 
 
 def pruefe_lw_auswertung(pfad, h):
@@ -1388,6 +1612,16 @@ def _alltag_noetig(meta):
         meta.get('oberthema') != 'GeoGebra Suite'
 
 
+def _nach_pruefen(bloecke, aufgaben, art_, fehler):
+    """merk, info, kontext mit nach:'a7' (Seiten-Kern v22, TEIL 2.12): Die Aufgabe muss es geben und prüfbar sein."""
+    formen = dict((a[1].get('id'), a[1].get('form')) for a in aufgaben)
+    for karte, art, b in bloecke:
+        n = b.get('nach') if art in ('merk', 'info', 'kontext') else None
+        if n and (n not in formen or formen[n] in ('notiz', 'langtext')):
+            fehler(art_, 'Karte %s: %s mit nach:\'%s\' – diese prüfbare Aufgabe gibt es nicht, der Kasten bliebe für immer verborgen '
+                         '(TEIL 2.12)' % (karte, art, n))
+
+
 def standards_pruefen(meta, fehler, hinweis):
     """Meta-Tag standards (TEIL 0 Nr. 50, 1.3, 3.4): Kürzel aus bildungsstandards.md."""
     fach, typ = meta.get('fach', ''), meta.get('typ', '')
@@ -1406,9 +1640,12 @@ def standards_pruefen(meta, fehler, hinweis):
         fehler('STANDARDS', 'Meta-Tag standards ist leer bzw. noch nicht ausgefüllt')
         return
     if fach == 'bio':
+        if KOLLEGEN and not any(re.match(r'^(UF|E|K|B|S|IF)\d', m) for m in marken):
+            hinweis('STANDARDS', 'nur Kompetenzbereiche ohne Nummer, also ohne hinterlegten Kernlehrplan – so in Ordnung, solange '
+                                 'keiner vorliegt; Lehrkraft an die Unterlagen erinnern (Skill start, Runde 2)')
         for m in marken:
             if not STANDARDS_BIO.match(m):
-                unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – Biologie: UF, E, K, B (mit '
+                unbekannt('STANDARDS', 'unbekanntes Kürzel im Meta-Tag standards: %s – Biologie: UF (NRW) bzw. S (KMK), E, K, B (mit '
                                        'Nummer, z. B. UF2), Sek II S, E, K, B (z. B. S5, E13) oder IF1 … (bildungsstandards.md)' % m)
         return
     ober = meta.get('klasse') in ('EF', 'Q1', 'Q2')
@@ -1506,6 +1743,7 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         if k.get('art') not in (None, 'normal', 'gruppencheck', 'teampunkte', 'sicherung'):
             fehler('LS', 'Karte %s: unbekannte Kartenart art:\'%s\'' % (k.get('id'), k.get('art')))
     ids = [b.get('id') for _, b, _, _ in aufgaben] + demo_ids
+    _nach_pruefen([x[:3] for x in bloecke], aufgaben, 'LS', fehler)
     for x in sorted(set(i for i in ids if i and ids.count(i) > 1)):
         fehler('LS', 'Aufgaben-id „%s“ mehrfach – jede Aufgabe braucht eine eigene id (Zustand, TEIL 6)' % x)
     ohne_id = [b for _, b, _, _ in aufgaben if not b.get('id')]
@@ -1637,7 +1875,7 @@ def _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, bedienung=False):
         for art, b in [(a, b) for kid, a, b, frei in bloecke if kid == k.get('id') and not frei]:
             if art in ('demo', 'beispiel', 'aufdecken', 'hunderterfeld', 'bruchstreifen') or (art == 'aufgabe' and b.get('form') != 'notiz'):
                 break
-            if art == 'merk' and not re.search(r'vorsicht|achtung', _ls_ohne_html(b.get('titel')), re.I):
+            if art == 'merk' and not b.get('nach') and not re.search(r'vorsicht|achtung', _ls_ohne_html(b.get('titel')), re.I):
                 zu_frueh.append(_ls_ohne_html(k.get('kurz') or k.get('titel') or k.get('id')))
                 break
     if zu_frueh:
@@ -2024,6 +2262,55 @@ def _weiter_pruefen(D, kids, pfad, fehler, hinweis, var):
                 hinweis('WEITER', '%s.weiter: Datei %s nicht im selben Ordner (online vorhanden?)' % (var, ziel))
         elif not wt.get('karte'):
             fehler('WEITER', '%s.weiter ohne href oder karte – ohne echtes Ziel weglassen (TEIL 3.3)' % var)
+
+
+SPRUNG_LINK = re.compile(r'''["']([^"'<>#?\n]*\.html)(?:\?[^"'<>#\n]*)?#([^"'<>\s\\]+)\\?["']''')
+WEBSEITE = 'https://SCHUL-WEBSITE/'
+
+
+def _version_ab(h, marke, ab):
+    """True, wenn der Baustein mit dieser Marke mindestens Fassung ab hat; None, wenn er fehlt."""
+    m = re.search(re.escape(marke) + r'\s+\(v(\d+)', h)
+    return int(m.group(1)) >= ab if m else None
+
+
+def _sprung_pruefen(h, pfad, fehler, hinweis):
+    """Links seite.html#ziel (TEIL 3.3): Karte, Karte:Stufe, aufg-<id>, in _sfs auch data-step/data-id, in Lernwelten die Stufe."""
+    ordner = os.path.dirname(os.path.abspath(pfad))
+    for datei, ziel in sorted(set(SPRUNG_LINK.findall(re.sub(r'<!--.*?-->', ' ', h, flags=re.S)))):
+        datei, ziel = urllib.parse.unquote(datei), urllib.parse.unquote(ziel)
+        if datei.startswith(WEBSEITE):
+            teile = ordner.replace(os.sep, '/').rsplit('/seiten/', 1)
+            if len(teile) < 2:
+                continue
+            p = os.path.join(teile[0], 'seiten', datei[len(WEBSEITE):])
+        elif re.match(r'[a-z]+:|//', datei):
+            continue
+        else:
+            p = os.path.join(ordner, datei)
+        if not os.path.isfile(p):
+            continue                                       # Seite nur online: hier nicht prüfbar
+        z = re.sub(r'<!--.*?-->|/\*.*?\*/', ' ', io.open(p, encoding='utf-8').read(), flags=re.S)
+        roh = io.open(p, encoding='utf-8').read()
+        kern = _version_ab(roh, SKERN_MARKE, 21)
+        kennung = re.sub(r'^aufg-', '', ziel) if kern is not None else ziel
+        stufe = re.match(r'(.+):([^:]+)$', kennung) if kern is not None else None
+        if stufe:
+            kennung = stufe.group(1)
+        k = re.escape(kennung)
+        da = re.search(r'''(?:\bid|["']id["']|data-step|data-id)\s*[:=]\s*\\?["']%s\\?["']''' % k, z)
+        if not da and re.match(r'(?:ue-(?:ueberblick|auswertung)|sw-(?:ueberblick|mappe))$', kennung) and kern is not None:
+            da = True                                      # feste Karten der Engines
+        if not da and ziel.startswith('aufg-') and re.match(r'a\d+$', kennung):
+            hinweis('SPRUNG', 'Link %s#%s: Aufgabe ohne eigene id, die Nummer verschiebt sich beim Überarbeiten – '
+                              'der Aufgabe dort eine id geben (TEIL 3.3)' % (datei, ziel))
+        elif not da:
+            fehler('SPRUNG', 'Link %s#%s: Dort gibt es keine Karte oder Aufgabe „%s“ (TEIL 3.3)' % (datei, ziel, kennung))
+        elif stufe and stufe.group(2) not in ('g', 'f', 'p'):
+            fehler('SPRUNG', 'Link %s#%s: Stufe nur :g, :f oder :p (TEIL 3.3)' % (datei, ziel))
+        elif kern is False or _version_ab(roh, SFS_MARKE, 8) is False:
+            hinweis('SPRUNG', 'Link %s#%s: Die Zielseite kennt noch keine Sprungziele – dort zuerst die Engine '
+                              'aktualisieren' % (datei, ziel))
 
 
 def _sprache_pruefen(D, h, meta, karten, fehler, hinweis, var):
@@ -2491,6 +2778,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     if not any(k.get('stufen') for k in karten):
         hinweis('UE', 'keine Karte mit Niveaustufen – eine Übung bietet Grundlagen/Fortgeschritten/Profi an (2.3)')
     ids = [b.get('id') for _, b, _, _ in aufgaben]
+    _nach_pruefen(bloecke, aufgaben, 'UE', fehler)
     for x in sorted(set(i for i in ids if i and ids.count(i) > 1)):
         fehler('UE', 'Aufgaben-id „%s“ mehrfach – jede Aufgabe braucht eine eigene id (Zustand, TEIL 6)' % x)
     ohne_id = [b for _, b, _, _ in aufgaben if not b.get('id')]
@@ -2611,6 +2899,15 @@ def pruefe(pfad):
     # Reine Weiterleitung einer umbenannten Seite (hubignore + refresh) ist keine Lernseite.
     if 'name="hubignore"' in h and 'http-equiv="refresh"' in h:
         return []
+    # Hinweise für die Lehrkraft zu einer Lernwelt (WELT.lehrkraft, TEIL 2.14) – keine Lernseite
+    if 'name="werkzeug" content="lernwelt-lehrkraft"' in h:
+        f = []
+        if 'name="hubignore"' not in h:
+            f.append(('FEHLER', 'LWA', 'Hinweise für die Lehrkraft ohne hubignore – sie gehören nicht auf die Startseite'))
+        for z in sorted(set(re.findall(r'href="([^"#:]+\.html)"', h))):
+            if not os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(pfad)), z)):
+                f.append(('FEHLER', 'DATEI', 'verweist auf nicht vorhandene Datei: ' + z))
+        return f
     # Auswertungsseite einer Lernwelt (nur Lehrkraft, aus baustein_lernwelt_auswertung.html) – keine Lernseite
     if 'name="werkzeug" content="lernwelt-auswertung"' in h:
         return pruefe_lw_auswertung(pfad, h)
@@ -2692,7 +2989,8 @@ def pruefe(pfad):
         if os.path.isdir(schule):
             schule_ordner = os.path.join(schule, *teile[i + 1:-1])
     for m in re.finditer(r'(?:src|href)="(?!https?://|#|data:|mailto:)([^"]+)"', h):
-        ziel = urllib.parse.unquote(m.group(1))   # Ordner mit Leerzeichen stehen als %20 im Link
+        # Ordner mit Leerzeichen stehen als %20 im Link; #karte und ?lang=… gehören nicht zum Dateinamen (SPRUNG prüft das Ziel)
+        ziel = urllib.parse.unquote(re.split(r'[?#]', m.group(1))[0])
         if not os.path.exists(os.path.join(ordner, ziel)):
             if schule_ordner and os.path.exists(os.path.normpath(os.path.join(schule_ordner, ziel))):
                 hinweis('DATEI', 'Linkziel nur im Schule-Repo vorhanden (online in Ordnung): %s' % ziel)
@@ -3614,6 +3912,23 @@ def pruefe(pfad):
             pm = re.search(r'\bpflicht\s*:\s*\[(.*?)\]', welt, re.S)
             if pm and "'CH'" in pm.group(1):
                 fehler('CHALLENGE', "'CH' steht in WELT.pflicht – die Challenge ist immer freiwillig (TEIL 2.18)")
+            # Engine v2.10: wahlpflicht = [['AN-FA', 'AN-FB'], …] – aus jeder Gruppe zählt ein Häkchen
+            wp = re.search(r'\bwahlpflicht\s*:\s*\[((?:\s*\[[^\]]*\]\s*,?)*)\s*\]', welt)
+            if re.search(r'\bwahlpflicht\s*:', welt) and not wp:
+                fehler('LW', "WELT.wahlpflicht ist keine Liste von Gruppen – richtig: [['AN-FA', 'AN-FB'], …]")
+            da = set()
+            for gr in re.findall(r'\[([^\]]*)\]', wp.group(1)) if wp else []:
+                ids = re.findall(r"['\"]([^'\"]+)['\"]", gr)
+                if len(ids) < 2:
+                    fehler('LW', 'WELT.wahlpflicht: die Gruppe [%s] hat keine zwei Stufen zur Wahl' % ', '.join(ids))
+                for k in ids:
+                    if k == 'CH':
+                        fehler('CHALLENGE', "'CH' steht in WELT.wahlpflicht – die Challenge ist immer freiwillig (TEIL 2.18)")
+                    elif bits and k not in bits:
+                        fehler('LW', 'WELT.wahlpflicht nennt %s, das nicht in WELT.bits steht' % k)
+                    if k in da:
+                        fehler('LW', 'WELT.wahlpflicht nennt %s zweimal' % k)
+                    da.add(k)
             cm = re.search(r'\nvar CHALLENGE = \{.*?\n\};', h, re.S)
             if cm:
                 gm = re.search(r'\n  gegenden\s*:\s*\[(.*?)\n  \]', welt, re.S)
@@ -3692,12 +4007,12 @@ def pruefe(pfad):
                                  'aus WELT.szenario (Engine v2.3.1, TEIL 2.2/2.14)')
         if 'sessionStorage' not in h or re.search(r'\blocalStorage\b', _js_ohne_kommentare(js)):
             fehler('LW', 'Lernwelt speichert nicht nur im sessionStorage (TEIL 6)')
-        # Engine v2.1: Aufgabentyp bruch, v2.4: term und umformen brauchen das Formeltool (TEIL 4.7)
+        # Engine v2.1: Aufgabentyp bruch, v2.4: term und umformen, v2.10: lgs brauchen das Formeltool (TEIL 4.7)
         # Engine v2.5: Graphen – Ids, modus und Textbeschreibungen
         for meldung in lwelt_graph_funde(h, js):
-            fehler('LW', meldung + ' (TEIL 2.14, Engine v2.5)')
-        if re.search(r"typ\s*:\s*['\"](?:bruch|term|umformen)['\"]|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
-            fehler('LW', "Aufgabe typ:'bruch', 'term' oder 'umformen' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
+            fehler('LW', meldung + ' (TEIL 2.14, Engine ab v2.5)')
+        if re.search(r"typ\s*:\s*['\"](?:bruch|term|umformen|lgs)['\"]|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
+            fehler('LW', "Aufgabe typ:'bruch', 'term', 'umformen' oder 'lgs' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
                          "in den <head> (bauen.py, TEIL 2.14/4.7)")
     elif lwelt and not name.startswith('baustein_'):
         fehler('TYP', 'Seite nutzt die Lernwelt-Engine, trägt aber typ="%s" – richtig ist typ="Lernwelt" '
@@ -3937,6 +4252,7 @@ def pruefe(pfad):
                 hinweis('SOZIAL', 'Sozialform-Wahl, aber kein eigener %s-Auftrag (.%s) auf den Karten – '
                                   'EA und PA laufen anders als GA (TEIL 2.10)' % (n, k))
 
+    _sprung_pruefen(eigen, pfad, fehler, hinweis)
     if 'href="#"' in h or "location.href='#'" in h or 'location.href="#"' in h:
         fehler('WEITER', 'toter Weiter-Button (Ziel "#")')
 
