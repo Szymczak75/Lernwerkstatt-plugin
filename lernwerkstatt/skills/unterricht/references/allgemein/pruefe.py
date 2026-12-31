@@ -23,6 +23,13 @@ Was dieser Linter NICHT kann (bleibt Handarbeit bzw. Browsertest):
   - ob der Stand ein Neuladen wirklich vollständig übersteht (Browsertest: Seite
     bearbeiten, neu laden, vergleichen)
 
+Stand: 31.12.2026: LS_VERSION v7 (Themenbalken, Block wichtig). Hinweise BEISPIEL (Rechenaufgabe, bevor ein vorgemachtes Beispiel stand),
+       KURZAUFTRAG (frage mit höchstens drei Wörtern), WORUM (erste Karte ohne info-Kasten), REIHENFOLGE (jede Reihenfolge-Aufgabe zur
+       Sichtprüfung), alle TEIL 2.12, 2b. LS: SEITE.thema braucht einen Namen.
+Stand: 30.12.2026 (2): SUS – Baukasten-Seiten sprechen mit den Schülern, nicht über sie: „SuS“ im Datenblock oder ein Ziel mit
+       „Die Schülerinnen und Schüler …“ / „Students …“ = FEHLER (TEIL 2.12, 3.7).
+Stand: 30.12.2026: SKERN_VERSION v24, UE_VERSION v4 – nach dem Lösungsweg neue Zahlen, Pause oder Pflicht-Umweg (TEIL 5.3). neueAufgabe wird
+       25-mal ausprobiert (Abbruch, Math.random, id/form = FEHLER); Hinweise NEUZAHLEN, WEGBEISPIEL, UMWEG.
 Stand: 27.12.2026 (2): SPRUNG – Link auf eine Karte oder Aufgabe einer anderen Seite (seite.html#k2, TEIL 3.3): Kennung gibt es dort
        nicht → FEHLER; Zielseite noch ohne Sprungziele → Hinweis. Seiten-Kern v21, UE v3, sfs v8.
 Stand: 18.12.2026 (7): ALTTEXT – Textalternativen (TEIL 7.11): Baukasten-Block demo ohne beschreibung, bild ohne alt
@@ -33,6 +40,15 @@ Stand: 25.12.2026 (3): Nachtest – Hinweise EINZELTEXT (Sortieren, Paare, Stimm
        5.7), ZEITBEDARF (Pflichtaufgaben brauchen geschätzt mehr Zeit als der Plan hat, 2.12), MERKVOR (Merkkasten vor der ersten
        Erkundung der Karte, 2.12), VERMUTUNG (notierte Vermutung wird nicht aufgelöst, 2.12); LEHRKRAFT auch ohne kuerzen.
        LS v5, Seiten-Kern v20.
+Stand: 30.12.2026 (2): LWELT_VERSION v2.15 (Dreiecke: modus dreieck und kosinus, Typen seiten und messung). LW rechnet nach, ob die Angaben
+       ein eindeutiges Dreieck ergeben, und verlangt bei seiten ein alt ohne Seitennamen.
+Stand: 30.12.2026: TRENNPUNKT – Lückentext (form luecken, auch en) trennt Angaben mit „·“ statt mit <br> = FEHLER (TEIL 7.1); echte
+       Malpunkte vor oder nach einem Feld zählen nicht.
+Stand: 29.12.2026 (2): LWELT_VERSION v2.14 (Typ quadratisch, LW rechnet soll und passt nach), FT_VERSION v2.8 (Bruch und Hochzahl unter der Wurzel, ±).
+Stand: 29.12.2026: LEHRKRAFT umgedreht – SEITE.lehrkraft (auch unter en) auf der Schülerseite = FEHLER, die Hinweise für die Lehrkraft
+       stehen in der Planungs-Docx (3.8). LS v6.
+Stand: 27.12.2026 (7): SKERN_VERSION v23. nach darf auf form langtext zeigen (merk, info, kontext, vermutung), nicht auf notiz.
+Stand: 27.12.2026 (6): LWELT_VERSION v2.13 (Lösungsweg gesehen: neue Zahlen oder Pause).
 Stand: 27.12.2026 (5): LWELT_VERSION v2.12 (Extra-Aufgaben, extra:true).
 Stand: 27.12.2026 (4): LWELT_VERSION v2.11, CH_VERSION v2, SKERN_VERSION v22, LWA_MARKE v1.3. LS/UE: nach an merk, info und kontext muss eine
        Aufgabe nennen (2.12); MERKVOR übergeht Merkkästen mit nach; STANDARDS erinnert in der Kollegen-Fassung auch in Biologie.
@@ -132,6 +148,7 @@ Stand: 21.12.2026: SKERN_VERSION v16 – Form kategorien: Tippen auf ein abgeleg
        12.12.2026: TIPPZU erkennt auch .tipp-box{display:none};
        12.12.2026: FTBRUCH: Zahlenfelder (inputmode="numeric"/"decimal", type=number), Einheitenfelder und zweisprachige Zähler/Nenner-Labels zählen nicht als Freitext;
        12.12.2026: NEULADEN: Stufe-2-Baustein nie zusammen mit eigenem Stand (sessionStorage der Seite, SfS-Engine); MJXGROESSE ignoriert :not(mjx-container…); NAVALT v8.2.
+       27.12.2026: NAVALT v8.4 (Fähnchen im Dino, Knöpfe ausgeblendet, solange die Tastatur da ist).
        11.12.2026: WIEDERHOLUNG: Reitertext auch aus data-sp-Spans; NAVALT: Navigationsleiste v8.1 – Dino hält Fähnchen auf zweisprachigen Seiten; SFSALT: Schritt-für-Schritt-Engine v4 zweisprachig;
        ZFALT: Zeichenfeld v2.6, FTALT: Formeltool v2.1 – beide folgen dem Sprach-Baustein;
        hubignore in den ersten 16 KB statt 4096 Byte (Kopf mit Dauer-Speicher und Sprach-Baustein);
@@ -216,6 +233,7 @@ import os
 import re
 import sys
 import glob
+import math
 import json
 import colorsys
 import html
@@ -291,7 +309,7 @@ STORY_KONSTRUKTION = ('punkt', 'strecke', 'gerade', 'lot', 'parallele', 'kreis',
 
 # Lernwelt (baustein_lernwelt.html, TEIL 2.14): Basislager + Gegenden, gemeinsamer Stand, Fortschritts-Code
 LWELT_TYP = 'Lernwelt'
-LWELT_VERSION = 'v2.12'         # v2.12 (27.12.2026): Extra-Aufgaben (extra:true); v2.11 (27.12.2026): gezielte Rückmeldung bei rechnen und Termen, mc mit h je Option, Lösungsweg zählt erst mit neuen Zahlen, atelierPause, luecke, stellenwert, lehrkraft; v2.10 (27.12.2026): Lineare Gleichungssysteme (Typ lgs, lw-graph geraden, punkte mit zwei Graphen, WELT.wahlpflicht); v2.9 (27.12.2026): Daten (Typen saeulen und boxplot, LW.saeulenHTML, LW.boxplotHTML); v2.8 (26.12.2026): Parabeln (lw-graph parabel und ergaenzung, Typ parabel, Formen scheitel und nullstellen, lw-schritte); v2.7 (25.12.2026): Figur mit Gimmicks (FIGUREN); v2.6 (25.12.2026): Challenge-Ort; v2.5 (23.12.2026): lw-graph, Typen punkte und skizze, graphHTML, tags, Anrede „Sie“; v2.4 (22.12.2026): Typen term und umformen, rueckblick; v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
+LWELT_VERSION = 'v2.15'         # v2.15 (30.12.2026): Dreiecke (dreieck, kosinus, seiten, messung); v2.14 (29.12.2026): Quadratische Gleichungen (Typ quadratisch); v2.13 (27.12.2026): Sperre nach dem Lösungsweg, neueAufgabe; v2.12 (27.12.2026): Extra-Aufgaben (extra:true); v2.11 (27.12.2026): gezielte Rückmeldung bei rechnen und Termen, mc mit h je Option, Lösungsweg zählt erst mit neuen Zahlen, atelierPause, luecke, stellenwert, lehrkraft; v2.10 (27.12.2026): Lineare Gleichungssysteme (Typ lgs, lw-graph geraden, punkte mit zwei Graphen, WELT.wahlpflicht); v2.9 (27.12.2026): Daten (Typen saeulen und boxplot, LW.saeulenHTML, LW.boxplotHTML); v2.8 (26.12.2026): Parabeln (lw-graph parabel und ergaenzung, Typ parabel, Formen scheitel und nullstellen, lw-schritte); v2.7 (25.12.2026): Figur mit Gimmicks (FIGUREN); v2.6 (25.12.2026): Challenge-Ort; v2.5 (23.12.2026): lw-graph, Typen punkte und skizze, graphHTML, tags, Anrede „Sie“; v2.4 (22.12.2026): Typen term und umformen, rueckblick; v2.3.1 (18.12.2026): Szenario als Vorlage mit Abweichungen, Orte, Akzent --lw-akz; v2.3: Szenario wählbar
 # v2.3: Szenarien und feste Akzentfarben – gleich wie SZENARIEN und FARBEN in baustein_lernwelt.html
 LWELT_SZENARIEN = ('expedition', 'inselstamm', 'burg', 'sonnensystem', 'urwaldvoegel')
 LWELT_FARBEN = ('orange', 'tuerkis', 'bordeaux', 'nachtblau', 'oliv', 'violett')
@@ -305,7 +323,7 @@ LWELT_ORT_FELDER = ('icon', 'name', 'artikel')
 
 
 # v2.5: bewegliche Graphen (GEGEND.graphen, data-graph)
-LWELT_GRAPH_MODI = ('steigung', 'sekante', 'h', 'tangente', 'rueckwaerts', 'parabel', 'ergaenzung', 'geraden')
+LWELT_GRAPH_MODI = ('steigung', 'sekante', 'h', 'tangente', 'rueckwaerts', 'parabel', 'ergaenzung', 'geraden', 'dreieck', 'kosinus')
 
 
 def _lw_maske(t, texte=True):
@@ -562,6 +580,206 @@ def _lw_lgs_funde(d, maske, f):
     return [] if passt else ['soll passt nicht zu start – nachgerechnet: ' + richtig]
 
 
+def _quad_wert(text, x=None):
+    """Term mit x, Brüchen, Hochzahlen und Wurzeln als Kommazahl. ValueError: nicht lesbar oder nicht definiert."""
+    t = re.sub(r'\s', '', text).replace('²', '^2').replace('³', '^3')
+    for a, b in (('−', '-'), ('–', '-'), ('·', '*'), ('×', '*'), (':', '/'), ('÷', '/'), (',', '.')):
+        t = t.replace(a, b)
+    t = re.sub(r'√(\d+(?:\.\d+)?)', r'√(\1)', t.replace('sqrt', '√'))
+    tk, i = re.findall(r'\d+(?:\.\d+)?|.', t), [0]
+
+    def ist(z):
+        return i[0] < len(tk) and tk[i[0]] in z
+
+    def summe():
+        a = produkt()
+        while ist('+-'):
+            z = 1 if tk[i[0]] == '+' else -1
+            i[0] += 1
+            a += z * produkt()
+        return a
+
+    def produkt():
+        a = faktor()
+        while i[0] < len(tk) and tk[i[0]] not in '+-)':
+            z = tk[i[0]] if tk[i[0]] in '*/' else ''
+            i[0] += len(z)
+            b = faktor()
+            a = a / b if z == '/' else a * b
+        return a
+
+    def faktor():
+        if ist('+-'):
+            z = 1 if tk[i[0]] == '+' else -1
+            i[0] += 1
+            return z * faktor()
+        a = atom()
+        if ist('^'):
+            i[0] += 1
+            a = a ** faktor()
+        return a
+
+    def atom():
+        if i[0] >= len(tk):
+            raise ValueError('nicht lesbar')
+        z = tk[i[0]]
+        i[0] += 1
+        if z == '√' and ist('('):
+            return math.sqrt(atom())
+        if z == '(':
+            a = summe()
+            if not ist(')'):
+                raise ValueError('nicht lesbar')
+            i[0] += 1
+            return a
+        if z == 'x' and x is not None:
+            return float(x)
+        if not z[0].isdigit():
+            raise ValueError('nicht lesbar')
+        return float(z)
+
+    try:
+        a = summe()
+    except (ZeroDivisionError, OverflowError):
+        raise ValueError('nicht definiert')
+    if i[0] < len(tk):
+        raise ValueError('nicht lesbar')
+    return a
+
+
+def quad_loesungen(start):
+    """Reelle Lösungen einer Gleichung bis Grad 3 in x, aufsteigend. None: so nicht nachrechenbar (x im Nenner, höherer Grad, zerfällt nicht)."""
+    s = start.split('=')
+    if len(s) != 2:
+        raise ValueError('nicht lesbar')
+
+    def f(x):
+        return _quad_wert(s[0], x) - _quad_wert(s[1], x)
+
+    f0, f1, fm, f2 = f(0), f(1), f(-1), f(2)
+    b = (f1 + fm) / 2 - f0
+    a = ((f2 - f0 - 4 * b) / 2 - (f1 - fm) / 2) / 3
+    c = (f1 - fm) / 2 - a
+    a, b, c = [0.0 if abs(k) < 1e-9 else k for k in (a, b, c)]
+    if any(abs(f(x) - (((a * x + b) * x + c) * x + f0)) > 1e-6 for x in (3, -2, 5)):
+        return None
+    if a:                                         # Grad 3: eine ganzzahlige Lösung suchen und abspalten
+        n = next((k for k in range(-50, 51) if abs(f(k)) < 1e-7), None)
+        if n is None:
+            return None
+        return sorted(set([float(n)] + [x for x in _abc(a, b + a * n, c + (b + a * n) * n) if abs(x - n) > 1e-9]))
+    return _abc(b, c, f0) if b or c else None
+
+
+def _abc(a, b, c):
+    """Reelle Lösungen von a·x² + b·x + c = 0 (auch a = 0), aufsteigend."""
+    if not a:
+        return [-c / b] if b else []
+    d = b * b - 4 * a * c
+    if abs(d) <= 1e-9 * max(1, b * b):
+        return [-b / (2 * a)]
+    return [] if d < 0 else sorted([(-b - math.sqrt(d)) / (2 * a), (-b + math.sqrt(d)) / (2 * a)])
+
+
+def _lw_quad_funde(d, maske, f):
+    """Engine v2.14: start, soll und passt einer Aufgabe typ:'quadratisch' nachrechnen (nur, was als Text oder Zahl dasteht)."""
+    if 'start' not in f:
+        return [] if 'neu' in f else ['start fehlt']
+    start = _lw_text(d, f['start'])
+    v = _lw_text(d, f['variable']) if 'variable' in f else 'x'
+    if start is None or v is None:
+        return []
+    try:
+        ist = quad_loesungen(start.replace('sqrt', '√').replace(v, 'x'))
+    except ValueError:
+        return ['start „%s“ ist keine lesbare Gleichung mit der Variablen %s' % (start, v)]
+    if ist is None:
+        return []
+
+    def werte(k):                                 # Liste, einzelner Wert oder 'keine'; None: steht nicht als Text oder Zahl da
+        t = _lw_text(d, f[k])
+        w = ([] if t == 'keine' else [t]) if t is not None else _lw_werte(d, maske, f[k]) if maske[f[k]] == '[' else [_lw_zahl(d, f[k])]
+        return None if w is None or None in w else sorted(_quad_wert(str(x)) for x in w)
+
+    def gleich(a, b):
+        return len(a) == len(b) and all(abs(x - y) < 1e-7 for x, y in zip(a, b))
+
+    funde, text = [], ' und '.join(('%.6g' % x).replace('.', ',') for x in ist) or 'keine'
+    try:
+        soll = werte('soll') if 'soll' in f else None
+        if soll is not None and not gleich(soll, ist):
+            funde.append('soll passt nicht zu start – nachgerechnet: %s (soll:[7, 2] sind hier zwei Lösungen, nicht 7/2)' % text)
+        passt = werte('passt') if 'passt' in f else None
+        if passt and not all(any(abs(x - y) < 1e-7 for y in ist) for x in passt):
+            funde.append('passt nennt einen Wert, der keine Lösung ist – nachgerechnet: %s' % text)
+    except ValueError:
+        funde.append('soll oder passt ist nicht lesbar – nötig sind Zahlen wie 3, 7/2 oder 2+√3')
+    return funde
+
+
+def lwelt_dreieck(o):
+    """Winkel (alpha, beta, gamma) zu den Angaben a, b, c, alpha, beta, gamma – gleicher Rechenweg wie LW.dreieck; None: kein eindeutiges Dreieck."""
+    s0, w0 = [o.get(n) for n in ('a', 'b', 'c')], [o.get(n) for n in ('alpha', 'beta', 'gamma')]
+    if any(v is not None and v <= 0 for v in s0 + w0) or any(v is not None and v >= 180 for v in w0):
+        return None
+    if s0 == [None] * 3:
+        s0[2] = 10
+    s, w, rad = s0[:], w0[:], math.radians
+
+    def cos_satz(p, q, r):
+        return math.degrees(math.acos((p * p + q * q - r * r) / (2 * p * q)))
+
+    try:
+        for i in list(range(3)) * 6:
+            j, k = (i + 1) % 3, (i + 2) % 3
+            if w[i] is None and w[j] is not None and w[k] is not None:
+                w[i] = 180 - w[j] - w[k]
+            if None not in s:
+                if w[i] is None:
+                    w[i] = cos_satz(s[j], s[k], s[i])
+            elif s[i] is None and s[j] is not None and s[k] is not None and w[i] is not None:
+                s[i] = math.sqrt(s[j] ** 2 + s[k] ** 2 - 2 * s[j] * s[k] * math.cos(rad(w[i])))
+            elif s[i] is not None and w[i] is not None:
+                for m in (j, k):
+                    if s[m] is None and w[m] is not None:
+                        s[m] = s[i] * math.sin(rad(w[m])) / math.sin(rad(w[i]))
+                    elif w[m] is None and s[m] is not None:   # zwei Seiten, Winkel nicht dazwischen: nur, wenn eindeutig
+                        x = s[m] * math.sin(rad(w[i])) / s[i]
+                        if abs(x - 1) < 1e-9:
+                            w[m] = 90
+                        elif x < 1 and (s[i] >= s[m] or w[i] >= 90):
+                            w[m] = math.degrees(math.asin(x))
+        if None in s + w or min(s + w) <= 0 or abs(sum(w) - 180) > 0.5:
+            return None
+        for i in range(3):                        # auch überzählige Angaben müssen passen (gerundete sind erlaubt)
+            if abs(cos_satz(s[(i + 1) % 3], s[(i + 2) % 3], s[i]) - w[i]) > 0.5:
+                return None
+    except (ValueError, ZeroDivisionError):       # Dreiecksungleichung verletzt
+        return None
+    return tuple(w)
+
+
+def _lw_dreieck_funde(d, f, typ):
+    """Angaben zu LW.dreieckHTML und typ:'seiten' nachrechnen; stehen dort keine reinen Zahlen, wird nicht geprüft."""
+    namen, o = [n for n in ('a', 'b', 'c', 'alpha', 'beta', 'gamma') if n in f], {}
+    for n in namen:
+        o[n] = _lw_zahl(d, f[n])
+    funde = []
+    if None not in o.values():
+        w = lwelt_dreieck(o)
+        if w is None:
+            return ['Angaben %s ergeben kein eindeutiges Dreieck' % ', '.join('%s:%g' % x for x in o.items())]
+        von = _lw_text(d, f['von']) if 'von' in f else 'A' if typ else None
+        recht = [e for e, x in zip('ABC', w) if abs(x - 90) < 0.05]
+        if typ and not recht:
+            funde.append('kein rechter Winkel – Hypotenuse, Ankathete und Gegenkathete gibt es nur im rechtwinkligen Dreieck')
+        if von is not None and (von not in ('A', 'B', 'C') or von in recht):
+            funde.append('von „%s“ – nötig ist A, B oder C, aber nicht die Ecke mit dem rechten Winkel' % von)
+    if typ and 'alt' in f and re.search(r'hypotenuse|kathete', _lw_text(d, f['alt']) or '', re.I):
+        funde.append('alt nennt Hypotenuse oder Kathete und verrät damit die Lösung')
+    return funde
+
+
 def lwelt_graph_funde(h, js):
     """LW (Engine v2.5): unbekannte Graph-Ids, unbekannter modus, fehlende Textbeschreibung alt."""
     d, maske = lwelt_daten(js)
@@ -596,7 +814,7 @@ def lwelt_graph_funde(h, js):
             funde.append('data-graph="%s" – diesen Graphen gibt es in graphen: {…} nicht' % gid)
     for m in re.finditer(r'(?<![\w$])typ\s*:\s*[\'"]', maske):
         typ = _lw_text(d, m.end() - 1)
-        if typ not in ('punkte', 'skizze', 'parabel', 'saeulen', 'boxplot', 'lgs'):
+        if typ not in ('punkte', 'skizze', 'parabel', 'saeulen', 'boxplot', 'lgs', 'quadratisch', 'seiten'):
             continue
         tiefe, a = 0, m.start()
         while a >= 0 and tiefe >= 0:              # Anfang der Aufgabe { … typ:'punkte' … }
@@ -605,18 +823,24 @@ def lwelt_graph_funde(h, js):
         f = _lw_oben(d, maske, a, _lw_paar(maske, a))
         name = _lw_text(d, f['id']) if 'id' in f else None
         wer = '„%s“ ' % name if name else ''
-        if typ != 'lgs' and ohne_alt(f):
+        if typ not in ('lgs', 'quadratisch') and ohne_alt(f):
             funde.append("Aufgabe %styp:'%s' ohne Textbeschreibung alt" % (wer, typ))
         if typ in ('saeulen', 'boxplot'):
             funde += ["Aufgabe %styp:'%s': %s" % (wer, typ, x) for x in _lw_daten_funde(d, maske, typ, f)]
         if typ == 'lgs':
             funde += ["Aufgabe %styp:'lgs': %s" % (wer, x) for x in _lw_lgs_funde(d, maske, f)]
+        if typ == 'seiten':
+            funde += ["Aufgabe %styp:'seiten': %s" % (wer, x) for x in _lw_dreieck_funde(d, f, typ)]
+        if typ == 'quadratisch':
+            funde += ["Aufgabe %styp:'quadratisch': %s" % (wer, x) for x in _lw_quad_funde(d, maske, f)]
     ohne = {}
-    for m in re.finditer(r'\b(graphHTML|saeulenHTML|boxplotHTML)\s*\(\s*\{', maske):
+    for m in re.finditer(r'\b(graphHTML|saeulenHTML|boxplotHTML|dreieckHTML)\s*\(\s*\{', maske):
         a, e = m.end() - 1, _lw_paar(maske, m.end() - 1)
         f = _lw_oben(d, maske, a, e)
         if ohne_alt(f):
             ohne[m.group(1)] = ohne.get(m.group(1), 0) + 1
+        if m.group(1) == 'dreieckHTML':
+            funde += ['LW.dreieckHTML: ' + x for x in _lw_dreieck_funde(d, f, None)]
         if m.group(1) == 'boxplotHTML':
             von, bis = _lw_zahl(d, f.get('von')), _lw_zahl(d, f.get('bis'))
             for w in re.finditer(r'(?<![\w$.])werte\s*:\s*(?=\[)', maske[a:e]):
@@ -829,7 +1053,7 @@ RG_MARKE = 'BAUSTEIN: Rätselgeräte-Engine'
 RG_BLOCK = re.compile(r'BAUSTEIN: Rätselgeräte-Engine.*?ENDE BAUSTEIN Rätselgeräte-Engine', re.S)
 
 # Formeltool (baustein_formeltool.html, TEIL 4.7)
-FT_VERSION = 'v2.7'   # v2.7 (26.12.2026): Wurzelzeichen aus einem Stück, ohne Lücke zum Strich; v2.6 (22.12.2026): Kästchen so breit wie ihr Text, Hochzahl direkt an der Basis; v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
+FT_VERSION = 'v2.8'   # v2.8 (29.12.2026): Bruch, gemischte Zahl, Hochzahl und Index unter der Wurzel, Tasten pm (±) und quadrat; v2.7 (26.12.2026): Wurzelzeichen aus einem Stück, ohne Lücke zum Strich; v2.6 (22.12.2026): Kästchen so breit wie ihr Text, Hochzahl direkt an der Basis; v2.5 (16.12.2026): Feld 'gem' – leerer Bruchteil = ganze Zahl
 FT_MARKE = 'BAUSTEIN: Formeltool-Engine'
 
 # EXAM-Seiten (_wartung/exam/baustein_exam.html, anweisung_exam.md)
@@ -848,9 +1072,9 @@ CH_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_
 
 # Lernseiten-Baukasten (baustein_lernseite.html, TEIL 2.15): jede _ls aus der Vorlage, nur ANPASSEN geschrieben.
 # LS_VERSION = Lernseiten-Engine, SKERN_VERSION = Seiten-Kern (auch im Übungs-Baukasten).
-LS_VERSION = 'v5'   # v5 (25.12.2026): lehrkraft.kuerzen; v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
+LS_VERSION = 'v7'   # v7 (31.12.2026): SEITE.thema (Themenbalken), Block wichtig, Klasse begriff; v6 (29.12.2026): SEITE.lehrkraft entfällt (Planungs-Docx); v5 (25.12.2026): lehrkraft.kuerzen; v4 (25.12.2026): Selbsteinschätzung in der Sicherung, SEITE.lehrkraft, feste Sozialform; v3 (25.12.2026): SEITE.challenge oben auf der ersten Karte
 LS_MARKE = 'BAUSTEIN: Lernseiten-Engine'
-SKERN_VERSION = 'v22'   # v22 (27.12.2026): Zuordnung erst ab dem zweiten Versuch, Rückmeldung zu jeder falschen Lücke, Zahl mit Einheit, nach an merk; v21 (27.12.2026): Sprungziele seite.html#karte; v20 (25.12.2026): Rückmeldung je falschem Teil, Punkte-Diagnose, Block vermutung; v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
+SKERN_VERSION = 'v24'   # v24 (30.12.2026): Sperre nach dem Lösungsweg, neueAufgabe, Pflicht-Umweg, ✔ nur bei richtig; v23 (27.12.2026): nach auf form langtext öffnet nach „Ich bin fertig“; v22 (27.12.2026): Zuordnung erst ab dem zweiten Versuch, Rückmeldung zu jeder falschen Lücke, Zahl mit Einheit, nach an merk; v21 (27.12.2026): Sprungziele seite.html#karte; v20 (25.12.2026): Rückmeldung je falschem Teil, Punkte-Diagnose, Block vermutung; v19 (25.12.2026): gleichwertige Einheiten, Rundungshinweis, tol je Fehler-Eintrag; v18 (24.12.2026): Zu-3-Satz passt aufs Handy; v17 (22.12.2026): Leeren gibt reihenfolge wieder frei; v16 (21.12.2026): kategorien – Tippen auf abgelegtes Kärtchen legt das gewählte dazu; v15 (19.12.2026): Kartenwechsel springt an den Kartenanfang; v14 (18.12.2026): Form geraet (Rätselgeräte); v13: Textalternativen; v12: fehler:[…], Modelle
 SKERN_MARKE = 'BAUSTEIN: Seiten-Kern'
 LS_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_lernseite.html')
 # Die vier ANPASSEN-Stellen: (Name, Anfangsmarke, Endmarke); alles außerhalb ist Vorlage und bleibt unverändert.
@@ -864,7 +1088,7 @@ LS_TEILE = [
 # Übungs-Baukasten (baustein_uebung.html, TEIL 2.16): jede _ue aus der Vorlage, nur ANPASSEN geschrieben.
 # Seiten-Kern und die übrigen gemeinsamen Bausteine sind Zeichen für Zeichen die aus baustein_lernseite.html
 # (KERNGLEICH) – nachziehen mit ue_ueberfuehren.py --kern.
-UE_VERSION = 'v3'   # v3 (27.12.2026): Sprungziele mit Stufe; v2 (25.12.2026): UEBUNG.challenge oben im Überblick, Challenge-Baustein
+UE_VERSION = 'v4'   # v4 (30.12.2026): Sperre nach dem Lösungsweg auch bei gen und in der Auswertung; v3 (27.12.2026): Sprungziele mit Stufe; v2 (25.12.2026): UEBUNG.challenge oben im Überblick, Challenge-Baustein
 UE_MARKE = 'BAUSTEIN: Übungs-Engine'
 UE_VORLAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'baustein_uebung.html')
 UE_TEILE = [
@@ -918,7 +1142,7 @@ LS_GERAETE = ('felder', 'zeit', 'thermo', 'kompass', 'abakus', 'wuerfel', 'karte
 LS_GERAETE_MAX = 2
 LS_BLOECKE = ('text', 'html', 'stand', 'info', 'kontext', 'merk', 'beispiel', 'heft', 'material', 'bild', 'link',
               'umweg', 'profi', 'abkuerzung', 'aufdecken', 'karteikarten', 'aufgabe', 'auftrag', 'phase', 'uhr',
-              'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen', 'vermutung')
+              'wermitwem', 'ziele', 'demo', 'hunderterfeld', 'bruchstreifen', 'vermutung', 'wichtig')
 
 # Kernkompetenzen (kernkompetenzen.md, TEIL 2.9): Anzahl Kürzel je Jahrgang.
 # Ändert sich kernkompetenzen.md, wird diese Tabelle mitgezogen. Klasse 9: Liste seit 27.12.2026.
@@ -969,7 +1193,7 @@ SP_MARKE = 'BAUSTEIN: Sprache'
 SP_BLOCK = re.compile(r'<!-- =+\s*BAUSTEIN: Sprache\b.*?ENDE BAUSTEIN Sprache =+ -->', re.S)
 
 # Navigationsleiste (baustein_navigation.html, TEIL 3.6)
-NAV_VERSION = 'v8.2'
+NAV_VERSION = 'v8.4'
 # Einstellungen der Lehrkraft (Kollegen-Fassung: Werte aus der Ersteinrichtung, per Umgebungsvariable)
 #   LW_START       Adresse der Startseite; leer = Seiten ohne Navigationsleiste
 #   LW_FIGUR       'an' (Figur/Dino in der Ecke) oder 'aus'
@@ -1416,6 +1640,24 @@ function __probe(liste){
     __probe(b.bloecke); __probe(b.check);
   });
 }
+/* Seiten-Kern v24: neueAufgabe (neue Zahlen nach dem Lösungsweg) an jeder Aufgabe, überall im Datenblock */
+function __probeNeu(o){
+  if (!o || typeof o !== 'object') return;
+  if (typeof o.neueAufgabe === 'function') {
+    var f = null, arten = {}, alle = [], quelle = String(o.neueAufgabe);
+    for (var n = 0; n < 25 && !f; n++) {
+      try { var x = o.neueAufgabe(__wz((n + 1) * 2654435761));
+            if (!x || typeof x !== 'object') { f = 'liefert kein Objekt'; break; }
+            if ('id' in x || 'form' in x) f = 'darf id und form nicht ändern';
+            if (typeof x.soll === 'number' && !isFinite(x.soll)) f = 'liefert soll = ' + x.soll;
+            arten[JSON.stringify(x)] = 1; alle.push(x); }
+      catch (e) { f = String(e && e.message || e); }
+    }
+    if (!f && /Math\.random/.test(quelle)) f = 'nutzt Math.random – Zufall nur aus z, sonst stehen nach dem Neuladen andere Zahlen da';
+    o._neuFehler = f; o._neuArten = Object.keys(arten).length; o._neuProben = alle;
+  }
+  Object.keys(o).forEach(function(k){ if (k !== '_neuProben' && k !== '_proben' && k !== 'en') __probeNeu(o[k]); });
+}
 '''
 
 
@@ -1437,6 +1679,8 @@ def _ls_daten_json(h, teile=None, var='SEITE'):
                  '__probe(k.stufen[s]); });\nif (UEBUNG.ueberblick) __probe(UEBUNG.ueberblick.bloecke);\n__probe([UEBUNG.challenge]);\n')
     elif var == 'SEITE':
         probe = UE_PROBE_JS + '\n__probe([SEITE.challenge]);\n'
+    if probe:
+        probe += '__probeNeu(%s.karten);\n' % var
     code = ('var window = {}; var document = {};\n' + (hilfen.group(1) if hilfen else '') + '\n' + daten + '\n' + probe +
             '\nprocess.stdout.write(JSON.stringify(' + var + ', function(k, v){ return typeof v === "function" ? "[Funktion]" : v; }));')
     try:
@@ -1613,11 +1857,12 @@ def _alltag_noetig(meta):
 
 
 def _nach_pruefen(bloecke, aufgaben, art_, fehler):
-    """merk, info, kontext mit nach:'a7' (Seiten-Kern v22, TEIL 2.12): Die Aufgabe muss es geben und prüfbar sein."""
+    """merk, info, kontext, wichtig mit nach:'a7' (TEIL 2.12): Die Aufgabe muss es geben und prüfbar sein
+    oder ein längerer Text (Seiten-Kern v23: öffnet nach „Ich bin fertig“)."""
     formen = dict((a[1].get('id'), a[1].get('form')) for a in aufgaben)
     for karte, art, b in bloecke:
-        n = b.get('nach') if art in ('merk', 'info', 'kontext') else None
-        if n and (n not in formen or formen[n] in ('notiz', 'langtext')):
+        n = b.get('nach') if art in ('merk', 'info', 'kontext', 'wichtig') else None
+        if n and (n not in formen or formen[n] == 'notiz'):
             fehler(art_, 'Karte %s: %s mit nach:\'%s\' – diese prüfbare Aufgabe gibt es nicht, der Kasten bliebe für immer verborgen '
                          '(TEIL 2.12)' % (karte, art, n))
 
@@ -1689,7 +1934,7 @@ KUERZEL_REST = re.compile(r'^(?:(?:%s)(?:-\d{1,2})?|UF\d|K\d{1,2}-\d{1,2})$'
 
 def _kuerzel_pruefen(D, var, fehler):
     funde = []
-    for ort, _, t in _sm_texte(dict((k, v) for k, v in D.items() if k not in ('lehrkraft', 'en')), 'de'):
+    for ort, _, t in _sm_texte(dict((k, v) for k, v in D.items() if k != 'en'), 'de'):
         t = _ls_ohne_html(t)
         treffer = [m.group(0) for m in KUERZEL_LEIT.finditer(t)]
         for m in re.finditer(r'\(([^()]{2,40})\)', t):
@@ -1699,8 +1944,23 @@ def _kuerzel_pruefen(D, var, fehler):
         if treffer:
             funde.append('%s: %s' % (ort, treffer[0]))
     if funde:
-        fehler('KUERZEL', 'Kürzel der Standards im Schülertext (%s%s) – nur ins Meta-Tag standards und in Klartext in '
-                          '%s.lehrkraft (TEIL 1.3)' % ('; '.join(funde[:3]), ' …' if len(funde) > 3 else '', var))
+        fehler('KUERZEL', 'Kürzel der Standards im Schülertext von %s (%s%s) – nur ins Meta-Tag standards, ausgeschrieben '
+                          'in die Planungs-Docx (TEIL 1.3)' % (var, '; '.join(funde[:3]), ' …' if len(funde) > 3 else ''))
+
+
+# Schülerseiten sprechen mit den SuS, nicht über sie (TEIL 2.12, 3.7)
+UEBER_SUS = re.compile(r'(?:Die )?(?:Schülerinnen|Schüler|Lernenden?)\b|(?:The )?(?:[Ss]tudents|[Pp]upils|[Ll]earners)\b')
+
+
+def _sus_pruefen(D, var, fehler):
+    funde = []
+    for ort, _, t in sm_daten(D, var):
+        t = _ls_ohne_html(t).strip()
+        if re.search(r'\bSuS\b', t) or (re.search(r'\bziele\[\d+\]', ort) and UEBER_SUS.match(t)):
+            funde.append('%s: „%s …“' % (ort, t[:40]))
+    if funde:
+        fehler('SUS', 'Text spricht über die SuS statt mit ihnen (%s%s) – „Du unterscheidest …“, Oberstufe „Sie unterscheiden …“, '
+                      'englisch „You …“ (TEIL 2.12, 3.7)' % ('; '.join(funde[:3]), ' …' if len(funde) > 3 else ''))
 
 
 def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
@@ -1713,6 +1973,11 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         fehler('LS', 'Karten-id „%s“ mehrfach' % x)
     if not str(D.get('titel', '')).strip() or 'ANPASSEN' in str(D.get('titel', '')):
         fehler('LS', 'SEITE.titel fehlt oder ist noch nicht angepasst')
+    th = D.get('thema')
+    if th is not None and not (isinstance(th, dict) and _ls_ohne_html(th.get('name'))):
+        fehler('LS', 'SEITE.thema braucht einen Namen: { name:\'Proportionale Funktionen\', formel:\'y = m · x\' } (TEIL 2.12, 2b)')
+    if th is None and any(k.get('thema') for k in karten):
+        fehler('LS', 'karte.thema ohne SEITE.thema – der Themenbalken erscheint nicht (TEIL 2.12, 2b)')
     if not isinstance(D.get('version'), int):
         hinweis('LS', 'SEITE.version fehlt (Zahl 1, 2 … für den Speicherschlüssel, TEIL 6)')
     # Blöcke und Aufgaben einsammeln
@@ -1817,14 +2082,15 @@ def _ls_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
     # Aufgaben
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis)
     _alttext_pruefen(D, h, hinweis)
+    _trennpunkt_pruefen(D, fehler)
     # Weiter (TEIL 3.3)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'SEITE')
-    # Hinweise für die Lehrkraft (TEIL 3.8)
-    lk = D.get('lehrkraft') or {}
-    fehlt = [x for x in ('konzept', 'kuerzen', 'material', 'technik', 'lehrplan') if not _ls_ohne_html(lk.get(x))]
-    if fehlt:
-        hinweis('LEHRKRAFT', 'SEITE.lehrkraft ohne %s – Hinweise für die Lehrkraft am Seitenende (TEIL 3.8)' % ', '.join(fehlt))
+    # Hinweise für die Lehrkraft stehen nie auf der Schülerseite (TEIL 3.8, seit 29.12.2026)
+    lk = [n for n, d in (('SEITE.lehrkraft', D), ('SEITE.en.lehrkraft', D.get('en'))) if isinstance(d, dict) and 'lehrkraft' in d]
+    if lk:
+        fehler('LEHRKRAFT', '%s gehört in die Planungs-Docx, nicht auf die Schülerseite – Block löschen (TEIL 3.8)' % ' und '.join(lk))
     _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, 'GEOGEBRA-SCHREIBHILFEN' in h)
+    _erklaeren_pruefen(D, meta, aufgaben, bloecke, hinweis, 'GEOGEBRA-SCHREIBHILFEN' in h)
     # Zweisprachig (TEIL 3.9)
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'SEITE')
 
@@ -1881,6 +2147,12 @@ def _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, bedienung=False):
     if zu_frueh:
         hinweis('MERKVOR', 'Merkkasten steht vor der ersten Erkundung der Karte (%s) – erst entdecken lassen, dann festhalten (TEIL 2.12)'
                 % ', '.join(zu_frueh))
+    # Umweg ohne Aufgabe: Er kann nach dem Lösungsweg Pflicht werden (Seiten-Kern v24)
+    leer = [_ls_ohne_html(b.get('titel')) or kid for kid, art, b, frei in bloecke
+            if art == 'umweg' and '"art": "aufgabe"' not in json.dumps(b, ensure_ascii=False)]
+    if leer and not bedienung:
+        hinweis('UMWEG', 'Umweg ohne Aufgabe (%s) – er kann Pflicht werden, dann zeigt erst eine gelöste Aufgabe, dass er geholfen hat '
+                         '(TEIL 5.3)' % ', '.join(leer[:4]))
     # Vermutungen auflösen
     ids = set(b.get('id') for _, b, _, _ in aufgaben if b.get('form') == 'notiz')
     geloest = set()
@@ -1892,6 +2164,9 @@ def _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, bedienung=False):
             fehler('LS', 'Karte %s: Block vermutung mit zu:\'%s\' – es gibt keine Aufgabe form \'notiz\' mit dieser id' % (karte, b.get('zu')))
         if b.get('nach') and b.get('nach') not in [x.get('id') for _, x, _, _ in aufgaben]:
             fehler('LS', 'Karte %s: Block vermutung mit nach:\'%s\' – diese Aufgabe gibt es nicht, die Auflösung erschiene nie' % (karte, b.get('nach')))
+        if b.get('nach') and b.get('nach') in ids:
+            fehler('LS', 'Karte %s: Block vermutung mit nach:\'%s\' – das ist eine Notiz, die niemand prüft; die Auflösung erschiene nie '
+                         '(TEIL 2.12)' % (karte, b.get('nach')))
         if not _ls_ohne_html(b.get('html')):
             fehler('LS', 'Karte %s: Block vermutung ohne html – die Auflösung fehlt (TEIL 2.12)' % karte)
     offen = [b.get('id') or '?' for _, b, _, _ in aufgaben if b.get('form') == 'notiz' and b.get('id') not in geloest and
@@ -1899,6 +2174,97 @@ def _aufbau_pruefen(D, aufgaben, bloecke, fehler, hinweis, bedienung=False):
     if offen:
         hinweis('VERMUTUNG', 'Vermutung %s wird nicht aufgelöst – Block { art:\'vermutung\', zu:\'…\', html:\'…\' } dort, wo die SuS die '
                              'Antwort gefunden haben (TEIL 2.12)' % ', '.join(offen))
+
+
+def _erklaeren_pruefen(D, meta, aufgaben, bloecke, hinweis, bedienung=False):
+    """Lernseiten erklären verständlich (TEIL 2.12, 2b): BEISPIEL, KURZAUFTRAG, WORUM, REIHENFOLGE – alles Hinweise."""
+    karten = D.get('karten') or []
+
+    def namen(l):
+        return ', '.join(str(x) for x in l[:6]) + (' …' if len(l) > 6 else '')
+    # Vorgemachtes Beispiel: auf derselben Karte (die Erkundung davor darf rechnen) oder auf einer Karte davor.
+    # Beispiele in Umweg, Abkürzung und Profi-Material zählen nicht: Die sieht nicht jedes Kind.
+    # Nur Rechenfächer: Zahlenlücken in Biologie („Das Herz hat [4] Kammern“) sind keine Verfahren.
+    if not bedienung and re.match(r'mathe|physik|chemie|informatik', meta.get('fach', '').strip().lower()):
+        mit = set(kid for kid, art, _, frei in bloecke if art == 'beispiel' and not frei)
+        gesehen, ohne, rechnet = False, [], False
+        for k in karten:
+            gesehen = gesehen or k.get('id') in mit
+            if re.search(r'rückblick|wiederholung|fit bleiben', _ls_ohne_html('%s %s' % (k.get('titel') or '', k.get('kurz') or '')), re.I):
+                continue
+            if any(kid == k.get('id') and not frei and (_rechenaufgabe(b, b.get('form')) or b.get('form') in ('dreisatz', 'nullstellen', 'raster'))
+                   for kid, b, frei, _ in aufgaben):
+                rechnet = True
+                if not gesehen:
+                    ohne.append(_ls_ohne_html(k.get('kurz') or k.get('titel') or k.get('id')))
+        if rechnet and not mit:
+            hinweis('BEISPIEL', 'Lernseite mit Rechenaufgaben, aber ohne vorgemachtes Beispiel (Block beispiel) – zu jedem neuen Verfahren '
+                                'eins mit anderen Zahlen, nach der Erkundung und vor dem selbstständigen Rechnen (TEIL 2.12, 2b)')
+        elif ohne:
+            hinweis('BEISPIEL', 'Rechenaufgabe, bevor ein vorgemachtes Beispiel stand (Karte %s) – Block beispiel mit anderen Zahlen auf '
+                                'dieselbe Karte oder davor (TEIL 2.12, 2b)' % namen(ohne))
+    kurz = []
+    for _, b, _, _ in aufgaben:
+        worte = _ls_ohne_html(re.sub(r'<svg.*?</svg>', ' ', str(b.get('frage') or ''), flags=re.S)).split()
+        if len(worte) <= 3 and not re.search(r'\\\(|\d', ' '.join(worte)):      # „Löse x² = 81.“ als Formel nennt Gegebenes und Gesuchtes
+            kurz.append('%s „%s“' % (b.get('id') or '?', ' '.join(worte)))
+    if kurz:
+        hinweis('KURZAUFTRAG', '%d Aufgabe(n) mit höchstens drei Wörtern in frage (%s) – vollständig sagen, was gegeben und was gesucht ist '
+                               '(TEIL 2.12, 2b)' % (len(kurz), namen(kurz)))
+    if karten and not any(kid == karten[0].get('id') and art == 'info' and not frei for kid, art, _, frei in bloecke):
+        hinweis('WORUM', 'erste Karte ohne info-Kasten „Worum geht es heute?“ – Thema, Nutzen und nötiges Vorwissen (TEIL 2.12, 2b)')
+    folge = [b.get('id') or '?' for _, b, _, _ in aufgaben if b.get('form') == 'reihenfolge']
+    if folge:
+        hinweis('REIHENFOLGE', 'Reihenfolge-Aufgabe zur Sichtprüfung (%s): Ist wirklich nur eine Reihenfolge fachlich richtig? Sonst andere '
+                               'Form wählen (TEIL 2.12, 2b)' % namen(folge))
+
+
+# Trennpunkt zwischen Lücken (TEIL 7.1): „Zinsen: [[0]] € · Preis: [[1]] €“ liest sich wie ein Malzeichen.
+_TP_PUNKT = re.compile(r'(?:\s|&nbsp;)·(?:\s|&nbsp;|$)')
+_TP_ZEILE = re.compile(r'<br\s*/?>|</(?:p|li|div|td|h\d)>|\n')
+_TP_ANFANG = re.compile(                                # so beginnt eine neue Angabe, kein Faktor
+    r"\(?(?:\d+|[a-h])\)\s+[\w(€$-]|\d+:\s"            # (2) …, b) …, 3: …
+    r"|\d+(?:[.,]\d+)?\s*%\s*(?:=|[A-Za-zÄÖÜäöüß]{2,})"  # 7 % = …, 35 % von …
+    r"|[A-Za-z]\w{0,3}\([^)]*\)\s*="                    # f(0) =
+    r"|[A-Z]\w{0,2}\([^)]*\|")                           # T( … | … )
+_TP_WORT = re.compile(r'(?!(?:sin|cos|tan|log)\b)[A-Za-zÄÖÜäöüß]{3,}')
+
+
+def _trennpunkte(text):
+    """Zeilen eines Lückentexts, in denen „·“ nach einem Feld zwei Angaben trennt. Ein Malpunkt ([[0]] · x) zählt nicht."""
+    out = []
+    for zeile in _TP_ZEILE.split(str(text or '')):
+        roh = re.sub(r'<[^>]+>|\\[()]|[{}\\]', '', zeile).replace('&nbsp;', ' ')
+        teile = [x.strip() for x in _TP_PUNKT.split(roh)]
+        for li, re_ in zip(teile, teile[1:]):
+            m = re.search(r'\[\[\d+\]\]((?:(?!\[\[)[^\d=:+−→])*)$', li)      # nach dem Feld nur noch Einheit oder Klammer
+            if not m:
+                continue
+            if (_TP_ANFANG.match(re_) or (_TP_WORT.match(re_) and '[[' in re_)
+                    or (re.match(r'[A-Za-z]\w{0,3}\s*=', re_) and '=' in li)
+                    or (re.match(r'\[\[\d+\]\]\s+[A-Za-zÄÖÜäöüß]{3,}', re_) and re.search(r'[A-Za-z€%]', m.group(1)))):
+                out.append(re.sub(r'\s+', ' ', roh).strip())
+                break
+    return out
+
+
+def _trennpunkt_pruefen(D, fehler):
+    """Alle Lückentexte des Datenblocks, auch in der en-Fassung (dort ohne form)."""
+    funde = []
+
+    def lauf(x):
+        if isinstance(x, dict):
+            if isinstance(x.get('text'), str) and '[[' in x['text']:
+                funde.extend(z for z in _trennpunkte(x['text']) if z not in funde)
+            for v in x.values():
+                lauf(v)
+        elif isinstance(x, list):
+            for v in x:
+                lauf(v)
+    lauf(D)
+    if funde:
+        fehler('TRENNPUNKT', '%d Lückentext-Zeile(n) trennen Angaben mit „·“ – sieht aus wie ein Malzeichen; jede Angabe bekommt mit '
+                             '<br> eine eigene Zeile (TEIL 7.1): %s' % (len(funde), ' / '.join('„%s“' % z[:70] for z in funde[:3])))
 
 
 def _alttext_pruefen(D, h, hinweis):
@@ -1957,6 +2323,7 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
     ohne_fehler = 0
     n_geraet = 0
     mc_ohne, position, gleich, davor = [], [], [], None
+    ohne_neu, weg_loesung = [], []
     einzel_ohne = []
     for karte, b, frei, check in aufgaben:
         fo, aid = b.get('form'), b.get('id') or '?'
@@ -1976,6 +2343,21 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
             bm.update(b['_probe'])
         _typfehler_pruefen(bm, fo, wo, k, fehler, hinweis)
         _loesbar_pruefen(b, fo, wo, fehler, hinweis)
+        if b.get('neueAufgabe') is not None:              # Seiten-Kern v24, TEIL 5.3
+            if b['neueAufgabe'] != '[Funktion]':
+                fehler(k, '%s: neueAufgabe ist eine Funktion: function(z){ return { frage, soll, … }; } (TEIL 5.3)' % wo)
+            elif b.get('_neuFehler'):
+                fehler(k, '%s: neueAufgabe %s (TEIL 5.3)' % (wo, b['_neuFehler']))
+            else:
+                if (b.get('_neuArten') or 0) < 5:
+                    hinweis(k, '%s: neueAufgabe liefert nur %d verschiedene Aufgaben – mehr Auswahl anlegen (TEIL 5.3)' % (wo, b.get('_neuArten') or 0))
+                _loesbar_pruefen(dict(b, _proben=[dict({'weg': None}, **x) for x in b.get('_neuProben') or []]), fo, wo + ', neueAufgabe', fehler, hinweis)
+                if b.get('fehler') and not any('fehler' in x for x in b.get('_neuProben') or []):
+                    hinweis(k, '%s: neueAufgabe ohne fehler – die Rückmeldungen gehören noch zu den alten Zahlen (TEIL 5.3)' % wo)
+            if fo == 'zahl' and _weg_nennt_loesung(b):
+                weg_loesung.append(aid)
+        elif _rechenaufgabe(bm, fo) and bm.get('weg') and not check and b.get('gen') is None:
+            ohne_neu.append(aid)
         if _rechenaufgabe(bm, fo) and not bm.get('fehler'):
             ohne_fehler += 1
         if fo in ('mc', 'wahl'):
@@ -2096,6 +2478,12 @@ def _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, k='LS'):
             felder = b.get('felder') or [z for zeile in b.get('zeilen') or [] for z in zeile if isinstance(z, dict)]
             if any(isinstance(x.get('soll'), list) and not x.get('eingabe') for x in felder):
                 hinweis('FTBRUCH', '%s: Bruch-Feld ohne eingabe (TEIL 4.7)' % wo)
+    if ohne_neu:
+        hinweis('NEUZAHLEN', '%d Rechenaufgabe(n) mit Lösungsweg, aber ohne neueAufgabe (%s) – nach dem Lösungsweg gibt es sonst nur eine '
+                             'Pause und dieselben Zahlen (TEIL 5.3)' % (len(ohne_neu), ', '.join(str(x) for x in ohne_neu[:6]) + (' …' if len(ohne_neu) > 6 else '')))
+    if weg_loesung:
+        hinweis('WEGBEISPIEL', 'Lösungsweg nennt das Ergebnis der Aufgabe (%s) – mit neueAufgabe erklärt er ein Beispiel mit anderen '
+                               'Zahlen (TEIL 5.3)' % ', '.join(str(x) for x in weg_loesung[:6]))
     if ohne_tipp:
         hinweis('TIPPS', '%d prüfbare Aufgabe(n) ohne tipps und weg – gestufte Tipps und Lösungsweg (TEIL 5.2, 5.3)' % ohne_tipp)
     def liste(l):
@@ -2206,6 +2594,15 @@ def _zahlfeld(f):
     if not isinstance(f, dict) or f.get('optionen') or f.get('art') in ('text', 'auswahl', 'haken'):
         return False
     return f.get('art') in ('zahl', 'ft') or isinstance(f.get('soll'), (int, float, list))
+
+
+def _weg_nennt_loesung(b):
+    """Steht das Ergebnis (soll) als eigene Zahl im Lösungsweg? Einstellige Ergebnisse sind zu oft Zufall und zählen nicht."""
+    w = _zahlwert(b.get('soll'))
+    if w is None or abs(w) < 10:
+        return False
+    s = ('%g' % round(w, 6)).replace('.', ',')
+    return bool(re.search(r'(?<![\d,.])%s(?![\d]|,\d)' % re.escape(s), _ls_ohne_html(b.get('weg')).replace('{,}', ',')))
 
 
 def _rechenaufgabe(b, fo):
@@ -2325,6 +2722,7 @@ def _sprache_pruefen(D, h, meta, karten, fehler, hinweis, var):
             hinweis('SPRACHE', '%s.en.karten hat %d Einträge, %s.karten %d – jede Karte braucht ihre englischen Texte'
                     % (var, len(en.get('karten') or []), var, len(karten)))
     _kuerzel_pruefen(D, var, fehler)
+    _sus_pruefen(D, var, fehler)
     # Sprachmix (seit 19.12.2026): jede Textstelle des Datenblocks in ihrer Sprache – deutsch und englisch angezeigt
     if not meta.get('fach', '').strip().lower().startswith(SPRACHFAECHER):
         sm_melden(sm_daten(D, var), fehler, hinweis)
@@ -2786,6 +3184,7 @@ def _ue_daten_pruefen(pfad, h, meta, name, D, fehler, hinweis):
         fehler('UE', '%d Aufgabe(n) ohne id – in der Übung braucht jede Aufgabe eine feste id (Zustand, Neue Zahlen)' % len(ohne_id))
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, 'UE')
     _alttext_pruefen(D, h, hinweis)
+    _trennpunkt_pruefen(D, fehler)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'UEBUNG')
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'UEBUNG')
 
@@ -2886,6 +3285,7 @@ def pruefe_schreibwerkstatt(pfad, h, meta, name, fehler, hinweis):
         fehler('SW', 'Aufgabe ohne id – jede Aufgabe braucht eine feste id (Zustand, TEIL 6)')
     _aufgaben_pruefen(aufgaben, meta, pfad, fehler, hinweis, 'SW')
     _alttext_pruefen(D, h, hinweis)
+    _trennpunkt_pruefen(D, fehler)
     _weiter_pruefen(D, kids, pfad, fehler, hinweis, 'WERKSTATT')
     _sprache_pruefen(D, h, meta, karten, fehler, hinweis, 'WERKSTATT')
 
@@ -4011,8 +4411,8 @@ def pruefe(pfad):
         # Engine v2.5: Graphen – Ids, modus und Textbeschreibungen
         for meldung in lwelt_graph_funde(h, js):
             fehler('LW', meldung + ' (TEIL 2.14, Engine ab v2.5)')
-        if re.search(r"typ\s*:\s*['\"](?:bruch|term|umformen|lgs)['\"]|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
-            fehler('LW', "Aufgabe typ:'bruch', 'term', 'umformen' oder 'lgs' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
+        if re.search(r"typ\s*:\s*['\"](?:bruch|term|umformen|quadratisch|lgs)['\"]|dezimal\s*:\s*true", LWELT_ENGINE_BLOCK.sub(' ', h)) and FT_MARKE not in h:
+            fehler('LW', "Aufgabe typ:'bruch', 'term', 'umformen', 'quadratisch' oder 'lgs' oder Division mit dezimal:true ohne Formeltool – baustein_formeltool.html "
                          "in den <head> (bauen.py, TEIL 2.14/4.7)")
     elif lwelt and not name.startswith('baustein_'):
         fehler('TYP', 'Seite nutzt die Lernwelt-Engine, trägt aber typ="%s" – richtig ist typ="Lernwelt" '

@@ -69,12 +69,15 @@ unten auf einer Karte? Trägt er `data-stunde` und je Zeile `data-min`, und blei
 Phasen bis zur Präsentation bei höchstens 70 % (Anweisung 2.12, 3.8)? Hat jede vereinbarte
 Zielvorgabe eine Karte? Gibt es auf der Lernseite 🪜 Umweg, ⏩ Abkürzung und 🚀 Profi-Material?
 Sind EA- und PA-Ersatz eigene Aufträge? Trägt jede Karte ihre Ziele (`ziel:[n]`), damit die Selbsteinschätzung in der
-Sicherung zur richtigen Karte schickt (2.12)? Sind die Hinweise für die Lehrkraft gefüllt (`SEITE.lehrkraft`, 3.8,
-`LEHRKRAFT`)? Passt die Anrede zum Auftrag (allein „du“, zu zweit „ihr“) und wechselt sie nicht innerhalb einer Aufgabe?
+Sicherung zur richtigen Karte schickt (2.12)? Stehen die Hinweise für die Lehrkraft in der Planungs-Docx und
+nicht auf der Seite (3.8, `LEHRKRAFT`)? Passt die Anrede zum Auftrag (allein „du“, zu zweit „ihr“) und wechselt sie nicht innerhalb einer Aufgabe?
 (Feste Engine-Texte bleiben in der Du-Form, 3.7.) Trägt die Einstiegsfrage bis zur Sicherung (2.12)? Verrät ein Merkkasten eine Aufgabe derselben Karte (dann `nach`)?
 Lässt ein `demo`-Modell beobachten, statt das Ergebnis zu behaupten (7.9)? Hat jeder genannte Kompetenzbereich eine Quelle (1.3)?
 Brauchen Vortrag oder spätere Karten eine Aufgabe, die bei Zeitnot entfallen darf? Steht kein Standard-Kürzel wie „(L-RF; Kom)“ im Schülertext (1.3, `KUERZEL`)? Gibt es, wo es passt, den
 Auftrag „Vergleicht eure Wege“ (2.12)?
+**Lernseite verständlich erklärt (Anweisung 2.12, 2b)?** Steht das Thema in der Überschrift und auf jeder Karte? Gibt es zu jedem
+neuen Verfahren ein vorgemachtes Beispiel vor der Aufgabe (`BEISPIEL`)? Weiß ein Kind, das gefehlt hat, was es tun soll (`WORUM`,
+`KURZAUFTRAG`)? Sind neue Begriffe markiert? Ist bei jeder Reihenfolge-Aufgabe nur eine Reihenfolge richtig (`REIHENFOLGE`)?
 
 **4. Aufgaben- und Antwortlogik**
 Hat jede Eingabe einen erreichbaren Prüfen-Button? Werden MC-Optionen beim Laden einmal
@@ -414,6 +417,8 @@ zurück), Text beim Übertragen nur von Komma auf Punkt umgestellt statt überse
   getippt – das liegende ging in den Vorrat zurück, die Auswahl war weg. Seiten-Kern v16: Ist ein Kärtchen gewählt,
   zählt das Tippen auf ein abgelegtes Kärtchen als Tippen auf dessen Gruppe; ohne Auswahl legt Antippen weiter
   zurück. Alle Baukasten-Seiten nachgezogen. Eigene Zuordnungen in Bestandsseiten beim Anfassen genauso prüfen.
+  **Nachtrag 28.12.2026:** Die Sortiermaschine der Storys (Rätselgerät `sortieren`) hatte denselben Fehler. Behoben mit
+  Rätselgeräte v2.1; die fünf Storys, die sie nutzen, sind nachgezogen. Storys ohne `sortieren` bekommen v2.1 beim nächsten Anfassen.
 
 ---
 
@@ -426,6 +431,10 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   mit „du" – auch in Tipps, Lösungswegen, Platzhaltern und allen Rückmeldungen aus dem
   Skript; keine Mischformen. Viele ältere EF-Seiten duzen noch (Fall
   `potenzfunktionen_transformation_ls/_ue`). `pruefe.py` meldet das als `ANREDE`.
+- **Selbsteinschätzung sprach über die SuS statt mit ihnen** (30.12.2026, Hinweis der Lehrkraft, `sekante_tangente_grundlagen_ls`):
+  Unter „Das können Sie jetzt“ stand „Die SuS unterscheiden …“ – auf 45 Lernseiten, weil die Musterseite des Baukastens es so
+  vormachte. Ziele auf der Seite immer in ihrer Anrede: „Du unterscheidest …“ / „Sie unterscheiden …“ / „You …“ (TEIL 2.12, 3.7).
+  `pruefe.py` meldet `SUS` als FEHLER.
 - **Bestandsseite überarbeitet → Neulade-Schutz Stufe 2** (12.12.2026): Stufe 1 raus,
   `baustein_neuladeschutz2.html` in den `<head>` (oder eigenes Status-Objekt). Test: bedienen,
   neu laden, alles wieder da. Ziehen per pointermove kommt nicht zurück – dann eigenen Stand.
@@ -580,6 +589,12 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   Fähnchen nur, wenn es `#trex` gab, und immer fest unten rechts. Bestandsseiten haben oft nur `.dino-ecke`
   mit `.dino-ikon` oder einen höher stehenden Dino. Seit Navigationsleiste v8.2 hängen die Fähnchen am
   sichtbaren Dino-Bild und folgen ihm. Test: Fähnchen-Box deckt sich mit der Dino-Box (Desktop + Handy).
+- **Knöpfe, Dino und Fähnchen rutschen auf dem iPad beim Tippen nach oben** (27.12.2026, Hafen Zwillingsufer): Mit Tastatur oder
+  Tastaturleiste verschiebt das iPad alles, was `position:fixed` ist; die Fähnchen wurden zusätzlich mit
+  `getBoundingClientRect()` gemessen und rutschten doppelt so weit. Seit Navigationsleiste v8.3 stecken sie im Behälter des Dinos,
+  und solange die Tastatur da ist, ist alles Schwebende unten ausgeblendet. v8.3 richtete sich nur nach dem Fokus – der bleibt auf dem
+  iPad beim Schließen der Tastatur oft im Feld, und alles blieb unsichtbar; v8.4 prüft die Höhe des sichtbaren Bereichs. Schwebendes nie an ein anderes
+  schwebendes Element messen, sondern hineinhängen. Test: echtes iPad, Chrome und Safari, mit und ohne externe Tastatur.
 - **Pull Request ohne vorheriges Review** (10.11.2026): Zwei neue Seiten (`_sfs`, `_ue`) gingen
   direkt als Pull Request raus; der Nutzer hatte sie vorher nie gesehen und konnte sie nicht
   durchspielen. Seitdem regelt TEIL 0 Nr. 26 zwei Stufen: **erst die Dateien im Chat zeigen
@@ -836,9 +851,23 @@ Diese Punkte standen offen und sind inzwischen als Regel in
   nahm eine Aufgabe vorweg; ein Modell behauptete das Ergebnis und wurde später als Beleg zitiert; die Leitfrage war nach einer Karte
   erledigt. In der Lernwelt kam bei schriftlichen Aufgaben immer derselbe Hinweis, und das Rennen verschluckte Eingaben während der Sperre.
   Seitdem Seiten-Kern v22, Challenge v2, Lernwelt-Engine v2.11 und die Regeln in 1.3, 2.12, 3.7, 5.5, 5.7 und 7.9.
+- **Kasten nach einem längeren Text blieb zu** (27.12.2026, Kontrolltest Fotosynthese): `nach` zeigte auf eine Aufgabe `form:'langtext'`; auch
+  nach „Ich bin fertig“ erschien die Auflösung nie, und `pruefe.py` meldete es bei `vermutung` nicht. Seit Seiten-Kern v23 öffnet er dann.
 - **Biologie: naheliegende Fehlvorstellungen gehören in den Pflichtteil** (27.12.2026): Die typischen Fehlvorstellungen des Themas werden in einer
   Pflichtaufgabe bearbeitet, nicht nur in den Hinweisen für die Lehrkraft genannt. Beispiel Fotosynthese: „Pflanzen atmen nur nachts“
   oder „Pflanzen atmen gar nicht“ als „Stimmt das?“ mit eigener Rückmeldung.
+- **Hinweise für die Lehrkraft auf der Schülerseite** (29.12.2026): Seit Engine v4 standen Konzept, Kürzungen und Lösungen aufklappbar
+  am Ende der Lernseite (104 Seiten), wo sie nicht hingehören. Seit Lernseiten-Engine v6 gibt es den Bereich nicht mehr; die Hinweise
+  stehen in der Planungs-Docx, `pruefe.py` meldet `LEHRKRAFT` als FEHLER.
+- **Trennpunkt im Lückentext sieht aus wie ein Malzeichen** (30.12.2026): „Zinsen: [ ] € · Preis: [ ] €“ las sich am Handy wie eine
+  Rechnung. Jede Angabe bekommt mit `<br>` eine eigene Zeile (Anweisung 7.1), `pruefe.py` meldet `TRENNPUNKT` als FEHLER.
+- **Aufgaben ließen sich durchklicken** (30.12.2026, Prozentrechnung Klasse 7): Tipp, Tipp, Lösungsweg, abschreiben, fertig – und ein ✔ gab es sogar für
+  falsche Antworten. Seit Seiten-Kern v24 verlangt die Aufgabe nach dem Lösungsweg neue Zahlen (`neueAufgabe`), beim nächsten Fehler ist der Umweg
+  Pflicht, und das ✔ zählt nur richtige Lösungen. Der Lösungsweg rechnet ein Beispiel mit anderen Zahlen vor (Anweisung 5.3).
+- **Lernseiten erklärten zu wenig** (31.12.2026, Rückmeldung der Lehrkraft): Hintergrund fehlte, Aufträge wie „Ergänzt.“ sagten nicht, was zu
+  tun ist, und viele Matheseiten verlangten ein Verfahren, das niemand vorgemacht hatte. Eine Reihenfolge-Aufgabe zum Steigungsdreieck
+  wertete einen richtigen Weg als falsch. Seitdem Anweisung 2.12 2b, Lernseiten-Engine v7 (Themenbalken, Kasten „Das ist wichtig“) und in
+  `pruefe.py` `BEISPIEL`, `KURZAUFTRAG`, `WORUM`, `REIHENFOLGE`.
 - **Biologie: Versuche mit allen Schritten** (27.12.2026): Kein Schritt fehlt, der über das Ergebnis entscheidet. Stärkenachweis am Blatt:
   Pflanze vorher ins Dunkle stellen, Teil des Blatts abdecken, belichten, Blatt in kochendem Wasser abtöten, **in heißem Alkohol (Brennspiritus)
   im Wasserbad entfärben, nie über offener Flamme**, abspülen, dann erst Iod-Kaliumiodid-Lösung. Ohne Entfärben ist die blauschwarze Farbe

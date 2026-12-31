@@ -126,13 +126,14 @@ def neu(ziel):
         '<meta name="kernkompetenzen" content="ANPASSEN">'])
     if not pruefe.ZWEISPRACHIG:   # LW_ZWEISPRACHIG=aus: nur Deutsch, kein titel-en, kein en-Teil
         kopf = kopf.replace('\n<meta name="titel-en" content="ANPASSEN English title">', '')
-    seite = {'version': 1, 'titel': 'ANPASSEN Titel', 'untertitel': '', 'stunde': 45,
+    seite = {'version': 1, 'titel': 'ANPASSEN Titel', 'untertitel': '', 'thema': {'name': 'ANPASSEN Fachthema', 'formel': ''}, 'stunde': 45,
              'ziele': ['ANPASSEN Ziel 1', 'ANPASSEN Ziel 2'], 'sozialform': None,
-             'lehrkraft': {'konzept': 'ANPASSEN', 'kuerzen': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
-             'plan': [], 'karten': [{'id': 'k1', 'titel': 'ANPASSEN', 'kurz': 'Start', 'ziel': [1], 'bloecke': []},
+             'plan': [], 'karten': [{'id': 'k1', 'titel': 'ANPASSEN', 'thema': 'Darum geht es heute', 'kurz': 'Start', 'ziel': [1],
+                                     'bloecke': [{'art': 'info', 'titel': 'Worum geht es heute?', 'html': '<p>ANPASSEN: Thema, wozu man es braucht, nötiges Vorwissen</p>'}]},
                                     {'id': 'k2', 'titel': 'Das steht am Ende im Heft', 'kurz': 'Hefteintrag', 'art': 'sicherung', 'bloecke': []}],
-             'en': {'titel': 'ANPASSEN', 'lehrkraft': {'konzept': 'ANPASSEN', 'kuerzen': 'ANPASSEN', 'material': 'ANPASSEN', 'technik': 'ANPASSEN', 'lehrplan': 'ANPASSEN'},
-                    'karten': [{'titel': 'ANPASSEN'}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
+             'en': {'titel': 'ANPASSEN', 'thema': {'name': 'ANPASSEN topic'},
+                    'karten': [{'titel': 'ANPASSEN', 'thema': 'What today is about', 'kurz': 'Start',
+                                'bloecke': [{'titel': 'What is today about?', 'html': '<p>ANPASSEN</p>'}]}, {'titel': 'What goes in your book', 'kurz': 'Notes'}]}}
     if not pruefe.ZWEISPRACHIG:
         del seite['en']
     daten = daten_block(seite)

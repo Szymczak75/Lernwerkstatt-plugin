@@ -250,6 +250,9 @@ Das Word-Dokument ist für die Ablage in **OneNote** optimiert. Aufbau und Optik
 | **Benötigte Kenntnisse** | Vorwissen, das SuS mitbringen müssen – in Mathematik mit den Kernkompetenz-Kürzeln (z. B. „K6-1 Brüche kürzen") |
 | **Verwendete Materialien** | Buchseiten (mit Seitenangabe), Arbeitsblätter, Experimente, Material aus der Sammlung bzw. zum Selbstbauen (mit Anzahl, z. B. „6 Bruchrechen-Sets, je eins pro Gruppe“); ein Block **„Websites:“** mit anklickbaren Links – sprechender Name plus kurzer Zweck, nie eine nackte URL |
 | **Hausaufgaben / Weitere Übungen** | Aufgaben aus dem Buch oder ergänzendes Material, verlinkt, wo es eine Seite dazu gibt |
+| **Hinweise für die Lehrkraft** | So, dass auch eine Vertretung die Stunde halten kann: **Konzept** (didaktische Idee in zwei Sätzen), **Wenn die Zeit knapp wird** (was zuerst entfällt und was bleiben muss, mit Karte und Aufgabentitel), **Material**, **Technik** (Taschenrechner ja/nein, Geräte, GeoGebra, Internetbedarf: Seiten mit Formeln brauchen beim Öffnen Internet), **Stolperstellen** (typische Fehler), **Lehrplan** im Klartext mit Quelle |
+
+Die Hinweise für die Lehrkraft stehen **nur hier**, nie auf der Schüler-Website (seit 29.12.2026, Lernseiten-Anweisung TEIL 3.8, `pruefe.py`: `LEHRKRAFT`). Keine Schülernamen.
 
 Verlinkt werden nur Seiten, die tatsächlich veröffentlicht werden (z. B. keine Lehrer-Website, die nicht ins Repo kommt).
 

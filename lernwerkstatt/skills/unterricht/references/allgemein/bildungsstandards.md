@@ -40,8 +40,8 @@ Biologie: Kompetenzbereiche statt Leitideen, z. B. `content="E, K; UF2"` (NRW) o
 Inhaltsfeld wird dann weggelassen, nicht geraten. In NRW darf der Bereich ohne Nummer stehen (`Geo`), die Nummer
 (`Geo-4`) nur aus dem Kernlehrplan.
 
-**Kürzel nur im Meta-Tag und in der Rückfrage an die Lehrkraft**, nie im Schülertext. Auf der Seite steht der Bezug in
-Klartext im Bereich für die Lehrkraft (`SEITE.lehrkraft.lehrplan`, TEIL 3.8).
+**Kürzel nur im Meta-Tag und in der Rückfrage an die Lehrkraft**, nie im Schülertext. In Klartext steht der Bezug
+in der Planungs-Docx (Zeile „Hinweise für die Lehrkraft“, TEIL 3.8), nicht auf der Seite.
 
 `pruefe.py` meldet `STANDARDS`: fehlendes Tag als Hinweis, unbekannte Kürzel als FEHLER (Kollegen-Fassung:
 Hinweis, eigene Kürzel aus dem eigenen Lehrplan sind erlaubt).

@@ -31,7 +31,7 @@ Abweichungen unten; bei Widerspruch gehen sie vor.**
    | Sozialform (2.10) | wie im Auftrag; sonst `{ wahl:false, grundform:'pa' }`, Karten dürfen abweichen; kein Gruppen-Check |
    | Zeit (3.8) | wie im Auftrag (Doppelstunde = 90 Minuten); sonst 45 Minuten |
    | Alltagskontext | einen passenden aus `alltagskontexte.md` nehmen, im Tag `alltag` nennen |
-   | Material | nur Heft und Stift, in Mathematik auch Geodreieck; anderes als Vorschlag in `SEITE.lehrkraft.material` |
+   | Material | nur Heft und Stift, in Mathematik auch Geodreieck; anderes als Vorschlag in der Antwort |
    | Challenge (2.18) | `challenge: false`, in der Antwort anbieten |
    | Brüche, Terme (4.7) | Brüche getrennt, Terme mit Formeltool |
    | Sprache | nur Deutsch |
@@ -96,7 +96,7 @@ Reparatur einer bestehenden Seite: Checkliste, TEIL 11 und der Abschnitt zur Sei
 
 ## Didaktische Pflichten beim Bauen
 
-Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
+Diese neun Punkte machen den größten Unterschied im Unterricht. Sie gelten für jede Seite.
 
 1. **Rückmeldung auf typische Fehler (5.7).** Für jede Rechenaufgabe 1–2 typische Fehler anlegen: das falsche
    Ergebnis, das bei genau diesem Denkfehler herauskommt, und eine kurze Rückmeldung, die den Denkfehler benennt,
@@ -121,7 +121,7 @@ Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
    Bezeichnung aus dem NRW-Kernlehrplan, kein KMK-Kürzel; Inhaltsfelder und nummerierte
    Kompetenzerwartungen nur aus dem hinterlegten Lehrplan des eigenen Bundeslands, nie aus dem Gedächtnis.
    In der Zielvorgabe an die Lehrkraft steht hinter jedem Ziel sein Standard in Klammern – auf der Seite selbst nie
-   (`KUERZEL`, FEHLER), dort steht er in Klartext in `SEITE.lehrkraft.lehrplan`. `pruefe.py` meldet `STANDARDS`.
+   (`KUERZEL`, FEHLER). In Klartext steht er in der Antwort bzw. in der Planungs-Docx. `pruefe.py` meldet `STANDARDS`.
 5. **Lebensweltbezug – immer fragen und vorschlagen (TEIL 0 Nr. 51, 2.12).** Beim Sofort-Bauen selbst wählen, sonst: Vor jeder Seite fragst du, ob ein
    Alltagskontext hinein soll, und schlägst **von dir aus** zwei bis drei konkrete vor (aus
    `references/allgemein/alltagskontexte.md`, aus hinterlegten Absprachen der Schule wie BNE, oder neue) –
@@ -140,10 +140,14 @@ Diese acht Punkte machen den größten Unterschied im Unterricht. Sie gelten fü
    `RUNDUNG` als FEHLER.
 8. **Lernseite zu Ende denken (2.12, 3.8).** Beweise ohne Lücke („Welche Aussage wird benutzt, aber nicht
    begründet?“, 5.3), wo es passt „Vergleicht eure Wege“, jede Karte mit `ziel:[n]` (die Selbsteinschätzung am Ende
-   schickt dorthin zurück) und `SEITE.lehrkraft` mit Konzept, Kürzungen bei Zeitnot, Material, Technik und Lehrplanbezug in
-   Klartext (`LEHRKRAFT`). Erst erkunden lassen, dann der Merkkasten (`MERKVOR`). Eine Vermutung vom Einstieg wird mit dem Block
+   schickt dorthin zurück). Hinweise für die Lehrkraft (Konzept, Kürzungen bei Zeitnot, Material, Technik, Stolperstellen,
+   Lehrplanbezug in Klartext) stehen nie auf der Seite (`LEHRKRAFT`, FEHLER), sondern in der Planungs-Docx; ohne Docx kurz in
+   der Antwort. Erst erkunden lassen, dann der Merkkasten (`MERKVOR`). Eine Vermutung vom Einstieg wird mit dem Block
    `vermutung` aufgelöst, und zwar genau die gestellte Frage (`VERMUTUNG`). Der Pflichtteil passt in die Arbeitszeit
    (`ZEITBEDARF`): lieber zwei Aufgaben weniger als eine gehetzte Stunde.
+9. **Verständlich erklären (2.12, 2b).** Fachthema in Überschrift und Themenbalken (`SEITE.thema`), „Worum geht es heute?“ auf der
+   ersten Karte (`WORUM`), zu jedem neuen Verfahren ein vorgemachtes Beispiel mit anderen Zahlen vor dem selbstständigen Rechnen
+   (`BEISPIEL`), vollständige Aufträge (`KURZAUFTRAG`), neue Begriffe markiert, der zentrale Satz im Kasten `wichtig`.
 
 Bei Storys für gemischte Gruppen oder neuen Stoff zusätzlich je Karte einen kurzen Infotext `info` anlegen
 (aufklappbar „📖 Kurz erklärt“, 2.11), der den Begriff erklärt, aber die Antwort nicht verrät.

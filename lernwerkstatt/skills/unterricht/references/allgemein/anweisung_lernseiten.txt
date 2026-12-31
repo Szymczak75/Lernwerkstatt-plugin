@@ -276,6 +276,10 @@ Ausnahme, auch beim Debuggen einzelner Seiten.
     Kollegen-Fassung: **beim Erstellen fragen**, ob eine Challenge an den Anfang soll, und gleich eine passende
     vorschlagen. Nein oder keine Antwort: `challenge: false`. In Lernwelten gehört der Challenge-Ort fest dazu.
     `pruefe.py`: `CHALLENGE`, `CHGLEICH`.
+55. **Lernseiten erklären verständlich (TEIL 2.12, 2b, seit 31.12.2026).** Fachthema in der Überschrift und im Themenbalken jeder
+    Karte (`SEITE.thema`), „Worum geht es heute?“ auf der ersten Karte, zu jedem neuen Verfahren ein vorgemachtes Beispiel mit anderen
+    Zahlen vor dem selbstständigen Rechnen, vollständige Aufträge, markierte Fachbegriffe, der zentrale Satz im Kasten „💡 Das ist
+    wichtig“. `pruefe.py`: `BEISPIEL`, `KURZAUFTRAG`, `WORUM`, `REIHENFOLGE` (Hinweise).
 
 ---
 
@@ -333,12 +337,12 @@ sagt, welchen Standard sie bedient. Grundlage ist `bildungsstandards.md`:
   z. B. „(L-SF; Arg; Fkt)“. So sieht die Lehrkraft vor dem Bau, wofür die Seite steht. Das gilt **nur für die
   Rückfrage und die Planung**. In `SEITE.ziele`, `UEBUNG.ueberblick` und allen anderen Schülertexten stehen keine Kürzel
   (seit 25.12.2026, `pruefe.py`: `KUERZEL`); für Kolleginnen und Kollegen steht der Bezug in Klartext in
-  `SEITE.lehrkraft.lehrplan` (3.8).
+  der Planungs-Docx (3.8).
 - **Auf der Seite:** Meta-Tag `standards` (3.4) mit den Kürzeln aller vereinbarten Ziele.
 - **Kompetenzerwartungen mit Nummer** (`Fkt-4`, `UF2`) nur, wenn der Kernlehrplan im Projekt liegt und
   nachgesehen wurde. Sonst nur den Bereich (`Fkt`, `UF`).
 - Bei Übungen, Tests und Rückblicken genügt der Standard des Themas; die Wiederholungskarte zählt nicht.
-- **Immer mit Quelle (seit 27.12.2026):** Im Klartext für die Lehrkraft (`SEITE.lehrkraft.lehrplan`, Antwort im Chat, Planungs-Docx)
+- **Immer mit Quelle (seit 27.12.2026):** Im Klartext für die Lehrkraft (Planungs-Docx, Antwort im Chat)
   steht bei jedem Kompetenzbereich, woher er kommt: „KMK 2022“ bzw. „KMK 2024“ oder der Kernlehrplan mit Land und Jahr. Ohne
   Quelle wird er nicht genannt.
 
@@ -1317,8 +1321,11 @@ stehen genau diese Ziele unter „Ziel der Stunde". Hinter jedem Ziel steht dort
 `bildungsstandards.md` in Klammern (TEIL 0 Nr. 50, 1.3), nicht auf der Schülerseite.
 **Selbsteinschätzung (Lernseiten-Engine v4, seit 25.12.2026):** In der Sicherung schätzen sich die SuS zu jedem Ziel ein
 (sicher, fast, noch nicht); ab „fast“ zeigt die Seite die Karten mit diesem Ziel (`ziel:[n]`) zum Wiederholen. Deshalb
-trägt jede Karte ihre Ziele. In `SEITE.ziele` steht dasselbe Ziel in Schülersprache („Ich begründe den Satz des … mit einem
-Bild“ statt „Die SuS begründen …“); die Form „Die SuS …“ gehört in Rückfrage und Planung.
+trägt jede Karte ihre Ziele. **Die Ziele auf der Seite sprechen die Schülerin oder den Schüler an (seit 30.12.2026):** In
+`SEITE.ziele` steht dasselbe Ziel in der Anrede der Seite (3.7), passend zur Überschrift „Das kannst du jetzt“ bzw. „Das können
+Sie jetzt“: „Du begründest den Satz des … mit einem Bild“, in der Oberstufe „Sie begründen …“, englisch „You justify …“. Die Form
+„Die SuS …“ gehört nur in Rückfrage und Planung und wird beim Einsetzen immer umgeschrieben, auch „ihre“ → „deine“/„Ihre“.
+Bestandsseiten mit „Ich …“ bleiben gültig. `pruefe.py` meldet „SuS“ im Schülertext als FEHLER `SUS`.
 **Wege vergleichen:** Hat eine Aufgabe mehrere sinnvolle Lösungswege (z. B. rechnen, zeichnen, abmessen), bekommt
 mindestens eine Karte den Auftrag „Vergleicht eure Wege: Was ist gleich, was geht schneller?“ – mit einem Satz im
 Lösungsweg, was die Wege unterscheidet.
@@ -1338,7 +1345,7 @@ Erarbeitung, Gruppenphasen, Gruppen-Check) füllen zusammen **höchstens 70 %** 
   grob mit (Rechenaufgabe 3 min, Punkte setzen 5 min, Aussagen- und Sortieraufgaben 1 min + ½ min je Teil, Lesen 100 Wörter je
   Minute, 2 min je Karte) und meldet `ZEITBEDARF`. Dann nicht die Minuten im Plan erhöhen, sondern Aufgaben streichen oder
   zu Profi-Material, Hausaufgabe oder Folgestunde machen. Je Ziel reichen meist zwei bis drei Pflichtaufgaben.
-- **Kürzungen nennen:** `SEITE.lehrkraft.kuerzen` sagt mit Karte und Aufgabentitel, was bei Zeitnot zuerst entfällt und was
+- **Kürzungen nennen:** Die Planungs-Docx sagt mit Karte und Aufgabentitel, was bei Zeitnot zuerst entfällt und was
   bleiben muss (3.8). Gekürzt wird nie an der Aufgabe, die ein Ziel oder die Einstiegsfrage beantwortet.
 - Umsetzung im Ablaufplan (3.8) mit `data-stunde`, `data-min`, `data-rest`; die Phasen-Uhren
   übernehmen genau diese Zeiten. `pruefe.py` meldet `ZEIT`.
@@ -1348,7 +1355,7 @@ Karte steht vor `merk` mindestens eine Aufgabe, eine Erkundung (`demo`) oder ein
 eine Aufgabe auf der Karte davor ersetzt das nicht. Ausnahmen: GeoGebra-Bedienseiten und reine Warnhinweise („Vorsicht: …“).
 `pruefe.py`: `MERKVOR` (Hinweis).
 **Merkkasten erst nach der Aufgabe zeigen (Seiten-Kern v22, seit 27.12.2026):** Würde der Merkkasten eine Aufgabe derselben Karte lösen,
-bekommt er `nach:'a7'`: Er erscheint, sobald `a7` geprüft ist, und bleibt dann offen. Vorher steht dort ein kurzer Hinweis. So passt
+bekommt er `nach:'a7'`: Er erscheint, sobald `a7` geprüft ist (beim längeren Text nach „Ich bin fertig“, Seiten-Kern v23), und bleibt dann offen. Vorher steht dort ein kurzer Hinweis. So passt
 beides zusammen: sichern auf der Karte (hier) und nichts verraten (5.2). Geht auch bei `info` und `kontext`.
 **Die Leitfrage trägt bis zur Sicherung (seit 27.12.2026):** Die Einstiegsfrage ist nicht schon nach der ersten oder zweiten Karte
 erledigt. Jede Karte liefert einen Teil der Antwort und sagt es („Wo wir gerade stehen“), die ganze Antwort formulieren die SuS
@@ -1358,11 +1365,35 @@ die SuS die Antwort gefunden haben, nach der Aufgabe dazu: `{ art:'vermutung', z
 Notiz noch einmal und die Auflösung, sobald `a2` geprüft ist (ohne `nach` per Knopf). Sie beantwortet genau die gestellte Frage mit deren Zahlen („nach einem halben Tag“ heißt:
 Werte für 12 Stunden), nicht nur eine ähnliche. `danach` an der Notiz genügt dafür nicht. `pruefe.py`: `VERMUTUNG` (Hinweis).
 
+**2b. Lernseiten erklären verständlich (TEIL 0 Nr. 55, seit 31.12.2026).** Rückmeldung der Lehrkraft: Viele Lernseiten erklärten zu
+wenig Hintergrund und sagten nicht klar, was zu tun ist. Maßstab: Ein Kind, das gefehlt hat, versteht die Seite und weiß bei jeder
+Aufgabe, was es tun soll. Muster: `proportionale_funktionen_ls.html` (Grundlagen) und `messwerte_gerade_ls.html` (Anwendung), beide Kl. 8.
+- **Thema sichtbar:** Das Fachthema steht in der Überschrift (`SEITE.titel`), der Kontext im `untertitel`. Jede Karte beginnt mit dem
+  ausgefüllten orangen Themenbalken: `SEITE.thema = { name:'Proportionale Funktionen', formel:'y = m · x' }`, je Karte dazu
+  `thema:'Der Graph und seine Steigung m'` (Lernseiten-Engine v7). Der Fachbegriff kommt in Erklärungen und Aufgaben immer wieder vor.
+- **Hintergrund:** Die erste Karte sagt in einem Kasten `info` „Worum geht es heute?“, worum es geht, wozu man es braucht und welches
+  Vorwissen nötig ist. `pruefe.py`: `WORUM`.
+- **Grundlagen in vier Schritten:** entdecken, benennen, vormachen, selbst machen. Zu jedem neuen Verfahren gibt es ein vorgemachtes
+  Beispiel (`beispiel`) mit **anderen Zahlen** als die Aufgabe. Es steht nach der Erkundung (2a) und **vor** dem ersten
+  selbstständigen Rechnen dazu. Beispiele in Umweg oder Abkürzung zählen nicht, die sieht nicht jedes Kind. Ausnahmen: Rückblick und
+  GeoGebra-Bedienseiten. `pruefe.py`: `BEISPIEL`.
+- **Klare Aufträge:** Jede Arbeitskarte hat im `auftrag` „So geht ihr vor“ (allein „So gehst du vor“, Oberstufe „So gehen Sie vor“) mit
+  höchstens drei Schritten. Jede Aufgabe sagt vollständig, was gegeben und was gesucht ist. „Ergänzt.“ oder „Ordnet zu.“ allein
+  genügt nicht. `pruefe.py`: `KURZAUFTRAG`.
+- **Begriffe und Erkenntnisse:** Neue Fachbegriffe sind beim ersten Auftreten und im Hefteintrag markiert:
+  `<span class="begriff">Steigung</span>`. Der zentrale Satz jeder Karte, auf der etwas Neues gelernt wird, steht im Kasten
+  „💡 Das ist wichtig“: als Block `{ art:'wichtig', html }` oder mitten in einem Merkkasten oder Beispielschritt als
+  `<div class="wichtig"><p>…</p></div>`. Die Überschrift kommt von selbst, auch auf Englisch. Löst der Satz eine Aufgabe
+  derselben Karte, bekommt er `nach:'a7'` (2a).
+- **Reihenfolge-Aufgaben** (`reihenfolge`) nur, wenn genau eine Reihenfolge fachlich richtig ist. Gegenbeispiel: Beim Steigungsdreieck
+  ist „erst nach rechts“ genauso richtig wie „erst nach unten“. `pruefe.py` meldet jede zur Sichtprüfung: `REIHENFOLGE`.
+Alle vier Meldungen sind Hinweise. Bestandsseiten werden in kleinen Paketen mit Durchsicht überarbeitet, nicht pauschal.
+
 **3. Drei Wege auf jeder Lernseite (TEIL 0 Nr. 36).** Neben dem Normalweg steht auf den
 passenden Karten, eingeklappt als `<details>` mit eigener Überschrift:
 - 🪜 **Umweg** (`class="umweg"`) – für SuS, die hängen: gestufte Hilfekarte, ein zusätzliches
   Beispiel mit anderen Zahlen, ein Weg mit Material zum Anfassen. Verrät die Lösung der
-  Aufgabe nicht (5.2).
+  Aufgabe nicht (5.2). Enthält mindestens eine Aufgabe, denn er kann Pflicht werden (5.3).
 - ⏩ **Abkürzung** (`class="abkuerzung"`) – für SuS, die es schon können: ein kurzer
   Eingangs-Check (2–3 Aufgaben); wer ihn schafft, überspringt den geführten Teil und geht zur
   Anwendung oder zum Profi-Material. Teile, die die Gruppe braucht (Expertenteil,
@@ -1647,6 +1678,11 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
     Klammer, Punkt vor Strich oder die Reihenfolge von links nach rechts verletzt ist. Eigene `fehler` gehen vor.
   - **`mc`: jede falsche Option bekommt `h`**, ihre eigene Rückmeldung; `hinweis` bleibt für den Rest.
   - Wer den Lösungsweg öffnet, bekommt eine Aufgabe mit „Neue Zahlen“ erst mit neuen Zahlen angerechnet. Im Code steht davon nichts.
+  - **Sperre nach dem Lösungsweg (Engine ab v2.13, für alle Aufgabentypen mit Tipps):** Die übrigen Aufgaben machen Pause, bis in der Stufe
+    eine andere richtig ist (keine andere offen: 3 Minuten). Danach leert „Nochmal versuchen“ die Aufgabe, der Lösungsweg ist wieder zu.
+    Besser sind neue Zahlen: `neueAufgabe:function(){ return { frage, soll, tipps }; }` geht bei jedem Typ und ersetzt genau die genannten
+    Felder. Tipps, Lösungsweg und `fehler` müssen zu den neuen Zahlen passen.
+    Schon gezählte Aufgaben und Trainingsstufen ohne Abschluss sperrt die Engine nicht. Kein eigenes Seitenskript dafür schreiben.
   - `WELT.atelierPause:true`: die Atelierzeit läuft nur, solange die Atelier-Seite sichtbar ist. `WELT.luecke:4`: vierstellige Zahlen mit Lücke.
     `WELT.stellenwert:true`: der Abspieler nennt bei Mal und Geteilt die Stellenwerte.
   - **Seite für die Lehrkraft:** `WELT.lehrkraft:'thema_lehrkraft.html'` (Link auf der Auswertungsseite) mit Lernzielen und Zeit je Stufe,
@@ -1656,6 +1692,31 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
 - **Extra-Aufgaben (Engine ab v2.12, seit 27.12.2026):** `extra:true` an einer Aufgabe macht sie freiwillig und zeigt „🎈 Extra (freiwillig)“.
   Die nötige Zahl rechnet nur mit den übrigen Aufgaben, gelöste Extra-Aufgaben zählen trotzdem mit. Geeignet sind reine Übungsaufgaben,
   nicht Einstieg, Urteilsaufgabe oder Kontextaufgabe des roten Fadens. So bleibt der Pflichtweg kurz genug für den Zeitplan.
+- **Dreiecke (Engine ab v2.15, seit 30.12.2026; Anlass: Lernwelt Trigonometrie, Mathe 10):**
+  - **Bewegliche Bilder** (`lw-graph`, nicht gewertet): `modus:'dreieck'` für Sinus, Kosinus, Tangens (Winkel und Größe getrennt ziehen, Winkel wechseln,
+    „Festhalten“ stellt zwei Dreiecke mit ihren Verhältnissen in eine Tabelle), `modus:'kosinus'` für den Kosinussatz (a, b und γ ziehen, bei 90°
+    erscheint der Satz des Pythagoras). `zeigen` blendet aus, was noch nicht dran war: `zeigen:['sin']`, beim Kosinussatz `zeigen:['balken']`.
+  - **Aufgabentyp `seiten`:** Hypotenuse, Ankathete, Gegenkathete an einem gedrehten Dreieck zuordnen: `alpha:35, gamma:90, von:'A', drehung:145, alt`.
+    Lösung und Rückmeldung kommen von der Engine. Mindestens einmal den Winkel wechseln (`von:'B'`) und einmal andere Eckennamen nehmen (`ecken`).
+  - **Aufgabentyp `messung`:** eigene Messwerte (Abstand, Winkel, Augenhöhe) und die berechnete Höhe dazu. Unmögliche Werte geben nur einen Hinweis.
+    Der Lösungsweg entsteht aus den Werten der SuS und gehört nicht in `tipps`. Danach zählt nur eine andere Messung.
+  - **Festes Bild** `LW.dreieckHTML({ alpha:35, gamma:90, seiten:{ a:'x', c:'10 cm' }, winkel:{ A:'35°' }, alt })`, auch gedreht und mit Höhe
+    (`hoehe:{ von:'C', t:'h' }`). a liegt gegenüber von A. `von:'A'` färbt die Seiten nach ihrer Rolle, also nur im Lernteil und in Tipps. Kein eigenes SVG bauen.
+  - **`alt`** beschreibt Lage, rechten Winkel und gegebene Größen, nennt aber weder die gesuchte Größe noch, welche Seite Hypotenuse oder Kathete ist.
+  - **Typische Fehler** bei `zahl` immer mitgeben: An- und Gegenkathete vertauscht, Taschenrechner im Bogenmaß (10 · sin(35) = −4,28 statt 5,74).
+- **Quadratische Gleichungen (Engine ab v2.14, seit 29.12.2026; Anlass: Lernwelt „Studio Sturzflug“, Mathe 10):**
+  - **Aufgabentyp `quadratisch`** (braucht das Formeltool ab v2.8, TEIL 4.7): `start:'x²-6x=0'`, `soll:[0, 6]`, eine Lösung `soll:3`, Wurzelterme
+    `soll:['2+√3', '2-√3']`, Bruch `'7/2'`, `'keine'`. **`soll:[7, 2]` sind hier zwei Lösungen, bei `umformen` bleibt es der Bruch 7/2.** `soll` darf
+    fehlen, dann rechnet die Engine. `variable`, `def` wie bei `umformen`. Grad 3 (`x³-9x=0`) geht mit bis zu drei Lösungen.
+  - **Rechnung** Zeile für Zeile wie im Heft, dazu Taste ± (auch `+-` getippt), Wurzeln und der Knopf „Zeile mit ‚oder‘“ (x = 0 oder x − 6 = 0). Jede Zeile
+    muss dieselben Lösungen haben wie die Startgleichung, jeder richtige Weg zählt, mindestens eine eigene Zeile ist nötig. Darunter wählen die SuS
+    die Anzahl der Lösungen und tragen die Werte ein, Reihenfolge egal.
+  - **`runden:2`:** Auch auf 2 Nachkommastellen gerundete Werte zählen, die Aufgabe nennt das von selbst. Genaue Werte zählen immer. Gerundete
+    Zwischenwerte in einer Zeile geben nur einen Hinweis.
+  - **Rückmeldungen von selbst**, ohne die Lösung zu nennen: nur eine Lösung beim Wurzelziehen, durch x geteilt, Vorzeichen von p oder q, nicht normiert,
+    nicht auf „= 0“ gebracht, negative Zahl unter der Wurzel, gerundet. Eigene gehen vor: `fehler:[{ zeile:'x=0 oder x=-6', text }, { soll:[6], text }]`.
+  - **Sachaufgabe:** `passt:[8]` (`[]` = keine passt), `einheit:'m'`, `warum:[{ t, ok:true }, { t, h }]`: Nach dem Lösen wird angetippt, welche Lösung zur
+    Situation passt, und eine Begründung gewählt. Neue Zahlen mit `neu` oder `neueAufgabe`.
 - **Lineare Gleichungssysteme (Engine ab v2.10, seit 27.12.2026; Anlass: Lernwelt „Hafen Zwillingsufer“, Mathe 8):**
   - **Aufgabentyp `lgs`** (braucht das Formeltool, TEIL 4.7): `start:['3x+2y=26', '5x-2y=6']`, `soll:[4, 7]` (auch `'7/2'`, `'keine'`,
     `'unendlich'`), `variablen:['x', 'y']`, für drei Gleichungen `['x', 'y', 'z']`. Rechnung wie im Heft: (I), (II), eigene Zeilen (III), (IV) …
@@ -1713,7 +1774,7 @@ MathJax-Notfall (bei Formeln), Zeichenfeld (A.2), wo konstruiert wird.
   SVG-Beschriftung liegt innerhalb ihrer Grafik.
 
 `pruefe.py` meldet `LW` (Engine fehlt, `hubignore` falsch, WELT weicht vom Basislager ab,
-Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch`, `term`, `umformen` oder `lgs` ohne Formeltool, `soll` passt bei `lgs` nicht zu `start`, unbekannte Id in `wahlpflicht`, unbekannte Id in `rueckblick`,
+Häkchen doppelt oder zu viele, Verweis auf fehlende Seite, Typ `bruch`, `term`, `umformen`, `quadratisch` oder `lgs` ohne Formeltool, `soll` passt bei `lgs` oder `quadratisch` nicht zu `start`, `passt` ist keine Lösung, unbekannte Id in `wahlpflicht`, unbekannte Id in `rueckblick`,
 `data-graph` ohne Eintrag in `graphen`, unbekannter `modus`, Graph, `punkte`, `skizze` oder `LW.graphHTML` ohne `alt`), `LWALT` (alte Engine), `VORAUS`
 (Basislager ohne `voraussetzungen` oder `umfang`) und `LWSZENARIO` (unbekannte Vorlage, Begriffe, Icons, Orte, Farben
 oder Hex-Werte im Szenario, `WELT.farbe`, eigene Regeln für `--lw-akz` oder `--orange`).
@@ -1731,8 +1792,8 @@ unverändert; die Engine setzt sie um, die Seite liefert nur den Inhalt.
 2. **seiteneigenes CSS** (meist leer; nur Feinheiten, z. B. `.figur > svg{max-width:600px}`).
 3. **Abbildungen**: größere SVGs als `<template id="bild-…">`, im Datenblock mit `{ art:'bild', vorlage:'bild-…' }`
    oder als Bild einer Hotspot-Aufgabe.
-4. **Datenblock** `var SEITE = { … }`: Titel, Ziele (2.12), Sozialform, Weichen (Material mit/ohne …),
-   Ablaufplan, Karten mit Blöcken und Aufgaben, Weiter-Ziel, Hinweise für die Lehrkraft (3.8), `en`-Fassung. Aufbau, alle Blöcke und alle
+4. **Datenblock** `var SEITE = { … }`: Titel, Thema (Themenbalken, 2.12 2b), Ziele (2.12), Sozialform, Weichen (Material mit/ohne …),
+   Ablaufplan, Karten mit Blöcken und Aufgaben, Weiter-Ziel, `en`-Fassung. Aufbau, alle Blöcke und alle
    Formen stehen im Kommentar über dem Datenblock der Vorlage.
 
 **Was die Engine übernimmt (nichts davon selbst bauen):** Kopf, Sozialform-Wahl EA/PA/GA mit Gruppengröße,
@@ -2239,7 +2300,10 @@ zu allen Seiten der eigenen Jahrgangsstufe – ohne dass etwas von Hand gepflegt
 - dazu ein schwebender **🏠-Knopf unten links** (der T-Rex bleibt unten rechts, 8.3).
 - **Dino mit Fähnchen (seit v8.1):** Steht der Sprach-Baustein in der Seite, hält der Dino zwei
   Fähnchen 🇩🇪/🇬🇧 – wie in Storys und auf der Startseite. Nichts einzustellen. Seit v8.2 hängen die Fähnchen
-  am sichtbaren Dino-Bild (`.dino-ikon`, sonst `#trex`) – egal, wo und wie groß der Dino steht.
+  am sichtbaren Dino-Bild (`.dino-ikon`, sonst `#trex`) – egal, wo und wie groß der Dino steht; seit v8.3
+  stecken sie im Behälter des Dinos.
+- **Beim Tippen ausgeblendet (seit v8.3, v8.4):** Solange beim Tippen die Tastatur zu sehen ist, sind die schwebenden
+  Knöpfe und der Dino unsichtbar (das iPad schiebt sie sonst über die Tastatur). Nichts einzustellen.
 - **QR-Knopf (seit v7):** schwebend rechts neben dem 🏠-Knopf. Antippen zeigt groß einen
   QR-Code mit der Adresse der Seite (dazu Titel und Adresse), erneutes Antippen schließt
   ihn – so kann die Lehrkraft die Seite am Beamer an die Klasse weitergeben. Der Code wird
@@ -2284,6 +2348,10 @@ Maßgeblich ist der Meta-Tag `klasse`:
 - **Sek I (Klasse 5–10): „du"** – „Bestimme …", „Prüfe deine Rechnung".
 - **Oberstufe (EF, Q1, Q2): „Sie"** – großgeschrieben, mit „Ihr/Ihre/Ihnen": „Bestimmen Sie …",
   „Vergleichen Sie Ihre Erklärung mit der Musterantwort", „Versuchen Sie es noch einmal".
+
+**Jede Schülerseite spricht mit den Schülerinnen und Schülern, nie über sie (seit 30.12.2026).** „Die SuS unterscheiden …“ ist
+Planungssprache und steht auf keiner Schülerseite, auch nicht in Zielen und Selbsteinschätzung: „Du unterscheidest …“ bzw.
+„Sie unterscheiden …“, englisch „You …“ statt „Students …“ (`pruefe.py`: `SUS`).
 
 Die Anrede gilt für **alles, was auf der Seite zu lesen ist**: Kopf und Einleitung,
 Arbeitsaufträge, Zwischenfragen, Tipps, Lösungswege, Musterantworten, Platzhalter,
@@ -2353,13 +2421,12 @@ details.plan .planinhalt{padding:.4rem 1rem 1rem;}
 ```
 (Bei Übungs-/Testseiten `--blue`/`--blue-dark` bzw. `--border-blue` statt Orange.)
 
-**Hinweise für die Lehrkraft (Lernseite, seit 25.12.2026):** `SEITE.lehrkraft` steht aufklappbar am Seitenende, damit auch
-eine Vertretung die Stunde halten kann: `konzept` (didaktische Idee in zwei Sätzen), `kuerzen` (was bei Zeitnot zuerst entfällt,
-mit Karte und Aufgabentitel, seit Engine v5), `material`, `technik` (Taschenrechner
-ja/nein, Geräte, GeoGebra), `lehrplan` (Lehrplan- und Standardbezug **in Klartext**, keine Kürzel), freiwillig `hinweise`
-(typische Stolperstellen). Zeitplan, Internetbedarf und alle Lösungen ergänzt die Engine aus Plan und Aufgaben. Keine
-Schülernamen, keine internen Absprachen – die Seite ist öffentlich. `pruefe.py`: `LEHRKRAFT` (Hinweis).
-Vorbild: `mathe/klasseEF/analysis/transformationen/potenzfunktionen_transformation_ls.html`.
+**Hinweise für die Lehrkraft (seit 29.12.2026):** Sie stehen nie auf der Schülerseite, sondern in der Planungs-Docx (Zeile
+„Hinweise für die Lehrkraft“: Konzept, Wenn die Zeit knapp wird, Material, Technik, Stolperstellen, Lehrplan im Klartext;
+Dach-Anweisung, Produkt 3). Entsteht zur Seite keine Planungs-Docx, nennt Claude sie kurz in der Antwort im Chat. `pruefe.py`:
+`LEHRKRAFT` (FEHLER, wenn `SEITE.lehrkraft` oder `SEITE.en.lehrkraft` vorkommt). Eigene Seiten für die Lehrkraft
+(Lernwelt-Auswertung, `WELT.lehrkraft`, 2.14) bleiben.
+
 `pruefe.py` meldet einen Ablaufplan ohne aufklappbaren Block über der Reiterleiste als
 `ABLAUF`. Ausgenommen sind Lehrerseiten (`…_lehrerseite.html`) und Orga-/Workshop-Skripte
 ohne `<meta name="typ">` (z. B. `demokratie-workshop.html`), deren eigener Reiter
@@ -2626,9 +2693,14 @@ Pfad).
 **Umsetzung – immer aus dem Baustein:** `baustein_formeltool.html` unverändert in den `<head>`;
 Felder mit `FT.feld(element, { art: 'bruch' | 'gem' | 'frei' })`. Nie nachbauen, keine
 externe Formel-Bibliothek (MathLive o. Ä., TEIL 8.1).
-- **Einfache Form (v1):** keine Verschachtelung. In einem Kästchen steht normaler Text; eine
-  Hochzahl im Zähler wird dort als `x^2` getippt. Erweiterungen (z. B. Bruch im Bruch) nur im
+- **Einfache Form (v1):** In einem Kästchen steht normaler Text; eine
+  Hochzahl im Zähler wird dort als `x^2` getippt. Einzige Verschachtelung ist seit v2.8 die Wurzel (nächster Punkt). Erweiterungen (z. B. Bruch im Bruch) nur im
   Wartungs-Projekt, mit neuer Versionsnummer und `FT_VERSION` in `pruefe.py`.
+- **Unter der Wurzel (v2.8, seit 29.12.2026):** Steht die Schreibmarke unter der Wurzel, setzen die Tasten Bruch, gemischte Zahl, Hochzahl
+  und Index dort ein echtes Kästchen ein, z. B. für die pq-Formel. Klammern direkt um einen Bruch wachsen mit. Keine Wurzel in der Wurzel,
+  kein Bruch im Bruch. Früher gespeicherte Eingaben bleiben gültig.
+- **Tasten `pm` (±) und `quadrat` (hoch 2) (v2.8):** nicht in der Standard-Leiste, einschalten mit `tasten:[…, 'pm', 'quadrat']`. `FT.rechne` kennt
+  kein ±: im Rechentext einmal durch + und einmal durch − ersetzen.
 - **Gemischte Zahl, leere Ganze (v2.4, seit 16.12.2026):** In den getrennten Feldern (`art:'gem'`) zählt ein leeres Ganze-Feld als
   0 Ganze – „ 1/3“ ohne Ganze ist also ein gültiger echter Bruch.
 - **Gemischte Zahl, ganze Zahl (v2.5, seit 16.12.2026):** Sind Zähler und Nenner beide leer, gilt die Zahl im
@@ -2835,13 +2907,31 @@ gestuften Tipps dürfen Lösungen enthalten – und erst in der letzten Stufe. D
 - **Beweise und Herleitungen ohne Lücke:** jede benutzte Aussage begründen. Prüffrage: „Welche Aussage wird benutzt, aber
   nicht begründet?“ Beispiel: Beim Zerlegungsbeweis zum Satz des Pythagoras muss dastehen, **warum** das innere Viereck
   rechte Winkel hat (α + β = 90°, gestreckter Winkel), nicht nur, dass es ein Quadrat ist.
+- **Der Lösungsweg erklärt ein Beispiel mit anderen Zahlen (seit 30.12.2026, Wunsch der Lehrkraft):** Bei jeder Rechenaufgabe einer Lernseite
+  rechnet `weg` ein eigenes Beispiel derselben Art vor, nie die Aufgabe selbst. Sonst schreiben die SuS nur ab. Das Beispiel hat andere
+  Zahlen und ein anderes Ergebnis als die Aufgabe und alle ihre Varianten. Aufgaben ohne Zahlen (Zuordnen, Begriffe, Aussagen) dürfen ihre Lösung erklären.
+- **Danach neue Zahlen (Seiten-Kern ab v24):** Wer den Lösungsweg geöffnet hat, kann die Aufgabe nicht mit denselben Zahlen lösen. Jede
+  Rechenaufgabe bekommt dafür
+  `neueAufgabe:function(z){ return { frage, soll, fehler }; }`.
+  Die Rückgabe ersetzt genau die genannten Felder, `id` und `form` bleiben; geht bei jeder `form`. Zufall nur aus `z` (`z.zahl(2, 9)`,
+  `z.wahl([…])`, `z.mische([…])`), nie `Math.random`; `z.k(x)` schreibt Zahlen mit Komma, `z.t('deutsch', 'english', 'Sie-Form')` liefert
+  beide Sprachen (im `en`-Block steht für `neueAufgabe` nichts). `fehler` und Tipps mit Zahlen gehören mit in die Rückgabe. Die ersten Zahlen
+  stehen fest in der Aufgabe, damit die Klasse vergleichen kann.
+- **Ohne `neueAufgabe`** macht die Aufgabe nach dem Lösungsweg Pause, bis auf der Karte eine andere richtig ist (keine andere offen: 3 Minuten).
+  Dasselbe gilt, wenn eine Zuordnung nach dem zweiten falschen Versuch ihre Lösung zeigt.
+- **Danach wieder falsch: Der Umweg wird Pflicht.** Die Aufgabe bleibt zu, bis die Aufgaben im 🪜 Umweg der Karte richtig sind. Deshalb hat jede Karte
+  mit Rechenaufgaben einen Umweg, und jeder Umweg enthält mindestens eine Aufgabe, leichter als die der Karte und selbst mit `neueAufgabe`.
+  Mehrere Umwege auf einer Karte: `umweg:'u1'` an der Aufgabe nennt den passenden. Übungen haben keinen Umweg, dort gibt es wieder neue Zahlen.
+- **✔ im Reiter und Weiter-Knopf gibt es nur für richtige Lösungen**, Prüfen allein genügt nicht. Ausnahme Gruppen-Check: Dort zählt der erste Versuch,
+  nichts wird gesperrt. Die Reiter bleiben immer frei, niemand hängt auf einer Karte fest.
+- Kein eigenes Seitenskript dafür schreiben. `pruefe.py`: `NEUZAHLEN`, `WEGBEISPIEL`, `UMWEG` (Hinweise). Bestand beim Überarbeiten umstellen.
 - Farbe: Amber-Box (2.2), auf allen Aufgabentypen identisch.
 
 ## 5.4 Leeren-Button (Pflicht)
 - Falsche Antworten müssen **korrigiert** werden können; bei Fehlern erscheint ein
   **Leeren-Button**, der die fehlerhafte Eingabe löscht und die Aufgabe wieder bedienbar macht.
 - **Keine Aufgabe bleibt nach einer falschen Antwort dauerhaft gesperrt.** Sperren ohne
-  Leeren-Button sind ein Fehler.
+  Leeren-Button sind ein Fehler. Ausnahme: die Sperre nach dem Lösungsweg (5.3), sie nennt immer den nächsten Schritt.
 - Der Leeren-Button ist das **einzige** absichtliche Zurücksetzen (TEIL 6).
 
 ## 5.5 Zuordnungen bleiben nach dem Prüfen sichtbar (Pflicht)
@@ -3033,6 +3123,10 @@ geht der `sessionStorage` verloren – auch auf Seiten mit Stufe 2. Deshalb gilt
 
 ## 7.1 Mathematik-Schreibweise
 - Malzeichen **·** (nicht × oder *). Klasse 5–7: `5x` → `5·x`, `8(7x+2)` → `8·(7·x+2)`.
+- **Der Punkt „·“ ist nur Malzeichen, nie Trennzeichen zwischen Eingabefeldern** (Wunsch der Lehrkraft, 30.12.2026): Hat ein
+  Lückentext (`luecken`) mehrere Angaben, bekommt jede eine **eigene Zeile** mit `<br>` und beginnt groß, in allen Fächern und auch
+  in der `en`-Fassung. Nicht `Zinsen: [[0]] € · Preis: [[1]] €`, sondern `Zinsen: [[0]] €<br>Preis: [[1]] €`. Ein echter
+  Malpunkt bleibt: `500 € · [[0]]`, `y = [[0]] · x + [[1]]`. `pruefe.py`: `TRENNPUNKT` (FEHLER).
 - Punkte als `P(4|4)` und `Q(2|1|3)` – kein Gleichheitszeichen zwischen Name und Koordinaten.
 - Vektoren erst ab Jahrgangsstufe 10.
 - **Oberstufe: Mengen, Intervalle, Grenzwerte** in der Schreibweise der ländergemeinsamen
@@ -3120,7 +3214,7 @@ für Schritt, Rückblick KA, Story) ersetzt der Baustein **MathJax-Lader** (`bau
 `tex-svg.js`-Zeile: Er lädt MathJax erst, wenn im Text der Seite eine Formel steht (auch in später eingeblendeten
 Tipps und Rückmeldungen). Seiten ohne Formeln – Bio, Deutsch, viele Storys – laden dann nichts aus dem Netz und
 laufen offline. MathJax wird nicht mitgeliefert: Die Datei hat rund 2 MB und steckte sonst in jeder Seite. Den
-Internetbedarf nennt der Bereich für die Lehrkraft von selbst (3.8). Die Konfiguration davor bleibt; der Lader wird unverändert übernommen (`pruefe.py` `KERNGLEICH`).
+Internetbedarf nennt die Planungs-Docx unter „Technik“ (3.8). Die Konfiguration davor bleibt; der Lader wird unverändert übernommen (`pruefe.py` `KERNGLEICH`).
 
 **Notfall-Anzeige (Pflicht auf jeder Seite mit Formeln):** MathJax kommt vom CDN. Kommt es
 nicht an – Schul-WLAN, Vorschau-Ansicht, Offline-Kopie –, stünden sonst `\(c(3,4)\)` und
@@ -3461,10 +3555,13 @@ Baustein, `GC.melde` angebunden, Gruppenergebnis mit Höchstpunktzahl? Wurde nac
 Gruppen-Check gefragt statt ihn einfach einzubauen? Sind EA- und PA-Ersatz eigene Aufträge
 (PA mit Rollen A/B und Wechsel), und passt sich GA der Gruppengröße an?
 
+**Verständlich erklärt (Lernseiten, 2.12 2b):** Steht das Thema in der Überschrift und auf jeder Karte? Gibt es zu jedem neuen Verfahren
+ein vorgemachtes Beispiel vor der Aufgabe? Weiß ein Kind, das gefehlt hat, was es tun soll? Sind neue Begriffe markiert?
+
 **Planung (2.12, 2.13):** Wurde die Zielvorgabe vorher vereinbart, und hat jedes Ziel eine
 Karte und einen Platz in der Sicherung? Bleiben die Phasen bis zur Präsentation bei
 höchstens 70 % der Stunde (`data-stunde`, `data-min`, `data-rest`), passen die Pflichtaufgaben hinein (`ZEITBEDARF`), sind
-Kürzungen genannt (`lehrkraft.kuerzen`), steht der Merkkasten nach der Erkundung, wird die Vermutung aufgelöst, und stimmen die
+Kürzungen in der Planungs-Docx genannt (3.8), steht der Merkkasten nach der Erkundung, wird die Vermutung aufgelöst, und stimmen die
 Phasen-Uhren damit überein? Gibt es Umweg, Abkürzung und Profi-Material? Wurde Material bzw.
 eine Praxisphase vorgeschlagen und gefragt, was vorhanden ist? Stammen die Kontexte aus der
 Lebenswelt der Kinder – wurde nach einem Kontext gefragt, mit Vorschlägen, und steht er im Meta-Tag `alltag`
